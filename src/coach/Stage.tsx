@@ -55,8 +55,9 @@ export default function Stage({
         if (!stopped) latest.current.onFail('The demonstration could not be downloaded.')
         return
       }
-      if (stopped) return figure.dispose()
-      box.current!.append(canvas)
+      // The page may have been left while the download was running.
+      if (stopped || !box.current) return figure.dispose()
+      box.current.append(canvas)
       try {
         const p = new Player(canvas, figure, motion, {
           onCue: (t) => latest.current.onCue(t),
