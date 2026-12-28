@@ -10,7 +10,10 @@ import type { LoadUnit } from '../lib/units.ts'
 
 export function useUnits() {
   const { settings } = useApp()
-  return useMemo(() => ({ load: settings.load_unit as LoadUnit, distance: settings.distance_unit as 'km' | 'mi' }), [settings.load_unit, settings.distance_unit])
+  return useMemo(
+    () => ({ load: settings.load_unit as LoadUnit, distance: settings.distance_unit as 'km' | 'mi' }),
+    [settings.load_unit, settings.distance_unit],
+  )
 }
 
 export function useExercises() {

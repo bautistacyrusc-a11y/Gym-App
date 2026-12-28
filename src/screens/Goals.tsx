@@ -13,10 +13,23 @@ import { useExercises, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field, NumberInput, Select } from '../ui/Fields.tsx'
 
-type Metric = 'lift_load' | 'event_time' | 'hold_time' | 'max_reps' | 'distance_time' | 'weekly_distance' | 'weekly_sessions' | 'weekly_sets' | 'measurement'
+type Metric =
+  | 'lift_load'
+  | 'event_time'
+  | 'hold_time'
+  | 'max_reps'
+  | 'distance_time'
+  | 'weekly_distance'
+  | 'weekly_sessions'
+  | 'weekly_sets'
+  | 'measurement'
 const KINDS: Record<string, { label: string; metrics: Metric[]; note?: string }> = {
   strength: { label: 'Strength', metrics: ['lift_load', 'max_reps'] },
-  muscle: { label: 'Muscle gain', metrics: ['measurement', 'weekly_sets'], note: 'Growth is only shown from measurements you enter. Training sets are a habit to keep, not proof of growth.' },
+  muscle: {
+    label: 'Muscle gain',
+    metrics: ['measurement', 'weekly_sets'],
+    note: 'Growth is only shown from measurements you enter. Training sets are a habit to keep, not proof of growth.',
+  },
   weight: { label: 'Body weight', metrics: ['measurement'] },
   consistency: { label: 'Consistency', metrics: ['weekly_sessions'] },
   event: { label: 'Event performance', metrics: ['event_time', 'lift_load'] },
@@ -35,7 +48,11 @@ const METRICS: Record<Metric, string> = {
   measurement: 'A measurement you enter',
 }
 
-export function goalValue(goal: Pick<Goal, 'metric' | 'measurement_kind'>, v: number, units: { load: LoadUnit; distance: 'km' | 'mi' }): string {
+export function goalValue(
+  goal: Pick<Goal, 'metric' | 'measurement_kind'>,
+  v: number,
+  units: { load: LoadUnit; distance: 'km' | 'mi' },
+): string {
   switch (goal.metric as Metric) {
     case 'lift_load':
       return `${formatNumber(fromKg(v, units.load), 1)} ${units.load}`
@@ -62,7 +79,13 @@ export function Goals({ log }: { log: LoggedExercise[] }) {
   const { db, muscleMap, settings, today, notify } = useApp()
   const units = useUnits()
   const [editing, setEditing] = useState<Goal | 'new' | null>(null)
-  const data = useLiveQuery(async () => ({ goals: alive(await db.goals.toArray()).sort((a, b) => a.created_at.localeCompare(b.created_at)), measurements: await db.measurements.toArray() }), [db])
+  const data = useLiveQuery(
+    async () => ({
+      goals: alive(await db.goals.toArray()).sort((a, b) => a.created_at.localeCompare(b.created_at)),
+      measurements: await db.measurements.toArray(),
+    }),
+    [db],
+  )
   const rows = useMemo(() => {
     if (!data) return null
     const ctx = { log, measurements: data.measurements, muscles: muscleMap, today, weekStart: settings.week_start }
@@ -110,24 +133,46 @@ export function Goals({ log }: { log: LoggedExercise[] }) {
               )}
             </dl>
             {p.fraction !== null && (
-              <div className="progress" role="progressbar" aria-label={goal.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.fraction * 100)}>
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label={goal.title}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(p.fraction * 100)}
+              >
                 <div style={{ width: `${Math.min(100, p.fraction * 100)}%` }} />
               </div>
             )}
             <p className="small">
-              {p.reached ? <strong>{goal.direction === 'maintain' ? 'Within your range. ' : weekly ? 'Done for this week. ' : 'Reached. '}</strong> : ''}
+              {p.reached ? (
+                <strong>{goal.direction === 'maintain' ? 'Within your range. ' : weekly ? 'Done for this week. ' : 'Reached. '}</strong>
+              ) : (
+                ''
+              )}
               {goal.source === 'measurement' ? 'From measurements you enter.' : 'From logged results.'}{' '}
-              {goal.due_on && (left! >= 0 ? `Due ${formatDate(goal.due_on)}, ${left} ${left === 1 ? 'day' : 'days'} left.` : `Was due ${formatDate(goal.due_on)}.`)}
+              {goal.due_on &&
+                (left! >= 0
+                  ? `Due ${formatDate(goal.due_on)}, ${left} ${left === 1 ? 'day' : 'days'} left.`
+                  : `Was due ${formatDate(goal.due_on)}.`)}
             </p>
             {p.source && (
               <p>
-                <Link to={p.source.workoutId ? `/progress/workout/${p.source.workoutId}` : `/progress/measurements?open=${p.source.measurementId}`}>Set on {formatDate(p.source.date)}</Link>
+                <Link
+                  to={
+                    p.source.workoutId ? `/progress/workout/${p.source.workoutId}` : `/progress/measurements?open=${p.source.measurementId}`
+                  }
+                >
+                  Set on {formatDate(p.source.date)}
+                </Link>
               </p>
             )}
           </section>
         )
       })}
-      {!current.length && <p className="empty muted">No goals yet. You can have several at once, for strength, habits, events or measurements.</p>}
+      {!current.length && (
+        <p className="empty muted">No goals yet. You can have several at once, for strength, habits, events or measurements.</p>
+      )}
       {archived.length > 0 && (
         <details className="recs">
           <summary>Archived goals ({archived.length})</summary>
@@ -148,7 +193,11 @@ export function Goals({ log }: { log: LoggedExercise[] }) {
           <GoalForm goal={editing === 'new' ? undefined : editing} log={log} onDone={() => setEditing(null)} />
           {editing !== 'new' && (
             <div className="btns">
-              <button type="button" className="btn" onClick={() => void save(db, 'goals', editing.id, { archived: true }).then(() => setEditing(null))}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void save(db, 'goals', editing.id, { archived: true }).then(() => setEditing(null))}
+              >
                 Archive
               </button>
               <button
@@ -190,14 +239,23 @@ function GoalForm({ goal, log, onDone }: { goal?: Goal; log: LoggedExercise[]; o
     if (metric === 'weekly_distance') return round(fromMetres(v, units.distance), 2)
     return metric === 'measurement' ? round(fromCanonical(v, unit), 2) : v
   }
-  const into = (v: number): number => (metric === 'lift_load' ? toKg(v, units.load) : metric === 'weekly_distance' ? toMetres(v, units.distance) : metric === 'measurement' ? toCanonical(v, unit) : v)
+  const into = (v: number): number =>
+    metric === 'lift_load'
+      ? toKg(v, units.load)
+      : metric === 'weekly_distance'
+        ? toMetres(v, units.distance)
+        : metric === 'measurement'
+          ? toCanonical(v, unit)
+          : v
   const [target, setTarget] = useState<number | null>(goal ? out(goal.target) : null)
   const [baseline, setBaseline] = useState<number | null>(goal ? out(goal.baseline) : null)
   const [tolerance, setTolerance] = useState<number | null>(goal ? out(goal.tolerance) : 1)
   const [direction, setDirection] = useState(goal?.direction ?? 'increase')
   const [reps, setReps] = useState<number | null>(goal?.min_reps ?? 1)
   const [load, setLoad] = useState<number | null>(goal?.load_kg ? round(fromKg(goal.load_kg, units.load), 2) : null)
-  const [distance, setDistance] = useState<number | null>(goal?.distance_m ? (metric === 'event_time' ? goal.distance_m : round(fromMetres(goal.distance_m, units.distance), 3)) : null)
+  const [distance, setDistance] = useState<number | null>(
+    goal?.distance_m ? (metric === 'event_time' ? goal.distance_m : round(fromMetres(goal.distance_m, units.distance), 3)) : null,
+  )
   const [due, setDue] = useState(goal?.due_on ?? '')
   const [past, setPast] = useState(goal ? goal.starts_on < goal.created_at.slice(0, 10) : false)
   const [title, setTitle] = useState(goal?.title ?? '')
@@ -213,14 +271,30 @@ function GoalForm({ goal, log, onDone }: { goal?: Goal; log: LoggedExercise[]; o
   const allowed = ALLOWED[metric]
   const options = allowed ? exercises.filter((e) => allowed.includes(e.tracking)) : []
   const exercise = options.find((e) => e.id === exerciseId)
-  const way = metric === 'measurement' ? direction : metric === 'event_time' || metric === 'distance_time' || exercise?.load_basis === 'assisted' ? 'decrease' : 'increase'
+  const way =
+    metric === 'measurement'
+      ? direction
+      : metric === 'event_time' || metric === 'distance_time' || exercise?.load_basis === 'assisted'
+        ? 'decrease'
+        : 'increase'
   const show = (v: number) => goalValue({ metric, measurement_kind: measureKind }, into(v), units)
   const auto = (() => {
     if (target === null) return ''
-    const what = metric === 'weekly_sessions' || metric === 'weekly_sets' ? (metric === 'weekly_sets' ? `, ${groups.find((g) => g.id === groupId)?.common_name ?? ''}` : ' a week') : ''
+    const what =
+      metric === 'weekly_sessions' || metric === 'weekly_sets'
+        ? metric === 'weekly_sets'
+          ? `, ${groups.find((g) => g.id === groupId)?.common_name ?? ''}`
+          : ' a week'
+        : ''
     const name = metric === 'measurement' ? measureLabel(measureKind) : (exercise?.name ?? '')
-    const over = distance && (metric === 'event_time' || metric === 'distance_time') ? ` over ${formatNumber(distance)} ${metric === 'event_time' ? 'm' : units.distance}` : ''
-    return `${name ? `${name} ` : ''}${show(target)}${metric === 'lift_load' && reps && reps > 1 ? ` for ${reps}` : ''}${over}${what}`.slice(0, 120)
+    const over =
+      distance && (metric === 'event_time' || metric === 'distance_time')
+        ? ` over ${formatNumber(distance)} ${metric === 'event_time' ? 'm' : units.distance}`
+        : ''
+    return `${name ? `${name} ` : ''}${show(target)}${metric === 'lift_load' && reps && reps > 1 ? ` for ${reps}` : ''}${over}${what}`.slice(
+      0,
+      120,
+    )
   })()
 
   const submit = async () => {
@@ -236,27 +310,67 @@ function GoalForm({ goal, log, onDone }: { goal?: Goal; log: LoggedExercise[]; o
       group_id: metric === 'weekly_sets' ? groupId : null,
       measurement_kind: metric === 'measurement' ? measureKind : null,
       min_reps: metric === 'lift_load' ? reps || 1 : null,
-      load_kg: load !== null && (metric === 'max_reps' || metric === 'event_time' || metric === 'hold_time') ? toKg(load, units.load) : null,
+      load_kg:
+        load !== null && (metric === 'max_reps' || metric === 'event_time' || metric === 'hold_time') ? toKg(load, units.load) : null,
       load_basis: exercise && exercise.load_basis !== 'none' && (metric === 'lift_load' || load !== null) ? exercise.load_basis : null,
-      distance_m: distance !== null && metric === 'event_time' ? distance : distance !== null && metric === 'distance_time' ? toMetres(distance, units.distance) : null,
+      distance_m:
+        distance !== null && metric === 'event_time'
+          ? distance
+          : distance !== null && metric === 'distance_time'
+            ? toMetres(distance, units.distance)
+            : null,
       target: into(target),
       tolerance: way === 'maintain' ? into(tolerance ?? 0) : null,
-      unit: metric === 'lift_load' ? 'kg' : time ? 'ms' : metric === 'max_reps' ? 'reps' : metric === 'weekly_distance' ? 'm' : metric === 'weekly_sessions' ? 'sessions' : metric === 'weekly_sets' ? 'sets' : canonicalUnit(measureKind),
+      unit:
+        metric === 'lift_load'
+          ? 'kg'
+          : time
+            ? 'ms'
+            : metric === 'max_reps'
+              ? 'reps'
+              : metric === 'weekly_distance'
+                ? 'm'
+                : metric === 'weekly_sessions'
+                  ? 'sessions'
+                  : metric === 'weekly_sets'
+                    ? 'sets'
+                    : canonicalUnit(measureKind),
       direction: way,
       source: metric === 'measurement' ? 'measurement' : 'logged',
       starts_on: past ? '2000-01-01' : goal && goal.starts_on > '2000-01-01' ? goal.starts_on : today,
       due_on: due || null,
     }
     // Without a typed starting point, the best result up to now is where the goal starts from.
-    const before = goalProgress({ ...draft(db, 'goals', fields), starts_on: '1900-01-01' } as Goal, { log, measurements, muscles: muscleMap, today, weekStart: settings.week_start })
+    const before = goalProgress({ ...draft(db, 'goals', fields), starts_on: '1900-01-01' } as Goal, {
+      log,
+      measurements,
+      muscles: muscleMap,
+      today,
+      weekStart: settings.week_start,
+    })
     fields.baseline = baseline !== null ? into(baseline) : metric.startsWith('weekly_') ? null : before.current
     if (goal) await save(db, 'goals', goal.id, fields)
     else await create(db, 'goals', fields)
     notify('Goal saved.')
     onDone()
   }
-  const amount = (value: number | null, onChange: (v: number | null) => void) => <NumberInput value={value} mode={time ? 'time' : metric === 'max_reps' || metric === 'weekly_sessions' || metric === 'weekly_sets' ? 'integer' : 'decimal'} max={time ? 604_800_000 : 100_000} onChange={onChange} />
-  const suffix = time ? ', as 1:30' : metric === 'lift_load' ? `, ${units.load}` : metric === 'weekly_distance' ? `, ${units.distance}` : unit ? `, ${UNIT_LABEL[unit]}` : ''
+  const amount = (value: number | null, onChange: (v: number | null) => void) => (
+    <NumberInput
+      value={value}
+      mode={time ? 'time' : metric === 'max_reps' || metric === 'weekly_sessions' || metric === 'weekly_sets' ? 'integer' : 'decimal'}
+      max={time ? 604_800_000 : 100_000}
+      onChange={onChange}
+    />
+  )
+  const suffix = time
+    ? ', as 1:30'
+    : metric === 'lift_load'
+      ? `, ${units.load}`
+      : metric === 'weekly_distance'
+        ? `, ${units.distance}`
+        : unit
+          ? `, ${UNIT_LABEL[unit]}`
+          : ''
   return (
     <form
       className="form"
@@ -275,21 +389,40 @@ function GoalForm({ goal, log, onDone }: { goal?: Goal; log: LoggedExercise[]; o
       )}
       {allowed && (
         <Field label="Exercise">
-          <Select value={exercise ? exerciseId : ''} onChange={setExercise} options={[['', 'Choose an exercise'], ...options.map((e): [string, string] => [e.id, e.name])]} />
+          <Select
+            value={exercise ? exerciseId : ''}
+            onChange={setExercise}
+            options={[['', 'Choose an exercise'], ...options.map((e): [string, string] => [e.id, e.name])]}
+          />
         </Field>
       )}
       {metric === 'weekly_sets' && (
         <Field label="Muscle">
-          <Select value={groupId} onChange={setGroup} options={[['', 'Choose a muscle'], ...groups.map((g): [string, string] => [g.id, g.common_name]).sort((a, b) => a[1].localeCompare(b[1]))]} />
+          <Select
+            value={groupId}
+            onChange={setGroup}
+            options={[
+              ['', 'Choose a muscle'],
+              ...groups.map((g): [string, string] => [g.id, g.common_name]).sort((a, b) => a[1].localeCompare(b[1])),
+            ]}
+          />
         </Field>
       )}
       {metric === 'measurement' && (
         <div className="pair">
           <Field label="Measurement">
-            <Select value={measureKind} onChange={setMeasure} options={Object.entries(MEASURES).map(([k, v]): [string, string] => [k, v.label])} />
+            <Select
+              value={measureKind}
+              onChange={setMeasure}
+              options={Object.entries(MEASURES).map(([k, v]): [string, string] => [k, v.label])}
+            />
           </Field>
           <Field label="Direction">
-            <Select value={direction} onChange={setDirection} options={{ increase: 'Go up', decrease: 'Go down', maintain: 'Stay the same' }} />
+            <Select
+              value={direction}
+              onChange={setDirection}
+              options={{ increase: 'Go up', decrease: 'Go down', maintain: 'Stay the same' }}
+            />
           </Field>
         </div>
       )}

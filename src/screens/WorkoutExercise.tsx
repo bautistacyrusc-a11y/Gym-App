@@ -75,9 +75,14 @@ export function ExerciseBlock({
   const clock = live ? clockFor(e, sets, current ?? sets.find((s) => s.status === 'planned')) : null
   const suggested = live && !(workout.plan as { deload?: boolean }).deload ? nextLoad(target, previous?.sets) : null
   const open = sets.filter((s) => s.status === 'planned' && s.kind === 'working')
-  const offer = suggested !== null && open.some((s) => (s.load_kg ?? 0) !== suggested) && open.length === sets.filter((s) => s.kind === 'working').length
+  const offer =
+    suggested !== null &&
+    open.some((s) => (s.load_kg ?? 0) !== suggested) &&
+    open.length === sets.filter((s) => s.kind === 'working').length
   const shown = suggested === null ? 0 : round(fromKg(suggested, units.load), 1)
-  const goal = targetText(target)
+  // An exercise added on the spot has no plan, so there is no target to show.
+  const planned = target.reps_min != null || target.duration_seconds != null || target.distance_m != null
+  const goal = planned ? targetText(target) : ''
   const method = SET_METHODS[e.set_method]
   return (
     <section className="exercise wide-fields" aria-labelledby={`ex-${e.id}`}>
@@ -88,9 +93,7 @@ export function ExerciseBlock({
             {e.exercise_name}
           </h2>
           {(goal || e.set_method !== 'straight') && (
-            <p className="muted small">
-              {[goal, e.set_method !== 'straight' ? method?.label : ''].filter(Boolean).join('. ')}
-            </p>
+            <p className="muted small">{[goal, e.set_method !== 'straight' ? method?.label : ''].filter(Boolean).join('. ')}</p>
           )}
         </div>
         <button type="button" className="btn icon" onClick={() => setMenu(true)} aria-label={`Options for ${e.exercise_name}`}>
@@ -111,11 +114,15 @@ export function ExerciseBlock({
       )}
       {offer && (
         <p className="hint-line">
-          <span>You reached the top of the range on every set. Try {formatNumber(shown)} {units.load}.</span>
+          <span>
+            You reached the top of the range on every set. Try {formatNumber(shown)} {units.load}.
+          </span>
           <button
             type="button"
             className="btn"
-            onClick={() => void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(shown, units.load)))).catch((x: Error) => notify(x.message))}
+            onClick={() =>
+              void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(shown, units.load)))).catch((x: Error) => notify(x.message))
+            }
           >
             Use {formatNumber(shown)}
           </button>
@@ -132,7 +139,7 @@ export function ExerciseBlock({
             className="btn"
             onClick={() => {
               primeSound()
-              void setTimer({ ...clock, endsAt: Date.now() + clock.totalMs, label: e.exercise_name, workoutId: workout.id, muted: false, kind: 'work' })
+              void setTimer(startClock(clock, e.exercise_name, workout.id))
             }}
           >
             Start clock, {formatDuration(clock.totalMs)}
@@ -144,7 +151,26 @@ export function ExerciseBlock({
   )
 }
 
-function ExerciseMenu({ entry, workout, list, onClose }: { entry: LoadedExercise; workout: Workout; list: LoadedExercise[]; onClose: () => void }) {
+const startClock = (clock: { totalMs: number; intervalMs?: number }, label: string, workoutId: string): RestTimer => ({
+  ...clock,
+  endsAt: Date.now() + clock.totalMs,
+  label,
+  workoutId,
+  muted: false,
+  kind: 'work',
+})
+
+function ExerciseMenu({
+  entry,
+  workout,
+  list,
+  onClose,
+}: {
+  entry: LoadedExercise
+  workout: Workout
+  list: LoadedExercise[]
+  onClose: () => void
+}) {
   const { db, settings, profile, notify } = useApp()
   const all = useExercises()
   const [swap, setSwap] = useState(false)
@@ -170,7 +196,9 @@ function ExerciseMenu({ entry, workout, list, onClose }: { entry: LoadedExercise
         title={`Substitute ${e.exercise_name}`}
         suggested={source && all ? substitutesFor(source, all, profile.equipment) : undefined}
         onClose={() => setSwap(false)}
-        onPick={(x) => act(substituteExercise(db, settings, e.id, x.id).then(() => notify(`Now ${x.name}. Sets you already logged were kept.`)))}
+        onPick={(x) =>
+          act(substituteExercise(db, settings, e.id, x.id).then(() => notify(`Now ${x.name}. Sets you already logged were kept.`)))
+        }
       />
     )
   return (
@@ -226,13 +254,22 @@ function ExerciseMenu({ entry, workout, list, onClose }: { entry: LoadedExercise
       </Field>
       {(e.tracking === 'carry' || e.tracking === 'event_load' || e.tracking === 'attempt') && (
         <Field label="Event rules" hint="For example: no straps, one drop allowed, 60 second limit.">
-          <DraftText lines value={e.event_rules} maxLength={1000} onChange={(event_rules) => void save(db, 'workout_exercises', e.id, { event_rules })} />
+          <DraftText
+            lines
+            value={e.event_rules}
+            maxLength={1000}
+            onChange={(event_rules) => void save(db, 'workout_exercises', e.id, { event_rules })}
+          />
         </Field>
       )}
       <Field label="Notes">
         <DraftText lines value={e.notes} maxLength={2000} onChange={(notes) => void save(db, 'workout_exercises', e.id, { notes })} />
       </Field>
-      <button type="button" className="btn danger" onClick={() => act(removeExercise(db, e.id).then((undo) => notify(`${e.exercise_name} removed.`, undo)))}>
+      <button
+        type="button"
+        className="btn danger"
+        onClick={() => act(removeExercise(db, e.id).then((undo) => notify(`${e.exercise_name} removed.`, undo)))}
+      >
         Remove exercise
       </button>
     </Dialog>

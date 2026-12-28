@@ -71,7 +71,9 @@ export function TimerBar() {
         <button
           type="button"
           className="btn"
-          onClick={() => void setTimer({ ...timer, endsAt: timer.endsAt + 15_000, totalMs: Math.max(timer.totalMs, timer.endsAt + 15_000 - Date.now()) })}
+          onClick={() =>
+            void setTimer({ ...timer, endsAt: timer.endsAt + 15_000, totalMs: Math.max(timer.totalMs, timer.endsAt + 15_000 - Date.now()) })
+          }
           aria-label="Add 15 seconds"
         >
           +15 s

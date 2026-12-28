@@ -91,7 +91,9 @@ function AccountSection() {
   }
   return (
     <Section id="account">
-      <p>{signedIn ? 'Signed in as' : 'Signed out. Last used by'} {account.email}</p>
+      <p>
+        {signedIn ? 'Signed in as' : 'Signed out. Last used by'} {account.email}
+      </p>
       <Field label="Name">
         <DraftText value={profile.display_name} maxLength={80} onChange={(display_name) => void updateProfile({ display_name })} />
       </Field>
@@ -132,12 +134,17 @@ function AccountSection() {
       {dialog === 'out' && (
         <Dialog title="Some changes are not synced" onClose={() => setDialog(null)}>
           <p>
-            {unsynced} {unsynced === 1 ? 'change exists' : 'changes exist'} only on this device. Signing out removes the local copy, so {unsynced === 1 ? 'it' : 'they'} would be lost. Reconnect and sync first, or save an export.
+            {unsynced} {unsynced === 1 ? 'change exists' : 'changes exist'} only on this device. Signing out removes the local copy, so{' '}
+            {unsynced === 1 ? 'it' : 'they'} would be lost. Reconnect and sync first, or save an export.
           </p>
           <button type="button" className="btn primary" onClick={() => setDialog(null)}>
             Stay signed in
           </button>
-          <button type="button" className="btn" onClick={() => void exportJson(db).then((t) => download('gym-log.json', 'application/json', t))}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void exportJson(db).then((t) => download('gym-log.json', 'application/json', t))}
+          >
             Save a JSON export
           </button>
           <button type="button" className="btn danger" onClick={() => void signOut()}>
@@ -200,7 +207,11 @@ function TrainingSection() {
     <Section id="training">
       <PreferencesForm />
       <Field label="Effort" hint="Reps in reserve is how many more you could have done. RPE rates the same thing from 1 to 10.">
-        <Select value={settings.effort_scale} onChange={(effort_scale) => void updateSettings({ effort_scale })} options={{ rir: 'Reps in reserve', rpe: 'RPE', off: 'Do not ask' }} />
+        <Select
+          value={settings.effort_scale}
+          onChange={(effort_scale) => void updateSettings({ effort_scale })}
+          options={{ rir: 'Reps in reserve', rpe: 'RPE', off: 'Do not ask' }}
+        />
       </Field>
     </Section>
   )
@@ -213,35 +224,55 @@ function UnitSection() {
     <Section id="units">
       <div className="pair">
         <Field label="Weight">
-          <Select value={settings.load_unit} onChange={(load_unit) => void updateSettings({ load_unit })} options={{ kg: 'Kilograms', lb: 'Pounds' }} />
+          <Select
+            value={settings.load_unit}
+            onChange={(load_unit) => void updateSettings({ load_unit })}
+            options={{ kg: 'Kilograms', lb: 'Pounds' }}
+          />
         </Field>
         <Field label="Distance">
-          <Select value={settings.distance_unit} onChange={(distance_unit) => void updateSettings({ distance_unit })} options={{ km: 'Kilometres', mi: 'Miles' }} />
+          <Select
+            value={settings.distance_unit}
+            onChange={(distance_unit) => void updateSettings({ distance_unit })}
+            options={{ km: 'Kilometres', mi: 'Miles' }}
+          />
         </Field>
         <Field label="First day of the week">
-          <Select value={String(settings.week_start)} onChange={(d) => void updateSettings({ week_start: Number(d) })} options={WEEKDAYS.map((d, i): [string, string] => [String(i), d])} />
+          <Select
+            value={String(settings.week_start)}
+            onChange={(d) => void updateSettings({ week_start: Number(d) })}
+            options={WEEKDAYS.map((d, i): [string, string] => [String(i), d])}
+          />
         </Field>
         <Field label="Timezone">
-          <Select value={settings.timezone} onChange={(timezone) => void updateSettings({ timezone })} options={zones.map((z): [string, string] => [z, z.replaceAll('_', ' ')])} />
+          <Select
+            value={settings.timezone}
+            onChange={(timezone) => void updateSettings({ timezone })}
+            options={zones.map((z): [string, string] => [z, z.replaceAll('_', ' ')])}
+          />
         </Field>
       </div>
-      <p className="muted small">Changing units only changes how numbers are shown. What you typed is kept, so switching back gives the same number.</p>
+      <p className="muted small">
+        Changing units only changes how numbers are shown. What you typed is kept, so switching back gives the same number.
+      </p>
     </Section>
   )
 }
 
 function useNotificationPermission() {
   const [permission, setPermission] = useState(() => (canNotify() ? Notification.permission : 'unsupported'))
+  const [tried, setTried] = useState(false)
   const ask = async () => {
+    setTried(true)
     if (!canNotify()) return false
     const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
     setPermission(p)
     return p === 'granted'
   }
-  return { permission, ask }
+  return { permission, ask, tried }
 }
-const Blocked = ({ permission }: { permission: string }) =>
-  permission === 'denied' ? (
+const Blocked = ({ permission, show }: { permission: string; show: boolean }) =>
+  !show ? null : permission === 'denied' ? (
     <p className="note alert" role="status">
       Notifications are blocked for this site. Allow them in your browser's site settings, then turn this on again.
     </p>
@@ -251,13 +282,22 @@ const Blocked = ({ permission }: { permission: string }) =>
 
 function TimerSection() {
   const { settings, updateSettings } = useApp()
-  const { permission, ask } = useNotificationPermission()
+  const { permission, ask, tried } = useNotificationPermission()
   return (
     <Section id="timer">
       <Field label="Default rest" hint="Used when an exercise has no rest of its own. Write minutes as 2:00.">
-        <NumberInput mode="time" max={1_800_000} value={settings.default_rest_seconds * 1000} onChange={(v) => v !== null && void updateSettings({ default_rest_seconds: Math.round(v / 1000) })} />
+        <NumberInput
+          mode="time"
+          max={1_800_000}
+          value={settings.default_rest_seconds * 1000}
+          onChange={(v) => v !== null && void updateSettings({ default_rest_seconds: Math.round(v / 1000) })}
+        />
       </Field>
-      <Check label="Start rest when a set is done" checked={settings.timer_autostart} onChange={(timer_autostart) => void updateSettings({ timer_autostart })} />
+      <Check
+        label="Start rest when a set is done"
+        checked={settings.timer_autostart}
+        onChange={(timer_autostart) => void updateSettings({ timer_autostart })}
+      />
       <Check
         label="Play a sound"
         checked={settings.timer_sound}
@@ -266,39 +306,66 @@ function TimerSection() {
           void updateSettings({ timer_sound })
         }}
       />
-      <Check label="Vibrate" hint={'vibrate' in navigator ? undefined : 'This device does not support vibration from the browser.'} checked={settings.timer_vibrate} onChange={(timer_vibrate) => void updateSettings({ timer_vibrate })} />
+      <Check
+        label="Vibrate"
+        hint={'vibrate' in navigator ? undefined : 'This device does not support vibration from the browser.'}
+        checked={settings.timer_vibrate}
+        onChange={(timer_vibrate) => void updateSettings({ timer_vibrate })}
+      />
       <Check
         label="Notify when the app is in the background"
         checked={settings.timer_notify && permission === 'granted'}
         onChange={(on) => void (on ? ask().then((ok) => updateSettings({ timer_notify: ok })) : updateSettings({ timer_notify: false }))}
       />
-      <Blocked permission={permission} />
-      <p className="muted small">The countdown is always right when you come back. A phone may still pause a web app while it is locked, so an alert on the lock screen cannot be promised.</p>
+      <Blocked permission={permission} show={tried || settings.timer_notify} />
+      <p className="muted small">
+        The countdown is always right when you come back. A phone may still pause a web app while it is locked, so an alert on the lock
+        screen cannot be promised.
+      </p>
     </Section>
   )
 }
 
 function ReminderSection() {
   const { db, settings, updateSettings, today, notify } = useApp()
-  const { permission, ask } = useNotificationPermission()
+  const { permission, ask, tried } = useNotificationPermission()
   const calendar = async () => {
-    const sessions = alive(await db.scheduled_sessions.where('scheduled_on').aboveOrEqual(today).toArray()).filter((s) => s.status === 'planned' && s.routine_id)
+    const sessions = alive(await db.scheduled_sessions.where('scheduled_on').aboveOrEqual(today).toArray()).filter(
+      (s) => s.status === 'planned' && s.routine_id,
+    )
     if (!sessions.length) return notify('Nothing is scheduled yet.')
     const routines = await db.routines.bulkGet(sessions.map((s) => s.routine_id!))
-    download('training.ics', 'text/calendar', exportIcs(sessions.map((s, i) => ({ id: s.id, date: s.scheduled_on, name: routines[i]?.name ?? 'Training' })), settings.reminder_time))
+    download(
+      'training.ics',
+      'text/calendar',
+      exportIcs(
+        sessions.map((s, i) => ({ id: s.id, date: s.scheduled_on, name: routines[i]?.name ?? 'Training' })),
+        settings.reminder_time,
+      ),
+    )
   }
   return (
     <Section id="reminders">
       <Check
         label="Remind me on training days"
         checked={settings.reminders_enabled && permission === 'granted'}
-        onChange={(on) => void (on ? ask().then((ok) => updateSettings({ reminders_enabled: ok })) : updateSettings({ reminders_enabled: false }))}
+        onChange={(on) =>
+          void (on ? ask().then((ok) => updateSettings({ reminders_enabled: ok })) : updateSettings({ reminders_enabled: false }))
+        }
       />
-      <Blocked permission={permission} />
+      <Blocked permission={permission} show={tried || settings.reminders_enabled} />
       <Field label="Time">
-        <input type="time" value={settings.reminder_time.slice(0, 5)} required onChange={(e) => e.target.value && void updateSettings({ reminder_time: e.target.value })} />
+        <input
+          type="time"
+          value={settings.reminder_time.slice(0, 5)}
+          required
+          onChange={(e) => e.target.value && void updateSettings({ reminder_time: e.target.value })}
+        />
       </Field>
-      <p className="muted small">Reminders only appear while the app is open or in the background. For reminders that always arrive, add your planned sessions to your calendar.</p>
+      <p className="muted small">
+        Reminders only appear while the app is open or in the background. For reminders that always arrive, add your planned sessions to
+        your calendar.
+      </p>
       <button type="button" className="btn" onClick={() => void calendar()}>
         Save calendar file
       </button>
@@ -312,21 +379,49 @@ function DisplaySection() {
     <Section id="display">
       <div className="pair">
         <Field label="Theme">
-          <Select value={settings.theme} onChange={(theme) => void updateSettings({ theme })} options={{ system: 'Same as device', light: 'Light', dark: 'Dark' }} />
+          <Select
+            value={settings.theme}
+            onChange={(theme) => void updateSettings({ theme })}
+            options={{ system: 'Same as device', light: 'Light', dark: 'Dark' }}
+          />
         </Field>
         <Field label="Text size">
-          <Select value={String(settings.text_scale)} onChange={(v) => void updateSettings({ text_scale: Number(v) })} options={[['1', 'Standard'], ['1.15', 'Large'], ['1.3', 'Larger'], ['1.5', 'Largest']]} />
+          <Select
+            value={String(settings.text_scale)}
+            onChange={(v) => void updateSettings({ text_scale: Number(v) })}
+            options={[
+              ['1', 'Standard'],
+              ['1.15', 'Large'],
+              ['1.3', 'Larger'],
+              ['1.5', 'Largest'],
+            ]}
+          />
         </Field>
         <Field label="3D model detail">
-          <Select value={settings.atlas_detail} onChange={(atlas_detail) => void updateSettings({ atlas_detail })} options={{ auto: 'Choose for this device', lite: 'Lighter, 1.5 MB', full: 'Full, 3 MB' }} />
+          <Select
+            value={settings.atlas_detail}
+            onChange={(atlas_detail) => void updateSettings({ atlas_detail })}
+            options={{ auto: 'Choose for this device', lite: 'Lighter, 1.5 MB', full: 'Full, 3 MB' }}
+          />
         </Field>
       </div>
-      <Check label="Reduce motion" hint="The device setting is always respected as well." checked={settings.reduce_motion} onChange={(reduce_motion) => void updateSettings({ reduce_motion })} />
+      <Check
+        label="Reduce motion"
+        hint="The device setting is always respected as well."
+        checked={settings.reduce_motion}
+        onChange={(reduce_motion) => void updateSettings({ reduce_motion })}
+      />
     </Section>
   )
 }
 
-export function syncText(p: { online: boolean; signedIn: boolean; syncing: boolean; outcome: string | null; counts: { pending: number; error: number; conflict: number } }): string {
+export function syncText(p: {
+  online: boolean
+  signedIn: boolean
+  syncing: boolean
+  outcome: string | null
+  counts: { pending: number; error: number; conflict: number }
+}): string {
   const { pending, error, conflict } = p.counts
   if (error + conflict) return `${error + conflict} ${error + conflict === 1 ? 'change needs' : 'changes need'} your attention.`
   const waiting = pending ? `${pending} ${pending === 1 ? 'change is' : 'changes are'} saved on this device and waiting to sync.` : ''
@@ -338,8 +433,19 @@ export function syncText(p: { online: boolean; signedIn: boolean; syncing: boole
 }
 
 const TABLE_NAMES: Record<string, string> = {
-  profiles: 'Profile', user_settings: 'Settings', exercises: 'Exercise', exercise_muscles: 'Exercise muscle', programs: 'Program', routines: 'Routine', routine_exercises: 'Routine line',
-  workouts: 'Session', scheduled_sessions: 'Planned session', workout_exercises: 'Exercise in a session', sets: 'Set', measurements: 'Measurement', goals: 'Goal',
+  profiles: 'Profile',
+  user_settings: 'Settings',
+  exercises: 'Exercise',
+  exercise_muscles: 'Exercise muscle',
+  programs: 'Program',
+  routines: 'Routine',
+  routine_exercises: 'Routine line',
+  workouts: 'Session',
+  scheduled_sessions: 'Planned session',
+  workout_exercises: 'Exercise in a session',
+  sets: 'Set',
+  measurements: 'Measurement',
+  goals: 'Goal',
 }
 const HIDDEN = new Set(['id', 'user_id', 'version', 'last_mutation', 'created_at', 'updated_at'])
 const words = (k: string) => k.replaceAll('_', ' ')
@@ -357,7 +463,9 @@ function SyncSection() {
       <button type="button" className="btn" disabled={syncing} onClick={() => void app.engine.retryErrors().then(syncNow)}>
         {syncing ? 'Syncing' : 'Sync now'}
       </button>
-      {problems?.map((p) => <ProblemRow key={p.row.id} problem={p} />)}
+      {problems?.map((p) => (
+        <ProblemRow key={p.row.id} problem={p} />
+      ))}
     </Section>
   )
 }
@@ -460,7 +568,9 @@ function DataSection() {
             return null
           }}
         >
-          <p>Every session, plan, goal and measurement of {account.email} is deleted for good. Save an export first if you want to keep them.</p>
+          <p>
+            Every session, plan, goal and measurement of {account.email} is deleted for good. Save an export first if you want to keep them.
+          </p>
           <Field label="Type delete to confirm">
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="none" />
           </Field>
@@ -524,7 +634,11 @@ function Credits() {
           </details>
         </>
       ) : (
-        <p>{failed ? 'The model credits need a connection the first time. The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0.' : 'Loading credits'}</p>
+        <p>
+          {failed
+            ? 'The model credits need a connection the first time. The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0.'
+            : 'Loading credits'}
+        </p>
       )}
       <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
       <h3>Type</h3>

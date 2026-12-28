@@ -22,6 +22,8 @@ export function suggestPrograms(programs: Program[], profile: Profile): Suggesti
         score += 4
         reasons.push(`Matches your interest in ${DISCIPLINES[program.discipline as Discipline].toLowerCase()}`)
       }
+      // Without a stated interest, general strength is the plainest place to begin.
+      if (!profile.disciplines.length && program.discipline === 'strength') score += 1
       const gap = (LEVEL[program.experience] ?? 0) - (LEVEL[profile.experience] ?? 0)
       if (gap === 0) {
         score += 2
@@ -64,11 +66,7 @@ export function substitutesFor(exercise: Exercise, all: Exercise[], equipment: s
   const own = equipment?.length ? new Set(equipment) : null
   return all
     .filter(
-      (e) =>
-        e.id !== exercise.id &&
-        !e.deleted_at &&
-        e.movement === exercise.movement &&
-        (!own || e.equipment.every((q) => own.has(q))),
+      (e) => e.id !== exercise.id && !e.deleted_at && e.movement === exercise.movement && (!own || e.equipment.every((q) => own.has(q))),
     )
     .sort(
       (a, b) =>

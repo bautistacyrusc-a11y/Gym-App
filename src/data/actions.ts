@@ -138,15 +138,27 @@ async function insertWorkout(
     plan: {
       name: fields.name,
       deload,
-      exercises: lines.map(({ exercise, line }) => ({ name: exercise.name, set_method: line.set_method ?? 'straight', sets: line.sets ?? 3 })),
+      exercises: lines.map(({ exercise, line }) => ({
+        name: exercise.name,
+        set_method: line.set_method ?? 'straight',
+        sets: line.sets ?? 3,
+      })),
     } as never,
   })
   const built: { exercise: WorkoutExercise; sets: SetRow[] }[] = []
   for (const [i, l] of lines.entries()) built.push(await buildExercise(db, settings, workout.id, i, l.exercise, l.line, deload))
   await db.transaction('rw', db.workouts, db.workout_exercises, db.sets, async () => {
     await createMany(db, 'workouts', [workout])
-    await createMany(db, 'workout_exercises', built.map((b) => b.exercise))
-    await createMany(db, 'sets', built.flatMap((b) => b.sets))
+    await createMany(
+      db,
+      'workout_exercises',
+      built.map((b) => b.exercise),
+    )
+    await createMany(
+      db,
+      'sets',
+      built.flatMap((b) => b.sets),
+    )
   })
   return workout
 }
@@ -201,7 +213,9 @@ export async function repeatWorkout(db: LocalDb, settings: Settings, workoutId: 
 export async function addToToday(db: LocalDb, settings: Settings, today: string, exerciseId: string): Promise<Workout> {
   let workout = await activeWorkout(db)
   if (!workout) {
-    const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find((s) => s.status === 'planned' && !s.workout_id && s.routine_id)
+    const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find(
+      (s) => s.status === 'planned' && !s.workout_id && s.routine_id,
+    )
     workout = planned?.routine_id ? await startRoutine(db, settings, planned.routine_id, planned.id) : await startEmpty(db, settings)
   }
   await addExercise(db, settings, workout.id, exerciseId)
@@ -216,7 +230,15 @@ export async function addExercise(db: LocalDb, settings: Settings, workoutId: st
   const existing = await workoutDetail(db, workoutId)
   const position = Math.max(-1, ...existing.map((e) => e.exercise.position)) + 1
   const method = exercise.tracking === 'hold' ? 'hold' : 'straight'
-  const built = await buildExercise(db, settings, workoutId, position, exercise, { set_method: method, sets: exercise.tracking === 'distance_time' ? 1 : 3 }, false)
+  const built = await buildExercise(
+    db,
+    settings,
+    workoutId,
+    position,
+    exercise,
+    { set_method: method, sets: exercise.tracking === 'distance_time' ? 1 : 3 },
+    false,
+  )
   await createMany(db, 'workout_exercises', [built.exercise])
   await createMany(db, 'sets', built.sets)
   return built.exercise.id
@@ -248,7 +270,10 @@ export async function substituteExercise(db: LocalDb, settings: Settings, weId: 
     false,
   )
   if (logged) {
-    await remove(db, open.map((s) => ({ table: 'sets' as const, id: s.id })))
+    await remove(
+      db,
+      open.map((s) => ({ table: 'sets' as const, id: s.id })),
+    )
     for (const e of await workoutDetail(db, old.workout_id))
       if (e.exercise.position > old.position) await save(db, 'workout_exercises', e.exercise.id, { position: e.exercise.position + 1 })
   } else await removeExercise(db, weId)
@@ -266,7 +291,8 @@ export async function duplicateExercise(db: LocalDb, weId: string) {
   const source = await db.workout_exercises.get(weId)
   if (!source) return
   const all = await workoutDetail(db, source.workout_id)
-  for (const e of all) if (e.exercise.position > source.position) await save(db, 'workout_exercises', e.exercise.id, { position: e.exercise.position + 1 })
+  for (const e of all)
+    if (e.exercise.position > source.position) await save(db, 'workout_exercises', e.exercise.id, { position: e.exercise.position + 1 })
   const copy = draft(db, 'workout_exercises', { ...fieldsOf(source), id: newId(), position: source.position + 1 })
   const sets = all.find((e) => e.exercise.id === weId)?.sets ?? []
   await createMany(db, 'workout_exercises', [copy])
@@ -280,7 +306,20 @@ export async function duplicateExercise(db: LocalDb, weId: string) {
 /** Drops bookkeeping columns so a row can seed a new one. */
 function fieldsOf<R extends { id: string }>(row: R): Omit<R, 'id'> {
   const out: Record<string, unknown> = { ...row }
-  for (const k of ['id', 'user_id', 'version', 'last_mutation', 'created_at', 'updated_at', 'deleted_at', '_state', '_sent', '_error', '_server']) delete out[k]
+  for (const k of [
+    'id',
+    'user_id',
+    'version',
+    'last_mutation',
+    'created_at',
+    'updated_at',
+    'deleted_at',
+    '_state',
+    '_sent',
+    '_error',
+    '_server',
+  ])
+    delete out[k]
   return out as Omit<R, 'id'>
 }
 
@@ -311,7 +350,9 @@ export async function addSet(db: LocalDb, weId: string, settings: Settings, kind
 export async function moveSet(db: LocalDb, setId: string, by: -1 | 1) {
   const row = await db.sets.get(setId)
   if (!row) return
-  const list = alive(await db.sets.where('workout_exercise_id').equals(row.workout_exercise_id).toArray()).sort((a, b) => a.position - b.position)
+  const list = alive(await db.sets.where('workout_exercise_id').equals(row.workout_exercise_id).toArray()).sort(
+    (a, b) => a.position - b.position,
+  )
   const i = list.findIndex((s) => s.id === setId)
   const j = i + by
   if (j < 0 || j >= list.length) return
@@ -343,7 +384,11 @@ export async function finishWorkout(db: LocalDb, workoutId: string, open: 'skip'
     const undone = sets.filter((s) => s.status === 'planned')
     if (open === 'skip') for (const s of undone) await save(db, 'sets', s.id, { status: 'skipped' })
     else if (undone.length === sets.length) await removeExercise(db, exercise.id)
-    else await remove(db, undone.map((s) => ({ table: 'sets' as const, id: s.id })))
+    else
+      await remove(
+        db,
+        undone.map((s) => ({ table: 'sets' as const, id: s.id })),
+      )
   }
   await save(db, 'workouts', workoutId, { status: 'finished', finished_at: new Date().toISOString() })
   for (const s of alive(await db.scheduled_sessions.where('workout_id').equals(workoutId).toArray()))
@@ -390,7 +435,15 @@ export function groupPatches(list: { id: string; group_key: string | null; set_m
     const size = keys.filter((k) => k && k === key).length
     if (size < 2) key = null
     const grouped = e.set_method === 'superset' || e.set_method === 'circuit'
-    const method = key ? (e.set_method === 'straight' || grouped ? (size > 2 ? 'circuit' : 'superset') : e.set_method) : grouped ? 'straight' : e.set_method
+    const method = key
+      ? e.set_method === 'straight' || grouped
+        ? size > 2
+          ? 'circuit'
+          : 'superset'
+        : e.set_method
+      : grouped
+        ? 'straight'
+        : e.set_method
     return key === e.group_key && method === e.set_method ? [] : [{ id: e.id, patch: { group_key: key, set_method: method } }]
   })
 }
@@ -416,7 +469,13 @@ async function copyRoutine(db: LocalDb, routineId: string, fields: Partial<Field
   await createMany(
     db,
     'routine_exercises',
-    lines.map(({ line }) => draft(db, 'routine_exercises', { ...fieldsOf(line), routine_id: copy.id, exercise_id: swap.get(line.exercise_id) ?? line.exercise_id })),
+    lines.map(({ line }) =>
+      draft(db, 'routine_exercises', {
+        ...fieldsOf(line),
+        routine_id: copy.id,
+        exercise_id: swap.get(line.exercise_id) ?? line.exercise_id,
+      }),
+    ),
   )
   return copy
 }
@@ -462,7 +521,9 @@ async function clearPlanned(db: LocalDb, programId: string, from: string) {
   const rows = alive(await db.scheduled_sessions.where('program_id').equals(programId).toArray())
   await remove(
     db,
-    rows.filter((s) => s.scheduled_on >= from && s.status === 'planned' && !s.workout_id).map((s) => ({ table: 'scheduled_sessions' as const, id: s.id })),
+    rows
+      .filter((s) => s.scheduled_on >= from && s.status === 'planned' && !s.workout_id)
+      .map((s) => ({ table: 'scheduled_sessions' as const, id: s.id })),
   )
 }
 
@@ -474,7 +535,9 @@ export async function extendSchedule(db: LocalDb, today: string) {
   const from = program.scheduled_through && program.scheduled_through >= today ? addDays(program.scheduled_through, 1) : today
   if (from > addDays(today, (SCHEDULE_WEEKS - 1) * 7)) return
   const routines = await programRoutines(db, program.id)
-  const rows = alive(await db.scheduled_sessions.where('program_id').equals(program.id).toArray()).sort((a, b) => a.scheduled_on.localeCompare(b.scheduled_on))
+  const rows = alive(await db.scheduled_sessions.where('program_id').equals(program.id).toArray()).sort((a, b) =>
+    a.scheduled_on.localeCompare(b.scheduled_on),
+  )
   const lastRoutine = rows.filter((r) => r.scheduled_on < from && r.routine_id).at(-1)?.routine_id
   const lastIndex = routines.findIndex((r) => r.id === lastRoutine)
   const startedOn = ((await db.meta.get(`start:${program.id}`))?.value as string | undefined) ?? rows[0]?.scheduled_on ?? today
@@ -521,7 +584,9 @@ export const duplicateRoutine = async (db: LocalDb, routineId: string) => {
 
 export async function deleteRoutine(db: LocalDb, routineId: string) {
   const lines = await db.routine_exercises.where('routine_id').equals(routineId).toArray()
-  const planned = (await db.scheduled_sessions.where('routine_id').equals(routineId).toArray()).filter((s) => s.status === 'planned' && !s.workout_id)
+  const planned = (await db.scheduled_sessions.where('routine_id').equals(routineId).toArray()).filter(
+    (s) => s.status === 'planned' && !s.workout_id,
+  )
   return remove(db, [
     { table: 'routines', id: routineId },
     ...lines.map((l) => ({ table: 'routine_exercises' as const, id: l.id })),

@@ -92,7 +92,17 @@ export function Select<T extends string>({
   )
 }
 
-export function Check({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
+export function Check({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+  hint?: string
+}) {
   const id = useId()
   return (
     <div>
@@ -109,14 +119,28 @@ export function Check({ label, checked, onChange, hint }: { label: string; check
   )
 }
 
-export function CheckGroup({ legend, options, value, onChange }: { legend: string; options: [string, string][]; value: string[]; onChange: (v: string[]) => void }) {
+export function CheckGroup({
+  legend,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string
+  options: [string, string][]
+  value: string[]
+  onChange: (v: string[]) => void
+}) {
   return (
     <fieldset>
       <legend>{legend}</legend>
       <div className="checks">
         {options.map(([k, label]) => (
           <label className="check" key={k}>
-            <input type="checkbox" checked={value.includes(k)} onChange={(e) => onChange(e.target.checked ? [...value, k] : value.filter((v) => v !== k))} />
+            <input
+              type="checkbox"
+              checked={value.includes(k)}
+              onChange={(e) => onChange(e.target.checked ? [...value, k] : value.filter((v) => v !== k))}
+            />
             <span>{label}</span>
           </label>
         ))}
@@ -129,7 +153,19 @@ export function CheckGroup({ legend, options, value, onChange }: { legend: strin
  * Text that is saved on every change to a store that answers a moment later. The box keeps its own
  * copy while it is focused, so fast typing and the cursor are never disturbed.
  */
-export function DraftText({ value, onChange, lines, ...rest }: { value: string; onChange: (v: string) => void; lines?: boolean; maxLength?: number; 'aria-label'?: string; placeholder?: string }) {
+export function DraftText({
+  value,
+  onChange,
+  lines,
+  ...rest
+}: {
+  value: string
+  onChange: (v: string) => void
+  lines?: boolean
+  maxLength?: number
+  'aria-label'?: string
+  placeholder?: string
+}) {
   const [draft, setDraft] = useState<string | null>(null)
   const props = {
     ...rest,

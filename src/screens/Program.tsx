@@ -24,7 +24,10 @@ export function ProgramPage() {
   const data = useLiveQuery(async () => {
     const program = await db.programs.get(id)
     const routines = await programRoutines(db, id)
-    return { program: program?.deleted_at ? undefined : program, sessions: await Promise.all(routines.map(async (routine) => ({ routine, lines: await routineLines(db, routine.id) }))) }
+    return {
+      program: program?.deleted_at ? undefined : program,
+      sessions: await Promise.all(routines.map(async (routine) => ({ routine, lines: await routineLines(db, routine.id) }))),
+    }
   }, [db, id])
   if (!data) return null
   const { program, sessions } = data
@@ -34,12 +37,18 @@ export function ProgramPage() {
     <Page title={program.name} back="/train/programs">
       <section className="section">
         <p>
-          {DISCIPLINES[program.discipline as Discipline]}. {SPLITS[program.split as keyof typeof SPLITS]} split, {program.days_per_week} days a week, about {program.session_minutes} minutes.
+          {DISCIPLINES[program.discipline as Discipline]}. {SPLITS[program.split as keyof typeof SPLITS]} split, {program.days_per_week}{' '}
+          days a week, about {program.session_minutes} minutes.
         </p>
         {program.summary && <p>{program.summary}</p>}
         {program.active && (
           <p className="note">
-            This is your current program, on {[...program.weekdays].sort().map((d) => WEEKDAYS[d]).join(', ')}.
+            This is your current program, on{' '}
+            {[...program.weekdays]
+              .sort()
+              .map((d) => WEEKDAYS[d])
+              .join(', ')}
+            .
           </p>
         )}
         {!program.active && (
@@ -55,7 +64,11 @@ export function ProgramPage() {
               </button>
             )}
             {program.active && (
-              <button type="button" className="btn" onClick={() => void stopProgram(db, id, today).then(() => notify('Program stopped. Your history is kept.'))}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void stopProgram(db, id, today).then(() => notify('Program stopped. Your history is kept.'))}
+              >
                 Stop program
               </button>
             )}
@@ -68,7 +81,7 @@ export function ProgramPage() {
               onClick={() =>
                 void deleteProgram(db, id).then((undo) => {
                   notify('Program deleted. Logged sessions are kept.', undo)
-                  navigate('/train/programs', { replace: true })
+                  void navigate('/train/programs', { replace: true })
                 })
               }
             >
@@ -81,7 +94,9 @@ export function ProgramPage() {
         <section className="section">
           <h2>How to progress</h2>
           {program.progression && <p>{program.progression}</p>}
-          {program.deload_every_weeks && <p>Every {program.deload_every_weeks} weeks is a deload: half the working sets, so you recover before building up again.</p>}
+          {program.deload_every_weeks && (
+            <p>Every {program.deload_every_weeks} weeks is a deload: half the working sets, so you recover before building up again.</p>
+          )}
         </section>
       )}
       {sessions.map(({ routine, lines }) => (
@@ -104,16 +119,24 @@ export function ProgramPage() {
             type="button"
             className="btn"
             onClick={() =>
-              void create(db, 'routines', { name: `Session ${sessions.length + 1}`, program_id: id, position: Math.max(-1, ...sessions.map((s) => s.routine.position)) + 1 }).then((r) =>
-                navigate(`/train/routines/${r.id}`),
-              )
+              void create(db, 'routines', {
+                name: `Session ${sessions.length + 1}`,
+                program_id: id,
+                position: Math.max(-1, ...sessions.map((s) => s.routine.position)) + 1,
+              }).then((r) => navigate(`/train/routines/${r.id}`))
             }
           >
             Add session
           </button>
         </div>
       )}
-      {dialog === 'use' && <UseDialog program={program} exerciseIds={sessions.flatMap((s) => s.lines.map((l) => l.exercise.id))} onClose={() => setDialog(null)} />}
+      {dialog === 'use' && (
+        <UseDialog
+          program={program}
+          exerciseIds={sessions.flatMap((s) => s.lines.map((l) => l.exercise.id))}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'edit' && <EditDialog program={program} onClose={() => setDialog(null)} />}
     </Page>
   )
@@ -125,7 +148,12 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
   const all = useExercises()
   const shared = program.user_id === null
   const [startOn, setStartOn] = useState(today)
-  const [days, setDays] = useState<string[]>((program.weekdays.length ? program.weekdays : suggestWeekdays(Math.min(program.days_per_week, shared ? Math.max(profile.days_per_week, 1) : 7))).map(String))
+  const [days, setDays] = useState<string[]>(
+    (program.weekdays.length
+      ? program.weekdays
+      : suggestWeekdays(Math.min(program.days_per_week, shared ? Math.max(profile.days_per_week, 1) : 7))
+    ).map(String),
+  )
   const [swaps, setSwaps] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   // Only a shared program is copied here, so only then can exercises be exchanged on the way in.
@@ -141,14 +169,16 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
     setBusy(true)
     const weekdays = days.map(Number).sort((a, b) => a - b)
     if (shared) {
-      const swap = new Map(missing.flatMap((m) => {
-        const to = swaps[m.exercise.id] ?? m.options[0]?.id
-        return to ? [[m.exercise.id, to] as const] : []
-      }))
+      const swap = new Map(
+        missing.flatMap((m) => {
+          const to = swaps[m.exercise.id] ?? m.options[0]?.id
+          return to ? [[m.exercise.id, to] as const] : []
+        }),
+      )
       await adoptProgram(db, program, { startOn, weekdays, swap })
     } else await activateProgram(db, program.id, startOn, weekdays)
     notify(`${program.name} starts ${startOn === today ? 'today' : formatDate(startOn)}.`)
-    navigate('/')
+    void navigate('/')
   }
   const order = Array.from({ length: 7 }, (_, i) => (settings.week_start + i) % 7)
   return (
@@ -166,23 +196,46 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
         <Field label="Start on">
           <input type="date" value={startOn} min={today} required onChange={(e) => setStartOn(e.target.value)} />
         </Field>
-        <CheckGroup legend="Training days" options={order.map((d): [string, string] => [String(d), WEEKDAYS[d]!])} value={days} onChange={setDays} />
-        <p className="muted small">The first session falls on the first training day from your start date. Sessions then rotate in order, so any number of days works.</p>
+        <CheckGroup
+          legend="Training days"
+          options={order.map((d): [string, string] => [String(d), WEEKDAYS[d]!])}
+          value={days}
+          onChange={setDays}
+        />
+        <p className="muted small">
+          The first session falls on the first training day from your start date. Sessions then rotate in order, so any number of days
+          works.
+        </p>
         {missing.length > 0 && (
           <fieldset className="form">
             <legend>Substitutes for your equipment</legend>
             {missing.map((m) => (
-              <Field key={m.exercise.id} label={m.exercise.name} hint={m.options.length ? `Needs ${m.exercise.equipment.join(', ')}.` : 'No match with your equipment. You can change it later in the session plan.'}>
+              <Field
+                key={m.exercise.id}
+                label={m.exercise.name}
+                hint={
+                  m.options.length
+                    ? `Needs ${m.exercise.equipment.join(', ')}.`
+                    : 'No match with your equipment. You can change it later in the session plan.'
+                }
+              >
                 <Select
                   value={swaps[m.exercise.id] ?? m.options[0]?.id ?? ''}
                   onChange={(v) => setSwaps({ ...swaps, [m.exercise.id]: v })}
-                  options={[...m.options.map((o): [string, string] => [o.id, o.name]), [m.options.length ? m.exercise.id : '', `Keep ${m.exercise.name}`]]}
+                  options={[
+                    ...m.options.map((o): [string, string] => [o.id, o.name]),
+                    [m.options.length ? m.exercise.id : '', `Keep ${m.exercise.name}`],
+                  ]}
                 />
               </Field>
             ))}
           </fieldset>
         )}
-        {shared && <p className="muted small">You get your own copy to edit. If another program is current, its future sessions are cleared and your history stays.</p>}
+        {shared && (
+          <p className="muted small">
+            You get your own copy to edit. If another program is current, its future sessions are cleared and your history stays.
+          </p>
+        )}
         <button className="btn primary" disabled={!days.length || busy}>
           Start program
         </button>

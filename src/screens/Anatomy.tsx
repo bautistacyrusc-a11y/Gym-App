@@ -53,10 +53,16 @@ export function Anatomy() {
     [setParams],
   )
 
-  const ids = useMemo(() => (muscle ? [muscle.id] : group ? muscles.filter((m) => m.group_id === group.id).map((m) => m.id) : []), [muscle, group, muscles])
+  const ids = useMemo(
+    () => (muscle ? [muscle.id] : group ? muscles.filter((m) => m.group_id === group.id).map((m) => m.id) : []),
+    [muscle, group, muscles],
+  )
   const roles = useMemo(() => (exercise ? expandRoles(exercise.roles, muscles) : new Map<string, Role>()), [exercise, muscles])
   const dark = useDark(settings.theme)
-  const view = useMemo<AtlasView>(() => ({ selected: new Set(ids), side, roles, depth, hidden, isolate, dark }), [ids, side, roles, depth, hidden, isolate, dark])
+  const view = useMemo<AtlasView>(
+    () => ({ selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
+    [ids, side, roles, depth, hidden, isolate, dark],
+  )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)
     if (p.depth !== undefined) setDepth(p.depth)
@@ -112,7 +118,13 @@ export function Anatomy() {
               />
             </Field>
             <div className="btns">
-              <button type="button" className="btn" aria-pressed={isolate} disabled={!focusable && !isolate} onClick={() => change({ isolate: !isolate })}>
+              <button
+                type="button"
+                className="btn"
+                aria-pressed={isolate}
+                disabled={!focusable && !isolate}
+                onClick={() => change({ isolate: !isolate })}
+              >
                 Isolate
               </button>
               <button
@@ -134,7 +146,16 @@ export function Anatomy() {
         </div>
         <div>
           {exercise && <ExercisePanel exercise={exercise.e} roles={exercise.roles} onSelect={select} />}
-          {(muscle || group) && <MusclePanel key={muscle?.id ?? group!.id} muscle={muscle} group={muscle ? groups.find((g) => g.id === muscle.group_id) : group} whole={!muscle} side={side} onSelect={select} />}
+          {(muscle || group) && (
+            <MusclePanel
+              key={muscle?.id ?? group!.id}
+              muscle={muscle}
+              group={muscle ? groups.find((g) => g.id === muscle.group_id) : group}
+              whole={!muscle}
+              side={side}
+              onSelect={select}
+            />
+          )}
           {!exercise && !muscle && !group && <p className="section">Tap a muscle on the model, or choose one from the index.</p>}
           <MuscleIndex selected={new Set(ids)} onSelect={(next) => select(next, true)} />
         </div>
@@ -150,7 +171,17 @@ function useDark(theme: string) {
 
 const saver = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
 
-function Stage({ view, scene, calm, onPick }: { view: AtlasView; scene: React.RefObject<AtlasScene | null>; calm: boolean; onPick: (m: string | null, s: Side | null) => void }) {
+function Stage({
+  view,
+  scene,
+  calm,
+  onPick,
+}: {
+  view: AtlasView
+  scene: React.RefObject<AtlasScene | null>
+  calm: boolean
+  onPick: (m: string | null, s: Side | null) => void
+}) {
   const { muscles, settings } = useApp()
   const [failure, setFailure] = useState<string | null>(null)
   const [wait, setWait] = useState(saver)
@@ -218,7 +249,15 @@ function Stage({ view, scene, calm, onPick }: { view: AtlasView; scene: React.Re
   )
 }
 
-function ExercisePanel({ exercise, roles, onSelect }: { exercise: Exercise; roles: MuscleRole[]; onSelect: (n: { m?: string; g?: string; ex?: string }, focus: boolean) => void }) {
+function ExercisePanel({
+  exercise,
+  roles,
+  onSelect,
+}: {
+  exercise: Exercise
+  roles: MuscleRole[]
+  onSelect: (n: { m?: string; g?: string; ex?: string }, focus: boolean) => void
+}) {
   const { muscleMap, groups } = useApp()
   const list = (role: Role) =>
     roles
@@ -297,7 +336,9 @@ function MusclePanel({
       const role = roleFor((by.get(exercise.id) ?? []) as unknown as MuscleRole[], key, muscleMap)
       if (role) rows.push({ exercise, role })
     }
-    return rows.sort((a, b) => Number(b.role === 'primary') - Number(a.role === 'primary') || a.exercise.name.localeCompare(b.exercise.name))
+    return rows.sort(
+      (a, b) => Number(b.role === 'primary') - Number(a.role === 'primary') || a.exercise.name.localeCompare(b.exercise.name),
+    )
   }, [db, key, muscleMap])
   const involved = useMemo(
     () =>
@@ -309,7 +350,9 @@ function MusclePanel({
     [log, key, muscleMap],
   )
   const week = countSets(
-    involved.filter((i) => i.workout.local_date > addDays(today, -7)).map((i) => ({ roles: i.exercise.muscles as unknown as MuscleRole[], working: i.working.length })),
+    involved
+      .filter((i) => i.workout.local_date > addDays(today, -7))
+      .map((i) => ({ roles: i.exercise.muscles as unknown as MuscleRole[], working: i.working.length })),
     key,
     muscleMap,
   )
@@ -321,9 +364,7 @@ function MusclePanel({
     <section className="section" aria-label="Selected muscle">
       <div className="split">
         <div>
-          <h2>
-            {side ? `${capital(side)} ${about.common_name.charAt(0).toLowerCase()}${about.common_name.slice(1)}` : about.common_name}
-          </h2>
+          <h2>{side ? `${capital(side)} ${about.common_name.charAt(0).toLowerCase()}${about.common_name.slice(1)}` : about.common_name}</h2>
           <p className="muted">
             {about.anatomical_name}
             {!whole && `. ${LAYERS[muscle!.layer]} layer`}
@@ -337,7 +378,11 @@ function MusclePanel({
       <p>{about.function}</p>
       {paired && (
         <Field label="Side" hint="Left and right are the body's own, as in anatomy.">
-          <Select value={side ?? ''} onChange={(s) => onSelect({ ...at, side: s || null }, true)} options={{ '': 'Both sides', left: 'Left', right: 'Right' }} />
+          <Select
+            value={side ?? ''}
+            onChange={(s) => onSelect({ ...at, side: s || null }, true)}
+            options={{ '': 'Both sides', left: 'Left', right: 'Right' }}
+          />
         </Field>
       )}
       {!whole && group && heads.length > 1 && (
@@ -387,7 +432,10 @@ function MusclePanel({
           <dd>{week.indirect}</dd>
         </div>
       </dl>
-      <p className="muted small">Direct sets come from exercises where this is a primary muscle, indirect sets from those where it assists. Each working set counts once, warm-ups are left out, and neither number shows growth or recovery.</p>
+      <p className="muted small">
+        Direct sets come from exercises where this is a primary muscle, indirect sets from those where it assists. Each working set counts
+        once, warm-ups are left out, and neither number shows growth or recovery.
+      </p>
       {involved.length > 0 && (
         <ul className="rows">
           {involved
@@ -402,7 +450,12 @@ function MusclePanel({
                       {formatDate(i.workout.local_date)}, {i.role === 'primary' ? 'direct' : 'indirect'}
                     </span>
                   </span>
-                  <span className="num end small">{i.working.slice(0, 4).map((s) => formatSet(s, i.exercise.tracking, units, true)).join(', ')}</span>
+                  <span className="num end small">
+                    {i.working
+                      .slice(0, 4)
+                      .map((s) => formatSet(s, i.exercise.tracking, units, true))
+                      .join(', ')}
+                  </span>
                 </Link>
               </li>
             ))}

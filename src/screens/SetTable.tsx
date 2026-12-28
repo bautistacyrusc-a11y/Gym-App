@@ -3,7 +3,16 @@ import { useApp } from '../app-context.tsx'
 import { addSet, completeSet, moveSet, reopenSet, valuesOf } from '../data/actions.ts'
 import { remove, save, create, type Fields } from '../data/repo.ts'
 import type { LoadBasis, SetRow, Tracking, WorkoutExercise } from '../data/types.ts'
-import { BASIS_LABEL, distanceUnitFor, formatSet, loadLabel, missingFields, SET_KINDS, TRACKING, type Field as SetField } from '../lib/training.ts'
+import {
+  BASIS_LABEL,
+  distanceUnitFor,
+  formatSet,
+  loadLabel,
+  missingFields,
+  SET_KINDS,
+  TRACKING,
+  type Field as SetField,
+} from '../lib/training.ts'
 import { displayDistance, displayLoad, enterDistance, enterLoad, formatClock, parseDuration } from '../lib/units.ts'
 import { primeSound } from '../shell/alerts.ts'
 import { useUnits } from '../shell/hooks.ts'
@@ -58,7 +67,8 @@ export function SetTable({
   const change = async (s: SetRow, patch: Partial<Fields<'sets'>>) => {
     const next = { ...s, ...patch }
     // A finished row that loses a needed value is no longer a result.
-    const undone = s.status === 'done' && missingFields(next, tracking) ? { status: live ? 'planned' : 'skipped', done_at: null, success: null } : {}
+    const undone =
+      s.status === 'done' && missingFields(next, tracking) ? { status: live ? 'planned' : 'skipped', done_at: null, success: null } : {}
     await save(db, 'sets', s.id, { ...patch, ...undone })
   }
 
@@ -126,7 +136,12 @@ export function SetTable({
             const now = s.id === currentId
             const done = s.status === 'done'
             return (
-              <tr key={s.id} data-set={s.id} className={[now ? 'now' : '', s.status === 'planned' ? '' : s.status].join(' ').trim() || undefined} aria-current={now ? 'step' : undefined}>
+              <tr
+                key={s.id}
+                data-set={s.id}
+                className={[now ? 'now' : '', s.status === 'planned' ? '' : s.status].join(' ').trim() || undefined}
+                aria-current={now ? 'step' : undefined}
+              >
                 <td>
                   <button type="button" className="btn icon kind" onClick={() => setOpen(s.id)} aria-label={`${name}. Set details`}>
                     {mark}
@@ -136,7 +151,13 @@ export function SetTable({
                 {!narrow && <td className="prev">{before ? formatSet(before, tracking, units, true) : '–'}</td>}
                 {fields.map((f) => (
                   <td key={f}>
-                    <SetInput set={s} field={f} label={`${name}, ${heading[f].toLowerCase()}`} distance={distance} onChange={(p) => void change(s, p)} />
+                    <SetInput
+                      set={s}
+                      field={f}
+                      label={`${name}, ${heading[f].toLowerCase()}`}
+                      distance={distance}
+                      onChange={(p) => void change(s, p)}
+                    />
                   </td>
                 ))}
                 <td>
@@ -180,27 +201,63 @@ export function SetTable({
           })}
         </tbody>
       </table>
-      {editing && <SetDetails set={editing} exercise={exercise} live={live} onChange={(p) => void change(editing, p)} onClose={() => setOpen(null)} />}
+      {editing && (
+        <SetDetails set={editing} exercise={exercise} live={live} onChange={(p) => void change(editing, p)} onClose={() => setOpen(null)} />
+      )}
     </>
   )
 }
 
-function SetInput({ set, field, label, distance, onChange }: { set: SetRow; field: SetField; label: string; distance: 'm' | 'km' | 'mi' | 'yd' | 'ft'; onChange: (p: Partial<Fields<'sets'>>) => void }) {
+function SetInput({
+  set,
+  field,
+  label,
+  distance,
+  onChange,
+}: {
+  set: SetRow
+  field: SetField
+  label: string
+  distance: 'm' | 'km' | 'mi' | 'yd' | 'ft'
+  onChange: (p: Partial<Fields<'sets'>>) => void
+}) {
   const units = useUnits()
   const seconds = (v: number | null) => (v === null ? null : v * 1000)
   switch (field) {
     case 'load':
-      return <NumberInput label={label} max={MAX.load} value={displayLoad(set, units.load)} onChange={(v) => onChange(enterLoad(v, units.load))} />
+      return (
+        <NumberInput
+          label={label}
+          max={MAX.load}
+          value={displayLoad(set, units.load)}
+          onChange={(v) => onChange(enterLoad(v, units.load))}
+        />
+      )
     case 'reps':
       return <NumberInput label={label} mode="integer" max={MAX.reps} value={set.reps} onChange={(reps) => onChange({ reps })} />
     case 'distance':
-      return <NumberInput label={label} max={MAX.distance} value={displayDistance(set, distance)} onChange={(v) => onChange(enterDistance(v, distance))} />
+      return (
+        <NumberInput
+          label={label}
+          max={MAX.distance}
+          value={displayDistance(set, distance)}
+          onChange={(v) => onChange(enterDistance(v, distance))}
+        />
+      )
     case 'duration':
       return <NumberInput label={label} mode="time" value={set.duration_ms} onChange={(duration_ms) => onChange({ duration_ms })} />
     case 'rounds':
       return <NumberInput label={label} max={MAX.rounds} value={set.rounds} onChange={(rounds) => onChange({ rounds })} />
     case 'work':
-      return <NumberInput label={label} mode="time" max={MAX.seconds} value={seconds(set.work_seconds)} onChange={(v) => onChange({ work_seconds: v === null ? null : Math.round(v / 1000) })} />
+      return (
+        <NumberInput
+          label={label}
+          mode="time"
+          max={MAX.seconds}
+          value={seconds(set.work_seconds)}
+          onChange={(v) => onChange({ work_seconds: v === null ? null : Math.round(v / 1000) })}
+        />
+      )
     case 'rest':
       return (
         <NumberInput
@@ -214,7 +271,19 @@ function SetInput({ set, field, label, distance, onChange }: { set: SetRow; fiel
   }
 }
 
-function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow; exercise: WorkoutExercise; live: boolean; onChange: (p: Partial<Fields<'sets'>>) => void; onClose: () => void }) {
+function SetDetails({
+  set: s,
+  exercise,
+  live,
+  onChange,
+  onClose,
+}: {
+  set: SetRow
+  exercise: WorkoutExercise
+  live: boolean
+  onChange: (p: Partial<Fields<'sets'>>) => void
+  onClose: () => void
+}) {
   const { db, settings, notify } = useApp()
   const advanced = TRACKING[exercise.tracking as Tracking].advanced
   const splits = (s.splits_ms as unknown as number[]) ?? []
@@ -228,7 +297,11 @@ function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow
   return (
     <Dialog title="Set details" onClose={onClose}>
       <Field label="Kind of set" hint={SET_KINDS[s.kind]!.help}>
-        <Select value={s.kind} onChange={(kind) => onChange({ kind })} options={Object.entries(SET_KINDS).map(([k, v]): [string, string] => [k, v.label])} />
+        <Select
+          value={s.kind}
+          onChange={(kind) => onChange({ kind })}
+          options={Object.entries(SET_KINDS).map(([k, v]): [string, string] => [k, v.label])}
+        />
       </Field>
       <div className="pair">
         {effort === 'rir' && (
@@ -243,7 +316,11 @@ function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow
         )}
         {advanced.includes('side') && (
           <Field label="Side">
-            <Select value={s.side ?? ''} onChange={(side) => onChange({ side: side || null })} options={{ '': 'Not set', left: 'Left', right: 'Right', both: 'Both' }} />
+            <Select
+              value={s.side ?? ''}
+              onChange={(side) => onChange({ side: side || null })}
+              options={{ '': 'Not set', left: 'Left', right: 'Right', both: 'Both' }}
+            />
           </Field>
         )}
         {advanced.includes('implements') && (
@@ -282,7 +359,10 @@ function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow
         </Field>
       )}
       {advanced.includes('splits') && (
-        <Field label="Splits" hint={splitError ? 'Write times such as 9.2, 18.4 or 1:32, 3:05.' : 'Times at each mark, separated by commas.'}>
+        <Field
+          label="Splits"
+          hint={splitError ? 'Write times such as 9.2, 18.4 or 1:32, 3:05.' : 'Times at each mark, separated by commas.'}
+        >
           <input
             value={splitText}
             aria-invalid={splitError || undefined}
@@ -323,7 +403,11 @@ function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow
             Bring back
           </button>
         )}
-        <button type="button" className="btn danger" onClick={() => act(remove(db, [{ table: 'sets', id: s.id }]).then((undo) => notify('Set deleted.', undo)))}>
+        <button
+          type="button"
+          className="btn danger"
+          onClick={() => act(remove(db, [{ table: 'sets', id: s.id }]).then((undo) => notify('Set deleted.', undo)))}
+        >
           Delete
         </button>
       </div>
@@ -336,9 +420,17 @@ function SetDetails({ set: s, exercise, live, onChange, onClose }: { set: SetRow
 
 /** Puts a planned copy right below the original. */
 async function duplicateSet(db: ReturnType<typeof useApp>['db'], s: SetRow) {
-  const later = (await db.sets.where('workout_exercise_id').equals(s.workout_exercise_id).toArray()).filter((x) => !x.deleted_at && x.position > s.position)
+  const later = (await db.sets.where('workout_exercise_id').equals(s.workout_exercise_id).toArray()).filter(
+    (x) => !x.deleted_at && x.position > s.position,
+  )
   for (const x of later) await save(db, 'sets', x.id, { position: x.position + 1 })
-  await create(db, 'sets', { ...valuesOf(s), kind: s.kind, tempo: s.tempo, position: s.position + 1, workout_exercise_id: s.workout_exercise_id })
+  await create(db, 'sets', {
+    ...valuesOf(s),
+    kind: s.kind,
+    tempo: s.tempo,
+    position: s.position + 1,
+    workout_exercise_id: s.workout_exercise_id,
+  })
 }
 
 export function AddSet({ exercise }: { exercise: WorkoutExercise }) {

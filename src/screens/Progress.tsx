@@ -11,7 +11,7 @@ import { countSets } from '../lib/muscles.ts'
 import { likeKey, trend, TREND_METRICS, type LoggedExercise, type TrendMetric } from '../lib/records.ts'
 import { distanceUnitFor, formatSet, isWorking, loadLabel } from '../lib/training.ts'
 import { formatClock, formatNumber, formatTimer, fromKg, fromMetres, round } from '../lib/units.ts'
-import { Page } from '../shell/Page.tsx'
+import { Page, Tabs } from '../shell/Page.tsx'
 import { useLog, useUnits } from '../shell/hooks.ts'
 import { Field, Select } from '../ui/Fields.tsx'
 import { ChartTable, LineChart, type ChartPoint } from './Chart.tsx'
@@ -34,25 +34,32 @@ export function Progress() {
   if (!TABS.some(([k]) => k === tab)) return <Navigate to="/progress/history" replace />
   return (
     <Page title="Progress">
-      <nav className="tabs" aria-label="Progress sections">
-        {TABS.map(([k, label]) => (
-          <Link key={k} to={`/progress/${k}`} aria-current={tab === k ? 'page' : undefined}>
-            {label}
-          </Link>
+      <Tabs label="Progress sections" root="/progress" tabs={TABS} current={tab} />
+      {log &&
+        (tab === 'history' ? (
+          <History log={log} />
+        ) : tab === 'records' ? (
+          <Records log={log} />
+        ) : tab === 'trends' ? (
+          <Trends log={log} />
+        ) : tab === 'measurements' ? (
+          <Measurements />
+        ) : (
+          <Goals log={log} />
         ))}
-      </nav>
-      {log && (tab === 'history' ? <History log={log} /> : tab === 'records' ? <Records log={log} /> : tab === 'trends' ? <Trends log={log} /> : tab === 'measurements' ? <Measurements /> : <Goals log={log} />)}
     </Page>
   )
 }
 
-const month = (date: string) => new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
+const month = (date: string) =>
+  new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
 
 function History({ log }: { log: LoggedExercise[] }) {
   const { db } = useApp()
   const [shown, setShown] = useState(40)
   const workouts = useLiveQuery(
-    async () => alive(await db.workouts.where('status').equals('finished').toArray()).sort((a, b) => b.started_at.localeCompare(a.started_at)),
+    async () =>
+      alive(await db.workouts.where('status').equals('finished').toArray()).sort((a, b) => b.started_at.localeCompare(a.started_at)),
     [db],
   )
   const by = useMemo(() => groupBy(log, (l) => l.workout.id), [log])
@@ -105,13 +112,23 @@ function History({ log }: { log: LoggedExercise[] }) {
   )
 }
 
-const METRIC_LABEL: Record<TrendMetric, string> = { load: 'Load', reps: 'Reps', duration: 'Time', distance: 'Distance', pace: 'Pace', rounds: 'Rounds' }
+const METRIC_LABEL: Record<TrendMetric, string> = {
+  load: 'Load',
+  reps: 'Reps',
+  duration: 'Time',
+  distance: 'Distance',
+  pace: 'Pace',
+  rounds: 'Rounds',
+}
 
 function Trends({ log }: { log: LoggedExercise[] }) {
   const { db, settings, groups, muscleMap, today } = useApp()
   const units = useUnits()
   const [params, setParams] = useSearchParams()
-  const measurements = useLiveQuery(async () => alive(await db.measurements.toArray()).sort((a, b) => a.measured_at.localeCompare(b.measured_at)), [db])
+  const measurements = useLiveQuery(
+    async () => alive(await db.measurements.toArray()).sort((a, b) => a.measured_at.localeCompare(b.measured_at)),
+    [db],
+  )
   const exercises = useMemo(() => {
     const m = new Map<string, { name: string; tracking: string; count: number }>()
     for (const l of log) {
@@ -131,26 +148,40 @@ function Trends({ log }: { log: LoggedExercise[] }) {
     )
   const busiest = [...exercises].sort((a, b) => b[1].count - a[1].count)[0]
   const wanted = params.get('of') ?? ''
-  const of = exercises.some(([k]) => k === wanted) || kinds.some((k) => `measure:${k}` === wanted) ? wanted : busiest ? busiest[0] : `measure:${kinds[0]}`
+  const of =
+    exercises.some(([k]) => k === wanted) || kinds.some((k) => `measure:${k}` === wanted)
+      ? wanted
+      : busiest
+        ? busiest[0]
+        : `measure:${kinds[0]}`
   const set = (p: Record<string, string>) => {
     const next = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(p)) if (v) next.set(k, v)
+    for (const [k, v] of Object.entries(p))
+      if (v) next.set(k, v)
       else next.delete(k)
     setParams(next, { replace: true })
   }
 
-  let points: ChartPoint[] = []
-  let heading = ''
+  let points: ChartPoint[]
+  let heading: string
   let format: (v: number) => string = (v) => formatNumber(v)
   let controls = null
   if (of.startsWith('measure:')) {
     const kind = of.slice(8)
     const unit = inputUnit(kind, units.load)
     heading = `${measureLabel(kind)}, ${UNIT_LABEL[unit]}`
-    points = measurements.filter((m) => m.kind === kind).map((m) => {
-      const value = displayMeasure(m, unit)
-      return { id: m.id, date: m.local_date, value, text: `${formatNumber(value)} ${UNIT_LABEL[unit]}`, to: `/progress/measurements?open=${m.id}` }
-    })
+    points = measurements
+      .filter((m) => m.kind === kind)
+      .map((m) => {
+        const value = displayMeasure(m, unit)
+        return {
+          id: m.id,
+          date: m.local_date,
+          value,
+          text: `${formatNumber(value)} ${UNIT_LABEL[unit]}`,
+          to: `/progress/measurements?open=${m.id}`,
+        }
+      })
   } else {
     const tracking = exercises.find(([k]) => k === of)![1].tracking
     const mine = log.filter((l) => `${l.exercise.exercise_id ?? l.exercise.exercise_name}~${l.exercise.tracking}` === of)
@@ -158,7 +189,17 @@ function Trends({ log }: { log: LoggedExercise[] }) {
     const variants = new Map<string, string>()
     for (const l of mine)
       for (const s of l.sets.filter(isWorking))
-        variants.set(likeKey(l.exercise, s), [loadLabel(s.load_basis, units.load), l.exercise.implement, s.side === 'left' || s.side === 'right' ? 'one side' : '', s.implement_count ? `${s.implement_count} implements` : ''].filter(Boolean).join(', '))
+        variants.set(
+          likeKey(l.exercise, s),
+          [
+            loadLabel(s.load_basis, units.load),
+            l.exercise.implement,
+            s.side === 'left' || s.side === 'right' ? 'one side' : '',
+            s.implement_count ? `${s.implement_count} implements` : '',
+          ]
+            .filter(Boolean)
+            .join(', '),
+        )
     const metrics = TREND_METRICS[tracking] ?? ['load']
     const metric = (metrics.includes(params.get('metric') as TrendMetric) ? params.get('metric') : metrics[0]) as TrendMetric
     const like = variants.has(params.get('like') ?? '') ? params.get('like')! : [...variants.keys()][0]!
@@ -176,15 +217,32 @@ function Trends({ log }: { log: LoggedExercise[] }) {
       pace: (v) => v * (units.distance === 'mi' ? 1.609344 : 1),
       rounds: (v) => v,
     }
-    heading = { load: `Best load, ${variants.get(like) ?? ''}`, reps: 'Best reps', duration: fixed ? `Best time over ${formatNumber(fromMetres(latest, u))} ${u}` : 'Longest time', distance: `Longest distance, ${u}`, pace: `Best pace per ${units.distance}`, rounds: 'Most rounds' }[metric]
+    heading = {
+      load: `Best load, ${variants.get(like) ?? ''}`,
+      reps: 'Best reps',
+      duration: fixed ? `Best time over ${formatNumber(fromMetres(latest, u))} ${u}` : 'Longest time',
+      distance: `Longest distance, ${u}`,
+      pace: `Best pace per ${units.distance}`,
+      rounds: 'Most rounds',
+    }[metric]
     if (metric === 'duration') format = (v) => formatClock(Math.round(v * 10) * 100)
     if (metric === 'pace') format = (v) => formatTimer(v * 1000)
-    points = data.map((p) => ({ id: `${p.workoutId}${p.set.id}`, date: p.date, value: convert[metric](p.value), text: formatSet(p.set, tracking, units), to: `/progress/workout/${p.workoutId}` }))
+    points = data.map((p) => ({
+      id: `${p.workoutId}${p.set.id}`,
+      date: p.date,
+      value: convert[metric](p.value),
+      text: formatSet(p.set, tracking, units),
+      to: `/progress/workout/${p.workoutId}`,
+    }))
     controls = (
       <div className="pair">
         {metrics.length > 1 && (
           <Field label="Measure">
-            <Select value={metric} onChange={(v) => set({ metric: v })} options={metrics.map((m): [string, string] => [m, METRIC_LABEL[m]])} />
+            <Select
+              value={metric}
+              onChange={(v) => set({ metric: v })}
+              options={metrics.map((m): [string, string] => [m, METRIC_LABEL[m]])}
+            />
           </Field>
         )}
         {variants.size > 1 && (
@@ -196,8 +254,12 @@ function Trends({ log }: { log: LoggedExercise[] }) {
     )
   }
   const week = startOfWeek(today, settings.week_start)
-  const entries = log.filter((l) => l.workout.local_date >= week).map((l) => ({ roles: l.exercise.muscles as unknown as MuscleRole[], working: l.sets.filter(isWorking).length }))
-  const rows = groups.map((g) => ({ id: g.id, name: g.common_name, ...countSets(entries, { groupId: g.id }, muscleMap) })).filter((r) => r.direct || r.indirect)
+  const entries = log
+    .filter((l) => l.workout.local_date >= week)
+    .map((l) => ({ roles: l.exercise.muscles as unknown as MuscleRole[], working: l.sets.filter(isWorking).length }))
+  const rows = groups
+    .map((g) => ({ id: g.id, name: g.common_name, ...countSets(entries, { groupId: g.id }, muscleMap) }))
+    .filter((r) => r.direct || r.indirect)
   return (
     <>
       <section className="section">

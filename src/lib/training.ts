@@ -62,7 +62,12 @@ export const TRACKING: Record<Tracking, TrackingSpec> = {
     anyOf: ['distance', 'duration'],
     advanced: ['splits'],
   },
-  rounds: { label: 'Rounds with work and rest', fields: ['rounds', 'work', 'rest'], required: ['rounds'], advanced: ['side', 'implements'] },
+  rounds: {
+    label: 'Rounds with work and rest',
+    fields: ['rounds', 'work', 'rest'],
+    required: ['rounds'],
+    advanced: ['side', 'implements'],
+  },
   mobility: { label: 'Reps or hold per side', fields: ['reps', 'duration'], required: [], anyOf: ['reps', 'duration'], advanced: ['side'] },
 }
 
@@ -109,8 +114,7 @@ export const SET_KINDS: Record<string, { label: string; short: string; help: str
   backoff: { label: 'Back-off', short: 'B', help: 'Lighter set after a top set.' },
 }
 
-export const isWorking = (s: Pick<SetRow, 'kind' | 'status' | 'deleted_at'>) =>
-  s.status === 'done' && s.kind !== 'warmup' && !s.deleted_at
+export const isWorking = (s: Pick<SetRow, 'kind' | 'status' | 'deleted_at'>) => s.status === 'done' && s.kind !== 'warmup' && !s.deleted_at
 
 export function loadLabel(basis: string, unit: LoadUnit): string {
   if (basis === 'per_hand') return `${unit} per hand`
@@ -218,7 +222,7 @@ export function targetText(t: {
         : t.duration_seconds != null
           ? formatDuration(t.duration_seconds * 1000)
           : ''
-  const parts = [t.sets ? `${t.sets} × ${amount || 'open'}` : amount]
+  const parts = [t.sets ? (amount ? `${t.sets} × ${amount}` : `${t.sets} ${t.sets === 1 ? 'set' : 'sets'}`) : amount]
   if (t.target_rir != null) parts.push(`${t.target_rir} in reserve`)
   if (t.interval_seconds) parts.push(`every ${formatDuration(t.interval_seconds * 1000)}`)
   if (t.tempo) parts.push(`tempo ${t.tempo}`)

@@ -7,7 +7,14 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London', trace: 'off' },
+  use: {
+    baseURL: 'http://localhost:4173',
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    locale: 'en-GB',
+    timezoneId: 'Europe/London',
+    trace: 'off',
+  },
   // The offline checks need the service worker, so tests run against the production build.
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: true },
 })

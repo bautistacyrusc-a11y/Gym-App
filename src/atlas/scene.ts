@@ -66,8 +66,8 @@ export class AtlasScene {
     this.o = o
     this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a86, 1.7))
-    const key = new THREE.DirectionalLight(0xffffff, 1.9)
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a94, 2.3))
+    const key = new THREE.DirectionalLight(0xffffff, 2.3)
     key.position.set(-1.2, 1.6, 2.2)
     this.camera.add(key)
     this.scene.add(this.camera)
@@ -160,7 +160,8 @@ export class AtlasScene {
     const v = this.view
     if (!v?.selected.size) return
     const box = new THREE.Box3()
-    for (const m of this.meshes) if (v.selected.has(m.muscle) && (!v.side || m.side === v.side || m.side === 'midline')) box.expandByObject(m.mesh)
+    for (const m of this.meshes)
+      if (v.selected.has(m.muscle) && (!v.side || m.side === v.side || m.side === 'midline')) box.expandByObject(m.mesh)
     if (box.isEmpty()) return
     const c = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3()).length()
@@ -192,7 +193,13 @@ export class AtlasScene {
       this.camera.position.copy(position)
       this.controls.update()
     } else
-      this.flight = { from: this.camera.position.clone(), to: position, target0: this.controls.target.clone(), target1: target.clone(), t0: performance.now() }
+      this.flight = {
+        from: this.camera.position.clone(),
+        to: position,
+        target0: this.controls.target.clone(),
+        target1: target.clone(),
+        t0: performance.now(),
+      }
     this.request()
   }
 
@@ -283,7 +290,8 @@ export class AtlasScene {
       if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.95) continue
       const ray = new THREE.Raycaster()
       ray.setFromCamera(new THREE.Vector2(p.x, p.y), this.camera)
-      if (ray.intersectObjects(shown, false)[0]?.object === m.mesh) return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+      if (ray.intersectObjects(shown, false)[0]?.object === m.mesh)
+        return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
     }
     return null
   }

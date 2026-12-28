@@ -61,30 +61,70 @@ function candidates(e: WorkoutExercise, s: SetRow): Candidate[] {
     case 'reps':
       if (s.reps) {
         const l = load ?? 0
-        out.push({ key: `reps|${like}|${round(l, 2)}`, kind: 'reps', label: l ? 'Most reps at this load' : 'Most reps', value: s.reps, better: 'higher' })
-        if (l) out.push({ key: `load|${like}|r${s.reps}`, kind: 'load', label: `${loadBetter === 'lower' ? 'Least assistance' : 'Most added load'} for ${s.reps}`, value: l, better: loadBetter })
+        out.push({
+          key: `reps|${like}|${round(l, 2)}`,
+          kind: 'reps',
+          label: l ? 'Most reps at this load' : 'Most reps',
+          value: s.reps,
+          better: 'higher',
+        })
+        if (l)
+          out.push({
+            key: `load|${like}|r${s.reps}`,
+            kind: 'load',
+            label: `${loadBetter === 'lower' ? 'Least assistance' : 'Most added load'} for ${s.reps}`,
+            value: l,
+            better: loadBetter,
+          })
       }
       break
     case 'hold':
     case 'mobility':
-      if (s.duration_ms) out.push({ key: `hold|${like}|${round(load ?? 0, 2)}`, kind: 'hold', label: load ? 'Longest hold at this load' : 'Longest hold', value: s.duration_ms, better: 'higher' })
+      if (s.duration_ms)
+        out.push({
+          key: `hold|${like}|${round(load ?? 0, 2)}`,
+          kind: 'hold',
+          label: load ? 'Longest hold at this load' : 'Longest hold',
+          value: s.duration_ms,
+          better: 'higher',
+        })
       break
     case 'carry':
       if (load !== null && s.distance_m) {
         const d = round(s.distance_m, 1)
         out.push({ key: `load|${like}|d${d}`, kind: 'load', label: `Heaviest over ${d} m`, value: load, better: 'higher' })
         if (s.duration_ms)
-          out.push({ key: `time|${like}|d${d}|${round(load, 2)}`, kind: 'time', label: `Fastest ${d} m at this load`, value: s.duration_ms, better: 'lower' })
+          out.push({
+            key: `time|${like}|d${d}|${round(load, 2)}`,
+            kind: 'time',
+            label: `Fastest ${d} m at this load`,
+            value: s.duration_ms,
+            better: 'lower',
+          })
       }
       break
     case 'distance_time':
       if (s.distance_m) {
         out.push({ key: `distance|${like}`, kind: 'distance', label: 'Longest distance', value: s.distance_m, better: 'higher' })
-        if (s.duration_ms) out.push({ key: `time|${like}|d${round(s.distance_m, 0)}`, kind: 'time', label: 'Fastest over this distance', value: s.duration_ms, better: 'lower' })
+        if (s.duration_ms)
+          out.push({
+            key: `time|${like}|d${round(s.distance_m, 0)}`,
+            kind: 'time',
+            label: 'Fastest over this distance',
+            value: s.duration_ms,
+            better: 'lower',
+          })
       }
       break
     case 'rounds':
-      if (s.rounds) out.push({ key: `rounds|${like}|${s.work_seconds ?? ''}|${s.interval_rest_seconds ?? ''}`, kind: 'rounds', label: 'Most rounds', value: s.rounds, better: 'higher' })
+      if (s.rounds)
+        out.push({
+          key: `rounds|${like}|${s.work_seconds ?? ''}|${s.interval_rest_seconds ?? ''}`,
+          kind: 'rounds',
+          label: 'Most rounds',
+          value: s.rounds,
+          better: 'higher',
+        })
   }
   return out
 }
@@ -209,8 +249,12 @@ export function trend(log: LoggedExercise[], metric: TrendMetric, like?: string)
                     ? set.duration_ms / set.distance_m
                     : null
       if (v === null || v === undefined) continue
-      const lower = metric === 'pace' || (metric === 'duration' && exercise.tracking === 'carry') || (metric === 'load' && set.load_basis === 'assisted')
-      if (!best || beats(v, best.value, lower ? 'lower' : 'higher')) best = { date: workout.local_date, value: v, workoutId: workout.id, set }
+      const lower =
+        metric === 'pace' ||
+        (metric === 'duration' && exercise.tracking === 'carry') ||
+        (metric === 'load' && set.load_basis === 'assisted')
+      if (!best || beats(v, best.value, lower ? 'lower' : 'higher'))
+        best = { date: workout.local_date, value: v, workoutId: workout.id, set }
     }
     if (best) out.push(best)
   }

@@ -394,6 +394,13 @@ create policy "owner inserts" on public.programs for insert to authenticated
     user_id = (select auth.uid())
     and (source_program_id is null or public.can_read_program(source_program_id))
   );
+drop policy "owner updates" on public.programs;
+create policy "owner updates" on public.programs for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and (source_program_id is null or public.can_read_program(source_program_id))
+  );
 
 -- New accounts -------------------------------------------------------------------------------
 create function public.handle_new_user() returns trigger

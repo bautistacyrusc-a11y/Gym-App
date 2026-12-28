@@ -29,12 +29,17 @@ export async function addExercise(page: Page, name: string) {
   await page.getByRole('button', { name: 'Add exercise' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('searchbox').fill(name)
-  await dialog.getByRole('button', { name: new RegExp(`^${name}`) }).first().click()
+  await dialog
+    .getByRole('button', { name: new RegExp(`^${name}`) })
+    .first()
+    .click()
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
 }
 
-export const setField = (page: Page, exercise: string, set: number, field: string) => page.getByRole('textbox', { name: new RegExp(`^${exercise}, set ${set}, [a-z-]+, ${field}`) })
-export const done = (page: Page, exercise: string, set: number) => page.getByRole('button', { name: new RegExp(`^${exercise}, set ${set}, [a-z-]+, done$`) })
+export const setField = (page: Page, exercise: string, set: number, field: string) =>
+  page.getByRole('textbox', { name: new RegExp(`^${exercise}, set ${set}, [a-z-]+, ${field}`) })
+export const done = (page: Page, exercise: string, set: number) =>
+  page.getByRole('button', { name: new RegExp(`^${exercise}, set ${set}, [a-z-]+, done$`) })
 
 export async function logSet(page: Page, exercise: string, set: number, values: Record<string, string>) {
   for (const [field, value] of Object.entries(values)) await setField(page, exercise, set, field).fill(value)
