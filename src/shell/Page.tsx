@@ -40,7 +40,7 @@ export function Page({
 }) {
   const goBack = useBack(back ?? '/')
   useEffect(() => {
-    document.title = `${title} · Gym log`
+    document.title = `${title} · Vigro`
   }, [title])
   return (
     <>

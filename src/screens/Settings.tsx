@@ -135,7 +135,7 @@ function AccountSection() {
           <button
             type="button"
             className="btn"
-            onClick={() => void exportJson(db).then((t) => download('gym-log.json', 'application/json', t))}
+            onClick={() => void exportJson(db).then((t) => download('vigro.json', 'application/json', t))}
           >
             Save a JSON export
           </button>
@@ -287,7 +287,7 @@ function ReminderSection() {
     if (!sessions.length) return notify('Nothing is scheduled yet.')
     const routines = await db.routines.bulkGet(sessions.map((s) => s.routine_id!))
     download(
-      'training.ics',
+      'vigro-training.ics',
       'text/calendar',
       exportIcs(
         sessions.map((s, i) => ({ id: s.id, date: s.scheduled_on, name: routines[i]?.name ?? 'Training' })),
@@ -480,7 +480,7 @@ function DataSection() {
   const save = (kind: 'csv' | 'json') =>
     void (kind === 'csv' ? exportCsv(db) : exportJson(db)).then(
       (t) => {
-        download(`gym-log-${today}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', t)
+        download(`vigro-${today}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', t)
         notify('Export saved.')
       },
       () => notify('The export could not be made.'),

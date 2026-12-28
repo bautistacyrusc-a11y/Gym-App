@@ -115,7 +115,7 @@ export function exportIcs(sessions: { id: string; date: string; name: string }[]
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Gym log//EN',
+    'PRODID:-//Vigro//EN',
     ...sessions.flatMap((s) => [
       'BEGIN:VEVENT',
       `UID:${s.id}@gym-log`,

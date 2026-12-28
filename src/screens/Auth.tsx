@@ -4,7 +4,7 @@ import { signInProblem, signInUrl } from '../lib/api.ts'
 export function Plain({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="plain">
-      <p className="brand">Gym log</p>
+      <p className="brand">Vigro</p>
       <h1>{title}</h1>
       {children}
     </main>

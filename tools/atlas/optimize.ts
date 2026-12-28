@@ -25,7 +25,7 @@ const report = JSON.parse(readFileSync(join(work, 'report.json'), 'utf8'))
 if (report.problems.length) throw new Error(`mapping problems:\n${report.problems.join('\n')}`)
 
 const COPYRIGHT =
-  'CC BY-SA 4.0. Z-Anatomy (Gauthier Kervyn; FBX by Lluis Vinent), derived from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP. Adapted for Gym log.'
+  'CC BY-SA 4.0. Z-Anatomy (Gauthier Kervyn; FBX by Lluis Vinent), derived from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP. Adapted for Vigro.'
 
 for (const old of readdirSync(publicDir)) if (old.endsWith('.glb')) rmSync(join(publicDir, old))
 const files: Record<string, object> = {}

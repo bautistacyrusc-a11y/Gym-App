@@ -1,4 +1,4 @@
-# Gym log
+# Vigro
 
 A mobile-first training log with a full-body 3D muscle atlas. React, TypeScript and Vite in front, a Cloudflare Worker with a D1 database behind, Google for sign-in, Three.js loaded only when the atlas is opened. The log works offline and syncs later.
 

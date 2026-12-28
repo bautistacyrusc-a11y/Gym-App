@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'icon-180.png'],
       manifest: {
-        name: 'Gym log',
-        short_name: 'Gym log',
+        name: 'Vigro',
+        short_name: 'Vigro',
         description: 'Training log and muscle atlas',
         display: 'standalone',
         start_url: '/',
