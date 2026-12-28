@@ -13,7 +13,7 @@ Build a working, mobile-first training log and full-body 3D muscle atlas in `bau
 
 Use the visual language of a printed training log. Flat pages, ruled rows, aligned numbers and one prominent action per screen. Make the next set the most visible thing during a workout.
 
-- Set all text in self-hosted Roboto with a system sans-serif fallback. Use tabular numerals for weights, reps and times. Body and inputs at least 16 px. Use sentence case and clear labels.
+- Self-host IBM Plex Sans for text and IBM Plex Mono for weight, reps and timers, including offline use. Do not use Roboto or Roboto Mono. Use tabular numerals for weights, reps and times. Body and inputs at least 16 px. Use sentence case and clear labels.
 - Warm white paper (#F8F8F5), near-black ink (#191B1C) and a single deep red action color (#A22520). Provide a charcoal dark theme with off-white type and an accessible lighter red accent. Verify text and control contrast in both themes.
 - Use rectangular buttons and inputs with 2–4 px corners, simple line icons with text and thin dividers. No pills, chip filters, capsule navigation, floating action bubbles, repetitive dashboard cards, decorative gradients, glass panels, emoji, glowing effects, oversized hero text or invented performance scores.
 - Four fixed bottom destinations on phones, a slim left rail on larger screens. Use an underline for the active item. Put a labeled Settings gear in the header, one tap away. Support back navigation and preserve scroll, filters and active workouts. Keep every touch target at least 44 × 44 CSS px, respect safe areas, and support keyboard navigation, screen readers and reduced motion.
