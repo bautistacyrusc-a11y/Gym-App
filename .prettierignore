@@ -5,6 +5,8 @@ package-lock.json
 worker/catalog.json
 .wrangler
 data/*.tsv
+data/*.txt
+src/coach/*.json
 docs/atlas
 public
 CLAUDE.md

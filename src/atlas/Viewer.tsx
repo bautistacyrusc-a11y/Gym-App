@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { AtlasScene, type AtlasView, type Side } from './scene.ts'
+import type { Muscle } from '../data/types.ts'
+import { AtlasScene, type AtlasView, type Side, type Snap } from './scene.ts'
 
 export interface AtlasManifest {
   title: string
@@ -21,29 +22,31 @@ declare global {
 export default function Viewer({
   view,
   detail,
-  layers,
+  muscles,
   calm,
   sceneRef,
   onPick,
   onFail,
   onTurn,
+  onFace,
 }: {
   view: AtlasView
   detail: 'lite' | 'full'
-  layers: Map<string, number>
+  muscles: Muscle[]
   calm: boolean
   sceneRef: RefObject<AtlasScene | null>
   onPick: (muscle: string | null, side: Side | null) => void
   onFail: (message: string) => void
   onTurn: () => void
+  onFace: (side: Snap) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const left = useRef<HTMLSpanElement>(null)
   const right = useRef<HTMLSpanElement>(null)
   const [progress, setProgress] = useState<number | null>(0)
-  const latest = useRef({ view, onPick, onFail, onTurn })
+  const latest = useRef({ view, onPick, onFail, onTurn, onFace })
   useEffect(() => {
-    latest.current = { view, onPick, onFail, onTurn }
+    latest.current = { view, onPick, onFail, onTurn, onFace }
   })
 
   useEffect(() => {
@@ -53,10 +56,11 @@ export default function Viewer({
       scene = new AtlasScene({
         canvas: canvas.current!,
         labels: { left: left.current!, right: right.current! },
-        layers,
+        muscles,
         calm,
         onPick: (m, s) => latest.current.onPick(m, s),
         onTurn: () => latest.current.onTurn(),
+        onMissing: () => latest.current.onFail('The model could not be downloaded.'),
         onLost: () => latest.current.onFail('The graphics view stopped. This can happen when the device is low on memory.'),
       })
     } catch {
@@ -72,9 +76,15 @@ export default function Viewer({
         const manifest = (await res.json()) as AtlasManifest
         const level = manifest.levels[detail]
         await scene.load(`/atlas/${level.file}`, level.bytes, (f) => !stopped && setProgress(f))
+        if (!stopped && latest.current.view.show !== 'muscles') await scene.bring()
         if (stopped) return
         scene.apply(latest.current.view)
         if (latest.current.view.selected.size) scene.focus()
+        else if (latest.current.view.roles.size) {
+          const side = scene.face()
+          scene.home(side, false)
+          latest.current.onFace(side)
+        }
         window.__atlas = { scene, loadMs: performance.now() - t0, detail, bytes: level.bytes }
         setProgress(null)
       } catch (e) {
@@ -88,7 +98,7 @@ export default function Viewer({
       delete window.__atlas
       scene.dispose()
     }
-  }, [detail, layers, calm, sceneRef])
+  }, [detail, muscles, calm, sceneRef])
 
   useEffect(() => sceneRef.current?.apply(view), [view, sceneRef])
 
@@ -97,7 +107,7 @@ export default function Viewer({
       <canvas
         ref={canvas}
         role="img"
-        aria-label="Interactive muscle model. Use the muscle index and the view buttons for keyboard access."
+        aria-label="Interactive model of the body and its muscles. Use the muscle index and the view buttons for keyboard access."
       />
       <span ref={left} className="side" aria-hidden="true">
         Left

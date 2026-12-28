@@ -567,18 +567,19 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Credits() {
-  const [manifest, setManifest] = useState<AtlasManifest | null>(null)
+type Manifest = Pick<AtlasManifest, 'license' | 'redistribution' | 'sources' | 'modifications'>
+function ModelCredits({ title, url, summary }: { title: string; url: string; summary: string }) {
+  const [manifest, setManifest] = useState<Manifest | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
-    fetch('/atlas/manifest.json')
-      .then((r) => (r.ok ? (r.json() as Promise<AtlasManifest>) : Promise.reject(new Error())))
+    fetch(url)
+      .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : Promise.reject(new Error())))
       .then(setManifest)
       .catch(() => setFailed(true))
-  }, [])
+  }, [url])
   return (
-    <Section id="credits">
-      <h4>Muscle atlas</h4>
+    <>
+      <h4>{title}</h4>
       {manifest ? (
         <>
           <p>
@@ -621,18 +622,31 @@ function Credits() {
           </details>
         </>
       ) : (
-        <p>
-          {failed
-            ? 'The model credits need a connection the first time. The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0.'
-            : 'Loading credits'}
-        </p>
+        <p>{failed ? `These credits need a connection the first time. ${summary}` : 'Loading credits'}</p>
       )}
+    </>
+  )
+}
+
+function Credits() {
+  return (
+    <Section id="credits">
+      <ModelCredits
+        title="Muscle atlas"
+        url="/atlas/manifest.json"
+        summary="The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0."
+      />
       <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
+      <ModelCredits
+        title="Person and demonstrations"
+        url="/coach/manifest.json"
+        summary="The person is made from MakeHuman data under CC0, with muscle relief adapted from Z-Anatomy under CC BY-SA 4.0."
+      />
       <h4>Type</h4>
       <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
       <h4>Pictures</h4>
       <p>
-        The exercise pictures are renders of the same anatomy model and share its CC BY-SA 4.0 license. The lifter on the cover is an
+        The exercise and muscle pictures are renders of these two models and share their CC BY-SA 4.0 license. The lifter on the cover is an
         AI-generated picture. It does not show how to do an exercise.
       </p>
     </Section>

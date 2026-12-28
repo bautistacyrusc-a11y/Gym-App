@@ -391,7 +391,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
         ) : (
           <section className="exercise" key={d.exercise.id}>
             <header>
-              <RolePicture roles={d.exercise.muscles as unknown as MuscleRole[]} />
+              <RolePicture name={d.exercise.exercise_name} roles={d.exercise.muscles as unknown as MuscleRole[]} />
               <div>
                 <h2>
                   {tags.get(d.exercise.id) && <span className="tag">{tags.get(d.exercise.id)}</span>}

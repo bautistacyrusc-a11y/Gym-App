@@ -1,0 +1,186 @@
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { Figure, studio } from './figure.ts'
+import type { Lit } from './lit.ts'
+import type { Motion } from './motion.ts'
+import { Kit } from './props.ts'
+import type { Rig } from './rig.ts'
+
+const FOV = 26
+const around = (view: number, tilt: number) => {
+  const [a, b] = [(view * Math.PI) / 180, (tilt * Math.PI) / 180]
+  return new THREE.Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b))
+}
+/** A camera position from which the whole movement fits the picture. */
+export function frameOf(rig: Rig, kit: Kit, m: Motion, aspect: number, view = m.view) {
+  const points: THREE.Vector3[] = []
+  for (let i = 0; i < 14; i++) {
+    rig.pose(m.pose((i / 14) * m.seconds))
+    points.push(...rig.joints().map((p) => p.clone()))
+    // The top of the head and the soles lie beyond the last joints.
+    points.push(rig.carry('head', [0, 1.74, 0.03]))
+    for (const h of [rig.holds.L.at, rig.holds.R.at]) points.push(h.clone())
+  }
+  kit.update(rig)
+  const box = new THREE.Box3().setFromPoints(points).expandByScalar(0.07)
+  const target = box.getCenter(new THREE.Vector3())
+  const dir = around(view, m.tilt)
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize()
+  const up = new THREE.Vector3().crossVectors(dir, right)
+  const t = Math.tan((FOV / 2) * (Math.PI / 180))
+  let far = 1.6
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z]) {
+        const p = new THREE.Vector3(x, y, z).sub(target)
+        far = Math.max(far, p.dot(dir) + Math.abs(p.dot(up)) / t, p.dot(dir) + Math.abs(p.dot(right)) / (t * aspect))
+      }
+  return { target, position: target.clone().addScaledVector(dir, far) }
+}
+
+/** Plays one movement in a canvas. Draws only while it plays or is turned. */
+export class Player {
+  private canvas: HTMLCanvasElement
+  private figure: Figure
+  private motion: Motion
+  private o: { onCue: (text: string) => void; onLost: () => void; onTurn: () => void }
+  private renderer: THREE.WebGLRenderer
+  private scene = new THREE.Scene()
+  private camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30)
+  private controls: OrbitControls
+  private kit: Kit
+  private observer: ResizeObserver
+  private seen: IntersectionObserver
+  private visible = true
+  private queued = 0
+  private last = 0
+  private gone = false
+  private turned = false
+  private angle: number
+  time: number
+  playing = false
+  private speed = 1
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    figure: Figure,
+    motion: Motion,
+    o: { onCue: (text: string) => void; onLost: () => void; onTurn: () => void },
+  ) {
+    this.canvas = canvas
+    this.figure = figure
+    this.motion = motion
+    this.o = o
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    studio(this.scene)
+    this.kit = new Kit(motion.props)
+    this.scene.add(figure.rig.root, this.kit.root)
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 48),
+      new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.16, depthWrite: false }),
+    )
+    floor.rotation.x = -Math.PI / 2
+    floor.position.y = -0.004
+    floor.scale.setScalar(1.15)
+    this.scene.add(floor)
+    this.time = motion.still
+    this.angle = motion.view
+    this.controls = new OrbitControls(this.camera, canvas)
+    this.controls.enablePan = false
+    this.controls.enableZoom = false
+    this.controls.enableDamping = false
+    this.controls.minPolarAngle = 0.5
+    this.controls.maxPolarAngle = 1.62
+    this.controls.addEventListener('change', this.request)
+    this.controls.addEventListener('start', () => {
+      this.turned = true
+      this.o.onTurn()
+    })
+    // One finger still scrolls the page up and down. Sideways turns the figure.
+    canvas.style.touchAction = 'pan-y'
+    canvas.addEventListener('webglcontextlost', this.lost)
+    this.observer = new ResizeObserver(() => this.resize())
+    this.observer.observe(canvas.parentElement!)
+    this.seen = new IntersectionObserver(([e]) => {
+      this.visible = Boolean(e?.isIntersecting)
+      if (this.visible) this.request()
+    })
+    this.seen.observe(canvas)
+    this.resize()
+  }
+  light(lit: Lit, foot?: 'primary' | 'assisting') {
+    this.figure.light(lit, foot)
+    this.request()
+  }
+  /** 1 is the normal speed. */
+  pace(speed: number) {
+    this.speed = speed
+  }
+  play(on: boolean) {
+    this.playing = on
+    this.last = 0
+    this.request()
+  }
+  /** Moves the camera to an angle around the body. */
+  look(view: number) {
+    this.angle = view
+    this.turned = false
+    this.place()
+  }
+  private place() {
+    const f = frameOf(this.figure.rig, this.kit, this.motion, this.camera.aspect, this.angle)
+    this.controls.target.copy(f.target)
+    this.camera.position.copy(f.position)
+    this.controls.update()
+    this.request()
+  }
+  private resize() {
+    const box = this.canvas.parentElement!
+    const [w, h] = [box.clientWidth, box.clientHeight]
+    if (!w || !h || this.gone) return
+    this.renderer.setSize(w, h, false)
+    this.camera.aspect = w / h
+    this.camera.updateProjectionMatrix()
+    if (!this.turned) this.place()
+    this.request()
+  }
+  private request = () => {
+    if (!this.queued && !this.gone) this.queued = requestAnimationFrame(this.frame)
+  }
+  private frame = (now: number) => {
+    this.queued = 0
+    if (this.gone || !this.visible) return
+    if (this.playing) {
+      // Thirty pictures a second are smooth enough and leave the phone time for everything else.
+      if (this.last && now - this.last < 30) return this.request()
+      if (this.last) this.time = (this.time + (Math.min(150, now - this.last) / 1000) * this.speed) % this.motion.seconds
+      this.last = now
+    }
+    this.draw()
+    if (this.playing) this.request()
+  }
+  draw() {
+    this.figure.rig.pose(this.motion.pose(this.time))
+    this.kit.update(this.figure.rig)
+    this.renderer.render(this.scene, this.camera)
+    this.o.onCue([...this.motion.cues].reverse().find((c) => c.at <= this.time)?.text ?? this.motion.cues.at(-1)?.text ?? '')
+  }
+  private lost = (e: Event) => {
+    e.preventDefault()
+    this.o.onLost()
+  }
+  dispose() {
+    this.gone = true
+    cancelAnimationFrame(this.queued)
+    this.observer.disconnect()
+    this.seen.disconnect()
+    this.controls.dispose()
+    this.canvas.removeEventListener('webglcontextlost', this.lost)
+    this.kit.dispose()
+    this.figure.dispose()
+    this.renderer.dispose()
+    // Phones allow only a few graphics views at a time, so this one is given back at once.
+    this.renderer.forceContextLoss()
+  }
+}

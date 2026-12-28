@@ -21,6 +21,9 @@
     "atlas:compare": "python3 tools/atlas/render_compare.py --work .atlas-work",
     "atlas:optimize": "tsx tools/atlas/optimize.ts --work .atlas-work",
     "atlas:art": "tsx tools/atlas/art.ts",
+    "coach:build": "tsx tools/coach/build.ts --assets ${COACH_ASSETS:?set COACH_ASSETS to the assets folder of ara3d-data}",
+    "coach:art": "tsx tools/coach/stills.ts",
+    "coach:text": "tsx tools/coach/how-to.ts",
     "icons:build": "tsx tools/icons/build.ts",
     "atlas:check": "tsx tools/atlas/check.ts"
   },

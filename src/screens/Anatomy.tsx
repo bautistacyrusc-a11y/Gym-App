@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
-import type { AtlasScene, AtlasView, Side, Snap } from '../atlas/scene.ts'
+import type { AtlasScene, AtlasView, Show, Side, Snap } from '../atlas/scene.ts'
 import { rolesOf } from '../data/queries.ts'
 import { alive } from '../data/repo.ts'
 import type { Exercise, Muscle, MuscleGroup, MuscleRole, Role } from '../data/types.ts'
@@ -17,12 +17,19 @@ import { Catch } from '../ui/Catch.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { capital } from './ExerciseList.tsx'
+import { Picture, usePictures } from './Pictures.tsx'
 
 const load = () => import('../atlas/Viewer.tsx')
+const SHOWS: [Show, string][] = [
+  ['both', 'Both'],
+  ['body', 'Body'],
+  ['fat', 'Fat'],
+  ['muscles', 'Muscles'],
+]
 const LAYERS = ['', 'Superficial', 'Intermediate', 'Deep']
 
 /** Layers and hidden muscles stay as they were while you visit an exercise and come back. */
-const kept = { depth: 1, hidden: new Set<string>(), isolate: false }
+const kept = { show: 'both' as Show, depth: 1, hidden: new Set<string>(), isolate: false }
 
 export function Anatomy() {
   const { db, muscles, muscleMap, groups, settings } = useApp()
@@ -36,6 +43,7 @@ export function Anatomy() {
     return e ? { e, roles: await rolesOf(db, e.id) } : null
   }, [db, exerciseId])
 
+  const [show, setShow] = useState(kept.show)
   const [depth, setDepth] = useState(kept.depth)
   const [hidden, setHidden] = useState(kept.hidden)
   const [isolate, setIsolate] = useState(kept.isolate)
@@ -63,11 +71,12 @@ export function Anatomy() {
   const roles = useMemo(() => (exercise ? expandRoles(exercise.roles, muscles) : new Map<string, Role>()), [exercise, muscles])
   const dark = useDark(settings.theme)
   const view = useMemo<AtlasView>(
-    () => ({ selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
-    [ids, side, roles, depth, hidden, isolate, dark],
+    () => ({ show, selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
+    [show, ids, side, roles, depth, hidden, isolate, dark],
   )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)
+    if (p.show) setShow(p.show)
     if (p.depth !== undefined) setDepth(p.depth)
     if (p.hidden) setHidden(p.hidden)
     if (p.isolate !== undefined) setIsolate(p.isolate)
@@ -78,6 +87,13 @@ export function Anatomy() {
     <Page title="Anatomy" wide>
       <div className="atlas">
         <div className="stage">
+          <div className="faces shows" role="group" aria-label="Show">
+            {SHOWS.map(([k, label]) => (
+              <button type="button" key={k} aria-pressed={show === k} onClick={() => change({ show: k })}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="faces" role="group" aria-label="Turn the body to">
             {(['front', 'back', 'left', 'right'] as const).map((v) => (
               <button
@@ -95,6 +111,7 @@ export function Anatomy() {
           </div>
           <Stage
             onTurn={turned}
+            onFace={setFacing}
             view={view}
             scene={scene}
             calm={calm}
@@ -125,8 +142,14 @@ export function Anatomy() {
               Reset
             </button>
           </div>
-          <div className="layers">
-            <Field label="Layers">
+          {show === 'fat' && (
+            <p className="muted small">
+              An illustration. A layer of fat lies under the skin of every body. How thick it is differs from person to person, and it is
+              not measured here.
+            </p>
+          )}
+          <div className="layers" hidden={show === 'body' || show === 'fat'}>
+            <Field label="Muscle layers">
               <Select
                 value={String(depth)}
                 onChange={(v) => change({ depth: Number(v) })}
@@ -172,7 +195,11 @@ export function Anatomy() {
               onSelect={select}
             />
           )}
-          {!exercise && !muscle && !group && <p className="section">Tap a muscle on the model, or choose one from the index.</p>}
+          {!exercise && !muscle && !group && (
+            <p className="section">
+              Tap the body or a muscle to see where it is and which exercises train it. You can also choose one from the index.
+            </p>
+          )}
           <MuscleIndex selected={new Set(ids)} onSelect={(next) => select(next, true)} />
         </div>
       </div>
@@ -193,18 +220,19 @@ function Stage({
   calm,
   onPick,
   onTurn,
+  onFace,
 }: {
   view: AtlasView
   scene: React.RefObject<AtlasScene | null>
   calm: boolean
   onPick: (m: string | null, s: Side | null) => void
   onTurn: () => void
+  onFace: (side: Snap) => void
 }) {
   const { muscles, settings } = useApp()
   const [failure, setFailure] = useState<string | null>(null)
   const [wait, setWait] = useState(saver)
   const [attempt, setAttempt] = useState(0)
-  const layers = useMemo(() => new Map(muscles.map((m) => [m.id, m.layer])), [muscles])
   const [Viewer, setViewer] = useState(() => lazy(load))
   const detail = useMemo(() => {
     if (settings.atlas_detail !== 'auto') return settings.atlas_detail as 'lite' | 'full'
@@ -243,7 +271,7 @@ function Stage({
     return (
       <div className="view">
         <div className="load">
-          <p>Your device is saving data. The model is a {detail === 'lite' ? '1.5' : '3'} MB download.</p>
+          <p>Your device is saving data. The model is a {detail === 'lite' ? '2' : '3.5'} MB download.</p>
           <button type="button" className="btn primary" onClick={() => setWait(false)}>
             Load the 3D model
           </button>
@@ -260,7 +288,17 @@ function Stage({
             </div>
           }
         >
-          <Viewer view={view} detail={detail} layers={layers} calm={calm} sceneRef={scene} onPick={onPick} onFail={fail} onTurn={onTurn} />
+          <Viewer
+            view={view}
+            detail={detail}
+            muscles={muscles}
+            calm={calm}
+            sceneRef={scene}
+            onPick={onPick}
+            onFail={fail}
+            onTurn={onTurn}
+            onFace={onFace}
+          />
         </Suspense>
       </Catch>
     </div>
@@ -321,7 +359,7 @@ function ExercisePanel({
       ))}
       <div className="btns">
         <Link className="btn" to={`/train/library/${exercise.id}`}>
-          Open exercise
+          How to do it
         </Link>
       </div>
     </section>
@@ -344,6 +382,7 @@ function MusclePanel({
   const { db, muscles, muscleMap, today } = useApp()
   const units = useUnits()
   const log = useLog()
+  const picture = usePictures()
   const [all, setAll] = useState(false)
   const about = whole ? group! : muscle!
   const key = useMemo<MuscleKey>(() => (whole ? { groupId: group!.id } : { muscleId: muscle!.id }), [whole, group, muscle])
@@ -429,14 +468,17 @@ function MusclePanel({
           </ul>
         </div>
       )}
-      <h3>Exercises</h3>
+      <h3>Exercises that work it</h3>
       {related && !related.length && <p>No exercise in the library trains this directly. It is shown for reference.</p>}
       <ul className="rows">
         {shown?.map(({ exercise, role }) => (
           <li className="row wrap" key={exercise.id}>
-            <Link className="grow" to={`/train/library/${exercise.id}`}>
-              {exercise.name}
-              <span className="muted small block">{role === 'primary' ? 'Primary' : 'Assisting'}</span>
+            <Link className="grow pictured" to={`/train/library/${exercise.id}`}>
+              <Picture of={picture(exercise)} />
+              <span>
+                {exercise.name}
+                <span className="muted small block">{role === 'primary' ? 'Primary' : 'Assisting'}</span>
+              </span>
             </Link>
           </li>
         ))}

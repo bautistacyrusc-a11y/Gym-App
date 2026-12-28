@@ -2,10 +2,16 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import type { Role } from '../data/types.ts'
+import { Figure, studio } from '../coach/figure.ts'
+import { litOf } from '../coach/lit.ts'
+import { leg, OUT, palm, pose } from '../coach/motion.ts'
+import type { Muscle, Role } from '../data/types.ts'
 
 export type Side = 'left' | 'right' | 'midline'
+/** The person beside the muscles, or one layer of the body on its own. */
+export type Show = 'both' | 'body' | 'fat' | 'muscles'
 export interface AtlasView {
+  show: Show
   /** Muscle ids currently selected, limited to one side when side is set. */
   selected: Set<string>
   side: Side | null
@@ -20,16 +26,23 @@ export type Snap = 'front' | 'back' | 'left' | 'right'
 interface Options {
   canvas: HTMLCanvasElement
   labels: { left: HTMLElement; right: HTMLElement }
-  layers: Map<string, number>
+  muscles: Muscle[]
   calm: boolean
   onPick: (muscle: string | null, side: Side | null) => void
   onLost: () => void
+  /** The person could not be downloaded. */
+  onMissing: () => void
   /** The body was turned by hand, so it no longer faces a fixed side. */
   onTurn: () => void
 }
 
 const CENTER = new THREE.Vector3(0, 0.86, 0)
 const HOME = 4.1
+/** Standing like the muscle model, palms to the front. */
+const STANDING = pose({
+  arms: palm([0.36, 0.84, 0.05], [0.18, -1, 0.04], OUT, [0.3, 0, -1], { curl: 0.2 }),
+  legs: leg([0.12, 0, 0]),
+})
 
 /** Camera, picking and highlighting. Draws a frame only when something changed. */
 export class AtlasScene {
@@ -39,6 +52,11 @@ export class AtlasScene {
   private controls: OrbitControls
   private meshes: { mesh: THREE.Mesh; muscle: string; side: Side; outline: THREE.Mesh | null }[] = []
   private skeleton: THREE.Mesh | null = null
+  private figure: Figure | null = null
+  private bringing: Promise<void> | null = null
+  /** The person has lights of its own. */
+  private room = new THREE.Scene()
+  private layers: Map<string, number>
   private queued = 0
   private disposed = false
   private view: AtlasView | null = null
@@ -66,6 +84,8 @@ export class AtlasScene {
 
   constructor(o: Options) {
     this.o = o
+    this.layers = new Map(o.muscles.map((m) => [m.id, m.layer]))
+    studio(this.room)
     this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a94, 2.3))
@@ -131,12 +151,45 @@ export class AtlasScene {
     this.request()
   }
 
+  /** Fetches the person the first time it is shown. */
+  bring() {
+    this.bringing ??= Figure.load().then(
+      (figure) => {
+        if (this.disposed) return figure.dispose()
+        this.figure = figure
+        figure.rig.pose(STANDING)
+        // The anatomy model is a little shorter. Both are shown at one height, so each area sits beside its muscle.
+        figure.rig.root.scale.setScalar(0.93)
+        this.room.add(figure.rig.root)
+        this.room.updateMatrixWorld(true)
+        if (this.view) this.apply(this.view)
+      },
+      () => {
+        this.bringing = null
+        if (!this.disposed) this.o.onMissing()
+      },
+    )
+    return this.bringing
+  }
+
   get stats() {
     return { meshes: this.meshes.length, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls }
   }
 
   apply(view: AtlasView) {
+    if (this.view?.show !== view.show) {
+      this.view = view
+      this.resize()
+    }
     this.view = view
+    if (view.show !== 'muscles' && !this.figure) void this.bring()
+    if (this.figure) {
+      const roles = new Map(view.roles)
+      for (const id of view.selected) roles.set(id, 'primary')
+      const { lit, foot } = litOf(roles, this.o.muscles, view.selected.size && view.side !== 'midline' ? view.side : null)
+      this.figure.light(lit, foot)
+      this.figure.cover(view.show === 'fat' ? 'fat' : 'skin')
+    }
     this.mats.base.color.set(view.dark ? '#8b9596' : '#cfd6d6')
     this.mats.bone.color.set(view.dark ? '#5e6869' : '#eef1f0')
     this.mats.primary.color.set(view.dark ? '#4ef1dc' : '#00a392')
@@ -148,7 +201,7 @@ export class AtlasScene {
       const role = view.roles.get(m.muscle)
       const lit = selected || role !== undefined
       m.mesh.material = selected || role === 'primary' ? this.mats.primary : role === 'assisting' ? this.mats.assisting : this.mats.base
-      const layer = this.o.layers.get(m.muscle) ?? 1
+      const layer = this.layers.get(m.muscle) ?? 1
       m.mesh.visible = lit || (!view.hidden.has(m.muscle) && layer >= view.depth && !(view.isolate && focus))
       if (selected && !m.outline) {
         m.outline = new THREE.Mesh(m.mesh.geometry, this.mats.outline)
@@ -174,6 +227,18 @@ export class AtlasScene {
     const dir = new THREE.Vector3(c.x * 1.6, 0, c.z >= -0.005 ? 0.25 : -0.25).normalize()
     dir.y = 0.08
     this.fly(c, c.clone().addScaledVector(dir.normalize(), THREE.MathUtils.clamp(size * 3.4, 0.7, HOME)))
+  }
+
+  /** The side from which the main muscles of an exercise are seen best. */
+  face(): Snap {
+    let z = 0
+    for (const m of this.meshes)
+      if (this.view?.roles.get(m.muscle) === 'primary') {
+        const box = new THREE.Box3().setFromObject(m.mesh)
+        const size = box.getSize(new THREE.Vector3())
+        z += box.getCenter(new THREE.Vector3()).z * size.x * size.y
+      }
+    return z < 0 ? 'back' : 'front'
   }
 
   home(view: Snap, animate = true) {
@@ -231,17 +296,36 @@ export class AtlasScene {
       else this.flight = null
     }
     this.controls.update()
-    this.renderer.render(this.scene, this.camera)
+    this.camera.updateMatrixWorld()
+    const height = this.o.canvas.clientHeight
+    this.renderer.setScissorTest(true)
+    for (const part of this.parts()) {
+      this.renderer.setViewport(part.x, 0, part.w, height)
+      this.renderer.setScissor(part.x, 0, part.w, height)
+      this.renderer.render(part.of === 'person' ? this.room : this.scene, this.camera)
+    }
     this.placeLabel(this.o.labels.left, 0.44)
     this.placeLabel(this.o.labels.right, -0.44)
+  }
+
+  /** Where each figure is drawn. Side by side they share one camera, so they always turn together. */
+  private parts(): { of: 'person' | 'muscles'; x: number; w: number }[] {
+    const w = this.o.canvas.clientWidth
+    const show = this.view?.show ?? 'muscles'
+    if (show === 'both')
+      return [
+        { of: 'person', x: 0, w: w / 2 },
+        { of: 'muscles', x: w / 2, w: w / 2 },
+      ]
+    return [{ of: show === 'muscles' ? 'muscles' : 'person', x: 0, w }]
   }
 
   /** The labels are tied to the body, so "Left" stays on the anatomical left from every angle. */
   private placeLabel(el: HTMLElement, x: number) {
     const p = new THREE.Vector3(x, 1.12, 0).project(this.camera)
-    const w = this.o.canvas.clientWidth
+    const { x: x0, w } = this.parts().at(-1)!
     const h = this.o.canvas.clientHeight
-    const px = THREE.MathUtils.clamp(((p.x + 1) / 2) * w, 26, w - 26)
+    const px = x0 + THREE.MathUtils.clamp(((p.x + 1) / 2) * w, 26, w - 26)
     const py = THREE.MathUtils.clamp(((1 - p.y) / 2) * h, 14, h - 14)
     el.style.left = `${px}px`
     el.style.top = `${py}px`
@@ -253,10 +337,11 @@ export class AtlasScene {
     const h = box.clientHeight
     if (!w || !h) return
     this.renderer.setSize(w, h, false)
-    this.mats.outline.uniforms.size!.value.set(w, h)
-    this.camera.aspect = w / h
+    const one = this.parts()[0]!.w
+    this.mats.outline.uniforms.size!.value.set(one, h)
+    this.camera.aspect = one / h
     // Keep the whole figure in view on narrow screens.
-    this.camera.fov = w / h < 0.5 ? 34 : 26
+    this.camera.fov = THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(0.112 / (one / h))), 26, 44)
     this.camera.updateProjectionMatrix()
     this.request()
   }
@@ -270,13 +355,24 @@ export class AtlasScene {
     this.start = null
     if (!s || s.id !== e.pointerId || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 7 || performance.now() - s.t > 600) return
     const r = this.o.canvas.getBoundingClientRect()
+    const at = e.clientX - r.left
+    const part = this.parts().find((p) => at < p.x + p.w) ?? this.parts()[0]!
     const ray = new THREE.Raycaster()
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera)
+    ray.setFromCamera(new THREE.Vector2(((at - part.x) / part.w) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera)
+    if (part.of === 'person') return this.touch(ray)
     // The raycaster ignores visibility, so only pass what is on screen.
     const shown = this.meshes.filter((m) => m.mesh.visible)
     const hit = ray.intersectObjects([...shown.map((m) => m.mesh), ...(this.skeleton ? [this.skeleton] : [])], false)[0]
     const found = hit && shown.find((m) => m.mesh === hit.object)
     this.o.onPick(found?.muscle ?? null, found?.side ?? null)
+  }
+  /** A tap on the person chooses the muscle under the skin, the outermost one first. */
+  private touch(ray: THREE.Raycaster) {
+    const hit = this.figure && ray.intersectObjects(this.figure.surfaces, false)[0]
+    let key: string | null = null
+    if (hit) for (const depth of [1, 2, 3]) key ??= this.figure!.under(hit, (k) => (this.layers.get(k.split('|')[0]!) ?? 1) <= depth)
+    const [muscle, side] = (key ?? '').split('|')
+    this.o.onPick(muscle || null, key ? (side as Side) : null)
   }
   private cancel = () => {
     this.start = null
@@ -293,7 +389,10 @@ export class AtlasScene {
     this.camera.updateMatrixWorld()
     const shown = this.meshes.filter((k) => k.mesh.visible).map((k) => k.mesh)
     const pos = m.mesh.geometry.getAttribute('position')
-    const r = this.o.canvas.getBoundingClientRect()
+    const box = this.o.canvas.getBoundingClientRect()
+    const part = this.parts().find((p) => p.of === 'muscles')
+    if (!part) return null
+    const r = { left: box.left + part.x, top: box.top, width: part.w, height: box.height }
     for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 60))) {
       const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.mesh.matrixWorld).project(this.camera)
       if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.95) continue
@@ -320,6 +419,7 @@ export class AtlasScene {
     this.o.canvas.removeEventListener('webglcontextlost', this.lost)
     for (const m of this.meshes) m.mesh.geometry.dispose()
     this.skeleton?.geometry.dispose()
+    this.figure?.dispose()
     for (const m of Object.values(this.mats)) m.dispose()
     this.renderer.dispose()
   }

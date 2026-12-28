@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { Picture, usePictures } from './Pictures.tsx'
 import { useApp } from '../app-context.tsx'
 import { activeWorkout, extendSchedule, repeatWorkout, reschedule, startEmpty, startRoutine } from '../data/actions.ts'
 import { routineLines, workoutDetail, type RoutineLine } from '../data/queries.ts'
@@ -22,19 +23,20 @@ interface Planned {
 }
 
 export function PlanLines({ lines }: { lines: RoutineLine[] }) {
+  const picture = usePictures()
   const tags = groupLabels(lines.map((l) => l.line))
   return (
     <ol className="rows">
-      {lines.map(({ line, exercise }, i) => (
+      {lines.map(({ line, exercise }) => (
         <li className="row" key={line.id}>
-          <span className="nth" aria-hidden="true">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-          <span className="grow">
-            {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
-            {exercise.name}
-            {line.set_method !== 'straight' && <span className="muted small block">{SET_METHODS[line.set_method]?.label}</span>}
-          </span>
+          <Link className="grow pictured" to={`/train/library/${exercise.id}`}>
+            <Picture of={picture(exercise)} />
+            <span>
+              {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
+              {exercise.name}
+              {line.set_method !== 'straight' && <span className="muted small block">{SET_METHODS[line.set_method]?.label}</span>}
+            </span>
+          </Link>
           <span className="num end">{targetText(line)}</span>
         </li>
       ))}

@@ -15,6 +15,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
+import { Picture, usePictures } from './Pictures.tsx'
 
 export function defaultsFor(e: Exercise): Partial<Fields<'routine_exercises'>> {
   if (e.tracking === 'hold') return { set_method: 'hold', duration_seconds: 30 }
@@ -30,6 +31,7 @@ export function RoutinePage() {
   const { db, settings, today, notify } = useApp()
   const navigate = useNavigate()
   const start = useStart()
+  const picture = usePictures()
   const [add, setAdd] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [date, setDate] = useState(today)
@@ -68,6 +70,7 @@ export function RoutinePage() {
           {lines.map(({ line, exercise }) => (
             <li key={line.id}>
               <button type="button" className="row" onClick={() => setOpen(line.id)} disabled={!own}>
+                <Picture of={picture(exercise)} />
                 <span className="grow">
                   {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
                   {exercise.name}

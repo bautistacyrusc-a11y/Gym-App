@@ -5,7 +5,7 @@ const ready = (page: Page) => page.waitForFunction(() => window.__atlas !== unde
 const panel = (page: Page) => page.getByRole('region', { name: 'Selected muscle' })
 /** Clicks the model itself, where the given structure is really visible. */
 async function tap(page: Page, muscle: string, side: 'left' | 'right') {
-  await page.locator('canvas').scrollIntoViewIfNeeded()
+  await page.locator('.view canvas').scrollIntoViewIfNeeded()
   await page.waitForTimeout(700)
   const at = await page.evaluate(([m, s]) => window.__atlas!.scene.locate(m!, s as 'left'), [muscle, side])
   expect(at, `${side} ${muscle} is visible`).not.toBeNull()
@@ -95,6 +95,23 @@ test('from a logged exercise to its muscles, with named roles', async ({ page })
   await expect(panel(page).getByRole('link', { name: /Bench press.*80 × 5/ })).toBeVisible()
 })
 
+test('an exercise opens on the side its main muscles are on', async ({ page }) => {
+  await signUp(page)
+  for (const [name, side] of [
+    ['Romanian deadlift', 'Back'],
+    ['Bench press', 'Front'],
+  ] as const) {
+    await page.goto(`/train/library?q=${encodeURIComponent(name)}`)
+    await page
+      .getByRole('link', { name: new RegExp(`^${name}`) })
+      .first()
+      .click()
+    await page.getByRole('link', { name: 'Show muscles' }).click()
+    await ready(page)
+    await expect(page.getByRole('button', { name: side, exact: true }).last()).toHaveAttribute('aria-pressed', 'true')
+  }
+})
+
 test('a failed model download leaves the index, the reference views and the log usable', async ({ page }) => {
   await signUp(page)
   await page.route('**/*.glb', (r) => r.abort())
@@ -126,7 +143,7 @@ test('without WebGL the reference views take over', async ({ page }) => {
 
 test('the model stays available offline after one visit and is not fetched before', async ({ page, context }) => {
   const fetched: string[] = []
-  page.on('request', (r) => /\.glb|Viewer-/.test(r.url()) && fetched.push(r.url()))
+  page.on('request', (r) => /\.glb|\/assets\/3d\/|\/coach\//.test(r.url()) && fetched.push(r.url()))
   await signUp(page)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
   await page.reload()

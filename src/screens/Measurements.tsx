@@ -9,6 +9,7 @@ import { groupBy } from '../lib/group.ts'
 import { canonicalUnit, displayMeasure, inputUnit, MEASURES, measureLabel, toCanonical, UNIT_LABEL } from '../lib/measure.ts'
 import { formatNumber } from '../lib/units.ts'
 import { useUnits } from '../shell/hooks.ts'
+import { BodyDialog } from './BodyCheck.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, NumberInput, Select } from '../ui/Fields.tsx'
 
@@ -17,6 +18,7 @@ export function Measurements() {
   const units = useUnits()
   const [params, setParams] = useSearchParams()
   const [add, setAdd] = useState(false)
+  const [body, setBody] = useState(false)
   const list = useLiveQuery(
     async () => alive(await db.measurements.toArray()).sort((a, b) => b.measured_at.localeCompare(a.measured_at)),
     [db],
@@ -28,9 +30,14 @@ export function Measurements() {
     <>
       <section className="section">
         <p>Numbers you measure yourself. They are kept apart from logged sets and never estimated from training.</p>
-        <button type="button" className="btn primary" onClick={() => setAdd(true)}>
-          Add measurement
-        </button>
+        <div className="btns">
+          <button type="button" className="btn primary" onClick={() => setAdd(true)}>
+            Add measurement
+          </button>
+          <button type="button" className="btn" onClick={() => setBody(true)}>
+            Body fat and BMI
+          </button>
+        </div>
       </section>
       {[...groupBy(list, (m) => m.kind)].map(([kind, rows]) => {
         const unit = inputUnit(kind, units.load)
@@ -61,6 +68,7 @@ export function Measurements() {
         )
       })}
       {!list.length && <p className="empty muted">No measurements yet.</p>}
+      {body && <BodyDialog onClose={() => setBody(false)} />}
       {(add || open) && (
         <Dialog
           title={open ? 'Edit measurement' : 'Add measurement'}

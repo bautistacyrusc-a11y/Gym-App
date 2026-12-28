@@ -8,6 +8,7 @@ import { DISCIPLINES } from '../lib/training.ts'
 import { formatNumber } from '../lib/units.ts'
 import { useExercises } from '../shell/hooks.ts'
 import { CheckGroup, Field, NumberInput, Select } from '../ui/Fields.tsx'
+import { BodyFields, bodyProblem, NO_BODY, saveBody, type Load } from './BodyCheck.tsx'
 import { capital } from './ExerciseList.tsx'
 
 const GYM = [
@@ -26,7 +27,7 @@ const GYM = [
   'rack',
   'rower',
 ]
-const TITLES = ['About you', 'Your goal', 'Your training', 'Your equipment']
+const TITLES = ['About you', 'Your body', 'Your goal', 'Your training', 'Your equipment']
 const LEVELS: [string, string, string][] = [
   ['beginner', 'Beginner', 'New to this, or back after a long break.'],
   ['intermediate', 'Intermediate', 'Training regularly for about six months or more.'],
@@ -75,8 +76,9 @@ export function Welcome() {
   const [reached, setReached] = useState(0)
   const step = Math.max(0, Math.min(Number(params.get('step')) || 0, reached))
   const [name, setName] = useState(profile.display_name)
-  const [unit, setUnit] = useState(settings.load_unit)
+  const [unit, setUnit] = useState(settings.load_unit as Load)
   const [weight, setWeight] = useState<number | null>(null)
+  const [body, setBody] = useState(NO_BODY)
   const [goal, setGoal] = useState(profile.main_goal ?? '')
   const [target, setTarget] = useState<number | null>(null)
   const [sport, setSport] = useState<string>(SPORTS[0]!)
@@ -111,13 +113,14 @@ export function Welcome() {
   const check = (): string => {
     const possible = (v: number) => toCanonical(v, unit) >= 20 && toCanonical(v, unit) <= 500
     if (step === 0 && weight !== null && !possible(weight)) return `Check your weight. Is it in ${unit}?`
-    if (step === 1 && !goal) return 'Choose a goal first.'
-    if (step === 1 && byWeight && target !== null) {
+    if (step === 1) return bodyProblem(body, weight, unit)
+    if (step === 2 && !goal) return 'Choose a goal first.'
+    if (step === 2 && byWeight && target !== null) {
       if (!possible(target)) return `Check your target weight. Is it in ${unit}?`
       if (weight !== null && (goal === 'lose' ? target >= weight : target <= weight))
         return `To ${AIMS[goal]!.verb}, the target has to be ${goal === 'lose' ? 'below' : 'above'} ${formatNumber(weight)} ${unit}.`
     }
-    if (step === 3 && !place) return 'Choose where you train first.'
+    if (step === 4 && !place) return 'Choose where you train first.'
     return ''
   }
 
@@ -125,16 +128,7 @@ export function Welcome() {
     const chosen = place === 'gym' ? gym : place === 'home' ? home : []
     // All answers are stored together, so trying again after a problem never stores one twice.
     await db.transaction('rw', db.profiles, db.user_settings, db.measurements, db.goals, async () => {
-      if (weight !== null)
-        await create(db, 'measurements', {
-          kind: 'body_weight',
-          value: toCanonical(weight, unit),
-          canonical_unit: 'kg',
-          input_value: weight,
-          input_unit: unit,
-          measured_at: new Date().toISOString(),
-          local_date: today,
-        })
+      await saveBody(db, body, weight, unit, today)
       if (byWeight && target !== null)
         await create(db, 'goals', {
           kind: 'weight',
@@ -208,13 +202,27 @@ export function Welcome() {
                 <NumberInput value={weight} max={2000} onChange={setWeight} />
               </Field>
               <Field label="Unit">
-                <Select value={unit} onChange={setUnit} options={{ kg: 'Kilograms', lb: 'Pounds' }} />
+                <Select
+                  value={unit}
+                  onChange={(u) => {
+                    setUnit(u)
+                    setBody({ ...NO_BODY, sex: body.sex })
+                  }}
+                  options={{ kg: 'Kilograms and centimetres', lb: 'Pounds and inches' }}
+                />
               </Field>
             </div>
             <p className="muted small">Your weight becomes the first entry under Progress. Leave it empty if you would rather not say.</p>
           </>
         )}
         {step === 1 && (
+          <>
+            <p>Optional. With a tape measure you get your BMI and an estimate of your body fat.</p>
+            <BodyFields value={body} weight={weight} unit={unit} onChange={setBody} onWeight={setWeight} />
+            <p className="muted small">Your measurements and the estimate are saved under Progress. Height and sex are not stored.</p>
+          </>
+        )}
+        {step === 2 && (
           <>
             <Choices
               legend="What do you want most?"
@@ -235,7 +243,7 @@ export function Welcome() {
             )}
           </>
         )}
-        {step === 2 && (
+        {step === 3 && (
           <>
             <Choices legend="How experienced are you?" value={experience} onChange={setExperience} options={LEVELS} />
             <div className="pair">
@@ -252,7 +260,7 @@ export function Welcome() {
             </div>
           </>
         )}
-        {step === 3 && (
+        {step === 4 && (
           <>
             <Choices legend="Where do you train?" value={place} onChange={setPlace} options={PLACES} />
             {place === 'gym' && (

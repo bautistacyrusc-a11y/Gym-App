@@ -3,6 +3,14 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // The 3D code goes into a folder of its own, so it can be left out of the first download.
+        chunkFileNames: (c) => (/^(how-to|workbox)/.test(c.name) ? 'assets/[name]-[hash].js' : 'assets/3d/[name]-[hash].js'),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -25,18 +33,19 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp', 'vigro/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
-        globIgnores: ['**/Viewer-*.js', 'atlas/**'],
+        globIgnores: ['assets/3d/**', 'atlas/**', 'coach/**'],
         navigateFallback: '/index.html',
         // Signing in leaves the app through these addresses, so the server has to answer them.
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.endsWith('.glb') || /\/Viewer-.*\.js$/.test(url.pathname)),
+            // These names change with their content.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.glb$|^\/assets\/3d\/|^\/coach\/regions/.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'atlas', expiration: { maxEntries: 8 } },
+            options: { cacheName: 'atlas', expiration: { maxEntries: 24 } },
           },
           {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/atlas/'),
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(atlas|coach)\//.test(url.pathname),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'atlas-info' },
           },

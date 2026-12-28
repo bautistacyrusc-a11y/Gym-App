@@ -12,8 +12,10 @@ import { BASIS_LABEL, DISCIPLINES, formatSet, TRACKING, type Discipline } from '
 import { Missing, Page } from '../shell/Page.tsx'
 import { useLog, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
+import { Demo } from './Demo.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
 import { capital } from './ExerciseList.tsx'
+import { stillOf } from './Pictures.tsx'
 import { recordValue } from './Records.tsx'
 
 export function AddToToday({ exerciseId, name }: { exerciseId: string; name: string }) {
@@ -96,6 +98,7 @@ export function ExercisePage() {
   if (!data) return null
   const { exercise: e, roles } = data
   if (!e || e.deleted_at) return <Missing what="exercise" back="/train/library" />
+  const demo = stillOf(e) !== null
   return (
     <Page title={e.name} back="/train/library">
       <section className="section">
@@ -103,7 +106,6 @@ export function ExercisePage() {
           {DISCIPLINES[e.discipline as Discipline]}. {capital(e.movement)}.{' '}
           {e.equipment.length ? `Needs ${e.equipment.join(', ')}.` : 'No equipment needed.'}
         </p>
-        {e.instructions && <p>{e.instructions}</p>}
         <div className="btns">
           <AddToToday exerciseId={e.id} name={e.name} />
           <Link className="btn" to={`/anatomy?ex=${e.id}`}>
@@ -111,6 +113,19 @@ export function ExercisePage() {
           </Link>
         </div>
       </section>
+      {demo ? (
+        <section className="section">
+          <h2>How to do it</h2>
+          <Demo name={e.name} roles={roles} />
+        </section>
+      ) : (
+        e.instructions && (
+          <section className="section">
+            <h2>How to do it</h2>
+            <p>{e.instructions}</p>
+          </section>
+        )
+      )}
       <section className="section">
         <h2>Muscles</h2>
         <div>

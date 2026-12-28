@@ -1,0 +1,370 @@
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { mixHold, type Hold, type Pose, type V3 } from './pose.ts'
+
+const V = (a: V3 | THREE.Vector3) => (a instanceof THREE.Vector3 ? a.clone() : new THREE.Vector3(...a))
+const X = new THREE.Vector3(1, 0, 0)
+const Y = new THREE.Vector3(0, 1, 0)
+const Z = new THREE.Vector3(0, 0, 1)
+const RAD = Math.PI / 180
+
+/** Rotation that carries one pair of directions onto another. The first direction is matched exactly. */
+function turnTo(a1: THREE.Vector3, b1: THREE.Vector3, a2: THREE.Vector3, b2: THREE.Vector3) {
+  const basis = (a: THREE.Vector3, b: THREE.Vector3) => {
+    const x = a.clone().normalize()
+    const z = new THREE.Vector3().crossVectors(x, b).normalize()
+    return new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z)
+  }
+  return new THREE.Quaternion().setFromRotationMatrix(basis(a2, b2).multiply(basis(a1, b1).transpose()))
+}
+const axis = (a: THREE.Vector3, deg: number) => new THREE.Quaternion().setFromAxisAngle(a, deg * RAD)
+
+export type Side = 'L' | 'R'
+const SIDES: Side[] = ['L', 'R']
+const sign = (s: Side) => (s === 'L' ? 1 : -1)
+
+/** The posable person. Bones have no rotation at rest, so world rotations can be worked out directly. */
+export class Rig {
+  readonly root = new THREE.Group()
+  readonly meshes = new Map<string, THREE.SkinnedMesh>()
+  private bones = new Map<string, THREE.Bone>()
+  /** Rest position of every joint. */
+  private rest = new Map<string, THREE.Vector3>()
+  private world = new Map<string, THREE.Quaternion>()
+  private spots = new Map<string, THREE.Vector3>()
+  /** How far each hand and foot fell short of its point, in metres. */
+  readonly misses: Record<string, number> = {}
+  /** Where the fists or palms ended up. */
+  readonly holds = {
+    L: { at: new THREE.Vector3(), turn: new THREE.Quaternion() },
+    R: { at: new THREE.Vector3(), turn: new THREE.Quaternion() },
+  }
+
+  static async load(bytes: ArrayBuffer) {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '')
+    return new Rig(gltf.scene)
+  }
+  private constructor(scene: THREE.Group) {
+    this.root.add(scene)
+    scene.updateMatrixWorld(true)
+    scene.traverse((o) => {
+      const mesh = o as THREE.SkinnedMesh
+      if (mesh.isSkinnedMesh) {
+        mesh.frustumCulled = false
+        this.meshes.set(mesh.name || mesh.parent!.name, mesh)
+      } else if ((o as THREE.Bone).isBone) {
+        // The loader drops the dots from bone names.
+        this.bones.set(o.name, o as THREE.Bone)
+        this.rest.set(o.name, o.getWorldPosition(new THREE.Vector3()))
+      }
+    })
+  }
+
+  at(bone: string) {
+    return this.spots.get(bone) ?? this.rest.get(bone)!
+  }
+  turn(bone: string) {
+    return this.world.get(bone) ?? new THREE.Quaternion()
+  }
+  private span(a: string, b: string) {
+    return this.rest.get(b)!.clone().sub(this.rest.get(a)!)
+  }
+  /** Sets the world rotation of a bone and works out where the joint ends up. */
+  private set(name: string, q: THREE.Quaternion) {
+    const bone = this.bones.get(name)!
+    const parent = bone.parent as THREE.Bone
+    this.world.set(name, q)
+    if (parent?.isBone) {
+      const pq = this.turn(parent.name)
+      bone.quaternion.copy(pq).invert().multiply(q)
+      this.spots.set(name, this.span(parent.name, name).applyQuaternion(pq).add(this.at(parent.name)))
+    } else bone.quaternion.copy(q)
+  }
+
+  /** Midpoint between the hip joints at rest, which poses use as the position of the hips. */
+  get hipRest() {
+    return this.rest.get('upperleg02L')!.clone().add(this.rest.get('upperleg02R')!).multiplyScalar(0.5)
+  }
+
+  pose(p: Pose) {
+    this.spots.clear()
+    this.world.clear()
+    // Trunk. The pelvis is placed by the hip joints, then the bend is shared along the spine.
+    const pelvis = axis(Y, p.turn).multiply(axis(Z, p.roll)).multiply(axis(X, p.lean))
+    const root = this.bones.get('root')!
+    const hip = V(p.hip)
+    this.spots.set('root', hip.clone().add(this.rest.get('root')!.clone().sub(this.hipRest).applyQuaternion(pelvis)))
+    root.position.copy(this.at('root'))
+    this.set('root', pelvis)
+    const share: [string, number][] = [
+      ['spine05', 0.24],
+      ['spine04', 0.24],
+      ['spine03', 0.22],
+      ['spine02', 0.18],
+      ['spine01', 0.12],
+    ]
+    let q = pelvis
+    for (const [name, s] of share) {
+      q = q
+        .clone()
+        .multiply(axis(Y, p.twist * s))
+        .multiply(axis(Z, p.side * s))
+        .multiply(axis(X, p.bend * s))
+      this.set(name, q)
+    }
+    for (const n of ['neck01', 'neck02', 'neck03', 'head']) {
+      q = q
+        .clone()
+        .multiply(axis(Y, p.gaze / 4))
+        .multiply(axis(X, p.look / 4))
+      this.set(n, q)
+    }
+    for (const s of SIDES) {
+      this.leg(s, s === 'L' ? p.footL : p.footR, s === 'L' ? p.kneeL : p.kneeR)
+      this.arm(s, s === 'L' ? p.handL : p.handR, s === 'L' ? p.elbowL : p.elbowR, p.shrug, p.reach)
+    }
+    this.root.updateMatrixWorld(true)
+  }
+
+  /** Two bones reaching for a point, with the middle joint pointing toward the hint. */
+  private reach(from: THREE.Vector3, to: THREE.Vector3, hint: THREE.Vector3, l1: number, l2: number) {
+    const d = to.clone().sub(from)
+    const len = THREE.MathUtils.clamp(d.length(), Math.abs(l1 - l2) + 0.01, (l1 + l2) * 0.9985)
+    d.normalize()
+    const pole = hint.clone().addScaledVector(d, -hint.dot(d))
+    if (pole.lengthSq() < 1e-8) pole.set(0, 0, 1).addScaledVector(d, -d.z)
+    pole.normalize()
+    const a = (l1 * l1 + len * len - l2 * l2) / (2 * len)
+    const mid = from
+      .clone()
+      .addScaledVector(d, a)
+      .addScaledVector(pole, Math.sqrt(Math.max(0, l1 * l1 - a * a)))
+    return { mid, end: from.clone().addScaledVector(d, len) }
+  }
+
+  private leg(s: Side, foot: Pose['footL'], hint: V3) {
+    const [hipB, thigh, shin, ankle, toe] = ['upperleg01', 'upperleg02', 'lowerleg01', 'foot', 'toe1-1'].map((n) => n + s) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ]
+    const pelvis = this.turn('root')
+    this.set(hipB, pelvis.clone())
+    this.set(thigh, pelvis.clone())
+    const from = this.at(thigh)
+    const upper = this.span(thigh, shin)
+    const lower = this.span(shin, ankle)
+    const fq = axis(Y, foot.yaw).multiply(axis(Z, foot.roll)).multiply(axis(X, foot.pitch))
+    // The given point is the ground under the ankle, so the ankle sits above it by its rest height.
+    const lift = new THREE.Vector3(0, this.rest.get(ankle)!.y, 0)
+    const pivot = new THREE.Vector3(0, 0, foot.pivot === 'toe' ? 0.13 : foot.pivot === 'heel' ? -0.05 : 0)
+    const target =
+      foot.pivot === 'air'
+        ? V(foot.at)
+        : V(foot.at)
+            .add(pivot.clone().applyQuaternion(axis(Y, foot.yaw)))
+            .add(lift.clone().sub(pivot).applyQuaternion(fq))
+    const { mid, end } = this.reach(from, target, V(hint), upper.length(), lower.length())
+    this.misses[`foot${s}`] = end.distanceTo(target)
+    const forward = V(hint)
+    // At rest the knee points forward, so its hinge runs left to right.
+    const tq = turnTo(upper, Z, mid.clone().sub(from), forward)
+    this.set(hipB, pelvis.clone().slerp(tq, 0.35))
+    this.spots.set(thigh, from)
+    this.setAt(thigh, tq, from)
+    this.set(shin, turnTo(lower, Z, end.clone().sub(mid), this.kneeFront(mid.clone().sub(from), end.clone().sub(mid), forward)))
+    this.set(ankle, fq)
+    this.set(toe, fq.clone().multiply(axis(X, foot.toes)))
+  }
+  /** Direction the shin faces once the knee is bent. */
+  private kneeFront(u: THREE.Vector3, l: THREE.Vector3, forward: THREE.Vector3) {
+    const hinge = new THREE.Vector3().crossVectors(forward, u)
+    return hinge.lengthSq() < 1e-8 ? forward.clone() : new THREE.Vector3().crossVectors(l, hinge)
+  }
+  /** Like set, but keeps the joint where it is although its parent has turned. */
+  private setAt(name: string, q: THREE.Quaternion, spot: THREE.Vector3) {
+    this.set(name, q)
+    const bone = this.bones.get(name)!
+    const parent = bone.parent!.name
+    bone.position.copy(spot.clone().sub(this.at(parent)).applyQuaternion(this.turn(parent).clone().invert()))
+    this.spots.set(name, spot.clone())
+  }
+
+  /** Moves a hold that rides on a bone to where that bone is now. */
+  private carried(hold: Hold): Hold {
+    if (hold.between) {
+      const [a, b, t] = hold.between
+      return mixHold(this.carried(a), this.carried(b), t)
+    }
+    if (!hold.on) return hold
+    const q = this.turn(hold.on)
+    const turned = (v: V3) => V(v).applyQuaternion(q).toArray() as V3
+    const at = V(hold.at).sub(this.rest.get(hold.on)!).applyQuaternion(q).add(this.at(hold.on))
+    const out: Hold = { ...hold, on: undefined, at: at.toArray() as V3, thumb: turned(hold.thumb) }
+    if (hold.fingers) out.fingers = turned(hold.fingers)
+    if (hold.spare) out.spare = turned(hold.spare)
+    return out
+  }
+
+  private arm(s: Side, held: Hold, elbow: V3, shrug: number, reach: number) {
+    const k = sign(s)
+    const n = (x: string) => x + s
+    const chest = this.turn('spine01')
+    const up = Y.clone().applyQuaternion(chest)
+    const out = X.clone().multiplyScalar(k).applyQuaternion(chest)
+    const front = Z.clone().applyQuaternion(chest)
+    const upperRest = this.span(n('upperarm01'), n('lowerarm01'))
+    const lowerRest = this.span(n('lowerarm01'), n('wrist'))
+    const l1 = upperRest.length()
+    const l2 = lowerRest.length()
+    const hold = this.carried(held)
+    const goal = V(hold.at)
+
+    // The shoulder girdle follows the arm: it lifts as the arm rises and slides forward as it reaches.
+    let lift = shrug
+    let glide = reach
+    let q = chest
+    let mid = new THREE.Vector3()
+    let end = new THREE.Vector3()
+    let hand = new THREE.Quaternion()
+    for (let i = 0; i < 4; i++) {
+      q = chest
+        .clone()
+        .multiply(axis(Y, -k * glide))
+        .multiply(axis(Z, k * lift))
+      this.set(n('clavicle'), q)
+      this.set(n('shoulder01'), q.clone())
+      this.set(n('upperarm01'), q.clone())
+      const from = this.at(n('upperarm01'))
+      const along = i ? end.clone().sub(mid).normalize() : goal.clone().sub(from).normalize()
+      const g = this.grip(s, hold, along)
+      hand = g.turn
+      ;({ mid, end } = this.reach(from, goal.clone().sub(g.palm), V(elbow), l1, l2))
+      const dir = mid.clone().sub(from).normalize()
+      const raise = Math.max(0, dir.dot(up) + 0.25)
+      lift = shrug + raise * 27 + Math.max(0, dir.dot(out)) * 4
+      glide = reach + dir.dot(front) * 9
+    }
+    const grip = this.grip(s, hold, end.clone().sub(mid).normalize())
+    this.holds[s] = { at: end.clone().add(grip.palm), turn: hand }
+    this.misses[`hand${s}`] = this.holds[s].at.distanceTo(goal)
+    const from = this.at(n('upperarm01'))
+    const u = mid.clone().sub(from)
+    const l = end.clone().sub(mid)
+    // The elbow hinge at rest is known because the source arm is slightly bent.
+    const hingeRest = new THREE.Vector3().crossVectors(upperRest, lowerRest).normalize()
+    let hinge = new THREE.Vector3().crossVectors(u, l)
+    if (hinge.length() < 1e-4) hinge = new THREE.Vector3().crossVectors(V(elbow).negate(), u)
+    hinge.normalize()
+    const uq = turnTo(upperRest, hingeRest, u, hinge)
+    // Half of the roll happens above the middle of the arm, which keeps the shoulder skin smooth.
+    const swing = new THREE.Quaternion()
+      .setFromUnitVectors(upperRest.clone().normalize().applyQuaternion(q), u.clone().normalize())
+      .multiply(q)
+    this.set(n('upperarm01'), swing.clone().slerp(uq, 0.45))
+    this.aim(n('upperarm01'), n('lowerarm01'), u)
+    this.set(n('upperarm02'), uq)
+    this.setAt(n('lowerarm01'), turnTo(lowerRest, hingeRest, l, hinge), mid)
+    const fore = this.turn(n('lowerarm01'))
+    // The forearm carries most of the turning of the hand.
+    const twist = this.twist(fore, hand, l.clone().normalize())
+    this.set(n('lowerarm01'), axis(l.clone().normalize(), twist * 0.25).multiply(fore))
+    this.setAt(n('lowerarm01'), this.turn(n('lowerarm01')), mid)
+    this.set(n('lowerarm02'), axis(l.clone().normalize(), twist * 0.75).multiply(fore))
+    this.setAt(n('wrist'), hand, end)
+    this.fingers(s, hold)
+  }
+  /** Turns a bone a little so that a joint further down lies in the given direction. */
+  private aim(bone: string, tip: string, dir: THREE.Vector3) {
+    const q = this.turn(bone)
+    const now = this.span(bone, tip).applyQuaternion(q).normalize()
+    this.set(bone, new THREE.Quaternion().setFromUnitVectors(now, dir.clone().normalize()).multiply(q))
+  }
+  private twist(from: THREE.Quaternion, to: THREE.Quaternion, about: THREE.Vector3) {
+    const d = to.clone().multiply(from.clone().invert())
+    let a = 2 * Math.atan2(d.x * about.x + d.y * about.y + d.z * about.z, d.w)
+    if (a > Math.PI) a -= 2 * Math.PI
+    if (a < -Math.PI) a += 2 * Math.PI
+    return a / RAD
+  }
+
+  /** Directions of a hand as posed: along the fingers, toward the thumb and out of the palm. */
+  handNow(s: Side) {
+    const r = this.handRest(s)
+    const q = this.holds[s].turn
+    return { f: r.f.applyQuaternion(q), thumb: r.thumb.applyQuaternion(q), palm: r.palm.applyQuaternion(q) }
+  }
+  /** A point given for the upright body, carried by a bone. */
+  carry(bone: string, p: V3) {
+    return V(p).sub(this.rest.get(bone)!).applyQuaternion(this.turn(bone)).add(this.at(bone))
+  }
+  joints() {
+    return [...this.spots.values()]
+  }
+
+  /** Directions of the resting hand: along the fingers, toward the thumb and out of the palm. */
+  private handRest(s: Side) {
+    const f = this.span(`wrist${s}`, `finger3-1${s}`).normalize()
+    const across = this.rest
+      .get(`finger2-1${s}`)!
+      .clone()
+      .sub(this.rest.get(`finger5-1${s}`)!)
+    const thumb = across.addScaledVector(f, -across.dot(f)).normalize()
+    const palm = new THREE.Vector3().crossVectors(f, thumb).multiplyScalar(sign(s)).normalize()
+    return { f, thumb, palm }
+  }
+  private grip(s: Side, hold: Hold, along: THREE.Vector3) {
+    const r = this.handRest(s)
+    const firm = hold.fingers ? (hold.firm ?? 1) : 0
+    const thumb = V(hold.thumb).normalize()
+    // A fist closes around the bar, and the knuckles continue the line of the forearm.
+    const f = along.clone().addScaledVector(thumb, -along.dot(thumb))
+    if (f.lengthSq() < 0.02) f.copy(V(hold.spare ?? [0, 1, 0]))
+    f.addScaledVector(thumb, -f.dot(thumb)).normalize()
+    if (hold.fingers) f.lerp(V(hold.fingers).normalize(), firm).normalize()
+    const turn = turnTo(r.f, r.thumb, f, thumb)
+    const palm = r.palm.clone().applyQuaternion(turn)
+    return {
+      turn,
+      palm: f
+        .clone()
+        .multiplyScalar(THREE.MathUtils.lerp(0.082, 0.07, firm))
+        .addScaledVector(palm, THREE.MathUtils.lerp(0.034, 0.022, firm)),
+    }
+  }
+  private fingers(s: Side, hold: Hold) {
+    const q = this.turn(`wrist${s}`)
+    const r = this.handRest(s)
+    const bend = r.thumb.clone().multiplyScalar(-sign(s))
+    const curl = hold.curl ?? (hold.fingers ? 6 : 74)
+    // The thumb closes together with the fingers.
+    const fist = THREE.MathUtils.clamp((curl - 6) / 68, 0, 1)
+    for (const d of [2, 3, 4, 5]) {
+      let t = q
+      for (const j of [1, 2, 3]) {
+        t = t.clone().multiply(axis(bend, curl * (j === 1 ? 0.8 : j === 2 ? 1.2 : 0.8)))
+        this.set(`finger${d}-${j}${s}`, t)
+      }
+    }
+    let t = q
+    for (const j of [1, 2, 3]) {
+      t = t
+        .clone()
+        .multiply(axis(r.f, fist * sign(s) * (j === 1 ? 32 : 0)))
+        .multiply(axis(bend, fist * (j === 1 ? -8 : -34)))
+      this.set(`finger1-${j}${s}`, t)
+    }
+  }
+  dispose() {
+    for (const m of this.meshes.values()) {
+      m.geometry.dispose()
+      const mat = m.material as THREE.MeshStandardMaterial
+      mat.map?.dispose()
+      mat.dispose()
+      m.skeleton.dispose()
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { duplicateExercise, groupPatches, moveExercise, removeExercise, substitu
 import type { RestTimer } from '../data/db.ts'
 import { previousPerformance, type LoadedExercise } from '../data/queries.ts'
 import { save } from '../data/repo.ts'
-import type { SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
+import type { MuscleRole, SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
 import { nextLoad } from '../lib/progression.ts'
 import { formatSet, SET_METHODS, targetText } from '../lib/training.ts'
@@ -17,7 +17,9 @@ import { useExercises, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { Demo } from './Demo.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
+import { stillOf } from './Pictures.tsx'
 import { AddSet, SetTable } from './SetTable.tsx'
 
 export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
@@ -58,6 +60,7 @@ export function ExerciseBlock({
   const { db, setTimer, notify } = useApp()
   const units = useUnits()
   const [menu, setMenu] = useState(false)
+  const [how, setHow] = useState(false)
   const { exercise: e, sets } = entry
   const target = targetOf(e)
   const previous = useLiveQuery(
@@ -99,6 +102,11 @@ export function ExerciseBlock({
             <p className="muted small">{[goal, e.set_method !== 'straight' ? method?.label : ''].filter(Boolean).join('. ')}</p>
           )}
         </div>
+        {stillOf({ name: e.exercise_name }) && (
+          <button type="button" className="btn how" onClick={() => setHow(true)} aria-label={`How to do ${e.exercise_name}`}>
+            How to
+          </button>
+        )}
         <button type="button" className="btn icon" onClick={() => setMenu(true)} aria-label={`Options for ${e.exercise_name}`}>
           <Icon name="more" />
         </button>
@@ -149,6 +157,11 @@ export function ExerciseBlock({
           </button>
         )}
       </div>
+      {how && (
+        <Dialog title={e.exercise_name} onClose={() => setHow(false)} tall>
+          <Demo name={e.exercise_name} roles={e.muscles as unknown as MuscleRole[]} />
+        </Dialog>
+      )}
       {menu && <ExerciseMenu entry={entry} workout={workout} list={list} onClose={() => setMenu(false)} />}
     </section>
   )

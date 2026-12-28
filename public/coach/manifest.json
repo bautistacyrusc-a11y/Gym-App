@@ -1,0 +1,30 @@
+{
+  "title": "The person in the demonstrations",
+  "license": { "name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/" },
+  "redistribution": "The body itself comes from works in the public domain. The muscle relief and the muscle areas on the skin are adapted from Z-Anatomy, so the finished model and the exercise pictures are shared under CC BY-SA 4.0. The license covers these assets, not the application code.",
+  "sources": [
+    {
+      "name": "MakeHuman base mesh, body shapes, skin, eyes and shoes",
+      "author": "Data Collection AB, Joel Palmius, Jonas Hauquier and the MakeHuman community",
+      "url": "https://github.com/makehumancommunity/makehuman",
+      "license": "CC0 1.0",
+      "note": "Taken from the npm package ara3d-data 1.4.0"
+    },
+    {
+      "name": "Z-Anatomy PC, FBX models",
+      "author": "Lluís Vinent Juanico, from models by Gauthier Kervyn (Z-Anatomy), adapted from BodyParts3D",
+      "url": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version",
+      "version": "6c7f9016bd5899ac8edafd31b9900c151df42ed6",
+      "license": "CC BY-SA 4.0",
+      "note": "Used for the muscle relief and for which part of the skin lies over which muscle"
+    }
+  ],
+  "modifications": [
+    "Mixed the body shapes into an athletic adult and removed skin that clothes cover.",
+    "Made the shorts, short hair and a simplified skeleton for posing.",
+    "Pressed the relief of the atlas muscles into the skin. The bands across the abdominal muscles are drawn by hand at their usual heights.",
+    "Mapped each atlas muscle to the skin above it. Deep muscles light the skin they lie under. Muscles of the foot light the shoe.",
+    "The fat layer is a drawn illustration, not a scan.",
+    "The movements are made by hand for this app and have not been reviewed by a coach or clinician."
+  ]
+}

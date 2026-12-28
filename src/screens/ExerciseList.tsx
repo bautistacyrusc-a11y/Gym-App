@@ -87,7 +87,7 @@ export function ExerciseSearch({
           <h2 className="listhead">Recent</h2>
           <ul className="rows">
             {recents.map((e) => (
-              <li key={e.id}>{row(e, <Picture of={picture(e.id)} />)}</li>
+              <li key={e.id}>{row(e, <Picture of={picture(e)} />)}</li>
             ))}
           </ul>
           <h2 className="listhead">All exercises</h2>
@@ -98,7 +98,7 @@ export function ExerciseSearch({
       </p>
       <ul className="rows">
         {hits.slice(0, shown).map((e) => (
-          <li key={e.id}>{row(e, <Picture of={picture(e.id)} />)}</li>
+          <li key={e.id}>{row(e, <Picture of={picture(e)} />)}</li>
         ))}
       </ul>
       {hits.length > shown && (
