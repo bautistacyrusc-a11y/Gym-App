@@ -2,11 +2,15 @@ import Dexie, { type Table } from 'dexie'
 import type { Local, Muscle, MuscleGroup, SyncTable } from './types.ts'
 
 export interface RestTimer {
+  /** Everything else is derived from this timestamp, so a locked screen or reload loses nothing. */
   endsAt: number
   totalMs: number
   label: string
   workoutId: string
   muted: boolean
+  kind: 'rest' | 'work'
+  /** Set for "every minute" clocks: the length of one interval. */
+  intervalMs?: number
 }
 
 /** One IndexedDB database per account, so accounts on a shared device never see each other's drafts. */

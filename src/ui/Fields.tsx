@@ -124,3 +124,22 @@ export function CheckGroup({ legend, options, value, onChange }: { legend: strin
     </fieldset>
   )
 }
+
+/**
+ * Text that is saved on every change to a store that answers a moment later. The box keeps its own
+ * copy while it is focused, so fast typing and the cursor are never disturbed.
+ */
+export function DraftText({ value, onChange, lines, ...rest }: { value: string; onChange: (v: string) => void; lines?: boolean; maxLength?: number; 'aria-label'?: string; placeholder?: string }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const props = {
+    ...rest,
+    value: draft ?? value,
+    onFocus: () => setDraft(value),
+    onBlur: () => setDraft(null),
+    onChange: (e: { target: { value: string } }) => {
+      setDraft(e.target.value)
+      onChange(e.target.value)
+    },
+  }
+  return lines ? <textarea {...props} /> : <input {...props} />
+}

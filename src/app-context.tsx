@@ -6,7 +6,7 @@ import { save, setWriteListener } from './data/repo.ts'
 import { countUnsynced, SyncEngine, type SyncCounts, type SyncOutcome } from './data/sync.ts'
 import type { Muscle, MuscleGroup, Profile, Settings } from './data/types.ts'
 import { deviceTimezone, localDate } from './lib/dates.ts'
-import { supabase } from './lib/supabase.ts'
+import { recoveryLink, supabase } from './lib/supabase.ts'
 
 const ACCOUNT_KEY = 'gymlog.account'
 export interface Account {
@@ -35,7 +35,7 @@ export interface AuthState {
 export function useAuth(): AuthState {
   const [account, setAccount] = useState<Account | null | undefined>(() => rememberedAccount() ?? undefined)
   const [signedIn, setSignedIn] = useState(false)
-  const [recovering, setRecovering] = useState(false)
+  const [recovering, setRecovering] = useState(recoveryLink)
   useEffect(() => {
     const use = (session: Session | null) => {
       setSignedIn(Boolean(session))
@@ -153,6 +153,9 @@ export function AppProvider({ auth, account, children }: { auth: AuthState; acco
   const counts = useLiveQuery(() => countUnsynced(db), [db])
   const timer = useLiveQuery(async () => ((await db.meta.get('timer'))?.value as RestTimer | undefined) ?? null, [db])
 
+  // Nothing is shown until one full download has finished, so a new device never looks like an empty log.
+  const loaded = useLiveQuery(async () => (await db.meta.get('lastSync')) !== undefined, [db])
+
   // The first sign-in stores the device timezone. After that only the person changes it.
   const tzDone = useRef(false)
   useEffect(() => {
@@ -188,7 +191,7 @@ export function AppProvider({ auth, account, children }: { auth: AuthState; acco
     return () => clearTimeout(t)
   }, [toast])
 
-  const ready = settings && profile && muscles && groups && counts
+  const ready = loaded && settings && profile && muscles && groups && counts
   if (!ready) return <>{children(outcome && outcome !== 'ok' ? outcome : 'loading', () => void syncNow())}</>
   const value: AppValue = {
     account,

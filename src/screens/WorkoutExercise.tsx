@@ -1,0 +1,240 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { useApp } from '../app-context.tsx'
+import { duplicateExercise, groupPatches, moveExercise, removeExercise, substituteExercise } from '../data/actions.ts'
+import type { RestTimer } from '../data/db.ts'
+import { previousPerformance, type LoadedExercise } from '../data/queries.ts'
+import { save } from '../data/repo.ts'
+import type { SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
+import { formatDate } from '../lib/dates.ts'
+import { nextLoad } from '../lib/progression.ts'
+import { formatSet, SET_METHODS, targetText } from '../lib/training.ts'
+import { substitutesFor } from '../lib/suggest.ts'
+import { enterLoad, formatDuration, formatNumber, fromKg, round } from '../lib/units.ts'
+import { primeSound } from '../shell/alerts.ts'
+import { useExercises, useUnits } from '../shell/hooks.ts'
+import { Dialog } from '../ui/Dialog.tsx'
+import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { ExercisePicker } from './ExerciseList.tsx'
+import { AddSet, SetTable } from './SetTable.tsx'
+
+export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
+
+/** The countdown that suits the exercise: a hold, an AMRAP window, or one interval after another. */
+function clockFor(e: WorkoutExercise, sets: SetRow[], current: SetRow | undefined): Pick<RestTimer, 'totalMs' | 'intervalMs'> | null {
+  const t = targetOf(e)
+  if (e.set_method === 'emom' && t.interval_seconds) {
+    const intervalMs = t.interval_seconds * 1000
+    return { intervalMs, totalMs: intervalMs * Math.max(1, sets.filter((s) => s.kind !== 'warmup').length) }
+  }
+  if (e.set_method === 'amrap' && t.duration_seconds) return { totalMs: t.duration_seconds * 1000 }
+  if (e.tracking === 'rounds' && current?.work_seconds && current.rounds) {
+    const intervalMs = (current.work_seconds + (current.interval_rest_seconds ?? 0)) * 1000
+    return { intervalMs, totalMs: intervalMs * Math.ceil(current.rounds) }
+  }
+  if ((e.tracking === 'hold' || e.tracking === 'mobility') && current?.duration_ms) return { totalMs: current.duration_ms }
+  return null
+}
+
+export function ExerciseBlock({
+  entry,
+  workout,
+  list,
+  tag,
+  currentId,
+  live,
+  onDone,
+}: {
+  entry: LoadedExercise
+  workout: Workout
+  list: LoadedExercise[]
+  tag?: string
+  currentId: string | null
+  live: boolean
+  onDone: (setId: string) => void
+}) {
+  const { db, setTimer, notify } = useApp()
+  const units = useUnits()
+  const [menu, setMenu] = useState(false)
+  const { exercise: e, sets } = entry
+  const target = targetOf(e)
+  const previous = useLiveQuery(
+    async () =>
+      e.exercise_id
+        ? previousPerformance(
+            db,
+            { exerciseId: e.exercise_id, tracking: e.tracking, basis: e.load_basis, implement: e.implement },
+            { startedAt: workout.started_at, workoutId: workout.id },
+          )
+        : null,
+    [db, e.exercise_id, e.tracking, e.load_basis, e.implement, workout.id, workout.started_at],
+  )
+  const current = sets.find((s) => s.id === currentId)
+  const clock = live ? clockFor(e, sets, current ?? sets.find((s) => s.status === 'planned')) : null
+  const suggested = live && !(workout.plan as { deload?: boolean }).deload ? nextLoad(target, previous?.sets) : null
+  const open = sets.filter((s) => s.status === 'planned' && s.kind === 'working')
+  const offer = suggested !== null && open.some((s) => (s.load_kg ?? 0) !== suggested) && open.length === sets.filter((s) => s.kind === 'working').length
+  const shown = suggested === null ? 0 : round(fromKg(suggested, units.load), 1)
+  const goal = targetText(target)
+  const method = SET_METHODS[e.set_method]
+  return (
+    <section className="exercise wide-fields" aria-labelledby={`ex-${e.id}`}>
+      <header>
+        <div>
+          <h2 id={`ex-${e.id}`}>
+            {tag && <span className="tag">{tag}</span>}
+            {e.exercise_name}
+          </h2>
+          {(goal || e.set_method !== 'straight') && (
+            <p className="muted small">
+              {[goal, e.set_method !== 'straight' ? method?.label : ''].filter(Boolean).join('. ')}
+            </p>
+          )}
+        </div>
+        <button type="button" className="btn icon" onClick={() => setMenu(true)} aria-label={`Options for ${e.exercise_name}`}>
+          <Icon name="more" />
+        </button>
+      </header>
+      {previous && (
+        <p className="muted small last">
+          Last time, {formatDate(previous.date)}:{' '}
+          <span className="num">
+            {previous.sets
+              .filter((s) => s.kind !== 'warmup')
+              .slice(0, 5)
+              .map((s) => formatSet(s, e.tracking, units, true))
+              .join(', ') || 'warm-ups only'}
+          </span>
+        </p>
+      )}
+      {offer && (
+        <p className="hint-line">
+          <span>You reached the top of the range on every set. Try {formatNumber(shown)} {units.load}.</span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(shown, units.load)))).catch((x: Error) => notify(x.message))}
+          >
+            Use {formatNumber(shown)}
+          </button>
+        </p>
+      )}
+      {e.event_rules && <p className="small">Rules: {e.event_rules}</p>}
+      <SetTable exercise={e} sets={sets} previous={previous?.sets} currentId={currentId} live={live} onDone={onDone} />
+      {e.notes && <p className="small note-line">{e.notes}</p>}
+      <div className="btns after">
+        <AddSet exercise={e} />
+        {clock && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              primeSound()
+              void setTimer({ ...clock, endsAt: Date.now() + clock.totalMs, label: e.exercise_name, workoutId: workout.id, muted: false, kind: 'work' })
+            }}
+          >
+            Start clock, {formatDuration(clock.totalMs)}
+          </button>
+        )}
+      </div>
+      {menu && <ExerciseMenu entry={entry} workout={workout} list={list} onClose={() => setMenu(false)} />}
+    </section>
+  )
+}
+
+function ExerciseMenu({ entry, workout, list, onClose }: { entry: LoadedExercise; workout: Workout; list: LoadedExercise[]; onClose: () => void }) {
+  const { db, settings, profile, notify } = useApp()
+  const all = useExercises()
+  const [swap, setSwap] = useState(false)
+  const e = entry.exercise
+  const index = list.findIndex((x) => x.exercise.id === e.id)
+  const next = list[index + 1]?.exercise
+  const act = (p: Promise<unknown>) => {
+    void p.catch((x: Error) => notify(x.message))
+    onClose()
+  }
+  const group = async (join: boolean) => {
+    for (const p of groupPatches(
+      list.map((x) => x.exercise),
+      index,
+      join,
+    ))
+      await save(db, 'workout_exercises', p.id, p.patch)
+  }
+  const source = all?.find((x) => x.id === e.exercise_id)
+  if (swap)
+    return (
+      <ExercisePicker
+        title={`Substitute ${e.exercise_name}`}
+        suggested={source && all ? substitutesFor(source, all, profile.equipment) : undefined}
+        onClose={() => setSwap(false)}
+        onPick={(x) => act(substituteExercise(db, settings, e.id, x.id).then(() => notify(`Now ${x.name}. Sets you already logged were kept.`)))}
+      />
+    )
+  return (
+    <Dialog title={e.exercise_name} onClose={onClose}>
+      <div className="btns">
+        <button type="button" className="btn" disabled={index === 0} onClick={() => act(moveExercise(db, workout.id, e.id, -1))}>
+          Move up
+        </button>
+        <button type="button" className="btn" disabled={!next} onClick={() => act(moveExercise(db, workout.id, e.id, 1))}>
+          Move down
+        </button>
+        <button type="button" className="btn" onClick={() => setSwap(true)}>
+          Substitute
+        </button>
+        <button type="button" className="btn" onClick={() => act(duplicateExercise(db, e.id))}>
+          Duplicate
+        </button>
+        {next && !(e.group_key && next.group_key === e.group_key) && (
+          <button type="button" className="btn" onClick={() => act(group(true))}>
+            Superset with {next.exercise_name}
+          </button>
+        )}
+        {e.group_key && (
+          <button type="button" className="btn" onClick={() => act(group(false))}>
+            Take out of superset
+          </button>
+        )}
+      </div>
+      {e.exercise_id && (
+        <div className="btns">
+          <Link className="btn" to={`/anatomy?ex=${e.exercise_id}`}>
+            Show muscles
+          </Link>
+          <Link className="btn" to={`/train/library/${e.exercise_id}`}>
+            History and instructions
+          </Link>
+        </div>
+      )}
+      <Field label="Set method" hint={SET_METHODS[e.set_method]?.help}>
+        <Select
+          value={e.set_method}
+          onChange={(set_method) => void save(db, 'workout_exercises', e.id, { set_method })}
+          options={Object.entries(SET_METHODS).map(([k, v]): [string, string] => [k, v.label])}
+        />
+      </Field>
+      <Field label="Rest after a set" hint="In a superset or circuit, rest starts after the last exercise of the round.">
+        <NumberInput
+          mode="time"
+          max={1_800_000}
+          value={(e.rest_seconds ?? settings.default_rest_seconds) * 1000}
+          onChange={(v) => void save(db, 'workout_exercises', e.id, { rest_seconds: v === null ? null : Math.round(v / 1000) })}
+        />
+      </Field>
+      {(e.tracking === 'carry' || e.tracking === 'event_load' || e.tracking === 'attempt') && (
+        <Field label="Event rules" hint="For example: no straps, one drop allowed, 60 second limit.">
+          <DraftText lines value={e.event_rules} maxLength={1000} onChange={(event_rules) => void save(db, 'workout_exercises', e.id, { event_rules })} />
+        </Field>
+      )}
+      <Field label="Notes">
+        <DraftText lines value={e.notes} maxLength={2000} onChange={(notes) => void save(db, 'workout_exercises', e.id, { notes })} />
+      </Field>
+      <button type="button" className="btn danger" onClick={() => act(removeExercise(db, e.id).then((undo) => notify(`${e.exercise_name} removed.`, undo)))}>
+        Remove exercise
+      </button>
+    </Dialog>
+  )
+}

@@ -1,5 +1,5 @@
 /** The things a person can do, each written as one local transaction-like step on top of repo.ts. */
-import { addDays, deviceTimezone, localDate } from '../lib/dates.ts'
+import { addDays, daysBetween, deviceTimezone, localDate } from '../lib/dates.ts'
 import { planSessions } from '../lib/schedule.ts'
 import type { LocalDb } from './db.ts'
 import { previousPerformance, programRoutines, rolesOf, routineLines, workoutDetail } from './queries.ts'
@@ -156,6 +156,8 @@ export async function activeWorkout(db: LocalDb): Promise<Workout | undefined> {
 }
 
 export async function startRoutine(db: LocalDb, settings: Settings, routineId: string, scheduledId?: string): Promise<Workout> {
+  const open = await activeWorkout(db)
+  if (open) return open
   const routine = await db.routines.get(routineId)
   if (!routine) throw new Error('This routine is no longer available.')
   const scheduled = scheduledId ? await db.scheduled_sessions.get(scheduledId) : undefined
@@ -193,6 +195,17 @@ export async function repeatWorkout(db: LocalDb, settings: Settings, workoutId: 
     })
   }
   return insertWorkout(db, settings, { name: source?.name ?? 'Repeat session', routine_id: source?.routine_id ?? null }, lines)
+}
+
+/** Adds to the open session. Without one it first starts what is planned today, or an empty session. */
+export async function addToToday(db: LocalDb, settings: Settings, today: string, exerciseId: string): Promise<Workout> {
+  let workout = await activeWorkout(db)
+  if (!workout) {
+    const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find((s) => s.status === 'planned' && !s.workout_id && s.routine_id)
+    workout = planned?.routine_id ? await startRoutine(db, settings, planned.routine_id, planned.id) : await startEmpty(db, settings)
+  }
+  await addExercise(db, settings, workout.id, exerciseId)
+  return workout
 }
 
 // Editing a session ----------------------------------------------------------------------------
@@ -312,6 +325,12 @@ export async function completeSet(db: LocalDb, setId: string, success: boolean |
     const row = await db.sets.get(setId)
     if (!row || row.deleted_at || (row.status === 'done' && row.success === success)) return false
     await save(db, 'sets', setId, { status: 'done', done_at: row.done_at ?? new Date().toISOString(), success })
+    // Rows that are still blank take over these values as a suggestion.
+    const later = alive(await db.sets.where('workout_exercise_id').equals(row.workout_exercise_id).toArray())
+    for (const s of later) {
+      const blank = s.load_kg === null && s.reps === null && s.duration_ms === null && s.distance_m === null && s.rounds === null
+      if (s.id !== setId && s.status === 'planned' && s.kind === row.kind && blank) await save(db, 'sets', s.id, valuesOf(row))
+    }
     return true
   })
 }
@@ -351,6 +370,40 @@ export async function deleteWorkout(db: LocalDb, workoutId: string) {
     await undo()
     for (const s of scheduled) await save(db, 'scheduled_sessions', s.id, { status: s.status, workout_id: workoutId })
   }
+}
+
+/**
+ * Joins an exercise with the one below it, or takes it out of its group. Works on sessions and
+ * routines alike and returns only what has to change.
+ */
+export function groupPatches(list: { id: string; group_key: string | null; set_method: string }[], index: number, join: boolean) {
+  const keys = list.map((e) => e.group_key)
+  if (join) {
+    if (index + 1 >= list.length) return []
+    const used = new Set(keys)
+    const key = keys[index] ?? keys[index + 1] ?? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((k) => !used.has(k)) ?? 'A'
+    keys[index] = key
+    keys[index + 1] = key
+  } else keys[index] = null
+  return list.flatMap((e, i) => {
+    let key: string | null = keys[i] ?? null
+    const size = keys.filter((k) => k && k === key).length
+    if (size < 2) key = null
+    const grouped = e.set_method === 'superset' || e.set_method === 'circuit'
+    const method = key ? (e.set_method === 'straight' || grouped ? (size > 2 ? 'circuit' : 'superset') : e.set_method) : grouped ? 'straight' : e.set_method
+    return key === e.group_key && method === e.set_method ? [] : [{ id: e.id, patch: { group_key: key, set_method: method } }]
+  })
+}
+
+/** Moves a finished session to another day and length. Clock times stay as they were. */
+export async function retimeWorkout(db: LocalDb, workout: Workout, date: string, minutes: number) {
+  const shift = daysBetween(workout.local_date, date) * 86_400_000
+  const start = new Date(workout.started_at).getTime() + shift
+  await save(db, 'workouts', workout.id, {
+    local_date: date,
+    started_at: new Date(start).toISOString(),
+    finished_at: new Date(start + minutes * 60_000).toISOString(),
+  })
 }
 
 // Programs and routines ------------------------------------------------------------------------
