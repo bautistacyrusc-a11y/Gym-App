@@ -6,7 +6,7 @@ import { duplicateExercise, groupPatches, moveExercise, removeExercise, substitu
 import type { RestTimer } from '../data/db.ts'
 import { previousPerformance, type LoadedExercise } from '../data/queries.ts'
 import { save } from '../data/repo.ts'
-import type { MuscleRole, SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
+import type { SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
 import { nextLoad } from '../lib/progression.ts'
 import { formatSet, SET_METHODS, targetText } from '../lib/training.ts'
@@ -18,7 +18,6 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
-import { RolePicture } from './Pictures.tsx'
 import { AddSet, SetTable } from './SetTable.tsx'
 
 export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
@@ -54,7 +53,7 @@ export function ExerciseBlock({
   tag?: string
   currentId: string | null
   live: boolean
-  onDone: (setId: string) => void
+  onDone: (setId: string) => Promise<void>
 }) {
   const { db, setTimer, notify } = useApp()
   const units = useUnits()
@@ -86,10 +85,12 @@ export function ExerciseBlock({
   const goal = planned ? targetText(target) : ''
   const method = SET_METHODS[e.set_method]
   return (
-    <section className="exercise wide-fields" aria-labelledby={`ex-${e.id}`}>
+    <section className={`exercise wide-fields${current ? ' current' : ''}`} aria-labelledby={`ex-${e.id}`}>
       <header>
-        <RolePicture roles={e.muscles as unknown as MuscleRole[]} />
         <div>
+          <p className="kicker" aria-hidden="true">
+            Exercise {list.indexOf(entry) + 1} / {list.length}
+          </p>
           <h2 id={`ex-${e.id}`}>
             {tag && <span className="tag">{tag}</span>}
             {e.exercise_name}

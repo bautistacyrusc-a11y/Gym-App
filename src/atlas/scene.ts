@@ -24,6 +24,8 @@ interface Options {
   calm: boolean
   onPick: (muscle: string | null, side: Side | null) => void
   onLost: () => void
+  /** The body was turned by hand, so it no longer faces a fixed side. */
+  onTurn: () => void
 }
 
 const CENTER = new THREE.Vector3(0, 0.86, 0)
@@ -78,7 +80,10 @@ export class AtlasScene {
     this.controls.maxDistance = 6
     this.controls.zoomSpeed = 0.9
     this.controls.addEventListener('change', this.request)
-    this.controls.addEventListener('start', () => (this.flight = null))
+    this.controls.addEventListener('start', () => {
+      this.flight = null
+      this.o.onTurn()
+    })
     this.home('front', false)
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(o.canvas.parentElement!)
@@ -132,9 +137,9 @@ export class AtlasScene {
 
   apply(view: AtlasView) {
     this.view = view
-    this.mats.base.color.set(view.dark ? '#aab6b8' : '#cfd6d6')
-    this.mats.bone.color.set(view.dark ? '#7f8a8c' : '#eef1f0')
-    this.mats.primary.color.set(view.dark ? '#2fc6da' : '#0b93a9')
+    this.mats.base.color.set(view.dark ? '#8b9596' : '#cfd6d6')
+    this.mats.bone.color.set(view.dark ? '#5e6869' : '#eef1f0')
+    this.mats.primary.color.set(view.dark ? '#4ef1dc' : '#00a392')
     this.mats.assisting.color.set(view.dark ? '#b79af0' : '#8259cf')
     this.mats.outline.uniforms.color!.value.set(view.dark ? '#ffffff' : '#0d1416')
     const focus = view.selected.size > 0 || view.roles.size > 0

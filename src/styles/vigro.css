@@ -1,0 +1,898 @@
+/* Load after app.css. Keep data, timer and WebGL logic in the existing components. */
+:root {
+  --paper: #050809;
+  --sheet: #141c1e;
+  --card: #0c1213;
+  --shade: #192325;
+  --ink: #f6f8f7;
+  --muted: #a7b8b8;
+  --accent: #4ef1dc;
+  --accent-wash: #0a2a27;
+  --rule: #334143;
+  --rule-strong: #718180;
+  --cta: var(--accent);
+  --on-cta: #041713;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --round: 2px;
+  --bar: var(--paper);
+  --glow: var(--accent);
+  --fill: var(--accent);
+  --lift: none;
+  --primary: #4ef1dc;
+  --assisting: #b79af0;
+}
+:root[data-theme='light'] {
+  --paper: #f5f8f7;
+  --sheet: #ffffff;
+  --shade: #e3ebe9;
+  --rule-strong: #6d7f7b;
+  --primary: #00a392;
+  --assisting: #8259cf;
+  --ink: #071214;
+  --muted: #435754;
+  --accent: #006d62;
+  --accent-wash: #def5ee;
+  --rule: #c5d2ce;
+  --cta: var(--accent);
+  --on-cta: white;
+  --bar: var(--paper);
+  --glow: var(--accent);
+  --fill: var(--accent);
+  --lift: none;
+}
+.btn,
+input,
+textarea,
+select,
+.nav,
+.nav a,
+.tabs a,
+.timer,
+.toast,
+.banner,
+dialog,
+.note,
+.sets input,
+.view .side,
+.day,
+.hero,
+.pic,
+.meter,
+.meter > div,
+.progress,
+.progress > div,
+.hint-line,
+.note-line,
+.sets tr.now > td:first-child,
+.sets tr.now > td:last-child {
+  border-radius: 2px;
+}
+.head {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 12px;
+}
+.head:not(:has(.back))::before {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 22px;
+  background: var(--accent);
+  mask: url('/vigro/mark-small.svg') left center / contain no-repeat;
+}
+.head h1,
+.btn.primary.big {
+  font: 400 1.3rem/1.2 var(--loud);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+}
+.head h1 {
+  padding: 2px 0 2px 12px;
+}
+.head:not(:has(.back)) h1 {
+  border-left: 1px solid var(--rule-strong);
+}
+.head .settings,
+.tabs a,
+.nav a[aria-current] {
+  background: transparent;
+}
+.tabs {
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.tabs a {
+  padding-inline: 5px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-weight: 600;
+}
+.tabs [aria-current],
+.nav a[aria-current] {
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--accent);
+}
+.foot {
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.hero .btn.big {
+  background: #4ef1dc;
+  color: #041713;
+}
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--cta), var(--ink) 12%);
+}
+.sets th,
+.timer output,
+.sets input {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.sets th {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sets td {
+  border-bottom: 1px solid var(--rule);
+}
+.sets tr.now > td {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.sets tr.now input {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 899px) {
+  .foot {
+    padding-inline: 6px;
+    gap: 2px;
+    align-items: center;
+  }
+  .nav {
+    flex: 1;
+    padding: 0;
+  }
+  .nav a,
+  .nav a:not([aria-current]) {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    min-width: 44px;
+    font: 400 clamp(11px, 3vw, 14px)/1.2 var(--loud);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .nav a:not([aria-current]) span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
+  }
+}
+@media (min-width: 900px) {
+  .foot {
+    border-top: none;
+    border-right: 1px solid var(--rule);
+  }
+}
+/* Fixed photographic cover in both themes. The sign-in button retains the original Google icon. */
+main.vigro-entry {
+  --ink: #f6f8f7;
+  --paper: #050809;
+  --shade: #172223;
+  --bad: #ffaaa1;
+  color: var(--ink);
+  background: var(--paper);
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(210px, 1fr) auto;
+  padding: 0;
+  isolation: isolate;
+}
+.vigro-entry-art {
+  background: url('/vigro/lifter.webp') center 40% / cover no-repeat;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.vigro-entry section {
+  padding: 8px max(22px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  width: min(100%, 480px);
+  justify-self: center;
+  text-align: center;
+}
+.vigro-entry h1 img {
+  display: block;
+  margin: 0 auto 12px;
+  width: 91%;
+  height: auto;
+}
+.vigro-entry section > p {
+  line-height: 1.4;
+  font-weight: 500;
+}
+.vigro-entry .note {
+  margin-top: 12px;
+}
+.vigro-entry .btn.primary.big {
+  margin: 24px 0 15px;
+  gap: 12px;
+  font: 700 1.0625rem/1.25 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #071214;
+  background: #fff;
+}
+.vigro-entry .btn.primary.big:hover {
+  background: #dcfff9;
+}
+.vigro-entry .vigro-privacy {
+  font-size: 0.875rem;
+  color: #abbabb;
+  max-width: 35ch;
+  margin-inline: auto;
+}
+@media (min-width: 760px) {
+  main.vigro-entry {
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto;
+  }
+  .vigro-entry-art {
+    mask-image: linear-gradient(90deg, black 68%, transparent);
+  }
+  .vigro-entry section {
+    align-self: center;
+    padding: 42px;
+  }
+}
+@media (forced-colors: active) {
+  .nav a[aria-current],
+  .tabs a[aria-current] {
+    text-decoration: underline;
+  }
+  .sets tr.now > td {
+    border-bottom: 3px solid Highlight;
+  }
+}
+
+/* Screens ------------------------------------------------------------------------- */
+.head {
+  margin-inline: var(--pad);
+  padding-inline: 0;
+  min-height: 60px;
+}
+.head .back {
+  margin-left: -12px;
+}
+.head .settings,
+.head .go {
+  padding-inline: 0;
+  width: 44px;
+  text-decoration: none;
+}
+.head .go {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+}
+.head .settings span,
+.head .go span {
+  display: none;
+}
+.head .go path[d^='M8 5.5'] {
+  fill: currentcolor;
+}
+.head .session .name {
+  font: 400 1.0625rem/1.25 var(--loud);
+}
+.head .session .elapsed {
+  font: 600 1rem/1.2 var(--mono);
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+.lead,
+.plain h1,
+.welcome h1,
+.section h2,
+.exercise h2,
+.recs h2,
+.listhead,
+dialog h2,
+.settings-list > h2,
+.figure {
+  font-family: var(--loud);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 1.15;
+}
+.lead {
+  font-size: 2.75rem;
+}
+.welcome h1 {
+  font-size: 2.25rem;
+}
+.exercise h2,
+.atlas .section h2 {
+  font-size: 1.625rem;
+}
+.section h2,
+.recs h2,
+dialog h2,
+.listhead {
+  font-size: 1.1875rem;
+}
+.figure {
+  font-size: 2.75rem;
+}
+.kicker,
+.exercise h2 .tag {
+  font: 600 0.8125rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kicker {
+  color: var(--muted);
+}
+
+/* Ruled sections in place of cards. */
+.section,
+.exercise,
+.recs,
+.empty {
+  background: none;
+  border-radius: 0;
+}
+.section,
+.recs {
+  margin: 0;
+  padding: 20px 0;
+}
+main > .section + .section,
+main > .recs + .recs,
+main > section + .section,
+.atlas > div > .section + .section {
+  border-top: 1px solid var(--rule);
+}
+.empty {
+  padding: 20px 0;
+}
+main > .rows,
+main > section > .rows {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.rows {
+  border-block: 1px solid var(--rule);
+}
+.listhead {
+  padding: 22px 0 8px;
+}
+.filters {
+  padding-inline: 0;
+}
+.tabs {
+  margin-top: 0;
+}
+.tabs a {
+  min-width: 48px;
+  background: transparent;
+}
+.nth {
+  flex: none;
+  width: 2.25rem;
+  font: 500 0.9375rem var(--mono);
+  color: var(--muted);
+}
+.row.next {
+  border-block: 1px solid var(--rule);
+  font-weight: 600;
+}
+.row.next svg {
+  color: var(--accent);
+}
+
+/* One prominent action, with the label left and an arrow right. */
+.btn.primary.big {
+  padding-inline: 20px;
+  min-height: 58px;
+}
+.btn.primary.big:not(:has(svg)) {
+  justify-content: space-between;
+  text-align: left;
+}
+.btn.primary.big:not(:has(svg))::after {
+  content: '';
+  flex: none;
+  width: 26px;
+  height: 26px;
+  background: currentcolor;
+  mask: url('/vigro/arrow.svg') center / contain no-repeat;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 0;
+  background: transparent;
+  display: grid;
+  place-content: center;
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 7px;
+  height: 13px;
+  margin-top: -3px;
+  border: solid var(--accent);
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 42deg;
+  scale: 0;
+}
+input[type='checkbox']:checked {
+  border-color: var(--accent);
+}
+input[type='checkbox']:checked::before {
+  scale: 1;
+}
+.btn[aria-pressed='true']:not(.tick) {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+}
+
+/* The lifter is a cover, never an exercise instruction. It stays dark in both themes. */
+.hero {
+  --muted: #c9d5d5;
+  --accent: #4ef1dc;
+  margin: -12px calc(-1 * var(--pad)) 0;
+  min-height: 430px;
+  align-content: end;
+  gap: 10px;
+  padding: 18px var(--pad) 0;
+  color: #f6f8f7;
+  background:
+    linear-gradient(rgb(5 8 9 / 0.62), transparent 18%, rgb(5 8 9 / 0.12) 38%, rgb(5 8 9 / 0.88) 78%, #050809),
+    #050809 url('/vigro/lifter.webp') 50% 22% / cover no-repeat;
+}
+.hero > :not(.btn) {
+  max-width: none;
+}
+.hero .kicker {
+  align-self: start;
+  margin-bottom: auto;
+}
+.hero .btn.big {
+  width: 100%;
+  min-height: 58px;
+  font-size: 1.3rem;
+  padding-inline: 20px;
+  margin-top: 6px;
+}
+.hero .btn.big:hover {
+  background: #a5f8ee;
+}
+.hero:not(:has(.btn)) {
+  padding-bottom: 20px;
+  min-height: 340px;
+}
+
+/* Workout */
+.tally {
+  padding-block: 8px 16px;
+}
+.tally .figure {
+  font-size: 1.75rem;
+}
+.meter {
+  height: 6px;
+}
+.meter > div {
+  background: var(--accent);
+}
+.exercise {
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+.exercise header {
+  padding-left: 0;
+  align-items: start;
+}
+.exercise h2 .tag {
+  margin-right: 8px;
+  font-size: 1rem;
+}
+.exercise.current .kicker {
+  color: var(--accent);
+}
+.sets th {
+  font-weight: 600;
+}
+.sets thead {
+  border-bottom: 1px solid var(--rule-strong);
+}
+.sets td {
+  height: 54px;
+}
+.sets input {
+  background: transparent;
+  border-color: transparent;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.sets input:focus {
+  background: var(--sheet);
+}
+.sets tr.done input {
+  border-color: transparent;
+}
+.sets tr.now > td {
+  background: none;
+}
+.sets tr.now input {
+  border-bottom-color: var(--accent);
+}
+.sets .kind {
+  background: transparent;
+  font-family: var(--mono);
+}
+.sets tr.now .kind {
+  color: var(--accent);
+  font-weight: 700;
+}
+.tick,
+.tick.on,
+.tick.on[aria-pressed='true'],
+.tick.missed,
+.tick.missed[aria-pressed='true'] {
+  background: transparent;
+}
+.tick svg {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1.5px solid var(--rule-strong);
+}
+.sets td > .tick:not(.on) path {
+  stroke: transparent;
+}
+.tick.on {
+  color: var(--accent);
+}
+.tick.on svg {
+  border-color: var(--accent);
+}
+.tick.missed {
+  color: var(--bad);
+}
+.tick.missed svg {
+  border-color: var(--bad);
+}
+.sets tr.now .tick:not(.on, .missed) svg {
+  border-color: var(--accent);
+}
+.log {
+  margin-top: 14px;
+  scroll-margin: 90px 0 calc(var(--foot) + 90px);
+}
+div.log {
+  display: flex;
+  gap: 8px;
+}
+div.log > .primary {
+  flex: 1;
+}
+.timer {
+  border: 1px solid var(--rule-strong);
+  padding-left: 14px;
+}
+.toast {
+  border: 1px solid var(--rule-strong);
+}
+.timer .bar {
+  background: var(--accent);
+}
+
+/* Today: the week and four weeks of sets */
+.day {
+  background: transparent;
+  border: 1px solid var(--rule);
+  min-height: 76px;
+}
+.day[aria-current] {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-bottom-width: 3px;
+}
+.day i,
+.cells i,
+.bars i,
+.legend i,
+.kind .dot {
+  border-radius: 0;
+}
+.day[aria-current] i.full {
+  background: var(--accent);
+}
+.cells i {
+  width: 14px;
+  height: 34px;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+}
+.cells i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.bars i {
+  background: var(--accent);
+}
+
+/* Anatomy */
+.view {
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule);
+  margin: 0;
+}
+.view .side {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.faces button {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.faces [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.tools {
+  gap: 4px;
+}
+.tools .btn {
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding-inline: 10px;
+  font-size: 0.875rem;
+}
+.pic {
+  background: #0c1213;
+  border: 1px solid var(--rule);
+}
+
+/* Progress */
+.change {
+  display: grid;
+  gap: 2px;
+}
+.chart .dot {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.chart text {
+  font-family: var(--mono);
+}
+.chart .area {
+  display: none;
+}
+.chart .grid {
+  stroke-dasharray: 3 4;
+}
+.progress {
+  height: 8px;
+}
+
+/* Settings: a label on the left and its value on the right */
+.settings-list > h2 {
+  font-size: 1.5rem;
+  margin-top: 28px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-strong);
+  scroll-margin-top: 72px;
+}
+.settings-list .section {
+  gap: 0;
+  padding: 18px 0 6px;
+}
+.settings-list .section > * + * {
+  margin-top: 10px;
+}
+.settings-list .pair {
+  display: block;
+}
+.settings-list h3 {
+  font: 600 0.8125rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.settings-list h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.settings-list .field:has(> select),
+.settings-list .field:has(> input[type='time']) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  column-gap: 12px;
+  margin: 0;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-list .field > .hint {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+}
+.settings-list .field > select {
+  border-color: transparent;
+  background-color: transparent;
+  text-align: right;
+  text-align-last: right;
+  max-width: 60vw;
+}
+.settings-list .check {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.settings-list .section > div:has(> .check) {
+  margin: 0;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-list .section > div:has(> .check) .small {
+  padding-bottom: 6px;
+}
+
+.lockup {
+  height: 34px;
+  width: 175px;
+  background: url('/vigro/vigro-dark.svg') left center / contain no-repeat;
+}
+:root[data-theme='light'] .lockup {
+  background-image: url('/vigro/vigro-light.svg');
+}
+.settings-list + .lockup {
+  margin: 36px auto 20px;
+}
+
+dialog {
+  border-top: 1px solid var(--rule-strong);
+}
+@media (min-width: 640px) {
+  dialog {
+    border: 1px solid var(--rule-strong);
+  }
+  .head .settings,
+  .head .go {
+    width: auto;
+    padding-inline: 12px;
+  }
+  .head .settings span,
+  .head .go span {
+    display: inline;
+  }
+}
+@media (min-width: 900px) {
+  .nav {
+    background: none;
+  }
+  .head {
+    margin-inline: 24px;
+  }
+  .hero {
+    margin-inline: 0;
+    padding-inline: 24px;
+    background-position:
+      50% 22%,
+      60% 28%;
+  }
+  .hero .btn.big {
+    margin-bottom: 0;
+  }
+}
+
+.nav a,
+.nav a[aria-current] {
+  font-weight: 400;
+}
+.tabs [aria-current] {
+  font-weight: 700;
+}
+.head .back,
+.exercise header > .icon {
+  background: transparent;
+}
+.split > .btn {
+  flex: none;
+}
+.rows a {
+  text-decoration: none;
+}
+.section > .rows:first-child {
+  border-top: 0;
+}
+.section > .rows:last-child,
+.recs > .rows:last-child {
+  border-bottom: 0;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  border-radius: 0;
+}
+.sets input {
+  border-bottom-color: transparent;
+  background: var(--card);
+}
+:root[data-theme='light'] .sets input {
+  background: #e9f0ee;
+}
+.sets tr.done input {
+  background: transparent;
+}
+.sets tr.now input {
+  border-bottom-width: 2px;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.tools .btn {
+  padding-inline: 2px;
+}
+.settings-list .field:has(> input) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
+  align-items: center;
+  margin: 0;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-list .field > input {
+  text-align: right;
+  border-color: transparent;
+  background: transparent;
+}
+.settings-list .field > input:hover,
+.settings-list .field > input:focus {
+  border-color: var(--rule-strong);
+}
+.settings-list .field > input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+.settings-list .checks .check {
+  flex-direction: row;
+  justify-content: start;
+}
+.welcome > .lockup {
+  margin-bottom: 14px;
+  height: 28px;
+}
+
+.head .session .name {
+  font-style: italic;
+}

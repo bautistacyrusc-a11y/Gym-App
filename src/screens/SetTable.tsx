@@ -43,7 +43,7 @@ export function SetTable({
   currentId: string | null
   /** False when correcting a finished session: nothing is planned and no timer starts. */
   live: boolean
-  onDone: (setId: string) => void
+  onDone: (setId: string) => Promise<void>
 }) {
   const { db, notify } = useApp()
   const units = useUnits()
@@ -85,7 +85,10 @@ export function SetTable({
         return
       }
       const first = row.status !== 'done'
-      if ((await completeSet(db, s.id, success)) && first) onDone(s.id)
+      // Saved together, so closing the app right after a tap cannot keep the set and lose its rest timer.
+      await db.transaction('rw', db.sets, db.meta, async () => {
+        if ((await completeSet(db, s.id, success)) && first) await onDone(s.id)
+      })
     } finally {
       // Long enough to swallow the second half of a double tap.
       setTimeout(() => busy.current.delete(s.id), 600)
@@ -96,6 +99,9 @@ export function SetTable({
     await (live ? reopenSet(db, s.id) : save(db, 'sets', s.id, { status: 'skipped', done_at: null, success: null }))
   }
 
+  const current = live ? sets.find((s) => s.id === currentId) : undefined
+  const nth = current && sets.slice(0, sets.indexOf(current) + 1).filter((s) => s.kind !== 'warmup').length
+  const what = current?.kind === 'warmup' ? 'warm-up' : `set ${nth}`
   let working = 0
   const editing = sets.find((s) => s.id === open)
   return (
@@ -186,7 +192,7 @@ export function SetTable({
                   ) : (
                     <button
                       type="button"
-                      className={`btn tick ${done ? 'on' : now ? 'primary' : ''}`}
+                      className={`btn tick ${done ? 'on' : ''}`}
                       aria-label={`${name}, done`}
                       aria-pressed={done}
                       data-next-set={now || undefined}
@@ -201,6 +207,21 @@ export function SetTable({
           })}
         </tbody>
       </table>
+      {current &&
+        (spec.judged ? (
+          <div className="log">
+            <button type="button" className="btn primary big" onClick={() => void finish(current, true)}>
+              Made {what}
+            </button>
+            <button type="button" className="btn" onClick={() => void finish(current, false)}>
+              Missed
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn primary big log" onClick={() => void finish(current, null)}>
+            Log {what}
+          </button>
+        ))}
       {editing && (
         <SetDetails set={editing} exercise={exercise} live={live} onChange={(p) => void change(editing, p)} onClose={() => setOpen(null)} />
       )}

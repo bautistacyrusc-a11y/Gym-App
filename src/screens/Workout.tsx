@@ -77,13 +77,17 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     lastDone.current = undefined
     const el = document.querySelector<HTMLElement>('[data-next-set]')
     el?.focus({ preventScroll: true })
-    el?.closest('tr')?.scrollIntoView({
+    // The button below the table comes into view with its row, unless the table is too long for both.
+    const row = el?.closest('tr')
+    const log = row?.closest('.exercise')?.querySelector('.log')
+    const both = row && log && log.getBoundingClientRect().bottom - row.getBoundingClientRect().top < innerHeight - 300
+    ;(both ? log : row)?.scrollIntoView({
       block: 'nearest',
       behavior: settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     })
   }, [currentId, settings.reduce_motion])
 
-  const onDone = (setId: string) => {
+  const onDone = async (setId: string) => {
     lastDone.current = setId
     setAfter(setId)
     const step = steps.find((s) => s.setId === setId)
@@ -92,7 +96,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     const rest = e?.rest_seconds ?? settings.default_rest_seconds
     // An interval clock keeps its own time, so it is never replaced by a rest timer.
     if (!step?.restAfter || !more || !rest || !settings.timer_autostart || e?.set_method === 'emom') return
-    void setTimer({
+    await setTimer({
       endsAt: Date.now() + rest * 1000,
       totalMs: rest * 1000,
       label: e?.exercise_name ?? '',
@@ -145,7 +149,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       {work.length > 0 && (
         <section className="section tally" aria-label="Workout progress">
           <p>
-            <span className="dots">{Math.round(share * 100)}%</span>{' '}
+            <span className="figure">{Math.round(share * 100)}%</span>{' '}
             <span className="muted small">
               {worked} of {work.length} working sets
             </span>
@@ -382,7 +386,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
             tag={tags.get(d.exercise.id)}
             currentId={null}
             live={false}
-            onDone={() => {}}
+            onDone={async () => {}}
           />
         ) : (
           <section className="exercise" key={d.exercise.id}>

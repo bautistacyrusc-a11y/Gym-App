@@ -132,7 +132,7 @@ test('a custom exercise with its muscles, and a measurement on the chart', async
     await expect(page.getByRole('button', { name: new RegExp(value) })).toBeVisible()
   }
   await page.getByRole('link', { name: 'Chart of Body weight' }).click()
-  await expect(page.locator('.chart circle')).toHaveCount(2)
+  await expect(page.locator('.chart .dot')).toHaveCount(2)
   await page.locator('.chart a').first().focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog').getByLabel('Value, kg')).toHaveValue('82.4')
@@ -172,8 +172,10 @@ test('two devices edit the same measurement, and the person decides', async ({ p
 test('never claims to be synced while a new change is still on its way', async ({ page }) => {
   await signUp(page)
   await synced(page)
-  await page.route('**/rest/v1/measurements*', async (r) => {
-    if (r.request().method() === 'POST') await new Promise((f) => setTimeout(f, 1500))
+  let slow = 0
+  await page.route('**/api/sync/push/measurements', async (r) => {
+    slow++
+    await new Promise((f) => setTimeout(f, 1500))
     await r.continue()
   })
   await goTab(page, 'Progress')
@@ -196,5 +198,6 @@ test('never claims to be synced while a new change is still on its way', async (
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByText('Everything is synced.')).toBeVisible({ timeout: 15_000 })
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(slow).toBe(1)
   expect(seen[0]).not.toContain('Everything is synced')
 })

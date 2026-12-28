@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Icon } from '../ui/Icon.tsx'
+import { Go } from './Go.tsx'
 
 export function useBack(fallback: string) {
   const navigate = useNavigate()
@@ -11,11 +12,11 @@ export function useBack(fallback: string) {
   }
 }
 
-export function SettingsLink({ compact }: { compact?: boolean }) {
+function SettingsLink() {
   return (
     <Link to="/settings" className="btn quiet settings" aria-label="Settings">
       <Icon name="settings" />
-      {!compact && <span>Settings</span>}
+      <span>Settings</span>
     </Link>
   )
 }
@@ -27,6 +28,7 @@ export function Page({
   wide,
   actions,
   noSettings,
+  home,
   children,
 }: {
   title: string
@@ -36,11 +38,13 @@ export function Page({
   wide?: boolean
   actions?: ReactNode
   noSettings?: boolean
+  /** Today has its own start button. */
+  home?: boolean
   children: ReactNode
 }) {
   const goBack = useBack(back ?? '/')
   useEffect(() => {
-    document.title = `${title} · Gym log`
+    document.title = `${title} · Vigro`
   }, [title])
   return (
     <>
@@ -52,7 +56,8 @@ export function Page({
         )}
         <h1>{heading ?? title}</h1>
         {actions}
-        {!noSettings && <SettingsLink compact={Boolean(actions)} />}
+        {!noSettings && !actions && !home && <Go />}
+        {!noSettings && <SettingsLink />}
       </header>
       <main id="main" tabIndex={-1} className={wide ? 'wide' : undefined}>
         {children}

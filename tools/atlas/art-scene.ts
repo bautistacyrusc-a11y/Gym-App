@@ -11,12 +11,8 @@ export interface Shot {
   /** What the camera looks at, in metres. */
   target: [number, number, number]
   distance: number
-  /** Moves the figure sideways in the picture, as a part of its width. */
-  shift?: number
   lit?: string[]
   hide?: string[]
-  /** Horizontal ghosts behind the figure, as in a long exposure. */
-  trail?: number
 }
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
@@ -25,8 +21,8 @@ const mat = (color: string, roughness: number) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.1, vertexColors: true, side: THREE.DoubleSide })
 const base = mat('#a9b4b6', 0.55)
 const lit = new THREE.MeshStandardMaterial({
-  color: '#4fd3e4',
-  emissive: '#1a8ea0',
+  color: '#4ef1dc',
+  emissive: '#0f8f80',
   emissiveIntensity: 0.55,
   roughness: 0.5,
   side: THREE.DoubleSide,
@@ -40,9 +36,9 @@ const light = (color: string, power: number, x: number, y: number, z: number) =>
   lights.add(l, l.target)
 }
 light('#e9fbff', 2.1, 1.2, 1.6, 1.6)
-light('#27c4dc', 5, -2.4, 0.6, -0.9)
-light('#0f7f93', 3, 2.4, -0.2, -1.4)
-scene.add(lights, new THREE.AmbientLight('#1b3a42', 1.6))
+light('#4ef1dc', 5, -2.4, 0.6, -0.9)
+light('#0f7f72', 3, 2.4, -0.2, -1.4)
+scene.add(lights, new THREE.AmbientLight('#1b3a38', 1.6))
 
 const muscles: { mesh: THREE.Mesh; id: string }[] = []
 const files = (await (await fetch('/atlas/manifest.json')).json()) as { levels: { full: { file: string } } }
@@ -69,29 +65,10 @@ function shoot(s: Shot): string {
   const target = new THREE.Vector3(...s.target)
   camera.position.set(Math.sin(a) * s.distance, 0.08, Math.cos(a) * s.distance).add(target)
   camera.lookAt(target)
-  if (s.shift) camera.setViewOffset(s.width, s.height, -s.shift * s.width, 0, s.width, s.height)
   // The lights belong to the camera, so every angle is lit the same way.
   lights.rotation.y = a
   renderer.render(scene, camera)
-  const out = document.createElement('canvas')
-  out.width = s.width
-  out.height = s.height
-  const c = out.getContext('2d')!
-  if (s.trail) {
-    const n = 46
-    c.filter = `blur(${s.width / 130}px) saturate(1.5)`
-    c.globalCompositeOperation = 'lighter'
-    for (let i = n; i > 0; i--) {
-      c.globalAlpha = 0.045 * (1 - i / (n + 4))
-      c.drawImage(renderer.domElement, -(i / n) * s.trail * s.width, 0)
-      c.drawImage(renderer.domElement, (i / n) * s.trail * 0.45 * s.width, 0)
-    }
-    c.filter = 'none'
-    c.globalAlpha = 1
-    c.globalCompositeOperation = 'source-over'
-  }
-  c.drawImage(renderer.domElement, 0, 0)
-  return out.toDataURL('image/png')
+  return renderer.domElement.toDataURL('image/png')
 }
 
 /** Where a set of muscles sits, to aim the camera at it. */

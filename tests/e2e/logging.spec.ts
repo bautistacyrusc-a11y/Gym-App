@@ -19,9 +19,10 @@ test('an 80 kg × 5 set survives an offline reload, syncs once, and keeps its va
   await addExercise(page, 'Bench press')
   await synced(page)
 
+  // Answered requests only: an attempt while offline never reaches the server.
   const writes: string[] = []
-  page.on('request', (r) => {
-    if (r.method() !== 'GET' && r.url().includes('/rest/v1/sets')) writes.push(r.postData() ?? '')
+  page.on('response', (r) => {
+    if (r.url().endsWith('/api/sync/push/sets')) writes.push(r.request().postData() ?? '')
   })
   await context.setOffline(true)
   await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })
@@ -34,6 +35,7 @@ test('an 80 kg × 5 set survives an offline reload, syncs once, and keeps its va
 
   await context.setOffline(false)
   await synced(page)
+  expect(writes.filter((body) => body.includes('"status":"done"'))).toHaveLength(1)
   await setUnit(page, 'lb')
   await openProgress(page, 'Records')
   await expect(page.getByText('176.4 lb × 5').first()).toBeVisible()
@@ -67,6 +69,8 @@ test('warm-ups stay out of working sets, misses out of best lifts, and per-hand 
   await setField(page, 'Snatch', 1, 'kg').fill('70')
   await setField(page, 'Snatch', 1, 'reps').fill('1')
   await page.getByRole('button', { name: /^Snatch, set 1.*made$/ }).click()
+  // Set 2 takes over set 1 as a suggestion a moment later.
+  await expect(setField(page, 'Snatch', 2, 'reps')).toHaveValue('1')
   await setField(page, 'Snatch', 2, 'kg').fill('75')
   await page.getByRole('button', { name: /^Snatch, set 2.*missed$/ }).click()
   await finish(page)
@@ -233,4 +237,30 @@ test("a second account on the same device never sees the first one's log", async
   await signUp(page)
   await goTab(page, 'Progress')
   await expect(page.getByText('Finished sessions are listed here')).toBeVisible()
+})
+
+test('the log button and the row check do the same, and a double tap logs one set', async ({ page }) => {
+  await signUp(page)
+  await startEmpty(page)
+  await addExercise(page, 'Bench press')
+  await setField(page, 'Bench press', 1, 'kg').fill('80')
+  await setField(page, 'Bench press', 1, 'reps').fill('5')
+  await page.getByRole('button', { name: 'Log set 1' }).dblclick()
+  await expect(done(page, 'Bench press', 1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(done(page, 'Bench press', 2)).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('region', { name: 'Rest timer' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log set 2' })).toBeInViewport()
+  await addExercise(page, 'Clean and jerk')
+  await expect(page.getByRole('button', { name: /^Log set/ })).toHaveCount(1)
+})
+
+test('a missed attempt can be logged from the large buttons', async ({ page }) => {
+  await signUp(page)
+  await startEmpty(page)
+  await addExercise(page, 'Clean and jerk')
+  await page.getByRole('textbox', { name: /^Clean and jerk, set 1, .*kg/ }).fill('90')
+  await setField(page, 'Clean and jerk', 1, 'reps').fill('1')
+  await page.getByRole('button', { name: 'Missed', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^Clean and jerk, set 1, .*, missed$/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Made set 2' })).toBeVisible()
 })

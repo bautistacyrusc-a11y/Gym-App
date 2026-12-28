@@ -68,4 +68,4 @@ export async function synced(page: Page) {
   await expect(page.getByText('Everything is synced.')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Back' }).click()
 }
-export const startEmpty = (page: Page) => page.getByRole('button', { name: 'Start empty session' }).click()
+export const startEmpty = (page: Page) => page.getByRole('button', { name: 'Start empty workout' }).click()

@@ -112,6 +112,25 @@ function History({ log }: { log: LoggedExercise[] }) {
   )
 }
 
+/** The latest value, and how far it is from the first point drawn. The date says what it is compared with. */
+function Change({ points, format }: { points: ChartPoint[]; format: (v: number) => string }) {
+  const first = points[0]!
+  const last = points.at(-1)!
+  const diff = Math.round((last.value - first.value) * 1000) / 1000
+  return (
+    <p className="change">
+      <span className="figure">{format(last.value)}</span>
+      <span className="muted small">
+        Latest, {formatDate(last.date)}.
+        {points.length > 1 &&
+          (diff
+            ? ` ${diff > 0 ? '+' : '−'}${format(Math.abs(diff))} since ${formatDate(first.date)}.`
+            : ` Same as on ${formatDate(first.date)}.`)}
+      </span>
+    </p>
+  )
+}
+
 const METRIC_LABEL: Record<TrendMetric, string> = {
   load: 'Load',
   reps: 'Reps',
@@ -165,11 +184,13 @@ function Trends({ log }: { log: LoggedExercise[] }) {
   let points: ChartPoint[]
   let heading: string
   let format: (v: number) => string = (v) => formatNumber(v)
+  let suffix = ''
   let controls = null
   if (of.startsWith('measure:')) {
     const kind = of.slice(8)
     const unit = inputUnit(kind, units.load)
     heading = `${measureLabel(kind)}, ${UNIT_LABEL[unit]}`
+    suffix = ` ${UNIT_LABEL[unit]}`
     points = measurements
       .filter((m) => m.kind === kind)
       .map((m) => {
@@ -225,6 +246,9 @@ function Trends({ log }: { log: LoggedExercise[] }) {
       pace: `Best pace per ${units.distance}`,
       rounds: 'Most rounds',
     }[metric]
+    suffix = { load: ` ${units.load}`, reps: ' reps', duration: '', distance: ` ${u}`, pace: ` per ${units.distance}`, rounds: ' rounds' }[
+      metric
+    ]
     if (metric === 'duration') format = (v) => formatClock(Math.round(v * 10) * 100)
     if (metric === 'pace') format = (v) => formatTimer(v * 1000)
     points = data.map((p) => ({
@@ -289,6 +313,7 @@ function Trends({ log }: { log: LoggedExercise[] }) {
         {points.length ? (
           <>
             <h2>{heading}</h2>
+            <Change points={points} format={(v) => format(v) + suffix} />
             <LineChart points={points} label={heading} format={format} />
             <ChartTable points={points} heading={heading} />
           </>

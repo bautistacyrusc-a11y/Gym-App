@@ -70,7 +70,7 @@ export function Week({
         {counted.length ? (
           <>
             <p>
-              <span className="dots">{Math.round((done / counted.length) * 100)}%</span>
+              <span className="figure">{Math.round((done / counted.length) * 100)}%</span>
               <span className="muted small block">
                 {done} of {counted.length} planned {counted.length === 1 ? 'session' : 'sessions'} done
               </span>
@@ -83,7 +83,7 @@ export function Week({
           </>
         ) : (
           <p>
-            <span className="dots">{trained.length}</span>
+            <span className="figure">{trained.length}</span>
             <span className="muted small block">{trained.length === 1 ? 'session' : 'sessions'} logged</span>
           </p>
         )}
@@ -110,7 +110,7 @@ export function Activity({ log, today }: { log: LoggedExercise[]; today: string 
         </Link>
       </div>
       <p>
-        <span className="dots">{total}</span> <span className="muted">working sets</span>
+        <span className="figure">{total}</span> <span className="muted">working sets</span>
       </p>
       <div className="bars" role="img" aria-label={`Working sets per day. ${total} in four weeks, at most ${most} in a day.`}>
         {days.map((d) => (

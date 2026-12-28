@@ -1,4 +1,4 @@
-# Gym log
+# Vigro
 
 A mobile-first training log with a full-body 3D muscle atlas. React, TypeScript and Vite in front, a Cloudflare Worker with a D1 database behind, Google for sign-in, Three.js loaded only when the atlas is opened. The log works offline and syncs later.
 
@@ -39,7 +39,7 @@ Browser tests use Chromium. On a new machine run `npx playwright install chromiu
 
 ## Look
 
-Dark first, with a light theme in Settings. Type is Figtree, Anton for banners and Doto for large figures, all self-hosted. The banners and exercise pictures in `public/art` are renders of the atlas model. `npm run atlas:art` redraws them and `npm run icons:build` redraws the app icons.
+The Vigro brand: dark first, with a light theme in Settings. Shared shapes are in `src/styles/app.css`, and the brand layer in `src/styles/vigro.css` loads after it. `src/styles/glass.css` loads last and holds the translucent floating surfaces and the compact sizes. It turns solid when the device asks for less transparency. Type is Figtree and Anton, both self-hosted. The logo, the cover picture (AI-generated, never an exercise instruction) and the small mark for sizes below 24 px are in `public/vigro`. The exercise pictures in `public/art` are renders of the atlas model. `npm run atlas:art` redraws them and `npm run icons:build` redraws the app icons from `public/icon.svg`.
 
 ## Atlas assets
 

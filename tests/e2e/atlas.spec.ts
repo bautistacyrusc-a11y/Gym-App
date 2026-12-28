@@ -148,3 +148,10 @@ test('scrolling beside and below the viewer moves the page, not the model', asyn
   await page.mouse.wheel(0, 400)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200)
 })
+
+test('a selected muscle opens its exercises in the library', async ({ page }) => {
+  await signUp(page)
+  await page.goto('/anatomy?m=latissimus-dorsi')
+  await page.getByRole('link', { name: /exercises in the library$/ }).click()
+  await expect(page.getByRole('link', { name: /^Lat pulldown/ })).toBeVisible()
+})

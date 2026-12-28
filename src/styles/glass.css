@@ -1,0 +1,359 @@
+/* Floating see-through surfaces and a compact scale. Loads last, over the brand layer. */
+:root {
+  --round: 14px;
+  --glass: rgb(17 27 29 / 0.44);
+  --glass-thick: rgb(12 19 21 / 0.78);
+  --glass-line: rgb(255 255 255 / 0.17);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --glass-shadow: 0 8px 28px rgb(0 0 0 / 0.42);
+  --blur: blur(14px) saturate(1.7);
+  --fillet: rgb(255 255 255 / 0.075);
+  --tint: rgb(78 241 220 / 0.18);
+  --tint-line: rgb(78 241 220 / 0.55);
+  --on-tint: #7ff7e8;
+}
+:root[data-theme='light'] {
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-thick: rgb(250 253 252 / 0.84);
+  --glass-line: rgb(7 18 20 / 0.14);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 8px 26px rgb(20 50 48 / 0.17);
+  --fillet: rgb(0 60 54 / 0.07);
+  --tint: rgb(0 109 98 / 0.13);
+  --tint-line: rgb(0 109 98 / 0.5);
+  --on-tint: #00534a;
+}
+
+/* Panels that float over the page */
+.nav,
+.timer,
+.toast,
+.view .side {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.view .side {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.head {
+  margin-inline: 0;
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
+  min-height: 52px;
+  background: var(--glass);
+  border-bottom-color: var(--glass-line);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.foot {
+  background: none;
+  border: 0;
+  justify-content: center;
+}
+dialog {
+  background: var(--glass-thick);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  backdrop-filter: blur(26px) saturate(1.7);
+  border-radius: 22px 22px 0 0;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+dialog > .dhead {
+  min-height: 54px;
+  background: var(--glass-thick);
+}
+.banner {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--round);
+}
+
+/* Controls */
+.btn {
+  padding-inline: 14px;
+  border-radius: 12px;
+  background: var(--fillet);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-shine);
+}
+.btn.icon,
+.btn.tick,
+.btn.settings {
+  padding: 0;
+}
+.btn:hover {
+  background: color-mix(in srgb, var(--fillet), var(--ink) 8%);
+}
+.btn.danger {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+.btn.quiet,
+.head .back,
+.head .settings,
+.exercise header > .icon,
+.sets .kind,
+.tick {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn.primary,
+.head .go,
+.btn[aria-pressed='true']:not(.tick) {
+  color: var(--on-tint);
+  background: var(--tint);
+  border: 1px solid var(--tint-line);
+}
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--tint), var(--accent) 14%);
+}
+.btn.primary.big,
+.hero .btn.big {
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: 14px;
+  font-size: 1.0625rem;
+}
+.btn.primary.big:not(:has(svg))::after {
+  width: 20px;
+  height: 20px;
+}
+/* The cover stays dark in both themes, and so does its glass. */
+.hero .btn.big {
+  color: #a4fbef;
+  background: rgb(20 92 84 / 0.42);
+  border-color: rgb(78 241 220 / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+}
+.hero .btn.big:hover {
+  background: rgb(20 110 100 / 0.55);
+}
+.vigro-entry .btn.primary.big {
+  min-height: 48px;
+  color: #071214;
+  background: #fff;
+  border-color: #fff;
+  font-size: 1rem;
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  background-color: var(--fillet);
+  border-color: var(--rule-strong);
+  border-radius: 12px;
+}
+select option,
+select optgroup {
+  color: var(--ink);
+  background: var(--sheet);
+}
+input[type='checkbox'] {
+  border-radius: 6px;
+}
+.tick svg {
+  border-radius: 7px;
+}
+.pic,
+.day,
+.tools .btn {
+  border-radius: 10px;
+}
+
+/* Compact scale */
+.head h1 {
+  font-size: 1.125rem;
+}
+.lead {
+  font-size: 2rem;
+}
+.welcome h1,
+.plain h1 {
+  font-size: 1.75rem;
+}
+.figure {
+  font-size: 2rem;
+}
+.tally .figure {
+  font-size: 1.375rem;
+}
+.exercise h2,
+.atlas .section h2 {
+  font-size: 1.3125rem;
+}
+.section h2,
+.recs h2,
+dialog h2,
+.listhead {
+  font-size: 1.0625rem;
+}
+.settings-list > h2 {
+  font-size: 1.25rem;
+}
+.section,
+.exercise {
+  padding-block: 14px;
+}
+.tally {
+  padding-block: 8px 12px;
+}
+.hero {
+  min-height: 300px;
+  padding-bottom: 14px;
+  gap: 6px;
+  background-position:
+    0 0,
+    50% 18%;
+}
+.hero:not(:has(.btn)) {
+  min-height: 250px;
+  padding-bottom: 14px;
+}
+.day {
+  min-height: 62px;
+  gap: 3px;
+}
+.row {
+  min-height: 46px;
+}
+.pic {
+  width: 46px;
+  height: 46px;
+}
+.log {
+  margin-top: 10px;
+}
+
+/* The set table: one glass strip under the current set */
+.sets td {
+  height: 48px;
+  padding-block: 2px;
+}
+.sets input {
+  background: var(--fillet);
+  border-color: transparent;
+}
+:root[data-theme='light'] .sets input {
+  background: var(--fillet);
+}
+.sets tr.now > td {
+  background: var(--tint);
+  border-bottom-color: var(--tint-line);
+}
+.sets tr.now > td:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.sets tr.now > td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.sets tr.now input {
+  border-bottom-color: transparent;
+}
+.settings-list .field > select,
+.settings-list .field > input:not(:hover, :focus, [aria-invalid='true']) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* Timer and messages */
+.timer,
+.toast {
+  border-radius: 16px;
+  padding: 3px 5px 3px 14px;
+  min-height: 0;
+}
+.timer .btn {
+  padding-inline: 9px;
+  font-size: 0.9375rem;
+}
+.timer output {
+  font-size: 1.375rem;
+}
+.timer .bar {
+  height: 3px;
+}
+.dock {
+  gap: 6px;
+}
+
+@media (max-width: 899px) {
+  .nav {
+    flex: 0 1 340px;
+    height: var(--nav);
+    padding: 3px;
+    border-radius: 18px;
+  }
+  .nav a,
+  .nav a:not([aria-current]) {
+    gap: 1px;
+    color: var(--ink);
+    border-radius: 14px;
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+  .nav a[aria-current] {
+    color: var(--on-tint);
+    background: var(--tint);
+  }
+  .nav svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (min-width: 640px) {
+  .btn.settings {
+    padding-inline: 12px;
+  }
+  dialog {
+    border-radius: 22px;
+  }
+}
+@media (min-width: 900px) {
+  .foot {
+    justify-content: start;
+  }
+  .nav {
+    border-radius: 20px;
+    padding: 4px;
+  }
+  .nav a {
+    min-height: 60px;
+    border-radius: 16px;
+    color: var(--ink);
+  }
+  .nav a[aria-current] {
+    color: var(--on-tint);
+    background: var(--tint);
+  }
+  .hero {
+    border-radius: 20px;
+    margin-top: 12px;
+    min-height: 340px;
+    padding-bottom: 18px;
+  }
+}
+/* Solid surfaces for people who asked their device for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme='light'] {
+    --glass: var(--paper);
+    --glass-thick: var(--paper);
+    --blur: none;
+  }
+}
+.sets tr.now > td,
+.sets tr.now input,
+.sets tr.now .btn {
+  color: var(--on-tint);
+}
+.hero {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.85);
+}
+.hero .btn {
+  text-shadow: none;
+}

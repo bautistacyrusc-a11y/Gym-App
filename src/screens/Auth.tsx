@@ -4,7 +4,9 @@ import { signInProblem, signInUrl } from '../lib/api.ts'
 export function Plain({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="plain">
-      <p className="brand">Gym log</p>
+      <p className="lockup">
+        <span className="sr-only">Vigro</span>
+      </p>
       <h1>{title}</h1>
       {children}
     </main>
@@ -28,16 +30,22 @@ export function GoogleButton({ back, as, children = 'Continue with Google' }: { 
 
 export function AuthScreen() {
   return (
-    <Plain title="Sign in">
-      {signInProblem && (
-        <p className="note alert" role="alert">
-          {signInProblem}
-        </p>
-      )}
-      <p>
-        Your first sign-in creates your log. Google only tells the app your email address, and other people who use it cannot see your log.
-      </p>
-      <GoogleButton />
-    </Plain>
+    <main className="vigro-entry">
+      <div className="vigro-entry-art" aria-hidden="true" />
+      <section aria-labelledby="vigro-title">
+        <h1 id="vigro-title">
+          <img src="/vigro/vigro-dark.svg" width="406" height="79" alt="Vigro" />
+          <span className="sr-only">Sign in</span>
+        </h1>
+        <p>Your training log and 3D muscle atlas.</p>
+        {signInProblem && (
+          <p className="note alert" role="alert">
+            {signInProblem}
+          </p>
+        )}
+        <GoogleButton />
+        <p className="vigro-privacy">Your first sign-in creates a private log linked to your Google email.</p>
+      </section>
+    </main>
   )
 }

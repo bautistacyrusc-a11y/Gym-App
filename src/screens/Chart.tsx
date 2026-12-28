@@ -57,7 +57,7 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
   return (
     <div className="chart" ref={box}>
       <p className="readout num" role="status">
-        {shown ? `${formatDate(shown.date)}: ${shown.text}` : `Latest: ${points.at(-1)!.text}`}
+        {shown ? `${formatDate(shown.date)}: ${shown.text}` : 'Select a point to see its date and set.'}
       </p>
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -105,7 +105,13 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
               void navigate(p.to)
             }}
           >
-            <circle className="dot" cx={xs[i]} cy={y(p.value)} r={active === i ? 7 : 5} />
+            <rect
+              className="dot"
+              x={xs[i]! - (active === i ? 7 : 5)}
+              y={y(p.value) - (active === i ? 7 : 5)}
+              width={active === i ? 14 : 10}
+              height={active === i ? 14 : 10}
+            />
           </a>
         ))}
       </svg>

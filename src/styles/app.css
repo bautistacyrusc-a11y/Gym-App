@@ -1,7 +1,6 @@
 @import '@fontsource-variable/figtree/wght.css';
 @import '@fontsource/anton/latin-400.css';
 @import '@fontsource/anton/latin-ext-400.css';
-@import '@fontsource-variable/doto/full.css';
 
 /* Dark is the main theme. The light one keeps the same shapes. */
 :root {
@@ -27,9 +26,8 @@
   --lift: 0 10px 30px rgb(0 0 0 / 0.5);
   --sans: 'Figtree Variable', system-ui, sans-serif;
   --loud: 'Anton', 'Arial Narrow', sans-serif;
-  --dots: 'Doto Variable', 'Figtree Variable', monospace;
-  --nav: 64px;
-  --foot: calc(var(--nav) + 12px + max(12px, env(safe-area-inset-bottom)));
+  --nav: 52px;
+  --foot: calc(var(--nav) + 6px + max(10px, env(safe-area-inset-bottom)));
   --pad: 12px;
   --round: 26px;
 }
@@ -234,7 +232,7 @@ textarea {
   padding: 8px 10px;
   background: var(--sheet);
   border: 1px solid var(--rule-strong);
-  border-radius: 14px;
+  border-radius: 2px;
   font-size: 1rem;
 }
 textarea {
@@ -315,8 +313,8 @@ main.wide {
   justify-content: space-between;
   align-items: end;
   gap: 10px;
-  height: calc(var(--foot) + 14px);
-  padding: 0 14px max(12px, env(safe-area-inset-bottom));
+  height: var(--foot);
+  padding: 0 14px max(10px, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--paper) 55%);
   pointer-events: none;
 }
@@ -348,22 +346,6 @@ main.wide {
   color: var(--ink);
   background: color-mix(in srgb, var(--shade), var(--ink) 9%);
   font-weight: 600;
-}
-.go {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 72px;
-  height: var(--nav);
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  color: #04181c;
-  background: var(--glow);
-  box-shadow: var(--lift);
-}
-.go:hover {
-  filter: brightness(1.08);
 }
 @media (max-width: 899px) {
   .nav a:not([aria-current]) {
@@ -416,9 +398,6 @@ main.wide {
     padding: 0;
     border-radius: 29px;
     font-size: 0.8125rem;
-  }
-  .go {
-    width: 88px;
   }
   .dock {
     left: 116px;
@@ -640,7 +619,6 @@ th {
 .sets input {
   text-align: center;
   padding: 4px 2px;
-  border-radius: 13px;
   font: 600 1.125rem var(--sans);
   min-height: 44px;
 }
@@ -677,16 +655,6 @@ th {
   height: 44px;
   padding: 0;
   min-width: 0;
-}
-.tick.on,
-.tick.on[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--paper);
-}
-.tick.missed,
-.tick.missed[aria-pressed='true'] {
-  background: var(--bad);
-  color: var(--paper);
 }
 .judge {
   display: flex;
@@ -733,8 +701,9 @@ th {
   column-gap: 10px;
 }
 .timer output {
-  font: 900 2rem/1 var(--dots);
-  font-variation-settings: 'ROND' 100;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 700;
 }
 .timer .btn {
   padding-inline: 12px;
@@ -1140,16 +1109,10 @@ details[open] > summary {
   min-width: 12rem;
 }
 .k-primary {
-  background: #2fc6da;
+  background: var(--primary);
 }
 .k-assisting {
-  background: #b79af0;
-}
-:root[data-theme='light'] .k-primary {
-  background: #0b93a9;
-}
-:root[data-theme='light'] .k-assisting {
-  background: #8259cf;
+  background: var(--assisting);
 }
 .fallback {
   display: grid;
@@ -1243,15 +1206,6 @@ legend {
   color: #fff;
   background: radial-gradient(circle at 85% 30%, #1f7f90, #0b3a45 45%, #071417 80%);
 }
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgb(4 20 24 / 0.88), rgb(4 20 24 / 0.55) 52%, transparent 78%),
-    url('/art/hero.webp') right -30px top 0 / auto 122% no-repeat;
-}
 .hero > :not(.btn) {
   max-width: 66%;
 }
@@ -1268,11 +1222,6 @@ legend {
 }
 .hero .note {
   background: rgb(4 20 24 / 0.75);
-}
-.dots {
-  font: 900 3.25rem/1 var(--dots);
-  font-variation-settings: 'ROND' 100;
-  letter-spacing: -0.04em;
 }
 .week {
   display: grid;
@@ -1359,9 +1308,6 @@ legend {
   justify-content: space-between;
   gap: 12px;
 }
-.tally .dots {
-  font-size: 2.5rem;
-}
 .meter {
   height: 22px;
   border-radius: 999px;
@@ -1391,25 +1337,10 @@ legend {
   width: 100%;
   height: 100%;
 }
-.plain::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: -1;
-  height: 62dvh;
-  background:
-    linear-gradient(color-mix(in srgb, var(--paper) 25%, transparent), var(--paper) 96%),
-    url('/art/hero.webp') right -60px top / auto 118% no-repeat;
-}
 .plain h1 {
   font: 400 2.75rem/1.05 var(--loud);
 }
 @media (min-width: 640px) {
-  .hero::before {
-    background-position:
-      0 0,
-      right 0 top 0;
-  }
   .plain {
     margin-inline: auto;
   }
@@ -1418,8 +1349,4 @@ legend {
   :root:not([data-motion='reduce']) .meter > div {
     transition: width 0.3s ease-out;
   }
-}
-
-.go path[d^='M8 5.5'] {
-  fill: currentcolor;
 }

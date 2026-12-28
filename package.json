@@ -25,7 +25,6 @@
     "atlas:check": "tsx tools/atlas/check.ts"
   },
   "dependencies": {
-    "@fontsource-variable/doto": "6.0.0",
     "@fontsource-variable/figtree": "6.0.0",
     "@fontsource/anton": "6.0.1",
     "dexie": "4.4.7",

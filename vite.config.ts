@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'icon-180.png'],
       manifest: {
-        name: 'Gym log',
-        short_name: 'Gym log',
+        name: 'Vigro',
+        short_name: 'Vigro',
         description: 'Training log and muscle atlas',
         display: 'standalone',
         start_url: '/',
@@ -23,7 +23,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp', 'vigro/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
         globIgnores: ['**/Viewer-*.js', 'atlas/**'],
         navigateFallback: '/index.html',

@@ -26,6 +26,7 @@ export default function Viewer({
   sceneRef,
   onPick,
   onFail,
+  onTurn,
 }: {
   view: AtlasView
   detail: 'lite' | 'full'
@@ -34,14 +35,15 @@ export default function Viewer({
   sceneRef: RefObject<AtlasScene | null>
   onPick: (muscle: string | null, side: Side | null) => void
   onFail: (message: string) => void
+  onTurn: () => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const left = useRef<HTMLSpanElement>(null)
   const right = useRef<HTMLSpanElement>(null)
   const [progress, setProgress] = useState<number | null>(0)
-  const latest = useRef({ view, onPick, onFail })
+  const latest = useRef({ view, onPick, onFail, onTurn })
   useEffect(() => {
-    latest.current = { view, onPick, onFail }
+    latest.current = { view, onPick, onFail, onTurn }
   })
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export default function Viewer({
         layers,
         calm,
         onPick: (m, s) => latest.current.onPick(m, s),
+        onTurn: () => latest.current.onTurn(),
         onLost: () => latest.current.onFail('The graphics view stopped. This can happen when the device is low on memory.'),
       })
     } catch {

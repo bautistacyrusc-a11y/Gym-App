@@ -99,7 +99,7 @@ export function Welcome() {
   const heading = useRef<HTMLHeadingElement>(null)
   const shown = useRef(step)
   useEffect(() => {
-    document.title = `${TITLES[step]} · Gym log`
+    document.title = `${TITLES[step]} · Vigro`
     if (shown.current === step) return
     shown.current = step
     setProblem('')
@@ -182,6 +182,7 @@ export function Welcome() {
 
   return (
     <main className="welcome">
+      <div className="lockup" />
       <p className="muted">
         Step {step + 1} of {TITLES.length}
       </p>

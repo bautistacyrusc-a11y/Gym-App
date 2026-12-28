@@ -1,4 +1,6 @@
-# Gym App | Claude Code build brief
+# Vigro | Claude Code build brief
+
+The app’s display name is **Vigro**. Keep the GitHub repository name and existing storage keys stable.
 
 Build a working, mobile-first training log and full-body 3D muscle atlas in `bautistacyrusc-a11y/Gym-App`. Implement both the frontend and backend, connect them and run the tests. A lifter should be able to start a planned session with one tap, log a set with one hand, and put the phone away between sets.
 

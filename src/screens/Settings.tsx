@@ -18,16 +18,18 @@ import { GoogleButton } from './Auth.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const SECTIONS = [
-  ['account', 'Account'],
-  ['training', 'Training'],
+  ['training', 'Plan and effort'],
   ['units', 'Units and dates'],
   ['timer', 'Rest timer'],
   ['reminders', 'Reminders'],
-  ['display', 'Display'],
+  ['display', 'Theme and text'],
+  ['account', 'Profile and sign-in'],
   ['sync', 'Sync'],
   ['data', 'Your data'],
   ['credits', 'Credits'],
 ] as const
+
+const GROUPS = ['Training', 'Display', 'Account']
 
 export function SettingsScreen() {
   const { hash } = useLocation()
@@ -36,26 +38,28 @@ export function SettingsScreen() {
   }, [hash])
   return (
     <Page title="Settings" back="/" noSettings>
-      <nav aria-label="Settings sections">
-        <ul className="inline">
-          {SECTIONS.map(([id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView())}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Settings groups" className="tabs">
+        {GROUPS.map((g) => (
+          <a key={g} href={`#group-${g}`} onClick={(e) => (e.preventDefault(), document.getElementById(`group-${g}`)?.scrollIntoView())}>
+            {g}
+          </a>
+        ))}
       </nav>
-      <AccountSection />
-      <TrainingSection />
-      <UnitSection />
-      <TimerSection />
-      <ReminderSection />
-      <DisplaySection />
-      <SyncSection />
-      <DataSection />
-      <Credits />
+      <div className="settings-list">
+        <h2 id="group-Training">Training</h2>
+        <TrainingSection />
+        <UnitSection />
+        <TimerSection />
+        <ReminderSection />
+        <h2 id="group-Display">Display</h2>
+        <DisplaySection />
+        <h2 id="group-Account">Account</h2>
+        <AccountSection />
+        <SyncSection />
+        <DataSection />
+        <Credits />
+      </div>
+      <div className="lockup" />
     </Page>
   )
 }
@@ -64,7 +68,7 @@ export function SettingsScreen() {
 function Section({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <section className="section" id={id}>
-      <h2>{SECTIONS.find((s) => s[0] === id)![1]}</h2>
+      <h3>{SECTIONS.find((s) => s[0] === id)![1]}</h3>
       {children}
     </section>
   )
@@ -135,7 +139,7 @@ function AccountSection() {
           <button
             type="button"
             className="btn"
-            onClick={() => void exportJson(db).then((t) => download('gym-log.json', 'application/json', t))}
+            onClick={() => void exportJson(db).then((t) => download('vigro.json', 'application/json', t))}
           >
             Save a JSON export
           </button>
@@ -287,7 +291,7 @@ function ReminderSection() {
     if (!sessions.length) return notify('Nothing is scheduled yet.')
     const routines = await db.routines.bulkGet(sessions.map((s) => s.routine_id!))
     download(
-      'training.ics',
+      'vigro-training.ics',
       'text/calendar',
       exportIcs(
         sessions.map((s, i) => ({ id: s.id, date: s.scheduled_on, name: routines[i]?.name ?? 'Training' })),
@@ -480,7 +484,7 @@ function DataSection() {
   const save = (kind: 'csv' | 'json') =>
     void (kind === 'csv' ? exportCsv(db) : exportJson(db)).then(
       (t) => {
-        download(`gym-log-${today}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', t)
+        download(`vigro-${today}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', t)
         notify('Export saved.')
       },
       () => notify('The export could not be made.'),
@@ -496,7 +500,7 @@ function DataSection() {
           Export JSON
         </button>
       </div>
-      <h3>Delete account</h3>
+      <h4>Delete account</h4>
       <p>Removes your account and everything in it from the server and this device. This cannot be undone.</p>
       <button type="button" className="btn danger" onClick={() => setConfirm(true)}>
         Delete account
@@ -574,7 +578,7 @@ function Credits() {
   }, [])
   return (
     <Section id="credits">
-      <h3>Muscle atlas</h3>
+      <h4>Muscle atlas</h4>
       {manifest ? (
         <>
           <p>
@@ -624,10 +628,13 @@ function Credits() {
         </p>
       )}
       <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
-      <h3>Type</h3>
-      <p>Figtree by Erik Kennedy, Anton by Vernon Adams and Doto by Óliver Lalan, under the SIL Open Font License 1.1.</p>
-      <h3>Pictures</h3>
-      <p>The banners and exercise pictures are renders of the same anatomy model and share its CC BY-SA 4.0 license.</p>
+      <h4>Type</h4>
+      <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
+      <h4>Pictures</h4>
+      <p>
+        The exercise pictures are renders of the same anatomy model and share its CC BY-SA 4.0 license. The lifter on the cover is an
+        AI-generated picture. It does not show how to do an exercise.
+      </p>
     </Section>
   )
 }

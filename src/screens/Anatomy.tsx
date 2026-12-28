@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
-import type { AtlasScene, AtlasView, Side } from '../atlas/scene.ts'
+import type { AtlasScene, AtlasView, Side, Snap } from '../atlas/scene.ts'
 import { rolesOf } from '../data/queries.ts'
 import { alive } from '../data/repo.ts'
 import type { Exercise, Muscle, MuscleGroup, MuscleRole, Role } from '../data/types.ts'
@@ -15,7 +15,7 @@ import { Page } from '../shell/Page.tsx'
 import { useLog, useUnits } from '../shell/hooks.ts'
 import { Catch } from '../ui/Catch.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
-
+import { Icon } from '../ui/Icon.tsx'
 import { capital } from './ExerciseList.tsx'
 
 const load = () => import('../atlas/Viewer.tsx')
@@ -40,6 +40,7 @@ export function Anatomy() {
   const [hidden, setHidden] = useState(kept.hidden)
   const [isolate, setIsolate] = useState(kept.isolate)
   const scene = useRef<AtlasScene | null>(null)
+  const [facing, setFacing] = useState<Snap | null>(params.has('m') || params.has('g') ? null : 'front')
   const calm = settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const select = useCallback(
@@ -48,7 +49,9 @@ export function Anatomy() {
       for (const k of ['m', 'g', 'ex', 'side'] as const) if (next[k]) p.set(k, next[k]!)
       setParams(p, { replace: true })
       // The scene reads the new selection on the next render.
-      if (focus) setTimeout(() => scene.current?.focus(), 60)
+      if (!focus) return
+      setFacing(null)
+      setTimeout(() => scene.current?.focus(), 60)
     },
     [setParams],
   )
@@ -69,33 +72,45 @@ export function Anatomy() {
     if (p.hidden) setHidden(p.hidden)
     if (p.isolate !== undefined) setIsolate(p.isolate)
   }
+  const turned = useCallback(() => setFacing(null), [])
   const focusable = ids.length > 0 || roles.size > 0
   return (
     <Page title="Anatomy" wide>
       <div className="atlas">
         <div className="stage">
+          <div className="faces" role="group" aria-label="Turn the body to">
+            {(['front', 'back', 'left', 'right'] as const).map((v) => (
+              <button
+                type="button"
+                key={v}
+                aria-pressed={facing === v}
+                onClick={() => {
+                  setFacing(v)
+                  scene.current?.home(v)
+                }}
+              >
+                {capital(v)}
+              </button>
+            ))}
+          </div>
           <Stage
+            onTurn={turned}
             view={view}
             scene={scene}
             calm={calm}
             onPick={(m, s) => (m ? select({ m, side: s === 'midline' ? null : s }, false) : select({}, false))}
           />
           <div className="tools" role="group" aria-label="View">
-            {(['front', 'back', 'left', 'right'] as const).map((v) => (
-              <button type="button" className="btn" key={v} onClick={() => scene.current?.home(v)}>
-                {capital(v)}
-              </button>
-            ))}
             <button type="button" className="btn" onClick={() => scene.current?.zoom(0.7)}>
               Zoom in
             </button>
             <button type="button" className="btn" onClick={() => scene.current?.zoom(1.4)}>
               Zoom out
             </button>
-            <button type="button" className="btn" onClick={() => scene.current?.orbit(-30)}>
+            <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(-30))}>
               Turn left
             </button>
-            <button type="button" className="btn" onClick={() => scene.current?.orbit(30)}>
+            <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(30))}>
               Turn right
             </button>
             <button
@@ -103,6 +118,7 @@ export function Anatomy() {
               className="btn"
               onClick={() => {
                 change({ depth: 1, hidden: new Set(), isolate: false })
+                setFacing('front')
                 scene.current?.home('front')
               }}
             >
@@ -176,11 +192,13 @@ function Stage({
   scene,
   calm,
   onPick,
+  onTurn,
 }: {
   view: AtlasView
   scene: React.RefObject<AtlasScene | null>
   calm: boolean
   onPick: (m: string | null, s: Side | null) => void
+  onTurn: () => void
 }) {
   const { muscles, settings } = useApp()
   const [failure, setFailure] = useState<string | null>(null)
@@ -242,7 +260,7 @@ function Stage({
             </div>
           }
         >
-          <Viewer view={view} detail={detail} layers={layers} calm={calm} sceneRef={scene} onPick={onPick} onFail={fail} />
+          <Viewer view={view} detail={detail} layers={layers} calm={calm} sceneRef={scene} onPick={onPick} onFail={fail} onTurn={onTurn} />
         </Suspense>
       </Catch>
     </div>
@@ -364,6 +382,7 @@ function MusclePanel({
     <section className="section" aria-label="Selected muscle">
       <div className="split">
         <div>
+          <p className="kicker">{capital(((whole ? heads[0] : muscle)?.region ?? '').replaceAll('_', ' '))}</p>
           <h2>{side ? `${capital(side)} ${about.common_name.charAt(0).toLowerCase()}${about.common_name.slice(1)}` : about.common_name}</h2>
           <p className="muted">
             {about.anatomical_name}
@@ -376,6 +395,12 @@ function MusclePanel({
         </button>
       </div>
       <p>{about.function}</p>
+      {related && related.length > 0 && (
+        <Link className="row next" to={`/train/library?q=${encodeURIComponent(about.common_name)}`}>
+          <span className="grow">View {related.length === 1 ? '1 exercise' : `${related.length} exercises`} in the library</span>
+          <Icon name="next" />
+        </Link>
+      )}
       {paired && (
         <Field label="Side" hint="Left and right are the body's own, as in anatomy.">
           <Select

@@ -14,7 +14,6 @@ import { Page } from '../shell/Page.tsx'
 import { useLog, useStart } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
-import { Picture, usePictures } from './Pictures.tsx'
 import { Activity, Week } from './Week.tsx'
 
 interface Planned {
@@ -24,12 +23,13 @@ interface Planned {
 
 export function PlanLines({ lines }: { lines: RoutineLine[] }) {
   const tags = groupLabels(lines.map((l) => l.line))
-  const picture = usePictures()
   return (
     <ol className="rows">
-      {lines.map(({ line, exercise }) => (
+      {lines.map(({ line, exercise }, i) => (
         <li className="row" key={line.id}>
-          <Picture of={picture(exercise.id)} />
+          <span className="nth" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
           <span className="grow">
             {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
             {exercise.name}
@@ -89,19 +89,25 @@ export function Today() {
   }, [db, today])
   const ideas = useMemo(() => (data?.isNew ? suggestPrograms(data.shared, profile).slice(0, 3) : []), [data, profile])
   const aim = AIMS[profile.main_goal ?? '']
-  if (!data) return <Page title="Today">{null}</Page>
+  if (!data)
+    return (
+      <Page title="Today" home>
+        {null}
+      </Page>
+    )
   const { active, now, next, last } = data
+  const minutes = now && data.program?.id === now.routine!.program_id && data.program?.session_minutes
   const doneSets = data.activeDetail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0)
   const allSets = data.activeDetail.reduce((n, d) => n + d.sets.filter((s) => s.kind !== 'warmup').length, 0)
   const empty = (primary: boolean) => (
     <button type="button" className={`btn ${primary ? 'primary big' : ''}`} onClick={() => start(startEmpty(db, settings))}>
-      Start empty session
+      Start empty workout
     </button>
   )
   return (
-    <Page title="Today">
+    <Page title="Today" home>
       <section className="hero">
-        <p>{formatDate(today, 'long')}</p>
+        <p className="kicker">{formatDate(today, 'long')}</p>
         {active ? (
           <>
             <h2 className="lead">{active.name}</h2>
@@ -115,6 +121,10 @@ export function Today() {
         ) : now ? (
           <>
             <h2 className="lead">{now.routine!.name}</h2>
+            <p>
+              {data.lines.length} {data.lines.length === 1 ? 'exercise' : 'exercises'}
+              {minutes && ` / about ${minutes} min`}
+            </p>
             {now.session.is_deload && <p className="note">Deload week. Working sets are halved so you can recover. Keep the loads easy.</p>}
             {now.routine!.notes && <p>{now.routine!.notes}</p>}
             <button
@@ -211,7 +221,7 @@ export function Today() {
                 )}
                 {!data.program && (
                   <Link className="btn" to="/train/programs">
-                    Choose a program
+                    Choose a plan
                   </Link>
                 )}
               </div>

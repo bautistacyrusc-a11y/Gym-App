@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <radialGradient id="g" cx="0.72" cy="0.2" r="1">
-      <stop offset="0" stop-color="#2E9FB2"/>
-      <stop offset="0.45" stop-color="#0D4450"/>
-      <stop offset="1" stop-color="#071013"/>
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" fill="url(#g)"/>
-  <path d="M112 256h288" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
-  <path d="M176 176v160M336 176v160" stroke="#fff" stroke-width="44" stroke-linecap="round"/>
-  <path d="M116 212v88M396 212v88" stroke="#fff" stroke-width="32" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Vigro"><path fill="#050809" d="M0 0H200V200H0Z"/><g transform="translate(34 65)"><g fill="#4EF1DC"><path d="M0 0H31L49 27 33 50ZM37 57 77 0H105L51 78ZM65 73 113 0H120L74 68ZM99 43 127 0H131Z"/></g></g></svg>
