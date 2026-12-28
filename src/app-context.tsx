@@ -1,4 +1,3 @@
-import type { Session } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LocalDb, type RestTimer } from './data/db.ts'
@@ -6,7 +5,7 @@ import { save, setWriteListener } from './data/repo.ts'
 import { countUnsynced, SyncEngine, type SyncCounts, type SyncOutcome } from './data/sync.ts'
 import type { Muscle, MuscleGroup, Profile, Settings } from './data/types.ts'
 import { deviceTimezone, localDate } from './lib/dates.ts'
-import { recoveryLink, supabase } from './lib/supabase.ts'
+import { call, signInProblem } from './lib/api.ts'
 
 const ACCOUNT_KEY = 'gymlog.account'
 export interface Account {
@@ -26,36 +25,32 @@ export interface AuthState {
   account: Account | null | undefined
   /** False when the account is known but its sign-in has expired: the log still works on this device. */
   signedIn: boolean
-  recovering: boolean
-  finishRecovery: () => void
+  setSignedIn: (yes: boolean) => void
   forget: () => void
 }
 
-/** Remembers the last account, so the log opens offline even when the access token has expired. */
+/** Remembers the last account, so the log opens offline and before the server has answered. */
 export function useAuth(): AuthState {
   const [account, setAccount] = useState<Account | null | undefined>(() => rememberedAccount() ?? undefined)
-  const [signedIn, setSignedIn] = useState(false)
-  const [recovering, setRecovering] = useState(recoveryLink)
+  const [signedIn, setSignedIn] = useState(() => rememberedAccount() !== null)
   useEffect(() => {
-    const use = (session: Session | null) => {
-      setSignedIn(Boolean(session))
-      if (session) {
-        const a = { id: session.user.id, email: session.user.email ?? '' }
+    void call<Account>('GET', '/me').then((r) => {
+      if (r.ok) {
+        const a = { id: r.data.id, email: r.data.email }
         localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a))
         setAccount((old) => (old && old.id === a.id && old.email === a.email ? old : a))
-      } else setAccount((old) => old ?? null)
-    }
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
-      use(session)
+        setSignedIn(true)
+      } else {
+        if (r.status === 401) setSignedIn(false)
+        setAccount((old) => old ?? null)
+      }
     })
-    return () => data.subscription.unsubscribe()
   }, [])
   const forget = useCallback(() => {
     localStorage.removeItem(ACCOUNT_KEY)
     setAccount(null)
   }, [])
-  return { account, signedIn, recovering, finishRecovery: () => setRecovering(false), forget }
+  return { account, signedIn, setSignedIn, forget }
 }
 
 interface Toast {
@@ -105,24 +100,26 @@ export function AppProvider({
   children: (state: 'ready' | SyncOutcome | 'loading', retry: () => void) => ReactNode
 }) {
   const db = useMemo(() => new LocalDb(account.id), [account.id])
-  const engine = useMemo(() => new SyncEngine(db, supabase), [db])
+  const engine = useMemo(() => new SyncEngine(db), [db])
   const [online, setOnline] = useState(() => navigator.onLine)
   const [syncing, setSyncing] = useState(false)
   const [outcome, setOutcome] = useState<SyncOutcome | null>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
+  const [toast, setToast] = useState<Toast | null>(() => (signInProblem ? { text: signInProblem, id: 0 } : null))
   const [now, setNow] = useState(() => Date.now())
 
   // Set in the same moment as a write, because counting the queue takes a little longer.
   const [written, setWritten] = useState(false)
 
+  const { setSignedIn } = auth
   const syncNow = useCallback(async () => {
     setSyncing(true)
     const r = await engine.run()
+    if (r === 'ok' || r === 'signed-out') setSignedIn(r === 'ok')
     setWritten(false)
     setOutcome(r)
     setSyncing(false)
     return r
-  }, [engine])
+  }, [engine, setSignedIn])
 
   useEffect(() => {
     let wait: ReturnType<typeof setTimeout> | undefined
@@ -159,7 +156,7 @@ export function AppProvider({
       removeEventListener('offline', down)
       document.removeEventListener('visibilitychange', seen)
     }
-  }, [syncNow, auth.signedIn])
+  }, [syncNow])
 
   const settings = useLiveQuery(() => db.user_settings.get(account.id), [db, account.id])
   const profile = useLiveQuery(() => db.profiles.get(account.id), [db, account.id])

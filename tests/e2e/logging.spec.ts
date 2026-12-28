@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { addExercise, done, finish, goTab, logSet, setField, signIn, signUp, startEmpty, synced } from './helpers.ts'
+import { addExercise, done, finish, goTab, logSet, setField, signIn, signUp, startEmpty, synced, google } from './helpers.ts'
 
 const openProgress = async (page: import('@playwright/test').Page, tab: string) => {
   await goTab(page, 'Progress')
@@ -202,18 +202,22 @@ test('settings, export, and confirmed account deletion', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Delete account' }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Password').fill('wrong-password')
+  await dialog.getByRole('button', { name: 'Delete everything' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('Type delete to confirm.')
+  // An older sign-in has to be confirmed first. The server decides that; here its answer is played back.
+  await page.route('**/api/account', (r) => r.fulfill({ status: 403, json: { error: 'confirm' } }), { times: 1 })
   await dialog.getByLabel('Type delete to confirm').fill('delete')
   await dialog.getByRole('button', { name: 'Delete everything' }).click()
-  await expect(dialog.getByRole('alert')).toBeVisible()
-  await dialog.getByLabel('Password').fill(user.password)
+  await dialog.getByRole('link', { name: 'Confirm with Google' }).click()
+  await google(page, user)
+  await dialog.getByLabel('Type delete to confirm').fill('delete')
   await dialog.getByRole('button', { name: 'Delete everything' }).click()
-  await expect(page.getByRole('button', { name: 'Forgot password' })).toBeVisible()
-  expect((await page.evaluate(() => indexedDB.databases())).filter((d) => d.name?.startsWith('gymlog-'))).toEqual([])
-  await page.getByLabel('Email').fill(user.email)
-  await page.getByLabel('Password').fill(user.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
+  await expect.poll(async () => (await page.evaluate(() => indexedDB.databases())).filter((d) => d.name?.startsWith('gymlog-'))).toEqual([])
+  // Signing in again starts an empty log.
+  await signUp(page, user)
+  await goTab(page, 'Progress')
+  await expect(page.getByText('Finished sessions are listed here')).toBeVisible()
 })
 
 test("a second account on the same device never sees the first one's log", async ({ page }) => {
@@ -225,7 +229,7 @@ test("a second account on the same device never sees the first one's log", async
   await synced(page)
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('button', { name: 'Create an account' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
   await signUp(page)
   await goTab(page, 'Progress')
   await expect(page.getByText('Finished sessions are listed here')).toBeVisible()

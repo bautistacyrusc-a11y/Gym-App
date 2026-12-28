@@ -1,28 +1,44 @@
 import { expect, test } from '@playwright/test'
-import { addExercise, done, finish, goTab, logSet, setField, signIn, signUp, startEmpty, synced } from './helpers.ts'
+import { addExercise, done, finish, goTab, google, logSet, newUser, setField, signIn, signUp, startEmpty, synced } from './helpers.ts'
 
-test('forgotten password: mail, link, new password', async ({ page, request }) => {
+test('signing in: cancel, sign out, and come back to the same log', async ({ page, context }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Continue with Google' }).click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Sign-in was cancelled.')
   const user = await signUp(page)
   await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('textbox', { name: 'Name' }).fill('Test lifter')
+  await page.getByRole('textbox', { name: 'Name' }).blur()
   await expect(page.getByText('Everything is synced.')).toBeVisible()
+  // Offline the sign-in cannot be ended, so the log stays instead of coming back by surprise.
+  await context.setOffline(true)
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await page.getByRole('button', { name: 'Forgot password' }).click()
-  await page.getByLabel('Email').fill(user.email)
-  await page.getByRole('button', { name: 'Send reset link' }).click()
-  let link = ''
-  await expect(async () => {
-    const list = await (await request.get(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${user.email}`)}`)).json()
-    const mail = await (await request.get(`http://127.0.0.1:54324/api/v1/message/${list.messages[0].ID}`)).json()
-    link = mail.HTML.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&')
-  }).toPass()
-  await page.goto(link)
-  await page.getByLabel('New password').fill('another-password-1')
-  await page.getByRole('button', { name: 'Save password' }).click()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByText('Signing out needs a connection.')).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
+  await signIn(page, user)
   await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('button', { name: 'Forgot password' })).toBeVisible()
-  await signIn(page, { ...user, password: 'another-password-1' })
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Test lifter')
+})
+
+test('an ended sign-in keeps the log open, and only the same account can resume it', async ({ page, context }) => {
+  const user = await signUp(page)
+  await startEmpty(page)
+  await context.clearCookies()
+  await addExercise(page, 'Bench press')
+  await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await google(page, newUser())
+  await expect(page.getByText('That was a different Google account.')).toBeVisible()
+  await expect(done(page, 'Bench press', 1)).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await google(page, user)
+  await expect(done(page, 'Bench press', 1)).toHaveAttribute('aria-pressed', 'true')
+  await synced(page)
 })
 
 test('build a program with a superset, and train it round by round', async ({ page }) => {

@@ -1,208 +1,245 @@
 import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { SYNC_TABLES } from '../../src/data/types.ts'
-import { anonymous, newUser, secondDevice, type User } from './setup.ts'
+import { answer, APP, newUser, own, push, readAll, send, signIn, start, token, type Row, type User } from './setup.ts'
 
 let a: User
 let b: User
 const id: Record<string, string> = {}
+const now = new Date().toISOString()
 
-/** One row in every table that belongs to user A. */
-beforeAll(async () => {
-  ;[a, b] = await Promise.all([newUser(), newUser()])
-  const add = async (table: string, row: object) => {
-    id[table] = randomUUID()
-    const { error } = await a.client.from(table as 'sets').insert({ id: id[table], user_id: a.id, ...row } as never)
-    if (error) throw new Error(`${table}: ${error.message}`)
-  }
-  id.profiles = a.id
-  id.user_settings = a.id
-  await add('exercises', { name: 'Private lift', discipline: 'strength', movement: 'squat', tracking: 'load_reps', load_basis: 'total' })
-  await add('exercise_muscles', {
-    exercise_id: id.exercises,
-    group_id: (await a.client.from('muscle_groups').select('id').limit(1)).data![0]!.id,
-    role: 'primary',
-  })
-  await add('programs', { name: 'Private plan', discipline: 'strength' })
-  await add('routines', { name: 'Day', program_id: id.programs })
-  await add('routine_exercises', { routine_id: id.routines, exercise_id: id.exercises })
-  await add('workouts', {
-    name: 'Session',
-    started_at: new Date().toISOString(),
-    local_date: '2026-05-04',
-    timezone: 'UTC',
-    status: 'active',
-  })
-  await add('scheduled_sessions', { scheduled_on: '2026-05-04', routine_id: id.routines })
-  await add('workout_exercises', {
-    workout_id: id.workouts,
-    exercise_id: id.exercises,
-    exercise_name: 'Private lift',
-    discipline: 'strength',
-    tracking: 'load_reps',
-    load_basis: 'total',
-  })
-  await add('sets', {
-    workout_exercise_id: id.workout_exercises,
-    load_value: 80,
-    load_unit: 'kg',
-    load_kg: 80,
-    load_basis: 'total',
-    reps: 5,
-    status: 'done',
-    done_at: new Date().toISOString(),
-  })
-  await add('measurements', {
-    kind: 'body_weight',
-    value: 80,
-    canonical_unit: 'kg',
-    input_value: 80,
-    input_unit: 'kg',
-    measured_at: new Date().toISOString(),
-    local_date: '2026-05-04',
-  })
-  await add('goals', {
-    kind: 'strength',
-    metric: 'lift_load',
-    title: 'Goal',
-    exercise_id: id.exercises,
-    target: 100,
-    unit: 'kg',
-    direction: 'increase',
-    source: 'logged',
-    starts_on: '2026-05-04',
-  })
-})
-
-describe.each(SYNC_TABLES)('%s', (table) => {
-  it('cannot be read, changed, deleted or written for someone else', async () => {
-    const t = () => b.client.from(table as 'sets')
-    expect(
-      (
-        await a.client
-          .from(table as 'sets')
-          .select('id')
-          .eq('id', id[table]!)
-      ).data,
-    ).toHaveLength(1)
-    expect((await t().select('id').eq('id', id[table]!)).data).toEqual([])
-    expect((await t().select('id').eq('user_id', a.id)).data).toEqual([])
-    expect((await t().update({ last_mutation: randomUUID() }).eq('id', id[table]!).select('id')).data ?? []).toEqual([])
-    expect((await t().delete().eq('id', id[table]!).select('id')).data ?? []).toEqual([])
-    const row = (
-      await a.client
-        .from(table as 'sets')
-        .select('*')
-        .eq('id', id[table]!)
-        .single()
-    ).data!
-    // Neither as the owner nor by handing over a copy.
-    expect((await t().insert({ ...row, id: randomUUID() })).error).not.toBeNull()
-    expect(
-      (
-        await a.client
-          .from(table as 'sets')
-          .update({ user_id: b.id })
-          .eq('id', row.id)
-          .select('id')
-      ).data ?? [],
-    ).toEqual([])
-    expect(
-      (
-        await a.client
-          .from(table as 'sets')
-          .select('id')
-          .eq('id', id[table]!)
-      ).data,
-    ).toHaveLength(1)
-    expect(
-      (
-        await anonymous()
-          .from(table as 'sets')
-          .select('id')
-          .limit(1)
-      ).data ?? [],
-    ).toEqual([])
-  })
-})
-
-it("refuses children under someone else's parent", async () => {
-  const tries = {
-    sets: { workout_exercise_id: id.workout_exercises, load_basis: 'total' },
-    workout_exercises: { workout_id: id.workouts, exercise_name: 'x', discipline: 'strength', tracking: 'load_reps', load_basis: 'total' },
-    routines: { program_id: id.programs, name: 'x' },
-    routine_exercises: { routine_id: id.routines, exercise_id: id.exercises },
-    scheduled_sessions: { routine_id: id.routines, scheduled_on: '2026-05-04' },
-    exercise_muscles: { exercise_id: id.exercises, group_id: 'chest', role: 'primary' },
-    programs: { source_program_id: id.programs, name: 'x', discipline: 'strength' },
-    goals: {
+const ROWS: [string, (id: Record<string, string>) => Row][] = [
+  ['exercises', () => ({ name: 'Private lift', discipline: 'strength', movement: 'squat', tracking: 'load_reps', load_basis: 'total' })],
+  ['exercise_muscles', (id) => ({ exercise_id: id.exercises, group_id: 'deltoid', role: 'primary' })],
+  ['programs', () => ({ name: 'Private plan', discipline: 'strength', weekdays: [1, 3], active: true })],
+  ['routines', (id) => ({ name: 'Day', program_id: id.programs })],
+  ['routine_exercises', (id) => ({ routine_id: id.routines, exercise_id: id.exercises })],
+  [
+    'workouts',
+    (id) => ({
+      name: 'Session',
+      started_at: now,
+      local_date: '2026-05-04',
+      routine_id: id.routines,
+      program_id: id.programs,
+      plan: { a: [1] },
+    }),
+  ],
+  ['scheduled_sessions', (id) => ({ scheduled_on: '2026-05-04', routine_id: id.routines, workout_id: id.workouts })],
+  [
+    'workout_exercises',
+    (id) => ({
+      workout_id: id.workouts,
       exercise_id: id.exercises,
+      exercise_name: 'Private lift',
+      discipline: 'strength',
+      tracking: 'load_reps',
+      load_basis: 'total',
+    }),
+  ],
+  [
+    'sets',
+    (id) => ({
+      workout_exercise_id: id.workout_exercises,
+      load_value: 80,
+      load_unit: 'kg',
+      load_kg: 80,
+      reps: 5,
+      status: 'done',
+      done_at: now,
+    }),
+  ],
+  [
+    'measurements',
+    () => ({
+      kind: 'body_weight',
+      value: 80,
+      canonical_unit: 'kg',
+      input_value: 80,
+      input_unit: 'kg',
+      measured_at: now,
+      local_date: '2026-05-04',
+    }),
+  ],
+  [
+    'goals',
+    (id) => ({
       kind: 'strength',
       metric: 'lift_load',
-      title: 'x',
-      target: 1,
+      title: 'Goal',
+      exercise_id: id.exercises,
+      target: 100,
       unit: 'kg',
       direction: 'increase',
       source: 'logged',
       starts_on: '2026-05-04',
-    },
+    }),
+  ],
+]
+async function fill(user: User, ids: Record<string, string>) {
+  ids.profiles = ids.user_settings = user.id
+  for (const [table, row] of ROWS) {
+    ids[table] = randomUUID()
+    const r = await push(user, table, { id: ids[table], ...row(ids) })
+    if (r.body.stored?.length !== 1) throw new Error(`${table}: ${JSON.stringify(r)}`)
   }
-  for (const [table, row] of Object.entries(tries)) {
-    const { error } = await b.client.from(table as 'sets').insert({ id: randomUUID(), user_id: b.id, ...row } as never)
-    // Ownership must be the reason: a policy (42501) or an ownership foreign key (23503).
-    expect(error?.code, `${table}: ${error?.message}`).toMatch(/42501|23503/)
+}
+
+/** One row in every table that belongs to user A. */
+beforeAll(async () => {
+  ;[a, b] = await Promise.all([newUser(), newUser()])
+  await fill(a, id)
+})
+
+describe.each(SYNC_TABLES)('%s', (table) => {
+  it('cannot be read, changed or written for someone else', async () => {
+    const mine = (await own(a, table)).find((r) => r.id === id[table])!
+    expect(mine).toBeTruthy()
+    expect((await readAll(b, table)).filter((r) => r.user_id !== b.id && r.user_id !== null)).toEqual([])
+    // As a new row, as an update, and under the owner's name.
+    for (const version of [0, mine.version]) {
+      const r = await push(b, table, { ...mine, user_id: b.id, version, last_mutation: randomUUID() })
+      expect(r.body.stored ?? []).toEqual([])
+      expect(r.body.server ?? []).toEqual([])
+    }
+    expect((await push(b, table, { ...mine })).status).toBe(422)
+    // Handing a row to someone else is refused too.
+    expect((await push(a, table, { ...mine, user_id: b.id })).status).toBe(422)
+    // Naming the other account does not open it.
+    expect((await send(b, 'POST', '/sync/pull', { cursors: { [table]: ['', ''] } }, { 'x-account': a.id })).status).toBe(401)
+    expect((await own(a, table)).find((r) => r.id === id[table])).toEqual(mine)
+  })
+})
+
+it("refuses children under someone else's parent", async () => {
+  const strength = { discipline: 'strength', tracking: 'load_reps', load_basis: 'total' }
+  const tries: [string, Row][] = [
+    ['sets', { workout_exercise_id: id.workout_exercises }],
+    ['workout_exercises', { workout_id: id.workouts, exercise_name: 'x', ...strength }],
+    ['routines', { program_id: id.programs, name: 'x' }],
+    ['routine_exercises', { routine_id: id.routines, exercise_id: id.exercises }],
+    ['scheduled_sessions', { routine_id: id.routines, scheduled_on: '2026-05-04' }],
+    ['workouts', { routine_id: id.routines, name: 'x', started_at: now, local_date: '2026-05-04' }],
+    ['exercise_muscles', { exercise_id: id.exercises, group_id: 'deltoid', role: 'primary' }],
+    ['programs', { source_program_id: id.programs, name: 'x', discipline: 'strength' }],
+    ['goals', { ...ROWS.at(-1)![1](id) }],
+  ]
+  for (const [table, row] of tries) {
+    const r = await push(b, table, { id: randomUUID(), ...row })
+    expect(r.status, table).toBe(422)
+    expect(r.body.error, table).toMatch(/^(missing|forbidden)$/)
   }
-  const own = randomUUID()
-  expect((await b.client.from('programs').insert({ id: own, user_id: b.id, name: 'mine', discipline: 'strength' })).error).toBeNull()
-  expect((await b.client.from('programs').update({ source_program_id: id.programs }).eq('id', own)).error?.code).toBe('42501')
+  const mine = randomUUID()
+  expect((await push(b, 'programs', { id: mine, name: 'mine', discipline: 'strength' })).status).toBe(200)
+  expect((await push(b, 'programs', { id: mine, version: 1, source_program_id: id.programs })).body.error).toBe('forbidden')
 })
 
 it('keeps shared content read-only and visible to signed-in people only', async () => {
-  const { data } = await b.client.from('exercises').select('id, name').is('user_id', null)
-  expect(data!.length).toBeGreaterThan(100)
-  expect((await b.client.from('exercises').update({ name: 'Hacked' }).eq('id', data![0]!.id).select('id')).data ?? []).toEqual([])
+  const shared = (await readAll(b, 'exercises')).filter((r) => r.user_id === null)
+  expect(shared.length).toBeGreaterThan(100)
+  const r = await push(b, 'exercises', { ...shared[0]!, user_id: b.id, name: 'Hacked' })
+  expect(r.body.stored).toEqual([])
+  expect((await push(b, 'exercises', { ...shared[0]!, id: randomUUID(), user_id: null })).status).toBe(422)
+  expect((await push(b, 'muscles', { id: 'x' })).status).toBe(404)
+  expect((await push(b, 'users', { id: b.id })).status).toBe(404)
+  for (const path of ['/muscles', '/me']) expect((await fetch(`${APP}/api${path}`)).status).toBe(401)
   expect(
-    (
-      await b.client.from('exercises').insert({
-        id: randomUUID(),
-        user_id: null,
-        name: 'x',
-        discipline: 'strength',
-        movement: 'squat',
-        tracking: 'reps',
-        load_basis: 'none',
-      } as never)
-    ).error,
-  ).not.toBeNull()
-  expect(
-    (
-      await b.client
-        .from('muscles')
-        .update({ common_name: 'x' } as never)
-        .neq('id', '')
-    ).error,
-  ).not.toBeNull()
-  expect((await anonymous().from('muscles').select('id')).data ?? []).toEqual([])
+    (await fetch(`${APP}/api/sync/pull`, { method: 'POST', headers: { origin: APP }, body: '{"cursors":{"exercises":["",""]}}' })).status,
+  ).toBe(401)
 })
 
-it('refuses values that make no sense', async () => {
-  const { error } = await a.client.from('sets').update({ load_kg: -5 }).eq('id', id.sets!)
-  expect(error?.code).toBe('23514')
-  expect((await a.client.from('sets').update({ rpe: 11 }).eq('id', id.sets!)).error?.code).toBe('23514')
+it('refuses values that make no sense, and stores none of a batch that has one', async () => {
+  const set = { workout_exercise_id: id.workout_exercises, load_value: 80, load_kg: 80, reps: 5 }
+  for (const bad of [{ load_kg: -5 }, { load_kg: 90 }, { reps: 5.5 }, { reps: 'many' }, { load_value: null }, { status: 'done' }]) {
+    const good = randomUUID()
+    const r = await push(a, 'sets', { id: good, ...set, status: 'planned' }, { id: randomUUID(), ...set, status: 'planned', ...bad })
+    expect(r.body.error, JSON.stringify(bad)).toBe('range')
+    expect((await own(a, 'sets')).some((x) => x.id === good)).toBe(false)
+  }
+  const day = { name: 'x', started_at: now }
+  for (const local_date of ['2026-02-30', 'today', ''])
+    expect((await push(a, 'workouts', { id: randomUUID(), ...day, local_date })).status).toBe(422)
+  expect((await push(a, 'workouts', { id: randomUUID(), name: 'x', started_at: 'now', local_date: '2026-05-04' })).status).toBe(422)
 })
 
-it('deletes an account with everything in it, after a password sign-in and only for the caller', async () => {
-  expect((await anonymous().rpc('delete_my_account')).error).not.toBeNull()
+it('refuses requests that another site makes with the cookie', async () => {
+  const r = await fetch(`${APP}/api/sync/pull`, {
+    method: 'POST',
+    headers: { cookie: a.cookie, 'x-account': a.id, origin: 'https://evil.example' },
+    body: '{"cursors":{}}',
+  })
+  expect(r.status).toBe(403)
+})
+
+describe('signing in', () => {
+  const email = `db-${randomUUID()}@example.com`
+  it.each([
+    ['another issuer', { iss: 'https://evil.example' }],
+    ['another app', { aud: 'other-client' }],
+    ['an old token', { exp: 1000 }],
+    ['a replayed token', { nonce: 'other' }],
+    ['an unverified email', { email_verified: false }],
+  ])('refuses %s', async (_, claims) => {
+    const flow = await start()
+    const r = await answer(flow.cookie, { state: flow.to.searchParams.get('state')!, id_token: await token(flow.to, email, claims) })
+    expect(r).toMatchObject({ to: '/?problem=failed', session: undefined })
+  })
+  it('refuses a changed token, an unsigned token, a wrong state and a missing cookie', async () => {
+    const flow = await start()
+    const state = flow.to.searchParams.get('state')!
+    const good = await token(flow.to, email)
+    const [h, p, s] = good.split('.') as [string, string, string]
+    const claims = JSON.parse(Buffer.from(p, 'base64url').toString()) as object
+    const other = Buffer.from(JSON.stringify({ ...claims, sub: 'someone-else' })).toString('base64url')
+    const none = Buffer.from('{"alg":"none"}').toString('base64url')
+    for (const id_token of [`${h}.${other}.${s}`, `${none}.${p}.`, `${none}.${p}.${s}`, ''])
+      expect(await answer(flow.cookie, { state, id_token })).toMatchObject({ to: '/?problem=failed', session: undefined })
+    for (const [cookie, st] of [
+      [flow.cookie, 'other'],
+      ['', state],
+    ] as const)
+      expect(await answer(cookie, { state: st, id_token: good })).toMatchObject({ to: '/?problem=expired', session: undefined })
+  })
+  it('asks for the right thing, hides its cookies from scripts, and only returns inside the app', async () => {
+    const flow = await start('?back=/settings')
+    expect(Object.fromEntries(flow.to.searchParams)).toMatchObject({
+      response_type: 'id_token',
+      response_mode: 'form_post',
+      scope: 'openid email',
+      redirect_uri: `${APP}/api/auth/callback`,
+    })
+    const state = flow.to.searchParams.get('state')!
+    const r = await answer(flow.cookie, { state, id_token: await token(flow.to, email) })
+    expect(r.to).toBe('/settings')
+    for (const c of [...flow.raw, ...r.raw]) expect(c).toMatch(/^__Host-.*Path=\/;.*HttpOnly; Secure/)
+    for (const back of ['https://evil.example', '//evil.example', '/\\evil.example']) {
+      const f = await start(`?back=${encodeURIComponent(back)}`)
+      const out = await answer(f.cookie, { state: f.to.searchParams.get('state')!, id_token: await token(f.to, email) })
+      expect(out.to).toBe('/')
+    }
+  })
+  it('confirms one named account without switching to another', async () => {
+    const flow = await start(`?as=${a.id}`)
+    const r = await answer(flow.cookie, { state: flow.to.searchParams.get('state')!, id_token: await token(flow.to, b.email) })
+    expect(r).toMatchObject({ to: '/?problem=account', session: undefined })
+  })
+  it('brings the same person back to the same log, and signing out ends only that device', async () => {
+    const again = await signIn(a.email)
+    expect(again.id).toBe(a.id)
+    expect((await send(again, 'POST', '/auth/sign-out')).status).toBe(200)
+    expect((await again.fetcher('/api/me')).status).toBe(401)
+    expect((await a.fetcher('/api/me')).status).toBe(200)
+  })
+})
+
+it('deletes an account with everything in it, on every device and only for the caller', async () => {
   const victim = await newUser()
-  const w = randomUUID()
-  await victim.client
-    .from('workouts')
-    .insert({ id: w, user_id: victim.id, name: 'x', started_at: new Date().toISOString(), local_date: '2026-05-04', timezone: 'UTC' })
-  const fresh = await secondDevice(victim)
-  expect((await fresh.rpc('delete_my_account')).error).toBeNull()
-  // The old token is still signed, so this also shows that no row is left behind it.
-  expect((await victim.client.from('workouts').select('id')).data ?? []).toEqual([])
-  expect((await victim.client.from('user_settings').select('id')).data ?? []).toEqual([])
-  expect((await anonymous().auth.signInWithPassword(victim)).error).not.toBeNull()
-  expect((await a.client.from('workouts').select('id').eq('id', id.workouts!)).data).toHaveLength(1)
+  await fill(victim, {})
+  const phone = await signIn(victim.email)
+  expect((await send(victim, 'DELETE', '/account')).status).toBe(200)
+  for (const device of [victim, phone]) expect((await device.fetcher('/api/me')).status).toBe(401)
+  const back = await signIn(victim.email)
+  expect(back.id).not.toBe(victim.id)
+  for (const t of SYNC_TABLES) expect(await own(back, t), t).toHaveLength(t === 'profiles' || t === 'user_settings' ? 1 : 0)
+  expect((await own(a, 'workouts')).map((w) => w.id)).toContain(id.workouts)
 })

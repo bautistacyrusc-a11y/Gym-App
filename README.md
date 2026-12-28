@@ -1,6 +1,6 @@
 # Gym log
 
-A mobile-first training log with a full-body 3D muscle atlas. React, TypeScript and Vite in front, Supabase Auth and PostgreSQL behind, Three.js loaded only when the atlas is opened. The log works offline and syncs later.
+A mobile-first training log with a full-body 3D muscle atlas. React, TypeScript and Vite in front, a Cloudflare Worker with a D1 database behind, Google for sign-in, Three.js loaded only when the atlas is opened. The log works offline and syncs later.
 
 ![Today](docs/screenshots/today.png)
 
@@ -8,20 +8,20 @@ More: [active session](docs/screenshots/workout.png), [atlas](docs/screenshots/a
 
 ## Set up
 
-You need Node 22 or later and Docker.
+You need Node 22 or later. Nothing else: the database runs inside the local tools.
 
 ```sh
 npm ci
-npm run db:start          # local Supabase: applies migrations and seeds, prints the URL and keys
-cp .env.example .env.local # fill in the URL and the publishable key, never a secret key
-npm run dev               # http://localhost:5173
+npm run build && npm start   # http://localhost:4173
 ```
 
-| Command                 | What it does                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run db:reset`      | Rebuilds the local database from `supabase/migrations` and `supabase/seed.sql`. **Deletes local data.** |
-| `npm run db:seed:build` | Regenerates the seed from `data/`. The seed can be applied repeatedly.                                  |
-| `npm run db:types`      | Regenerates the database types after a migration.                                                       |
+`npm start` runs the built app, the Worker and a local database kept in `.wrangler`. A small page stands in for Google and accepts any test address, so no Google account is involved. After changing the app run `npm run build` again; Worker changes reload by themselves. To start empty, stop it and delete `.wrangler`. **That deletes your local data.**
+
+| Command                 | What it does                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run catalog:build` | Regenerates the shared exercises, muscles and programs from `data/` into `worker/catalog.json`. |
+
+To change the database, add the next numbered file to `migrations/`, list it in `worker/setup.ts`, and update `src/data/rows.ts` and `worker/tables.ts`. A unit test compares the three. Never edit a migration that has been deployed.
 
 ## Check
 
@@ -29,12 +29,13 @@ npm run dev               # http://localhost:5173
 npm run format:check && npm run lint && npm run typecheck
 npm test                  # unit tests
 npm run atlas:check       # model files against the muscle list and manifest
-npm run test:db           # access rules and sync, needs the local database
-npm run build && npm run test:e2e   # browser tests on the production build, needs the local database
+npm run build
+npm run test:db           # sign-in, access rules and sync against the local Worker
+npm run test:e2e          # browser tests on the production build
 ```
 
-Database tests refuse to run against anything but a local stack, and every test creates its own accounts at `example.com`.
-Browser tests use Chromium. On a new machine run `npx playwright install chromium` once. Port 4173 must be free, or already serve the latest build.
+The last two start the local app if it is not running. They only ever talk to this computer, and every test creates its own accounts at `example.com`.
+Browser tests use Chromium. On a new machine run `npx playwright install chromium` once.
 
 ## Look
 
@@ -65,19 +66,22 @@ These are not measurements from a phone.
 
 ## Deploy
 
-Nothing here deploys by itself.
+The site, server code and database run on Cloudflare. Google Cloud is used for the sign-in button only, and there is no secret to keep.
 
-1. Create a Supabase project, link it with `npx supabase link`, then run `npx supabase db push --include-seed`.
-2. In Auth, set the site URL, allow `https://your-domain/**` as a redirect, turn on email confirmation and configure an SMTP sender.
-3. Host the app. On **Cloudflare Workers**, connect this repository with the deploy command `npx wrangler deploy`. `wrangler.jsonc` runs the build and serves `dist`. Under the Worker's build variables add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, because both are read while building. Without them the site only shows a setup notice.
-4. On any other host, run `npm run build` with the same two variables and serve `dist` over HTTPS, with unknown paths falling back to `index.html`. Do not cache `sw.js` or `index.html` for long.
+1. In Google Cloud, set up the **OAuth consent screen** (audience: external) and publish it. Then create an **OAuth client ID** of type _Web application_ with the redirect URI `https://your-address/api/auth/callback`.
+2. Put the client ID in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. It is public. While it is empty, the app says that sign-in is not set up.
+3. For your own copy, create a database with `npx wrangler d1 create gymapp` and put its ID in `wrangler.jsonc`.
+4. Connect this repository to a Worker with the deploy command `npx wrangler deploy`, or run that yourself. It builds the app first. No build variables are needed.
+
+The Worker creates its tables on first use and loads the catalog again whenever it changed. A new address needs its own redirect URI in Google Cloud.
 
 ## How it works
 
 - **Local first.** Each write goes to an IndexedDB database that belongs to one account, then to the server. Rows have client-made ids and a version, so a retry cannot store something twice. If two devices changed the same row, Settings asks which version to keep.
 - **Values as typed.** Loads and distances are stored with the number and unit you entered, next to a canonical value for comparison.
 - **Records and goals** are computed from the log each time, so corrections apply everywhere.
-- **Access** is enforced in the database with row-level security on every table, plus foreign keys that include the owner.
+- **Access** is enforced in the Worker, which limits every statement to the signed-in account, and again in the database by foreign keys that include the owner. Someone else's row cannot be read, changed or used as a parent.
+- **Sign-in** uses a token signed by Google and checked by the Worker. The session is a cookie that scripts cannot read, and the database keeps only a hash of it. Deleting an account needs a Google sign-in from the last five minutes.
 
 ## Known limits
 

@@ -5,6 +5,7 @@ dev-dist
 .env.*
 !.env.example
 .atlas-work
+.wrangler
 test-results
 playwright-report
 *.tsbuildinfo

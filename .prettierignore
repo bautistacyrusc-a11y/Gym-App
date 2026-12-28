@@ -2,8 +2,8 @@ dist
 dev-dist
 .atlas-work
 package-lock.json
-src/data/database.types.ts
-supabase
+worker/catalog.json
+.wrangler
 data/*.tsv
 docs/atlas
 public

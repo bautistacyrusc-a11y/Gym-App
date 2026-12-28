@@ -27,6 +27,8 @@ export default defineConfig({
         // The viewer and its meshes are fetched on demand, then kept for offline use.
         globIgnores: ['**/Viewer-*.js', 'atlas/**'],
         navigateFallback: '/index.html',
+        // Signing in leaves the app through these addresses, so the server has to answer them.
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.endsWith('.glb') || /\/Viewer-.*\.js$/.test(url.pathname)),
@@ -50,6 +52,7 @@ export default defineConfig({
         test: {
           name: 'db',
           setupFiles: ['fake-indexeddb/auto'],
+          globalSetup: ['tests/db/server.ts'],
           include: ['tests/db/**/*.test.ts'],
           environment: 'node',
           testTimeout: 30_000,

@@ -3,26 +3,26 @@ import { randomUUID } from 'node:crypto'
 
 export interface TestUser {
   email: string
-  password: string
 }
-/** A fresh account per test. The domain is reserved, so no mail can reach a real person. */
-export const newUser = (): TestUser => ({ email: `e2e-${randomUUID()}@example.com`, password: `pw-${randomUUID()}` })
+/** A fresh account per test. The domain is reserved, so it never belongs to a real person. */
+export const newUser = (): TestUser => ({ email: `e2e-${randomUUID()}@example.com` })
 
-export async function signUp(page: Page, user = newUser()): Promise<TestUser> {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Create an account' }).click()
-  await page.getByLabel('Email').fill(user.email)
-  await page.getByLabel('Password').fill(user.password)
-  await page.getByRole('button', { name: 'Create an account' }).click()
-  await expect(page.getByRole('heading', { name: 'Pick a first program' })).toBeVisible()
-  return user
+/** The local page that stands in for Google. */
+export async function google(page: Page, user: TestUser) {
+  await expect(page.getByRole('heading', { name: 'Local sign-in' })).toBeVisible()
+  await page.getByLabel('Test email').fill(user.email)
+  await page.getByRole('button', { name: 'Continue' }).click()
 }
 export async function signIn(page: Page, user: TestUser) {
   await page.goto('/')
-  await page.getByLabel('Email').fill(user.email)
-  await page.getByLabel('Password').fill(user.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Continue with Google' }).click()
+  await google(page, user)
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+}
+export async function signUp(page: Page, user = newUser()): Promise<TestUser> {
+  await signIn(page, user)
+  await expect(page.getByRole('heading', { name: 'Pick a first program' })).toBeVisible()
+  return user
 }
 
 export async function addExercise(page: Page, name: string) {

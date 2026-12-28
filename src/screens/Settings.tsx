@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { AtlasManifest } from '../atlas/Viewer.tsx'
 import { useApp } from '../app-context.tsx'
 import { LocalDb } from '../data/db.ts'
@@ -8,13 +8,13 @@ import { download, exportCsv, exportIcs, exportJson } from '../data/export.ts'
 import { alive } from '../data/repo.ts'
 import { countUnsynced, listProblems, type Problem } from '../data/sync.ts'
 import { deviceTimezone, WEEKDAYS } from '../lib/dates.ts'
-import { supabase } from '../lib/supabase.ts'
+import { call } from '../lib/api.ts'
 import { clearNavigationMemory } from '../shell/navigation.ts'
 import { canNotify, primeSound } from '../shell/alerts.ts'
 import { Page } from '../shell/Page.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
-import { authMessage, SignInDialog } from './Auth.tsx'
+import { GoogleButton } from './Auth.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const SECTIONS = [
@@ -80,10 +80,15 @@ async function wipeLocal(db: LocalDb) {
 function AccountSection() {
   const { account, db, counts, profile, updateProfile, syncNow, notify, forget, signedIn } = useApp()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState<'out' | 'password' | 'again' | null>(null)
+  const [dialog, setDialog] = useState(false)
   const unsynced = counts.pending + counts.error + counts.conflict
   const signOut = async () => {
-    await supabase.auth.signOut({ scope: 'local' })
+    const r = await call('POST', '/auth/sign-out', { account: account.id })
+    // Offline, the sign-in would survive and open the log again later, so say so instead.
+    if (!r.ok && r.status !== 401) {
+      setDialog(false)
+      return notify('Signing out needs a connection. Try again when you are online.')
+    }
     void navigate('/', { replace: true })
     // Leave the log before removing its database, so no screen reads from it any more.
     forget()
@@ -99,13 +104,10 @@ function AccountSection() {
       </Field>
       <div className="btns">
         {!signedIn && (
-          <button type="button" className="btn primary" onClick={() => setDialog('again')}>
+          <GoogleButton back="/settings" as={account.id}>
             Sign in
-          </button>
+          </GoogleButton>
         )}
-        <button type="button" className="btn" onClick={() => setDialog('password')}>
-          Change password
-        </button>
         <button
           type="button"
           className="btn"
@@ -113,7 +115,7 @@ function AccountSection() {
             void (async () => {
               if (unsynced) await syncNow()
               const left = await listUnsynced(db)
-              if (left) setDialog('out')
+              if (left) setDialog(true)
               else await signOut()
             })()
           }
@@ -121,23 +123,13 @@ function AccountSection() {
           Sign out
         </button>
       </div>
-      {dialog === 'again' && <SignInDialog onClose={() => setDialog(null)} />}
-      {dialog === 'password' && (
-        <PasswordDialog
-          onClose={() => setDialog(null)}
-          onDone={() => {
-            setDialog(null)
-            notify('Password changed.')
-          }}
-        />
-      )}
-      {dialog === 'out' && (
-        <Dialog title="Some changes are not synced" onClose={() => setDialog(null)}>
+      {dialog && (
+        <Dialog title="Some changes are not synced" onClose={() => setDialog(false)}>
           <p>
             {unsynced} {unsynced === 1 ? 'change exists' : 'changes exist'} only on this device. Signing out removes the local copy, so{' '}
             {unsynced === 1 ? 'it' : 'they'} would be lost. Reconnect and sync first, or save an export.
           </p>
-          <button type="button" className="btn primary" onClick={() => setDialog(null)}>
+          <button type="button" className="btn primary" onClick={() => setDialog(false)}>
             Stay signed in
           </button>
           <button
@@ -158,47 +150,6 @@ function AccountSection() {
 const listUnsynced = async (db: LocalDb) => {
   const c = await countUnsynced(db)
   return c.pending + c.error + c.conflict
-}
-
-function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const { account } = useApp()
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async (f: FormData) => {
-    const old = await supabase.auth.signInWithPassword({ email: account.email, password: String(f.get('old')) })
-    if (old.error) return setError(authMessage(old.error))
-    const r = await supabase.auth.updateUser({ password: String(f.get('new')) })
-    if (r.error) return setError(authMessage(r.error))
-    onDone()
-  }
-  return (
-    <Dialog title="Change password" onClose={onClose}>
-      <form
-        className="form"
-        onSubmit={(e) => {
-          e.preventDefault()
-          setBusy(true)
-          setError('')
-          void submit(new FormData(e.currentTarget)).finally(() => setBusy(false))
-        }}
-      >
-        <Field label="Current password">
-          <input name="old" type="password" autoComplete="current-password" required />
-        </Field>
-        <Field label="New password" hint="At least 8 characters.">
-          <input name="new" type="password" autoComplete="new-password" minLength={8} required />
-        </Field>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="btn primary" disabled={busy}>
-          Change password
-        </button>
-      </form>
-    </Dialog>
-  )
 }
 
 function TrainingSection() {
@@ -521,10 +472,11 @@ function ProblemRow({ problem: { table, row } }: { problem: Problem }) {
 }
 
 function DataSection() {
-  const { db, account, forget, notify, today } = useApp()
-  const navigate = useNavigate()
-  const [confirm, setConfirm] = useState(false)
-  const [typed, setTyped] = useState('')
+  const { db, notify, today } = useApp()
+  // Back from confirming with Google, the dialog opens where it was left.
+  const [params, setParams] = useSearchParams()
+  const confirm = params.has('delete')
+  const setConfirm = (open: boolean) => setParams(open ? { delete: '' } : {}, { replace: true, preventScrollReset: true })
   const save = (kind: 'csv' | 'json') =>
     void (kind === 'csv' ? exportCsv(db) : exportJson(db)).then(
       (t) => {
@@ -549,34 +501,65 @@ function DataSection() {
       <button type="button" className="btn danger" onClick={() => setConfirm(true)}>
         Delete account
       </button>
-      {confirm && (
-        <SignInDialog
-          title="Delete account"
-          action="Delete everything"
-          onClose={() => {
-            setConfirm(false)
-            setTyped('')
-          }}
-          onDone={async () => {
-            if (typed.trim().toLowerCase() !== 'delete') return 'Type delete in the first box to confirm.'
-            const { error } = await supabase.rpc('delete_my_account')
-            if (error) return `The account was not deleted. ${error.message}`
-            await supabase.auth.signOut({ scope: 'local' })
-            void navigate('/', { replace: true })
-            forget()
-            await wipeLocal(db)
-            return null
+      {confirm && <DeleteDialog onClose={() => setConfirm(false)} />}
+    </Section>
+  )
+}
+
+function DeleteDialog({ onClose }: { onClose: () => void }) {
+  const { db, account, forget } = useApp()
+  const navigate = useNavigate()
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [google, setGoogle] = useState(false)
+  const submit = async () => {
+    if (typed.trim().toLowerCase() !== 'delete') return setError('Type delete to confirm.')
+    const r = await call('DELETE', '/account', { account: account.id })
+    if (!r.ok) {
+      if (r.code === 'confirm' || r.status === 401) return setGoogle(true)
+      return setError(r.status === 0 ? 'Deleting needs a connection. Nothing was deleted.' : 'The account was not deleted. Try again.')
+    }
+    void navigate('/', { replace: true })
+    forget()
+    await wipeLocal(db)
+  }
+  return (
+    <Dialog title="Delete account" onClose={onClose}>
+      <p>
+        Every session, plan, goal and measurement of {account.email} is deleted for good. Save an export first if you want to keep them.
+      </p>
+      {google ? (
+        <>
+          <p role="status">Confirm that it is you. Sign in with the same Google account, then delete within five minutes.</p>
+          <GoogleButton back="/settings?delete=#data" as={account.id}>
+            Confirm with Google
+          </GoogleButton>
+        </>
+      ) : (
+        <form
+          className="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setBusy(true)
+            setError(null)
+            void submit().finally(() => setBusy(false))
           }}
         >
-          <p>
-            Every session, plan, goal and measurement of {account.email} is deleted for good. Save an export first if you want to keep them.
-          </p>
           <Field label="Type delete to confirm">
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="none" />
           </Field>
-        </SignInDialog>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn danger" disabled={busy}>
+            {busy ? 'One moment' : 'Delete everything'}
+          </button>
+        </form>
       )}
-    </Section>
+    </Dialog>
   )
 }
 
