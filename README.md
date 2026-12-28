@@ -104,3 +104,7 @@ The Worker creates its tables on first use and loads the catalog again whenever 
 - A web app cannot promise an alert on a locked phone. The countdown is still right on return. Reminders appear only while the app is open or in the background, and Settings can export planned sessions to a calendar.
 - The atlas has not been reviewed by an anatomist or clinician. A few small muscles, and semispinalis capitis, are absent from the source.
 - Muscle roles and starter programs are general guidance, not medical or coaching advice.
+
+## Releasing a version
+
+The number in Settings comes from `version` in `package.json`. Raise it with `npm version <number> --no-git-tag-version` before publishing. Installed apps look for a new version when they are opened, returned to, back online, every half hour, and when someone taps **Update app** in Settings.

@@ -4,7 +4,7 @@ import { useApp } from '../app-context.tsx'
 import { alive } from '../data/repo.ts'
 import { deviceTimezone } from '../lib/dates.ts'
 import { signInUrl } from '../lib/api.ts'
-import { useNewVersion } from './update.ts'
+import { applyUpdate, useNewVersion } from './update.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { notifyUser } from './alerts.ts'
 import { lastIn, tabOf, TABS, useKeyboardSpace, useNavigationMemory } from './navigation.ts'
@@ -67,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {update && (
         <div className="banner" role="status">
           <span>A new version is ready. Your log is kept.</span>
-          <button type="button" className="btn" onClick={() => location.reload()}>
+          <button type="button" className="btn" onClick={applyUpdate}>
             Update
           </button>
         </div>

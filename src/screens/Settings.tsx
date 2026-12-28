@@ -12,12 +12,14 @@ import { call } from '../lib/api.ts'
 import { clearNavigationMemory } from '../shell/navigation.ts'
 import { canNotify, primeSound } from '../shell/alerts.ts'
 import { Page } from '../shell/Page.tsx'
+import { updateNow, useNewVersion, useUpdateState, type UpdateState } from '../shell/update.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { GoogleButton } from './Auth.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const SECTIONS = [
+  ['app', 'App version'],
   ['training', 'Plan and effort'],
   ['units', 'Units and dates'],
   ['timer', 'Rest timer'],
@@ -46,6 +48,7 @@ export function SettingsScreen() {
         ))}
       </nav>
       <div className="settings-list">
+        <AppSection />
         <h2 id="group-Training">Training</h2>
         <TrainingSection />
         <UnitSection />
@@ -421,7 +424,35 @@ function SyncSection() {
       {problems?.map((p) => (
         <ProblemRow key={p.row.id} problem={p} />
       ))}
-      <p className="muted small">App version of {new Date(__BUILT__).toLocaleString()}. New versions install when you open the app.</p>
+    </Section>
+  )
+}
+
+const UPDATE_TEXT: Record<UpdateState, string> = {
+  idle: 'New versions install by themselves. You can also check now.',
+  checking: 'Checking for a new version.',
+  installing: 'Downloading the new version. The app will reopen by itself.',
+  newest: 'You have the newest version.',
+  updated: 'Updated. You have the newest version.',
+  failed: 'The check did not work. Connect to the internet and try again.',
+}
+
+function AppSection() {
+  const state = useUpdateState()
+  const waiting = useNewVersion()
+  const working = state === 'checking' || state === 'installing'
+  return (
+    <Section id="app">
+      <p>
+        <strong>Vigro {__VERSION__}</strong>
+        <span className="muted small block">
+          Released {new Date(__BUILT__).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+        </span>
+      </p>
+      <button type="button" className="btn primary" disabled={working} onClick={() => void updateNow()}>
+        {working ? 'Updating' : 'Update app'}
+      </button>
+      <p role="status">{waiting && !working ? 'A new version is ready. Tap Update app to open it.' : UPDATE_TEXT[state]}</p>
     </Section>
   )
 }

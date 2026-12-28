@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+import pkg from './package.json' with { type: 'json' }
 
 export default defineConfig({
-  define: { __BUILT__: JSON.stringify(new Date().toISOString()) },
+  define: { __BUILT__: JSON.stringify(new Date().toISOString()), __VERSION__: JSON.stringify(pkg.version) },
   build: {
     rollupOptions: {
       output: {
