@@ -10,9 +10,11 @@ import { addDays, formatDate, relativeDate } from '../lib/dates.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
 import { groupLabels, isWorking, SET_METHODS, targetText } from '../lib/training.ts'
 import { Page } from '../shell/Page.tsx'
-import { useStart } from '../shell/hooks.ts'
+import { useLog, useStart } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
+import { Picture, usePictures } from './Pictures.tsx'
+import { Activity, Week } from './Week.tsx'
 
 interface Planned {
   session: ScheduledSession
@@ -21,10 +23,12 @@ interface Planned {
 
 export function PlanLines({ lines }: { lines: RoutineLine[] }) {
   const tags = groupLabels(lines.map((l) => l.line))
+  const picture = usePictures()
   return (
     <ol className="rows">
       {lines.map(({ line, exercise }) => (
         <li className="row" key={line.id}>
+          <Picture of={picture(exercise.id)} />
           <span className="grow">
             {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
             {exercise.name}
@@ -40,6 +44,7 @@ export function PlanLines({ lines }: { lines: RoutineLine[] }) {
 export function Today() {
   const { db, settings, profile, today, outcome } = useApp()
   const start = useStart()
+  const log = useLog()
   const [dialog, setDialog] = useState<Planned | null>(null)
 
   // Planning ahead waits for a sync, so it never plans over sessions another device already moved.
@@ -74,6 +79,7 @@ export function Today() {
       upcoming: planned.filter((p) => p.session.scheduled_on > today && p.session.scheduled_on <= addDays(today, 7)),
       lines: now?.routine ? await routineLines(db, now.routine.id) : [],
       last: finished[0],
+      week: finished.filter((w) => w.local_date > addDays(today, -7)),
       doneToday: finished.filter((w) => w.local_date === today),
       program: programs.find((p) => p.user_id && p.active),
       shared: programs.filter((p) => !p.user_id),
@@ -92,8 +98,8 @@ export function Today() {
   )
   return (
     <Page title="Today">
-      <section className="section">
-        <p className="muted">{formatDate(today, 'long')}</p>
+      <section className="hero">
+        <p>{formatDate(today, 'long')}</p>
         {active ? (
           <>
             <h2 className="lead">{active.name}</h2>
@@ -116,75 +122,100 @@ export function Today() {
             >
               Start workout
             </button>
-            <PlanLines lines={data.lines} />
-            <div className="btns">
-              <button type="button" className="btn" onClick={() => setDialog(now)}>
-                Move or skip
-              </button>
-              {empty(false)}
-            </div>
           </>
         ) : data.isNew ? (
           <>
             <h2 className="lead">Pick a first program</h2>
             <p>Each one plans your sessions, sets and rest. You can change everything later, or just log as you go.</p>
-            <ul className="rows">
-              {ideas.map((s) => (
-                <li key={s.program.id}>
-                  <Link className="row" to={`/train/programs/${s.program.id}`}>
-                    <span className="grow">
-                      {s.program.name}
-                      <span className="muted small block">
-                        {s.program.days_per_week} days, about {s.program.session_minutes} minutes. {s.program.summary}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="btns">
-              <Link className="btn" to="/train/programs">
-                See all programs
-              </Link>
-              {empty(false)}
-            </div>
           </>
         ) : (
           <>
             <h2 className="lead">{data.doneToday.length ? 'Done for today' : 'Nothing planned today'}</h2>
-            {data.doneToday.map((w) => (
-              <Link className="row" key={w.id} to={`/progress/workout/${w.id}`}>
-                <span className="grow">{w.name}</span>
-                <span className="muted">Open summary</span>
-              </Link>
-            ))}
             {next && (
               <p>
                 Next is {next.routine!.name}, {relativeDate(next.session.scheduled_on, today)}.
               </p>
             )}
             {!data.doneToday.length && empty(true)}
-            <div className="btns">
-              {data.doneToday.length > 0 && empty(false)}
-              {last && (
-                <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, last.id))}>
-                  Repeat {last.name}
-                </button>
-              )}
-              {next && (
-                <button type="button" className="btn" onClick={() => setDialog(next)}>
-                  Reschedule {next.routine!.name}
-                </button>
-              )}
-              {!data.program && (
-                <Link className="btn" to="/train/programs">
-                  Choose a program
-                </Link>
-              )}
-            </div>
           </>
         )}
       </section>
+      {!active && (
+        <section className="section">
+          {now ? (
+            <>
+              <h2>Exercises</h2>
+              <PlanLines lines={data.lines} />
+              <div className="btns">
+                <button type="button" className="btn" onClick={() => setDialog(now)}>
+                  Move or skip
+                </button>
+                {empty(false)}
+              </div>
+            </>
+          ) : data.isNew ? (
+            <>
+              <ul className="rows">
+                {ideas.map((s) => (
+                  <li key={s.program.id}>
+                    <Link className="row" to={`/train/programs/${s.program.id}`}>
+                      <span className="grow">
+                        {s.program.name}
+                        <span className="muted small block">
+                          {s.program.days_per_week} days, about {s.program.session_minutes} minutes. {s.program.summary}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="btns">
+                <Link className="btn" to="/train/programs">
+                  See all programs
+                </Link>
+                {empty(false)}
+              </div>
+            </>
+          ) : (
+            <>
+              {data.doneToday.map((w) => (
+                <Link className="row" key={w.id} to={`/progress/workout/${w.id}`}>
+                  <span className="grow">{w.name}</span>
+                  <span className="muted">Open summary</span>
+                </Link>
+              ))}
+              <div className="btns">
+                {data.doneToday.length > 0 && empty(false)}
+                {last && (
+                  <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, last.id))}>
+                    Repeat {last.name}
+                  </button>
+                )}
+                {next && (
+                  <button type="button" className="btn" onClick={() => setDialog(next)}>
+                    Reschedule {next.routine!.name}
+                  </button>
+                )}
+                {!data.program && (
+                  <Link className="btn" to="/train/programs">
+                    Choose a program
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+      {!data.isNew && (
+        <Week
+          today={today}
+          weekStart={settings.week_start}
+          sessions={data.planned.map((p) => ({ session: p.session, name: p.routine!.name }))}
+          workouts={data.week}
+          onOpen={(id) => setDialog(data.planned.find((p) => p.session.id === id)!)}
+        />
+      )}
+      {log && <Activity log={log} today={today} />}
       {data.missed.length > 0 && (
         <section className="section">
           <h2>Missed sessions</h2>

@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { registerSW } from 'virtual:pwa-register'
 import { useApp } from '../app-context.tsx'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { activeWorkout, startEmpty, startRoutine } from '../data/actions.ts'
 import { alive } from '../data/repo.ts'
 import { deviceTimezone } from '../lib/dates.ts'
 import { SignInDialog } from '../screens/Auth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { notifyUser } from './alerts.ts'
 import { lastIn, tabOf, TABS, useKeyboardSpace, useNavigationMemory } from './navigation.ts'
+import { useStart } from './hooks.ts'
 import { TimerBar } from './TimerBar.tsx'
 import type { ReactNode } from 'react'
 
@@ -27,19 +30,22 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="btn skip" href="#main">
         Skip to content
       </a>
-      <nav className="nav" aria-label="Main">
-        {TABS.map((t) => (
-          <Link
-            key={t.root}
-            to={tab === t.root ? t.root : lastIn(t.root)}
-            state={{ keep: true }}
-            aria-current={tab === t.root ? 'page' : undefined}
-          >
-            <Icon name={t.icon} />
-            <span>{t.name}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="foot">
+        <nav className="nav" aria-label="Main">
+          {TABS.map((t) => (
+            <Link
+              key={t.root}
+              to={tab === t.root ? t.root : lastIn(t.root)}
+              state={{ keep: true }}
+              aria-current={tab === t.root ? 'page' : undefined}
+            >
+              <Icon name={t.icon} />
+              <span>{t.name}</span>
+            </Link>
+          ))}
+        </nav>
+        <Go />
+      </div>
       {!online && (
         <p className="banner slim" role="status">
           Offline. Changes are saved on this device.
@@ -97,6 +103,38 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       {signIn && <SignInDialog onClose={() => setSignIn(false)} />}
     </div>
+  )
+}
+
+/** One tap from anywhere to the session: the one in progress, today's plan, or an empty one. */
+function Go() {
+  const { db, settings, today } = useApp()
+  const start = useStart()
+  const { pathname } = useLocation()
+  const data = useLiveQuery(async () => {
+    const active = await activeWorkout(db)
+    const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find(
+      (s) => s.status === 'planned' && !s.workout_id && s.routine_id,
+    )
+    return { active, planned }
+  }, [db, today])
+  if (!data || pathname === `/workout/${data.active?.id}`) return null
+  const { active, planned } = data
+  if (active)
+    return (
+      <Link className="go" to={`/workout/${active.id}`} aria-label="Open the session in progress">
+        <Icon name="play" size={26} />
+      </Link>
+    )
+  return (
+    <button
+      type="button"
+      className="go"
+      aria-label={planned ? "Quick start today's plan" : 'Quick start without a plan'}
+      onClick={() => start(planned ? startRoutine(db, settings, planned.routine_id!, planned.id) : startEmpty(db, settings))}
+    >
+      <Icon name={planned ? 'play' : 'plus'} size={26} />
+    </button>
   )
 }
 

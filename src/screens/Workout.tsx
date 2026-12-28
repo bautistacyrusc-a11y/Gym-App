@@ -27,6 +27,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
+import { RolePicture } from './Pictures.tsx'
 import { recordValue } from './Records.tsx'
 import { SetLines } from './SetTable.tsx'
 import { ExerciseBlock } from './WorkoutExercise.tsx'
@@ -102,6 +103,9 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
   }
 
   const open = detail.flatMap((d) => d.sets.filter((s) => s.status === 'planned'))
+  const work = detail.flatMap((d) => d.sets.filter((s) => s.kind !== 'warmup' && s.status !== 'skipped'))
+  const worked = work.filter(isWorking).length
+  const share = work.length ? worked / work.length : 0
   const done = detail.some((d) => d.sets.some((s) => s.status === 'done'))
   const finish = async (how: 'skip' | 'remove') => {
     await finishWorkout(db, workout.id, how)
@@ -137,6 +141,19 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
         <div className="empty">
           <p>Add the first exercise. Your last numbers for it are filled in when there are any.</p>
         </div>
+      )}
+      {work.length > 0 && (
+        <section className="section tally" aria-label="Workout progress">
+          <p>
+            <span className="dots">{Math.round(share * 100)}%</span>{' '}
+            <span className="muted small">
+              {worked} of {work.length} working sets
+            </span>
+          </p>
+          <div className="meter" aria-hidden="true">
+            <div style={{ width: `${share * 100}%` }} />
+          </div>
+        </section>
       )}
       {detail.map((d) => (
         <ExerciseBlock
@@ -370,6 +387,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
         ) : (
           <section className="exercise" key={d.exercise.id}>
             <header>
+              <RolePicture roles={d.exercise.muscles as unknown as MuscleRole[]} />
               <div>
                 <h2>
                   {tags.get(d.exercise.id) && <span className="tag">{tags.get(d.exercise.id)}</span>}

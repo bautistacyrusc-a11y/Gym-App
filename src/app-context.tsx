@@ -189,7 +189,7 @@ export function AppProvider({
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && media.matches)
       root.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1b1d1e' : '#f8f8f5')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#050809' : '#edf1f2')
     }
     apply()
     root.style.setProperty('--text-scale', String(scale))

@@ -6,7 +6,7 @@ import { duplicateExercise, groupPatches, moveExercise, removeExercise, substitu
 import type { RestTimer } from '../data/db.ts'
 import { previousPerformance, type LoadedExercise } from '../data/queries.ts'
 import { save } from '../data/repo.ts'
-import type { SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
+import type { MuscleRole, SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
 import { nextLoad } from '../lib/progression.ts'
 import { formatSet, SET_METHODS, targetText } from '../lib/training.ts'
@@ -18,6 +18,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
+import { RolePicture } from './Pictures.tsx'
 import { AddSet, SetTable } from './SetTable.tsx'
 
 export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
@@ -87,6 +88,7 @@ export function ExerciseBlock({
   return (
     <section className="exercise wide-fields" aria-labelledby={`ex-${e.id}`}>
       <header>
+        <RolePicture roles={e.muscles as unknown as MuscleRole[]} />
         <div>
           <h2 id={`ex-${e.id}`}>
             {tag && <span className="tag">{tag}</span>}

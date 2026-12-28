@@ -190,8 +190,9 @@ function Library() {
       <ExerciseSearch
         filter={filter}
         onFilter={onFilter}
-        row={(e) => (
+        row={(e, image) => (
           <Link className="row" to={`/train/library/${e.id}`}>
+            {image}
             {exerciseLine(e)}
           </Link>
         )}

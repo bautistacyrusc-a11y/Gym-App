@@ -8,6 +8,7 @@ import { DISCIPLINES } from '../lib/training.ts'
 import { useExerciseIndex } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field, Select } from '../ui/Fields.tsx'
+import { Picture, usePictures } from './Pictures.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -21,11 +22,12 @@ export function ExerciseSearch({
 }: {
   filter: ExerciseFilter
   onFilter: (f: ExerciseFilter) => void
-  row: (e: Exercise) => ReactNode
+  row: (e: Exercise, picture: ReactNode) => ReactNode
   recent?: string[]
 }) {
   const { profile } = useApp()
   const index = useExerciseIndex()
+  const picture = usePictures()
   const [shown, setShown] = useState(PAGE)
   const options = useMemo(() => {
     const all = (index ?? []).map((i) => i.exercise)
@@ -85,7 +87,7 @@ export function ExerciseSearch({
           <h2 className="listhead">Recent</h2>
           <ul className="rows">
             {recents.map((e) => (
-              <li key={e.id}>{row(e)}</li>
+              <li key={e.id}>{row(e, <Picture of={picture(e.id)} />)}</li>
             ))}
           </ul>
           <h2 className="listhead">All exercises</h2>
@@ -96,7 +98,7 @@ export function ExerciseSearch({
       </p>
       <ul className="rows">
         {hits.slice(0, shown).map((e) => (
-          <li key={e.id}>{row(e)}</li>
+          <li key={e.id}>{row(e, <Picture of={picture(e.id)} />)}</li>
         ))}
       </ul>
       {hits.length > shown && (
@@ -150,8 +152,9 @@ export function ExercisePicker({
         />
       </Dialog>
     )
-  const row = (e: Exercise) => (
+  const row = (e: Exercise, image?: ReactNode) => (
     <button type="button" className="row" onClick={() => onPick(e)}>
+      {image}
       {exerciseLine(e)}
     </button>
   )

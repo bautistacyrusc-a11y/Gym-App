@@ -642,7 +642,9 @@ function Credits() {
       )}
       <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
       <h3>Type</h3>
-      <p>IBM Plex Sans and IBM Plex Mono by IBM, under the SIL Open Font License 1.1.</p>
+      <p>Figtree by Erik Kennedy, Anton by Vernon Adams and Doto by Óliver Lalan, under the SIL Open Font License 1.1.</p>
+      <h3>Pictures</h3>
+      <p>The banners and exercise pictures are renders of the same anatomy model and share its CC BY-SA 4.0 license.</p>
     </Section>
   )
 }
