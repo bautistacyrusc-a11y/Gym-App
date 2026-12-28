@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { activeWorkout, startEmpty, startRoutine } from '../data/actions.ts'
 import { alive } from '../data/repo.ts'
 import { deviceTimezone } from '../lib/dates.ts'
-import { SignInDialog } from '../screens/Auth.tsx'
+import { signInUrl } from '../lib/api.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { notifyUser } from './alerts.ts'
 import { lastIn, tabOf, TABS, useKeyboardSpace, useNavigationMemory } from './navigation.ts'
@@ -18,10 +18,9 @@ export function Shell({ children }: { children: ReactNode }) {
   useNavigationMemory()
   useKeyboardSpace()
   useReminder()
-  const { toast, dismissToast, notify, counts, signedIn, online, outcome } = useApp()
-  const [signIn, setSignIn] = useState(false)
+  const { account, toast, dismissToast, notify, counts, signedIn, online, outcome } = useApp()
   const update = useAppUpdate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const tab = tabOf(pathname)
   const attention = counts.conflict + counts.error
   const signedOut = online && (!signedIn || outcome === 'signed-out')
@@ -54,9 +53,9 @@ export function Shell({ children }: { children: ReactNode }) {
       {signedOut && (
         <div className="banner" role="status">
           <span>Changes stay on this device until you sign in again.</span>
-          <button type="button" className="btn" onClick={() => setSignIn(true)}>
+          <a className="btn" href={signInUrl(pathname + search, account.id)}>
             Sign in
-          </button>
+          </a>
         </div>
       )}
       {attention > 0 && pathname !== '/settings' && (
@@ -101,7 +100,6 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         <TimerBar />
       </div>
-      {signIn && <SignInDialog onClose={() => setSignIn(false)} />}
     </div>
   )
 }

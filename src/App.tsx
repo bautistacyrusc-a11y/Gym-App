@@ -1,8 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppProvider, useAuth } from './app-context.tsx'
-import { configured } from './lib/supabase.ts'
 import { Anatomy } from './screens/Anatomy.tsx'
-import { AuthScreen, NewPassword, Plain } from './screens/Auth.tsx'
+import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
 import { ExercisePage } from './screens/Exercise.tsx'
 import { Progress } from './screens/Progress.tsx'
 import { ProgramPage } from './screens/Program.tsx'
@@ -14,21 +13,7 @@ import { WorkoutPage } from './screens/Workout.tsx'
 import { Shell } from './shell/Shell.tsx'
 
 export function App() {
-  if (!configured)
-    return (
-      <Plain title="Setup needed">
-        <p>
-          This copy has no server address. Copy <code>.env.example</code> to <code>.env.local</code>, fill in both values and restart. The
-          README has the steps.
-        </p>
-      </Plain>
-    )
-  return <Gate />
-}
-
-function Gate() {
   const auth = useAuth()
-  if (auth.recovering) return <NewPassword onDone={auth.finishRecovery} />
   if (auth.account === undefined) return null
   if (auth.account === null) return <AuthScreen />
   return (
@@ -66,9 +51,13 @@ function Gate() {
                       : 'The server did not answer as expected.'}
                 </p>
                 <div className="btns">
-                  <button type="button" className="btn primary" onClick={retry}>
-                    Try again
-                  </button>
+                  {state === 'signed-out' ? (
+                    <GoogleButton>Sign in again</GoogleButton>
+                  ) : (
+                    <button type="button" className="btn primary" onClick={retry}>
+                      Try again
+                    </button>
+                  )}
                   <button type="button" className="btn" onClick={auth.forget}>
                     Sign in with another account
                   </button>

@@ -4,7 +4,7 @@ import globals from 'globals'
 import ts from 'typescript-eslint'
 
 export default ts.config(
-  { ignores: ['dist', 'dev-dist', '.atlas-work', 'src/data/database.types.ts', 'test-results', 'playwright-report'] },
+  { ignores: ['dist', 'dev-dist', '.atlas-work', '.wrangler', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ts.configs.recommended,
   { files: ['src/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser }, ...hooks.configs.flat.recommended },

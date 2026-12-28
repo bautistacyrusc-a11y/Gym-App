@@ -9,7 +9,8 @@ import { create, save } from '../../src/data/repo.ts'
 import { countUnsynced, listProblems, SyncEngine } from '../../src/data/sync.ts'
 import { computeRecords } from '../../src/lib/records.ts'
 import { enterLoad } from '../../src/lib/units.ts'
-import { newUser, secondDevice, type Client, type User } from './setup.ts'
+import type { Fetcher } from '../../src/lib/api.ts'
+import { newUser, own, push, signIn, type User } from './setup.ts'
 
 /** A device has its own local database. The name differs so that two can exist in one process. */
 class Device extends LocalDb {
@@ -20,10 +21,10 @@ class Device extends LocalDb {
     LocalDb.nameFor = real
   }
 }
-async function device(user: User, label: string, fetcher?: typeof fetch) {
-  const client = await secondDevice(user, fetcher)
-  const db = new Device(user.id, label)
-  const engine = new SyncEngine(db, client)
+async function device(owner: User, label: string, wrap: (real: Fetcher) => Fetcher = (f) => f) {
+  const client = await signIn(owner.email)
+  const db = new Device(owner.id, label)
+  const engine = new SyncEngine(db, wrap(client.fetcher))
   expect(await engine.run()).toBe('ok')
   return { db, engine, client }
 }
@@ -37,19 +38,21 @@ async function logOne(db: LocalDb) {
   await completeSet(db, s.id, null)
   return { workoutId: w.id, setId: s.id, we, settings }
 }
-const serverSet = async (client: Client, id: string) => (await client.from('sets').select('*').eq('id', id).single()).data!
+const serverSet = async (user: User, id: string) => (await own(user, 'sets')).find((s) => s.id === id)!
 
 it('stores a set once when the reply is lost and the write is retried', async () => {
   const user = await newUser()
   let drop = false
-  const flaky: typeof fetch = async (input, init) => {
-    const r = await fetch(input, init)
-    if (drop && init?.method !== 'GET' && String(input).includes('/rest/v1/sets')) {
-      drop = false
-      throw new TypeError('Failed to fetch')
+  const flaky =
+    (real: Fetcher): Fetcher =>
+    async (path, init) => {
+      const r = await real(path, init)
+      if (drop && path.endsWith('/sync/push/sets')) {
+        drop = false
+        throw new TypeError('Failed to fetch')
+      }
+      return r
     }
-    return r
-  }
   const { db, engine, client } = await device(user, 'one', flaky)
   const { setId, workoutId } = await logOne(db)
   await finishWorkout(db, workoutId, 'remove')
@@ -60,8 +63,8 @@ it('stores a set once when the reply is lost and the write is retried', async ()
   await save(db, 'sets', setId, { reps: 6 })
   expect(await engine.run()).toBe('ok')
   expect(await countUnsynced(db)).toEqual({ pending: 0, error: 0, conflict: 0 })
-  const { data } = await client.from('sets').select('id, reps, load_value').is('deleted_at', null)
-  expect(data).toEqual([{ id: setId, reps: 6, load_value: 80 }])
+  const data = (await own(client, 'sets')).filter((s) => !s.deleted_at)
+  expect(data.map(({ id, reps, load_value }) => ({ id, reps, load_value }))).toEqual([{ id: setId, reps: 6, load_value: 80 }])
 })
 
 it('completes a set once even when Done is pressed twice at the same moment', async () => {
@@ -120,9 +123,9 @@ it('asks when two devices changed the same set, and keeps the chosen side', asyn
 it('keeps an edit that was made while the same row was being sent', async () => {
   const user = await newUser()
   let slow = false
-  const { db, engine, client } = await device(user, 'one', async (i, init) => {
-    if (slow && init?.method === 'PATCH') await wait(300)
-    return fetch(i, init)
+  const { db, engine, client } = await device(user, 'one', (real) => async (path, init) => {
+    if (slow && path.endsWith('/sync/push/sets')) await wait(300)
+    return real(path, init)
   })
   const { setId } = await logOne(db)
   await engine.run()
@@ -152,7 +155,7 @@ it('shows a refused row as an error, keeps it, and goes on with the rest', async
   })
   await engine.run()
   expect(await countUnsynced(db)).toMatchObject({ error: 1 })
-  expect((await client.from('measurements').select('id')).data).toEqual([{ id: m.id }])
+  expect((await own(client, 'measurements')).map((x) => x.id)).toEqual([m.id])
   await save(db, 'sets', setId, { rpe: 8 })
   await engine.run()
   expect(await countUnsynced(db)).toEqual({ pending: 0, error: 0, conflict: 0 })
@@ -162,9 +165,9 @@ it("never sends one account's drafts with another account's session", async () =
   const [a, b] = await Promise.all([newUser(), newUser()])
   const { db } = await device(a, 'one')
   await logOne(db)
-  expect(await new SyncEngine(db, b.client).run()).toBe('signed-out')
+  expect(await new SyncEngine(db, b.fetcher).run()).toBe('signed-out')
   expect((await countUnsynced(db)).pending).toBeGreaterThan(0)
-  expect((await b.client.from('sets').select('id')).data).toEqual([])
+  expect(await own(b, 'sets')).toEqual([])
   expect(await new LocalDb(b.id).sets.count()).toBe(0)
 })
 
@@ -193,6 +196,6 @@ it('pages through a large history', async () => {
     measured_at: new Date().toISOString(),
     local_date: '2026-05-04',
   }))
-  expect((await user.client.from('measurements').insert(rows)).error).toBeNull()
+  for (let i = 0; i < rows.length; i += 100) expect((await push(user, 'measurements', ...rows.slice(i, i + 100))).status).toBe(200)
   expect(await (await device(user, 'one')).db.measurements.count()).toBe(1300)
 })

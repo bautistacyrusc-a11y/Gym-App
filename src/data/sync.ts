@@ -1,9 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from './database.types.ts'
+import { call, type Fetcher } from '../lib/api.ts'
 import type { LocalDb } from './db.ts'
-import { SYNC_TABLES, type Local, type SyncTable } from './types.ts'
+import { SYNC_TABLES, type Local, type Muscle, type MuscleGroup, type SyncTable } from './types.ts'
 
-type Client = SupabaseClient<Database>
 type AnyRow = Record<string, unknown> & {
   id: string
   version: number
@@ -15,7 +13,8 @@ type AnyRow = Record<string, unknown> & {
 
 export type SyncOutcome = 'ok' | 'offline' | 'signed-out' | 'failed'
 
-const PAGE = 1000
+/** The most rows the server takes in one request. */
+const BATCH = 100
 const OVERLAP_MS = 5000
 
 class SyncStop extends Error {
@@ -26,29 +25,17 @@ class SyncStop extends Error {
   }
 }
 
-interface PgError {
-  code?: string
-  message: string
-}
-
-/** Throws when the whole run should stop. Returns for errors that belong to one row. */
-function stopIfGlobal(error: PgError, status: number) {
-  if (status === 0 || /failed to fetch|networkerror|load failed|fetch failed/i.test(error.message))
-    throw new SyncStop('offline', error.message)
-  if (status === 401 || error.code === 'PGRST301' || error.code === 'PGRST303') throw new SyncStop('signed-out', error.message)
-  if (status === 429 || status >= 500) throw new SyncStop('failed', error.message)
-}
-
 const EXPLAIN: Record<string, string> = {
-  '23503': 'It points to something that no longer exists on the server.',
-  '23514': 'A value is outside the allowed range.',
-  '42501': 'This account is not allowed to change it.',
+  missing: 'It points to something that no longer exists on the server.',
+  range: 'A value is outside the allowed range.',
+  forbidden: 'This account is not allowed to change it.',
+  'too-large': 'It is too large to store.',
 }
 
 function payload(row: AnyRow) {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(row)) {
-    if (!k.startsWith('_') && k !== 'version' && k !== 'created_at' && k !== 'updated_at') out[k] = v
+    if (!k.startsWith('_') && k !== 'created_at' && k !== 'updated_at') out[k] = v
   }
   return out
 }
@@ -61,17 +48,19 @@ function sameContent(a: AnyRow, b: AnyRow): boolean {
       : v && typeof v === 'object' && !Array.isArray(v)
         ? Object.entries(v).sort()
         : v
-  return Object.keys(payload(a)).every((k) => k === 'last_mutation' || JSON.stringify(norm(a[k])) === JSON.stringify(norm(b[k])))
+  return Object.keys(payload(a)).every(
+    (k) => k === 'last_mutation' || k === 'version' || JSON.stringify(norm(a[k])) === JSON.stringify(norm(b[k])),
+  )
 }
 
 export class SyncEngine {
   private running: Promise<SyncOutcome> | null = null
   private again = false
   private db: LocalDb
-  private client: Client
-  constructor(db: LocalDb, client: Client) {
+  private fetcher: Fetcher | undefined
+  constructor(db: LocalDb, fetcher?: Fetcher) {
     this.db = db
-    this.client = client
+    this.fetcher = fetcher
   }
 
   /** Runs one sync at a time. A call during a run schedules exactly one follow-up. */
@@ -101,13 +90,9 @@ export class SyncEngine {
 
   private async once(): Promise<SyncOutcome> {
     try {
-      const { data } = await this.client.auth.getSession()
-      if (!data.session) return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'signed-out'
-      // A cached session for someone else must never receive this account's rows.
-      if (data.session.user.id !== this.db.userId) return 'signed-out'
       for (const t of SYNC_TABLES) await this.push(t)
-      await this.pullCatalog()
-      for (const t of SYNC_TABLES) await this.pull(t)
+      await this.pullMuscles()
+      await this.pull()
       await this.db.meta.put({ key: 'lastSync', value: Date.now() })
       return 'ok'
     } catch (e) {
@@ -120,10 +105,16 @@ export class SyncEngine {
   private table(t: SyncTable) {
     return this.db.table<AnyRow, string>(t)
   }
-  // The table name is a runtime value, so the typed builder cannot narrow it. Row types are
-  // enforced where rows are created (repo.ts) and again by the database.
-  private remote(t: SyncTable) {
-    return this.client.from(t as 'sets')
+
+  /** Returns the answer, or the code of a refusal that belongs to the rows. Anything else ends the run. */
+  private async request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ data: T } | { refused: string }> {
+    // The server compares this account with the cookie, so nobody else's sign-in ever gets these rows.
+    const r = await call<T>(method, path, { account: this.db.userId, body, fetcher: this.fetcher })
+    if (r.ok) return { data: r.data }
+    if (r.status === 0) throw new SyncStop('offline', r.code)
+    if (r.status === 401) throw new SyncStop('signed-out', r.code)
+    if (r.status === 413 || r.status === 422) return { refused: r.code }
+    throw new SyncStop('failed', r.code)
   }
 
   private async push(t: SyncTable) {
@@ -140,47 +131,25 @@ export class SyncEngine {
           })
       }
     })
-    const inserts = pending.filter((r) => r.version === 0)
-    for (let i = 0; i < inserts.length; i += 100) {
-      const batch = inserts.slice(i, i + 100)
-      const { data, error, status } = await this.remote(t)
-        .insert(batch.map(payload) as never)
-        .select('id, version, updated_at')
-      if (error) {
-        stopIfGlobal(error, status)
-        for (const row of batch) await this.insertOne(t, row)
-      } else {
-        const versions = new Map((data as unknown as AnyRow[]).map((d) => [d.id, d]))
-        for (const row of batch) await this.accept(t, row, versions.get(row.id)!)
-      }
-    }
-    for (const row of pending) if (row.version > 0) await this.updateOne(t, row)
+    for (let i = 0; i < pending.length; i += BATCH) await this.send(t, pending.slice(i, i + BATCH))
   }
 
-  private async insertOne(t: SyncTable, row: AnyRow): Promise<void> {
-    const { data, error, status } = await this.remote(t)
-      .insert(payload(row) as never)
-      .select('id, version, updated_at')
-      .single()
-    if (!error) return this.accept(t, row, data as unknown as AnyRow)
-    stopIfGlobal(error, status)
-    if (error.code === '23505') return this.reconcile(t, row)
-    await this.reject(t, row, error)
-  }
-
-  private async updateOne(t: SyncTable, row: AnyRow): Promise<void> {
-    const { data, error, status } = await this.remote(t)
-      .update(payload(row) as never)
-      .eq('id', row.id)
-      .eq('version', row.version)
-      .select('id, version, updated_at')
-    if (error) {
-      stopIfGlobal(error, status)
-      return this.reject(t, row, error)
+  /** The server stores all of these rows or none. Halving finds the one that it refuses. */
+  private async send(t: SyncTable, rows: AnyRow[]): Promise<void> {
+    const r = await this.request<{ stored: AnyRow[]; server: AnyRow[] }>('POST', `/sync/push/${t}`, { rows: rows.map(payload) })
+    if ('refused' in r) {
+      if (rows.length === 1) return this.reject(t, rows[0]!, r.refused)
+      const half = Math.ceil(rows.length / 2)
+      await this.send(t, rows.slice(0, half))
+      return this.send(t, rows.slice(half))
     }
-    const hit = (data as unknown as AnyRow[])[0]
-    if (hit) return this.accept(t, row, hit)
-    await this.reconcile(t, row)
+    const stored = new Map(r.data.stored.map((x) => [x.id, x]))
+    const server = new Map(r.data.server.map((x) => [x.id, x]))
+    for (const row of rows) {
+      const hit = stored.get(row.id)
+      if (hit) await this.accept(t, row, hit)
+      else await this.reconcile(t, row, server.get(row.id))
+    }
   }
 
   /** Marks a row as synced unless it was edited again while the request was in flight. */
@@ -199,74 +168,66 @@ export class SyncEngine {
       })
   }
 
-  private async reject(t: SyncTable, row: AnyRow, error: PgError) {
-    await this.table(t).update(row.id, { _state: 'error', _error: EXPLAIN[error.code ?? ''] ?? error.message })
+  private async reject(t: SyncTable, row: AnyRow, code: string) {
+    await this.table(t).update(row.id, { _state: 'error', _error: EXPLAIN[code] ?? 'The server refused this record.' })
   }
 
   /** The version did not match. Either our own earlier write arrived, or another device changed the row. */
-  private async reconcile(t: SyncTable, row: AnyRow): Promise<void> {
-    const { data, error, status } = await this.remote(t).select('*').eq('id', row.id).maybeSingle()
-    if (error) {
-      stopIfGlobal(error, status)
-      return this.reject(t, row, error)
-    }
-    const server = data as unknown as AnyRow | null
+  private async reconcile(t: SyncTable, row: AnyRow, server: AnyRow | undefined): Promise<void> {
     if (!server) {
-      if (row.version === 0) return this.reject(t, row, { message: 'The server refused this record.' })
+      if (row.version === 0) return this.reject(t, row, 'refused')
       // The row is gone from the server: send it again as new.
       await this.table(t).update(row.id, { version: 0 })
-      return this.insertOne(t, { ...row, version: 0 })
+      return this.send(t, [{ ...row, version: 0 }])
     }
     const local = await this.table(t).get(row.id)
     if (server.last_mutation && server.last_mutation === row.last_mutation) return this.accept(t, row, server)
     if (server.last_mutation && local?._sent.includes(server.last_mutation)) {
       await this.table(t).update(row.id, { version: server.version })
-      return this.updateOne(t, { ...row, version: server.version })
+      return this.send(t, [{ ...row, version: server.version }])
     }
     if (local && sameContent(local, server)) return this.accept(t, local, server)
     await this.table(t).update(row.id, { _state: 'conflict', _server: server })
   }
 
-  private async pullCatalog() {
+  private async pullMuscles() {
     const last = (await this.db.meta.get('catalogAt'))?.value as number | undefined
     if (last && Date.now() - last < 86_400_000) return
-    const [muscles, groups] = await Promise.all([this.client.from('muscles').select('*'), this.client.from('muscle_groups').select('*')])
-    for (const r of [muscles, groups]) if (r.error) stopIfGlobal(r.error, r.status)
-    if (!muscles.data?.length || !groups.data) return
+    const r = await this.request<{ muscles: Muscle[]; muscle_groups: MuscleGroup[] }>('GET', '/muscles')
+    if ('refused' in r) throw new Error(r.refused)
     await this.db.transaction('rw', this.db.muscles, this.db.muscle_groups, this.db.meta, async () => {
       await this.db.muscles.clear()
-      await this.db.muscles.bulkPut(muscles.data)
+      await this.db.muscles.bulkPut(r.data.muscles)
       await this.db.muscle_groups.clear()
-      await this.db.muscle_groups.bulkPut(groups.data)
+      await this.db.muscle_groups.bulkPut(r.data.muscle_groups)
       await this.db.meta.put({ key: 'catalogAt', value: Date.now() })
     })
   }
 
-  private async pull(t: SyncTable) {
-    const key = `cursor:${t}`
-    const cursor = (await this.db.meta.get(key))?.value as string | undefined
-    // Re-read a few seconds, because rows commit in a different order from their timestamps.
-    const since = cursor ? new Date(new Date(cursor).getTime() - OVERLAP_MS).toISOString() : '1970-01-01T00:00:00Z'
-    let latest = cursor
-    for (let from = 0; ; from += PAGE) {
-      const { data, error, status } = await this.remote(t)
-        .select('*')
-        .gte('updated_at', since)
-        .order('updated_at')
-        .order('id')
-        .range(from, from + PAGE - 1)
-      if (error) {
-        stopIfGlobal(error, status)
-        throw new Error(error.message)
-      }
-      const rows = data as unknown as AnyRow[]
-      await this.db.transaction('rw', this.table(t), async () => {
-        for (const server of rows) await this.merge(t, server)
-      })
-      latest = rows.at(-1)?.updated_at ?? latest
-      if (rows.length < PAGE) break
+  /** Fetches what changed in every table with one request, and asks again only for tables with more. */
+  private async pull() {
+    type Cursor = [at: string, id: string]
+    let cursors: Partial<Record<SyncTable, Cursor>> = {}
+    for (const t of SYNC_TABLES) {
+      const at = (await this.db.meta.get(`cursor:${t}`))?.value as string | undefined
+      // Re-read a few seconds, in case two writes landed out of order.
+      cursors[t] = [at ? new Date(new Date(at).getTime() - OVERLAP_MS).toISOString() : '1970-01-01T00:00:00.000Z', '']
     }
-    if (latest) await this.db.meta.put({ key, value: latest })
+    while (Object.keys(cursors).length) {
+      const r = await this.request<{ tables: Record<SyncTable, { rows: AnyRow[]; more: boolean }> }>('POST', '/sync/pull', { cursors })
+      if ('refused' in r) throw new Error(r.refused)
+      cursors = {}
+      for (const t of SYNC_TABLES) {
+        const page = r.data.tables[t]
+        const last = page?.rows.at(-1)
+        if (!last) continue
+        await this.db.transaction('rw', this.table(t), this.db.meta, async () => {
+          for (const server of page.rows) await this.merge(t, server)
+          await this.db.meta.put({ key: `cursor:${t}`, value: last.updated_at })
+        })
+        if (page.more) cursors[t] = [last.updated_at, last.id]
+      }
+    }
   }
 
   private async merge(t: SyncTable, server: AnyRow) {

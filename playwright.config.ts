@@ -17,5 +17,5 @@ export default defineConfig({
     actionTimeout: 8_000,
   },
   // The offline checks need the service worker, so tests run against the production build.
-  webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: true },
+  webServer: { command: 'npm start', url: 'http://localhost:4173', reuseExistingServer: true },
 })

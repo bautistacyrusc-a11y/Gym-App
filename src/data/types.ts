@@ -1,6 +1,4 @@
-import type { Database } from './database.types.ts'
-
-type Tables = Database['public']['Tables']
+import type { Rows } from './rows.ts'
 
 /** Tables that sync per row. The order matters: parents are pushed before their children. */
 export const SYNC_TABLES = [
@@ -19,7 +17,7 @@ export const SYNC_TABLES = [
   'goals',
 ] as const
 export type SyncTable = (typeof SYNC_TABLES)[number]
-export type ServerRow<T extends SyncTable> = Tables[T]['Row']
+export type ServerRow<T extends SyncTable> = Rows[T]
 
 export type SyncState = 'synced' | 'pending' | 'conflict' | 'error'
 export interface LocalMeta {
@@ -31,8 +29,8 @@ export interface LocalMeta {
 }
 export type Local<T extends SyncTable> = ServerRow<T> & LocalMeta
 
-export type Muscle = Tables['muscles']['Row']
-export type MuscleGroup = Tables['muscle_groups']['Row']
+export type Muscle = Rows['muscles']
+export type MuscleGroup = Rows['muscle_groups']
 export type Exercise = Local<'exercises'>
 export type ExerciseMuscle = Local<'exercise_muscles'>
 export type Program = Local<'programs'>
