@@ -18,7 +18,8 @@ export function App() {
     return (
       <Plain title="Setup needed">
         <p>
-          This copy has no server address. Copy <code>.env.example</code> to <code>.env.local</code>, fill in both values and restart. The README has the steps.
+          This copy has no server address. Copy <code>.env.example</code> to <code>.env.local</code>, fill in both values and restart. The
+          README has the steps.
         </p>
       </Plain>
     )

@@ -2,7 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
-import { addExercise, deleteWorkout, finishWorkout, removeExercise, repeatWorkout, retimeWorkout, saveRoutineFromWorkout } from '../data/actions.ts'
+import {
+  addExercise,
+  deleteWorkout,
+  finishWorkout,
+  removeExercise,
+  repeatWorkout,
+  retimeWorkout,
+  saveRoutineFromWorkout,
+} from '../data/actions.ts'
 import { workoutDetail, type LoadedExercise } from '../data/queries.ts'
 import { alive, remove, save } from '../data/repo.ts'
 import type { MuscleRole, Workout } from '../data/types.ts'
@@ -32,7 +40,11 @@ export function WorkoutPage() {
   }, [db, id])
   if (!data) return null
   if (!data.workout) return <Missing what="session" back="/" />
-  return data.workout.status === 'active' ? <Active key={id} workout={data.workout} detail={data.detail} /> : <Finished key={id} workout={data.workout} detail={data.detail} />
+  return data.workout.status === 'active' ? (
+    <Active key={id} workout={data.workout} detail={data.detail} />
+  ) : (
+    <Finished key={id} workout={data.workout} detail={data.detail} />
+  )
 }
 
 function Elapsed({ since }: { since: string }) {
@@ -64,7 +76,10 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     lastDone.current = undefined
     const el = document.querySelector<HTMLElement>('[data-next-set]')
     el?.focus({ preventScroll: true })
-    el?.closest('tr')?.scrollIntoView({ block: 'nearest', behavior: settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    el?.closest('tr')?.scrollIntoView({
+      block: 'nearest',
+      behavior: settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
   }, [currentId, settings.reduce_motion])
 
   const onDone = (setId: string) => {
@@ -76,7 +91,14 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     const rest = e?.rest_seconds ?? settings.default_rest_seconds
     // An interval clock keeps its own time, so it is never replaced by a rest timer.
     if (!step?.restAfter || !more || !rest || !settings.timer_autostart || e?.set_method === 'emom') return
-    void setTimer({ endsAt: Date.now() + rest * 1000, totalMs: rest * 1000, label: e?.exercise_name ?? '', workoutId: workout.id, muted: false, kind: 'rest' })
+    void setTimer({
+      endsAt: Date.now() + rest * 1000,
+      totalMs: rest * 1000,
+      label: e?.exercise_name ?? '',
+      workoutId: workout.id,
+      muted: false,
+      kind: 'rest',
+    })
   }
 
   const open = detail.flatMap((d) => d.sets.filter((s) => s.status === 'planned'))
@@ -89,7 +111,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
   const discard = async () => {
     const undo = await deleteWorkout(db, workout.id)
     notify('Session discarded.', undo)
-    navigate('/', { replace: true })
+    void navigate('/', { replace: true })
   }
   return (
     <Page
@@ -102,7 +124,11 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       }
       back="/"
       actions={
-        <button type="button" className="btn" onClick={() => (done && !open.length ? void finish('skip') : setDialog(done ? 'finish' : 'discard'))}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => (done && !open.length ? void finish('skip') : setDialog(done ? 'finish' : 'discard'))}
+        >
           Finish
         </button>
       }
@@ -113,7 +139,16 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
         </div>
       )}
       {detail.map((d) => (
-        <ExerciseBlock key={d.exercise.id} entry={d} workout={workout} list={detail} tag={tags.get(d.exercise.id)} currentId={currentId} live onDone={onDone} />
+        <ExerciseBlock
+          key={d.exercise.id}
+          entry={d}
+          workout={workout}
+          list={detail}
+          tag={tags.get(d.exercise.id)}
+          currentId={currentId}
+          live
+          onDone={onDone}
+        />
       ))}
       <div className="section">
         <button type="button" className={`btn ${detail.length ? '' : 'primary big'}`} onClick={() => setDialog('add')}>
@@ -165,7 +200,11 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       )}
       {dialog === 'discard' && (
         <Dialog title="Discard this session?" onClose={() => setDialog(null)}>
-          <p>{done ? 'Every set you logged in it is deleted. You can undo this for a few seconds.' : 'No set has been marked done yet, so there is nothing to save.'}</p>
+          <p>
+            {done
+              ? 'Every set you logged in it is deleted. You can undo this for a few seconds.'
+              : 'No set has been marked done yet, so there is nothing to save.'}
+          </p>
           <button type="button" className="btn danger" onClick={() => void discard()}>
             Discard session
           </button>
@@ -195,7 +234,10 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
     return goals.map((goal) => ({ goal, p: goalProgress(goal, ctx) })).filter((x) => x.p.source?.workoutId === workout.id)
   }, [log, goals, measurements, muscleMap, today, settings.week_start, workout.id])
   const working = detail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0)
-  const minutes = Math.max(0, Math.round((new Date(workout.finished_at ?? workout.started_at).getTime() - new Date(workout.started_at).getTime()) / 60_000))
+  const minutes = Math.max(
+    0,
+    Math.round((new Date(workout.finished_at ?? workout.started_at).getTime() - new Date(workout.started_at).getTime()) / 60_000),
+  )
   const entries = detail.map((d) => ({ roles: d.exercise.muscles as unknown as MuscleRole[], working: d.sets.filter(isWorking).length }))
   const byMuscle = groups
     .map((g) => ({ g, ...countSets(entries, { groupId: g.id }, muscleMap) }))
@@ -208,7 +250,11 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
     for (const d of await workoutDetail(db, workout.id)) {
       const blank = d.sets.filter((s) => s.status === 'planned')
       if (blank.length && blank.length === d.sets.length) await removeExercise(db, d.exercise.id)
-      else await remove(db, blank.map((s) => ({ table: 'sets' as const, id: s.id })))
+      else
+        await remove(
+          db,
+          blank.map((s) => ({ table: 'sets' as const, id: s.id })),
+        )
     }
     setEdit(false)
   }
@@ -241,18 +287,37 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
         {edit && (
           <>
             <Field label="Name">
-              <DraftText value={workout.name} maxLength={120} onChange={(name) => name.trim() && void save(db, 'workouts', workout.id, { name })} />
+              <DraftText
+                value={workout.name}
+                maxLength={120}
+                onChange={(name) => name.trim() && void save(db, 'workouts', workout.id, { name })}
+              />
             </Field>
             <div className="pair">
               <Field label="Date">
-                <input type="date" value={workout.local_date} max={today} onChange={(e) => e.target.value && void retimeWorkout(db, workout, e.target.value, minutes)} />
+                <input
+                  type="date"
+                  value={workout.local_date}
+                  max={today}
+                  onChange={(e) => e.target.value && void retimeWorkout(db, workout, e.target.value, minutes)}
+                />
               </Field>
               <Field label="Minutes">
-                <NumberInput mode="integer" max={1440} value={minutes} onChange={(m) => m !== null && void retimeWorkout(db, workout, workout.local_date, m)} />
+                <NumberInput
+                  mode="integer"
+                  max={1440}
+                  value={minutes}
+                  onChange={(m) => m !== null && void retimeWorkout(db, workout, workout.local_date, m)}
+                />
               </Field>
             </div>
             <Field label="Session notes">
-              <DraftText lines value={workout.notes} maxLength={4000} onChange={(notes) => void save(db, 'workouts', workout.id, { notes })} />
+              <DraftText
+                lines
+                value={workout.notes}
+                maxLength={4000}
+                onChange={(notes) => void save(db, 'workouts', workout.id, { notes })}
+              />
             </Field>
           </>
         )}
@@ -292,7 +357,16 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
       )}
       {detail.map((d) =>
         edit ? (
-          <ExerciseBlock key={d.exercise.id} entry={d} workout={workout} list={detail} tag={tags.get(d.exercise.id)} currentId={null} live={false} onDone={() => {}} />
+          <ExerciseBlock
+            key={d.exercise.id}
+            entry={d}
+            workout={workout}
+            list={detail}
+            tag={tags.get(d.exercise.id)}
+            currentId={null}
+            live={false}
+            onDone={() => {}}
+          />
         ) : (
           <section className="exercise" key={d.exercise.id}>
             <header>
@@ -303,7 +377,11 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
                 </h2>
               </div>
               {d.exercise.exercise_id && (
-                <Link className="btn" to={`/anatomy?ex=${d.exercise.exercise_id}`} aria-label={`Show muscles of ${d.exercise.exercise_name}`}>
+                <Link
+                  className="btn"
+                  to={`/anatomy?ex=${d.exercise.exercise_id}`}
+                  aria-label={`Show muscles of ${d.exercise.exercise_name}`}
+                >
                   Muscles
                 </Link>
               )}
@@ -334,7 +412,12 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
           <button
             type="button"
             className="btn"
-            onClick={() => void saveRoutineFromWorkout(db, workout.id, workout.name).then((r) => navigate(`/train/routines/${r.id}`), (e: Error) => notify(e.message))}
+            onClick={() =>
+              void saveRoutineFromWorkout(db, workout.id, workout.name).then(
+                (r) => navigate(`/train/routines/${r.id}`),
+                (e: Error) => notify(e.message),
+              )
+            }
           >
             Save as routine
           </button>
@@ -344,7 +427,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
             onClick={() =>
               void deleteWorkout(db, workout.id).then((undo) => {
                 notify('Session deleted. Records and goals were recalculated.', undo)
-                navigate('/progress/history', { replace: true })
+                void navigate('/progress/history', { replace: true })
               })
             }
           >
@@ -393,7 +476,10 @@ export function MuscleCounts({ rows }: { rows: { id: string; name: string; direc
           ))}
         </tbody>
       </table>
-      <p className="muted small">Direct means the muscle is a primary mover, indirect means it assists. A set counts once per muscle, warm-ups never count, and the two columns are not added up.</p>
+      <p className="muted small">
+        Direct means the muscle is a primary mover, indirect means it assists. A set counts once per muscle, warm-ups never count, and the
+        two columns are not added up.
+      </p>
     </>
   )
 }

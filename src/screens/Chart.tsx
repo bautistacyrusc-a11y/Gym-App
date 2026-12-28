@@ -44,7 +44,9 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
   const days = Math.max(1, daysBetween(first, points.at(-1)!.date))
   const same = points[0]!.date === points.at(-1)!.date
   const xs = points.map((p, i) =>
-    points.length === 1 ? (left + width - right) / 2 : left + 6 + (same ? i / (points.length - 1) : daysBetween(first, p.date) / days) * (width - left - right - 12),
+    points.length === 1
+      ? (left + width - right) / 2
+      : left + 6 + (same ? i / (points.length - 1) : daysBetween(first, p.date) / days) * (width - left - right - 12),
   )
   const y = (v: number) => top + (1 - (v - low) / (high - low)) * (height - top - bottom)
   const nearest = (clientX: number) => {
@@ -64,7 +66,7 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
         onPointerMove={(e) => setActive(nearest(e.clientX))}
         onPointerLeave={() => setActive(null)}
         onClick={(e) => {
-          if (!(e.target as Element).closest('a')) navigate(points[nearest(e.clientX)]!.to)
+          if (!(e.target as Element).closest('a')) void navigate(points[nearest(e.clientX)]!.to)
         }}
       >
         {marks.map((m) => (
@@ -94,7 +96,7 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
             onBlur={() => setActive(null)}
             onClick={(e) => {
               e.preventDefault()
-              navigate(p.to)
+              void navigate(p.to)
             }}
           >
             <circle className="dot" cx={xs[i]} cy={y(p.value)} r={active === i ? 7 : 5} />
@@ -125,7 +127,7 @@ export function ChartTable({ points, heading }: { points: ChartPoint[]; heading:
                 href={p.to}
                 onClick={(e) => {
                   e.preventDefault()
-                  navigate(p.to)
+                  void navigate(p.to)
                 }}
               >
                 {formatDate(p.date)}

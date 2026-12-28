@@ -29,7 +29,12 @@ export function Shell({ children }: { children: ReactNode }) {
       </a>
       <nav className="nav" aria-label="Main">
         {TABS.map((t) => (
-          <Link key={t.root} to={tab === t.root ? t.root : lastIn(t.root)} state={{ keep: true }} aria-current={tab === t.root ? 'page' : undefined}>
+          <Link
+            key={t.root}
+            to={tab === t.root ? t.root : lastIn(t.root)}
+            state={{ keep: true }}
+            aria-current={tab === t.root ? 'page' : undefined}
+          >
             <Icon name={t.icon} />
             <span>{t.name}</span>
           </Link>
@@ -107,10 +112,16 @@ function useReminder() {
   useEffect(() => {
     if (!settings.reminders_enabled) return
     const check = async () => {
-      const time = new Intl.DateTimeFormat('en-GB', { timeZone: settings.timezone || deviceTimezone(), hour: '2-digit', minute: '2-digit' }).format(new Date())
+      const time = new Intl.DateTimeFormat('en-GB', {
+        timeZone: settings.timezone || deviceTimezone(),
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date())
       if (time < settings.reminder_time.slice(0, 5) || sent.current === today) return
       if ((await db.meta.get('reminded'))?.value === today) return
-      const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find((s) => s.status === 'planned' && !s.workout_id)
+      const planned = alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).find(
+        (s) => s.status === 'planned' && !s.workout_id,
+      )
       if (!planned?.routine_id) return
       sent.current = today
       await db.meta.put({ key: 'reminded', value: today })

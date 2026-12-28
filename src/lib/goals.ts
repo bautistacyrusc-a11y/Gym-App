@@ -49,7 +49,8 @@ export function goalProgress(goal: Goal, ctx: Context): GoalProgress {
       source = { measurementId: latest.id, date: latest.local_date }
     }
   } else if (goal.metric === 'weekly_sessions') {
-    current = new Set(log.filter((l) => l.workout.local_date >= week && l.sets.some((s) => s.status === 'done')).map((l) => l.workout.id)).size
+    current = new Set(log.filter((l) => l.workout.local_date >= week && l.sets.some((s) => s.status === 'done')).map((l) => l.workout.id))
+      .size
   } else if (goal.metric === 'weekly_sets') {
     const entries = log
       .filter((l) => l.workout.local_date >= week)
@@ -66,7 +67,9 @@ export function goalProgress(goal: Goal, ctx: Context): GoalProgress {
       for (const s of l.sets) {
         if (!countsForRecords(s) || (goal.load_basis && s.load_basis !== goal.load_basis)) continue
         const at = { workoutId: l.workout.id, date: l.workout.local_date }
-        const loadOk = goal.load_kg === null || (s.load_kg !== null && (s.load_basis === 'assisted' ? s.load_kg <= goal.load_kg + 0.01 : s.load_kg >= goal.load_kg - 0.01))
+        const loadOk =
+          goal.load_kg === null ||
+          (s.load_kg !== null && (s.load_basis === 'assisted' ? s.load_kg <= goal.load_kg + 0.01 : s.load_kg >= goal.load_kg - 0.01))
         if (goal.metric === 'lift_load') {
           if (s.load_kg !== null && (s.reps ?? 0) >= (goal.min_reps ?? 1)) take(s.load_kg, at)
         } else if (goal.metric === 'max_reps') {

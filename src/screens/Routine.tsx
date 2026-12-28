@@ -92,7 +92,9 @@ export function RoutinePage() {
               className="form"
               onSubmit={(e) => {
                 e.preventDefault()
-                void scheduleRoutine(db, id, date, routine.program_id).then((s) => notify(`Planned for ${formatDate(date)}.`, () => remove(db, [{ table: 'scheduled_sessions', id: s.id }])))
+                void scheduleRoutine(db, id, date, routine.program_id).then((s) =>
+                  notify(`Planned for ${formatDate(date)}.`, () => remove(db, [{ table: 'scheduled_sessions', id: s.id }])),
+                )
               }}
             >
               <Field label="Plan this session on">
@@ -106,7 +108,11 @@ export function RoutinePage() {
               <DraftText lines value={routine.notes} maxLength={2000} onChange={(notes) => void save(db, 'routines', id, { notes })} />
             </Field>
             <div className="btns">
-              <button type="button" className="btn" onClick={() => void duplicateRoutine(db, id).then((r) => navigate(`/train/routines/${r.id}`))}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void duplicateRoutine(db, id).then((r) => navigate(`/train/routines/${r.id}`))}
+              >
                 Duplicate
               </button>
               <button
@@ -115,7 +121,7 @@ export function RoutinePage() {
                 onClick={() =>
                   void deleteRoutine(db, id).then((undo) => {
                     notify(`${routine.name} deleted. Logged sessions are kept.`, undo)
-                    navigate(program ? `/train/programs/${program.id}` : '/train/routines', { replace: true })
+                    void navigate(program ? `/train/programs/${program.id}` : '/train/routines', { replace: true })
                   })
                 }
               >
@@ -131,7 +137,12 @@ export function RoutinePage() {
           onClose={() => setAdd(false)}
           onPick={(e) => {
             setAdd(false)
-            void create(db, 'routine_exercises', { routine_id: id, exercise_id: e.id, position: Math.max(-1, ...lines.map((l) => l.line.position)) + 1, ...defaultsFor(e) })
+            void create(db, 'routine_exercises', {
+              routine_id: id,
+              exercise_id: e.id,
+              position: Math.max(-1, ...lines.map((l) => l.line.position)) + 1,
+              ...defaultsFor(e),
+            })
           }}
         />
       )}
@@ -149,7 +160,8 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
   const next = lines[index + 1]
   const set = (patch: Partial<RoutineExercise>) => {
     const after = { ...line, ...patch }
-    if (after.reps_min !== null && after.reps_max !== null && after.reps_min > after.reps_max) return setError('The lower rep number cannot be above the upper one.')
+    if (after.reps_min !== null && after.reps_max !== null && after.reps_min > after.reps_max)
+      return setError('The lower rep number cannot be above the upper one.')
     setError('')
     void save(db, 'routine_exercises', line.id, patch)
   }
@@ -174,18 +186,30 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
         onPick={(e) => {
           // Targets only carry over when both exercises are measured the same way.
           const blank = { reps_min: null, reps_max: null, duration_seconds: null, distance_m: null, set_method: 'straight' }
-          void save(db, 'routine_exercises', line.id, { exercise_id: e.id, ...(e.tracking === exercise.tracking ? {} : { ...blank, ...defaultsFor(e) }) })
+          void save(db, 'routine_exercises', line.id, {
+            exercise_id: e.id,
+            ...(e.tracking === exercise.tracking ? {} : { ...blank, ...defaultsFor(e) }),
+          })
           setSwap(false)
         }}
       />
     )
-  const time = exercise.tracking === 'hold' || exercise.tracking === 'mobility' || exercise.tracking === 'rounds' || line.set_method === 'amrap' || exercise.tracking === 'distance_time'
+  const time =
+    exercise.tracking === 'hold' ||
+    exercise.tracking === 'mobility' ||
+    exercise.tracking === 'rounds' ||
+    line.set_method === 'amrap' ||
+    exercise.tracking === 'distance_time'
   const distance = exercise.tracking === 'carry' || exercise.tracking === 'distance_time'
   const reps = !distance && exercise.tracking !== 'hold' && exercise.tracking !== 'rounds'
   return (
     <Dialog title={exercise.name} onClose={onClose}>
       <Field label="Set method" hint={SET_METHODS[line.set_method]?.help}>
-        <Select value={line.set_method} onChange={(set_method) => set({ set_method })} options={Object.entries(SET_METHODS).map(([k, v]): [string, string] => [k, v.label])} />
+        <Select
+          value={line.set_method}
+          onChange={(set_method) => set({ set_method })}
+          options={Object.entries(SET_METHODS).map(([k, v]): [string, string] => [k, v.label])}
+        />
       </Field>
       <div className="pair">
         <Field label="Working sets">
@@ -211,12 +235,22 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
         )}
         {time && (
           <Field label="Time" hint="Seconds, or minutes as 1:30.">
-            <NumberInput mode="time" max={86_400_000} value={line.duration_seconds === null ? null : line.duration_seconds * 1000} onChange={(v) => set({ duration_seconds: v === null ? null : Math.round(v / 1000) })} />
+            <NumberInput
+              mode="time"
+              max={86_400_000}
+              value={line.duration_seconds === null ? null : line.duration_seconds * 1000}
+              onChange={(v) => set({ duration_seconds: v === null ? null : Math.round(v / 1000) })}
+            />
           </Field>
         )}
         {line.set_method === 'emom' && (
           <Field label="Start a set every">
-            <NumberInput mode="time" max={7_200_000} value={line.interval_seconds === null ? null : line.interval_seconds * 1000} onChange={(v) => set({ interval_seconds: v === null ? null : Math.round(v / 1000) })} />
+            <NumberInput
+              mode="time"
+              max={7_200_000}
+              value={line.interval_seconds === null ? null : line.interval_seconds * 1000}
+              onChange={(v) => set({ interval_seconds: v === null ? null : Math.round(v / 1000) })}
+            />
           </Field>
         )}
         <Field label="Rest" hint={line.rest_seconds === null ? 'Uses your default.' : undefined}>

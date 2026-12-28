@@ -45,7 +45,9 @@ export function Records({ log }: { log: LoggedExercise[] }) {
       </div>
     )
   const match = (name: string) => plain(name).includes(plain(q))
-  const groups = [...groupBy(records, (r) => r.exerciseKey).values()].filter((g) => match(g[0]!.exerciseName)).sort((a, b) => a[0]!.exerciseName.localeCompare(b[0]!.exerciseName))
+  const groups = [...groupBy(records, (r) => r.exerciseKey).values()]
+    .filter((g) => match(g[0]!.exerciseName))
+    .sort((a, b) => a[0]!.exerciseName.localeCompare(b[0]!.exerciseName))
   const shownGuesses = guesses.filter((g) => match(g.name))
   return (
     <>
@@ -56,9 +58,10 @@ export function Records({ log }: { log: LoggedExercise[] }) {
         <details>
           <summary>How records are worked out</summary>
           <p>
-            A record is the best finished set among sets that are alike: same exercise, same meaning of the load (per hand, total, added or assisted), same implement, one side or both, and the same reps or
-            distance. Warm-ups, skipped sets and missed attempts never count. Meet totals add the best made single of each lift from one session. Records are read from your log each time, so correcting or
-            deleting a session corrects them too.
+            A record is the best finished set among sets that are alike: same exercise, same meaning of the load (per hand, total, added or
+            assisted), same implement, one side or both, and the same reps or distance. Warm-ups, skipped sets and missed attempts never
+            count. Meet totals add the best made single of each lift from one session. Records are read from your log each time, so
+            correcting or deleting a session corrects them too.
           </p>
         </details>
       </div>
@@ -88,8 +91,8 @@ export function Records({ log }: { log: LoggedExercise[] }) {
         <section className="recs">
           <h2>Estimated one-rep max</h2>
           <p className="small">
-            These are estimates, not lifts you have made. Formula (Epley): load × (1 + reps ÷ 30). It is only used for sets of 2 to 10 reps, assumes the set was close to your limit, and can be off by
-            several percent, more so for isolation work.
+            These are estimates, not lifts you have made. Formula (Epley): load × (1 + reps ÷ 30). It is only used for sets of 2 to 10 reps,
+            assumes the set was close to your limit, and can be off by several percent, more so for isolation work.
           </p>
           <ul className="rows">
             {shownGuesses.map((g) => (

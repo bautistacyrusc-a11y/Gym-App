@@ -29,8 +29,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         runtimeCaching: [
           {
-            urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && (url.pathname.endsWith('.glb') || /\/Viewer-.*\.js$/.test(url.pathname)),
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.endsWith('.glb') || /\/Viewer-.*\.js$/.test(url.pathname)),
             handler: 'CacheFirst',
             options: { cacheName: 'atlas', expiration: { maxEntries: 8 } },
           },
@@ -48,7 +47,14 @@ export default defineConfig({
       { extends: true, test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' } },
       {
         extends: true,
-        test: { name: 'db', include: ['tests/db/**/*.test.ts'], environment: 'node', testTimeout: 30_000, hookTimeout: 60_000 },
+        test: {
+          name: 'db',
+          setupFiles: ['fake-indexeddb/auto'],
+          include: ['tests/db/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
+        },
       },
     ],
   },

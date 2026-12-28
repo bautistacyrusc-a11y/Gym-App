@@ -1,0 +1,12 @@
+dist
+dev-dist
+.atlas-work
+package-lock.json
+src/data/database.types.ts
+supabase
+data/*.tsv
+docs/atlas
+public
+CLAUDE.md
+test-results
+playwright-report

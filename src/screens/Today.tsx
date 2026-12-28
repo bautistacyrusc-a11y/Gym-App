@@ -50,15 +50,19 @@ export function Today() {
   const data = useLiveQuery(async () => {
     const active = await activeWorkout(db)
     const activeDetail = active ? await workoutDetail(db, active.id) : []
-    const sessions = alive(await db.scheduled_sessions.where('scheduled_on').between(addDays(today, -10), addDays(today, 28), true, true).toArray()).sort((a, b) =>
-      a.scheduled_on.localeCompare(b.scheduled_on),
-    )
+    const sessions = alive(
+      await db.scheduled_sessions.where('scheduled_on').between(addDays(today, -10), addDays(today, 28), true, true).toArray(),
+    ).sort((a, b) => a.scheduled_on.localeCompare(b.scheduled_on))
     const routines = await db.routines.bulkGet(sessions.map((s) => s.routine_id ?? ''))
-    const planned: Planned[] = sessions.map((session, i) => ({ session, routine: routines[i]?.deleted_at ? undefined : routines[i] })).filter((p) => p.routine)
+    const planned: Planned[] = sessions
+      .map((session, i) => ({ session, routine: routines[i]?.deleted_at ? undefined : routines[i] }))
+      .filter((p) => p.routine)
     const open = planned.filter((p) => p.session.status === 'planned' && !p.session.workout_id)
     const now = open.find((p) => p.session.scheduled_on === today)
     const next = open.find((p) => p.session.scheduled_on > today)
-    const finished = alive(await db.workouts.where('status').equals('finished').toArray()).sort((a, b) => b.started_at.localeCompare(a.started_at))
+    const finished = alive(await db.workouts.where('status').equals('finished').toArray()).sort((a, b) =>
+      b.started_at.localeCompare(a.started_at),
+    )
     const programs = alive(await db.programs.toArray())
     return {
       active,
@@ -103,11 +107,13 @@ export function Today() {
         ) : now ? (
           <>
             <h2 className="lead">{now.routine!.name}</h2>
-            {now.session.is_deload && (
-              <p className="note">Deload week. Working sets are halved so you can recover. Keep the loads easy.</p>
-            )}
+            {now.session.is_deload && <p className="note">Deload week. Working sets are halved so you can recover. Keep the loads easy.</p>}
             {now.routine!.notes && <p>{now.routine!.notes}</p>}
-            <button type="button" className="btn primary big" onClick={() => start(startRoutine(db, settings, now.routine!.id, now.session.id))}>
+            <button
+              type="button"
+              className="btn primary big"
+              onClick={() => start(startRoutine(db, settings, now.routine!.id, now.session.id))}
+            >
               Start workout
             </button>
             <PlanLines lines={data.lines} />
@@ -205,7 +211,11 @@ export function Today() {
                     {p.routine!.name}
                     {p.session.is_deload && <span className="muted small block">Deload</span>}
                   </span>
-                  <span className="muted">{p.session.status === 'planned' ? relativeDate(p.session.scheduled_on, today) : `${formatDate(p.session.scheduled_on)}, ${p.session.status}`}</span>
+                  <span className="muted">
+                    {p.session.status === 'planned'
+                      ? relativeDate(p.session.scheduled_on, today)
+                      : `${formatDate(p.session.scheduled_on)}, ${p.session.status}`}
+                  </span>
                 </button>
               </li>
             ))}
@@ -234,7 +244,13 @@ function SessionDialog({ planned: { session, routine }, busy, onClose }: { plann
         onSubmit={(e) => {
           e.preventDefault()
           void reschedule(db, session.id, date).then(() => {
-            notify(`Moved to ${formatDate(date)}.`, () => save(db, 'scheduled_sessions', session.id, { scheduled_on: session.scheduled_on, original_on: session.original_on, status: session.status }))
+            notify(`Moved to ${formatDate(date)}.`, () =>
+              save(db, 'scheduled_sessions', session.id, {
+                scheduled_on: session.scheduled_on,
+                original_on: session.original_on,
+                status: session.status,
+              }),
+            )
             onClose()
           })
         }}
@@ -266,7 +282,11 @@ function SessionDialog({ planned: { session, routine }, busy, onClose }: { plann
             </button>
           )
         )}
-        <button type="button" className="btn" onClick={() => void save(db, 'scheduled_sessions', session.id, { is_deload: !session.is_deload }).then(onClose)}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void save(db, 'scheduled_sessions', session.id, { is_deload: !session.is_deload }).then(onClose)}
+        >
           {session.is_deload ? 'Train as normal' : 'Make it a deload'}
         </button>
         <Link className="btn" to={`/train/routines/${routine!.id}`}>

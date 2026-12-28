@@ -75,7 +75,8 @@ export default function Viewer({
         window.__atlas = { scene, loadMs: performance.now() - t0, detail, bytes: level.bytes }
         setProgress(null)
       } catch (e) {
-        if (!stopped) latest.current.onFail(e instanceof Error && e.message.startsWith('The model') ? e.message : 'The model could not be downloaded.')
+        if (!stopped)
+          latest.current.onFail(e instanceof Error && e.message.startsWith('The model') ? e.message : 'The model could not be downloaded.')
       }
     })()
     return () => {
@@ -90,7 +91,11 @@ export default function Viewer({
 
   return (
     <>
-      <canvas ref={canvas} role="img" aria-label="Interactive muscle model. Use the muscle index and the view buttons for keyboard access." />
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label="Interactive muscle model. Use the muscle index and the view buttons for keyboard access."
+      />
       <span ref={left} className="side" aria-hidden="true">
         Left
       </span>

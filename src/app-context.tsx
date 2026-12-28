@@ -95,7 +95,15 @@ export function useApp(): AppValue {
   return v
 }
 
-export function AppProvider({ auth, account, children }: { auth: AuthState; account: Account; children: (state: 'ready' | SyncOutcome | 'loading', retry: () => void) => ReactNode }) {
+export function AppProvider({
+  auth,
+  account,
+  children,
+}: {
+  auth: AuthState
+  account: Account
+  children: (state: 'ready' | SyncOutcome | 'loading', retry: () => void) => ReactNode
+}) {
   const db = useMemo(() => new LocalDb(account.id), [account.id])
   const engine = useMemo(() => new SyncEngine(db, supabase), [db])
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -161,7 +169,8 @@ export function AppProvider({ auth, account, children }: { auth: AuthState; acco
   useEffect(() => {
     if (!settings || tzDone.current) return
     tzDone.current = true
-    if (settings.timezone === 'UTC' && settings.version === 1 && deviceTimezone() !== 'UTC') void save(db, 'user_settings', account.id, { timezone: deviceTimezone() })
+    if (settings.timezone === 'UTC' && settings.version === 1 && deviceTimezone() !== 'UTC')
+      void save(db, 'user_settings', account.id, { timezone: deviceTimezone() })
   }, [settings, db, account.id])
 
   const theme = settings?.theme ?? 'system'

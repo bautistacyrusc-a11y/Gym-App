@@ -25,9 +25,24 @@ export interface IndexedExercise {
   aliases: string
   muscles: string
 }
-export function indexExercises(exercises: Exercise[], links: ExerciseMuscle[], muscles: Muscle[], groups: MuscleGroup[]): IndexedExercise[] {
-  const muscleNames = new Map(muscles.map((m) => [m.id, `${m.common_name} ${m.anatomical_name} ${groups.find((g) => g.id === m.group_id)?.common_name ?? ''}`]))
-  const groupNames = new Map(groups.map((g) => [g.id, `${g.common_name} ${g.anatomical_name} ${muscles.filter((m) => m.group_id === g.id).map((m) => m.common_name).join(' ')}`]))
+export function indexExercises(
+  exercises: Exercise[],
+  links: ExerciseMuscle[],
+  muscles: Muscle[],
+  groups: MuscleGroup[],
+): IndexedExercise[] {
+  const muscleNames = new Map(
+    muscles.map((m) => [m.id, `${m.common_name} ${m.anatomical_name} ${groups.find((g) => g.id === m.group_id)?.common_name ?? ''}`]),
+  )
+  const groupNames = new Map(
+    groups.map((g) => [
+      g.id,
+      `${g.common_name} ${g.anatomical_name} ${muscles
+        .filter((m) => m.group_id === g.id)
+        .map((m) => m.common_name)
+        .join(' ')}`,
+    ]),
+  )
   const by = groupBy(
     links.filter((l) => !l.deleted_at),
     (l) => l.exercise_id,
@@ -38,7 +53,9 @@ export function indexExercises(exercises: Exercise[], links: ExerciseMuscle[], m
       exercise,
       name: plain(exercise.name),
       aliases: plain(exercise.aliases.join(' ')),
-      muscles: plain((by.get(exercise.id) ?? []).map((l) => muscleNames.get(l.muscle_id ?? '') ?? groupNames.get(l.group_id ?? '') ?? '').join(' ')),
+      muscles: plain(
+        (by.get(exercise.id) ?? []).map((l) => muscleNames.get(l.muscle_id ?? '') ?? groupNames.get(l.group_id ?? '') ?? '').join(' '),
+      ),
     }))
 }
 

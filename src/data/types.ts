@@ -48,16 +48,7 @@ export type Settings = Local<'user_settings'>
 export type Profile = Local<'profiles'>
 
 export type Tracking =
-  | 'load_reps'
-  | 'bodyweight_reps'
-  | 'reps'
-  | 'hold'
-  | 'carry'
-  | 'event_load'
-  | 'attempt'
-  | 'distance_time'
-  | 'rounds'
-  | 'mobility'
+  'load_reps' | 'bodyweight_reps' | 'reps' | 'hold' | 'carry' | 'event_load' | 'attempt' | 'distance_time' | 'rounds' | 'mobility'
 export type LoadBasis = 'total' | 'per_hand' | 'added' | 'assisted' | 'none'
 export type Role = 'primary' | 'assisting'
 /** Muscle roles as copied onto a workout exercise. */

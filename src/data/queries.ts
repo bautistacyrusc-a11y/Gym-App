@@ -47,7 +47,9 @@ export async function previousPerformance(
   )
   const workouts = await db.workouts.bulkGet([...new Set(entries.map((e) => e.workout_id))])
   const candidates = workouts
-    .filter((w) => w && !w.deleted_at && w.status === 'finished' && w.id !== before?.workoutId && (!before || w.started_at < before.startedAt))
+    .filter(
+      (w) => w && !w.deleted_at && w.status === 'finished' && w.id !== before?.workoutId && (!before || w.started_at < before.startedAt),
+    )
     .sort((a, b) => b!.started_at.localeCompare(a!.started_at))
   for (const w of candidates) {
     const ids = entries.filter((e) => e.workout_id === w!.id).map((e) => e.id)

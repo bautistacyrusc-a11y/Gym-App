@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Icon } from '../ui/Icon.tsx'
 
@@ -6,8 +6,8 @@ export function useBack(fallback: string) {
   const navigate = useNavigate()
   return () => {
     const index = (window.history.state as { idx?: number } | null)?.idx ?? 0
-    if (index > 0) navigate(-1)
-    else navigate(fallback, { replace: true })
+    if (index > 0) void navigate(-1)
+    else void navigate(fallback, { replace: true })
   }
 }
 
@@ -71,3 +71,31 @@ export const Missing = ({ what, back }: { what: string; back: string }) => (
     </div>
   </Page>
 )
+
+export function Tabs({
+  label,
+  root,
+  tabs,
+  current,
+}: {
+  label: string
+  root: string
+  tabs: readonly (readonly [string, string])[]
+  current?: string
+}) {
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = nav.current!
+    const on = el.querySelector<HTMLElement>('[aria-current]')
+    if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2
+  }, [current])
+  return (
+    <nav className="tabs" aria-label={label} ref={nav}>
+      {tabs.map(([k, name]) => (
+        <Link key={k} to={`${root}/${k}`} aria-current={current === k ? 'page' : undefined}>
+          {name}
+        </Link>
+      ))}
+    </nav>
+  )
+}

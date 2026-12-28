@@ -49,17 +49,29 @@ export function ExerciseSearch({
           <summary>Filter by equipment, movement and discipline</summary>
           <div className="pair">
             <Field label="Equipment">
-              <Select value={filter.equipment} onChange={(equipment) => set({ equipment })} options={[['', 'Any'], ['none', 'None needed'], ...options.equipment]} />
+              <Select
+                value={filter.equipment}
+                onChange={(equipment) => set({ equipment })}
+                options={[['', 'Any'], ['none', 'None needed'], ...options.equipment]}
+              />
             </Field>
             <Field label="Movement">
               <Select value={filter.movement} onChange={(movement) => set({ movement })} options={[['', 'Any'], ...options.movement]} />
             </Field>
             <Field label="Discipline">
-              <Select value={filter.discipline} onChange={(discipline) => set({ discipline })} options={[['', 'Any'], ...Object.entries(DISCIPLINES)]} />
+              <Select
+                value={filter.discipline}
+                onChange={(discipline) => set({ discipline })}
+                options={[['', 'Any'], ...Object.entries(DISCIPLINES)]}
+              />
             </Field>
           </div>
           {profile.equipment.length > 0 && (
-            <Check label="Only with my equipment" checked={filter.available !== null} onChange={(on) => set({ available: on ? profile.equipment : null })} />
+            <Check
+              label="Only with my equipment"
+              checked={filter.available !== null}
+              onChange={(on) => set({ available: on ? profile.equipment : null })}
+            />
           )}
           {filtered && (
             <button type="button" className="btn" onClick={() => set({ ...NO_FILTER, q: filter.q })}>
@@ -109,7 +121,17 @@ export const exerciseLine = (e: Exercise) => (
   </span>
 )
 
-export function ExercisePicker({ title, onPick, onClose, suggested }: { title: string; onPick: (e: Exercise) => void; onClose: () => void; suggested?: Exercise[] }) {
+export function ExercisePicker({
+  title,
+  onPick,
+  onClose,
+  suggested,
+}: {
+  title: string
+  onPick: (e: Exercise) => void
+  onClose: () => void
+  suggested?: Exercise[]
+}) {
   const { db } = useApp()
   const [filter, setFilter] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)

@@ -83,7 +83,13 @@ export function AuthScreen() {
           </Field>
           {mode !== 'reset' && (
             <Field label="Password" hint={mode === 'up' ? 'At least 8 characters.' : undefined}>
-              <input name="password" type="password" minLength={mode === 'up' ? 8 : undefined} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} required />
+              <input
+                name="password"
+                type="password"
+                minLength={mode === 'up' ? 8 : undefined}
+                autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
+                required
+              />
             </Field>
           )}
           {error && (
@@ -149,7 +155,19 @@ export function NewPassword({ onDone }: { onDone: () => void }) {
 }
 
 /** Confirms the password of the account already on this device. */
-export function SignInDialog({ onClose, onDone, title = 'Sign in again', action = 'Sign in', children }: { onClose: () => void; onDone?: () => Promise<string | null>; title?: string; action?: string; children?: ReactNode }) {
+export function SignInDialog({
+  onClose,
+  onDone,
+  title = 'Sign in again',
+  action = 'Sign in',
+  children,
+}: {
+  onClose: () => void
+  onDone?: () => Promise<string | null>
+  title?: string
+  action?: string
+  children?: ReactNode
+}) {
   const { account, syncNow } = useApp()
   const { busy, error, onSubmit } = useSubmit(async (f) => {
     const r = await supabase.auth.signInWithPassword({ email: account.email, password: text(f, 'password') })

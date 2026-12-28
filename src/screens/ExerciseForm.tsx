@@ -6,7 +6,21 @@ import type { Exercise, ExerciseMuscle, LoadBasis, Role, Tracking } from '../dat
 import { BASIS_LABEL, DISCIPLINES, TRACKING } from '../lib/training.ts'
 import { Field, Select } from '../ui/Fields.tsx'
 
-const MOVEMENTS = ['squat', 'hinge', 'lunge', 'horizontal press', 'vertical press', 'horizontal pull', 'vertical pull', 'carry', 'olympic lift', 'trunk stability', 'conditioning', 'mobility', 'other']
+const MOVEMENTS = [
+  'squat',
+  'hinge',
+  'lunge',
+  'horizontal press',
+  'vertical press',
+  'horizontal pull',
+  'vertical pull',
+  'carry',
+  'olympic lift',
+  'trunk stability',
+  'conditioning',
+  'mobility',
+  'other',
+]
 const BASES: Partial<Record<Tracking, LoadBasis[]>> = {
   load_reps: ['total', 'per_hand'],
   bodyweight_reps: ['added', 'assisted'],
@@ -25,14 +39,35 @@ const words = (s: string) =>
 type Pick = { key: string; role: Role }
 
 /** Custom exercises only. History keeps its own copy, so later edits never change logged sessions. */
-export function ExerciseForm({ exercise, initialName = '', onSaved }: { exercise?: Exercise; initialName?: string; onSaved: (id: string) => void }) {
+export function ExerciseForm({
+  exercise,
+  initialName = '',
+  onSaved,
+}: {
+  exercise?: Exercise
+  initialName?: string
+  onSaved: (id: string) => void
+}) {
   const { db } = useApp()
-  const links = useLiveQuery(async () => (exercise ? alive(await db.exercise_muscles.where('exercise_id').equals(exercise.id).toArray()) : []), [db, exercise])
+  const links = useLiveQuery(
+    async () => (exercise ? alive(await db.exercise_muscles.where('exercise_id').equals(exercise.id).toArray()) : []),
+    [db, exercise],
+  )
   if (!links) return null
   return <Form exercise={exercise} initialName={initialName} links={links} onSaved={onSaved} />
 }
 
-function Form({ exercise, initialName, links, onSaved }: { exercise?: Exercise; initialName: string; links: ExerciseMuscle[]; onSaved: (id: string) => void }) {
+function Form({
+  exercise,
+  initialName,
+  links,
+  onSaved,
+}: {
+  exercise?: Exercise
+  initialName: string
+  links: ExerciseMuscle[]
+  onSaved: (id: string) => void
+}) {
   const { db, groups, muscles, notify } = useApp()
   const [name, setName] = useState(exercise?.name ?? initialName)
   const [aliases, setAliases] = useState(exercise?.aliases.join(', ') ?? '')
@@ -43,15 +78,24 @@ function Form({ exercise, initialName, links, onSaved }: { exercise?: Exercise; 
   const [basis, setBasis] = useState<LoadBasis>((exercise?.load_basis as LoadBasis) ?? 'total')
   const [implement, setImplement] = useState(exercise?.implement ?? '')
   const [instructions, setInstructions] = useState(exercise?.instructions ?? '')
-  const [picked, setPicked] = useState<Pick[]>(links.map((l) => ({ key: l.group_id ? `g:${l.group_id}` : `m:${l.muscle_id}`, role: l.role as Role })))
+  const [picked, setPicked] = useState<Pick[]>(
+    links.map((l) => ({ key: l.group_id ? `g:${l.group_id}` : `m:${l.muscle_id}`, role: l.role as Role })),
+  )
   const bases = BASES[tracking] ?? ['none']
   const effective = bases.includes(basis) ? basis : bases[0]!
   const choices: [string, string][] = [
     ...groups.map((g): [string, string] => [`g:${g.id}`, `${g.common_name} (whole ${g.anatomical_name})`]),
-    ...muscles.filter((m) => m.tissue === 'muscle' && !m.group_id).map((m): [string, string] => [`m:${m.id}`, m.common_name === m.anatomical_name ? m.common_name : `${m.common_name} (${m.anatomical_name})`]),
+    ...muscles
+      .filter((m) => m.tissue === 'muscle' && !m.group_id)
+      .map((m): [string, string] => [
+        `m:${m.id}`,
+        m.common_name === m.anatomical_name ? m.common_name : `${m.common_name} (${m.anatomical_name})`,
+      ]),
   ].sort((a, b) => a[1].localeCompare(b[1])) as [string, string][]
   const label = (key: string) =>
-    key.startsWith('g:') ? (groups.find((g) => g.id === key.slice(2))?.common_name ?? key) : (muscles.find((m) => m.id === key.slice(2))?.common_name ?? key)
+    key.startsWith('g:')
+      ? (groups.find((g) => g.id === key.slice(2))?.common_name ?? key)
+      : (muscles.find((m) => m.id === key.slice(2))?.common_name ?? key)
 
   const submit = async () => {
     const fields = {
@@ -100,7 +144,11 @@ function Form({ exercise, initialName, links, onSaved }: { exercise?: Exercise; 
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
       </Field>
       <Field label="How it is measured">
-        <Select value={tracking} onChange={setTracking} options={Object.entries(TRACKING).map(([k, v]): [string, string] => [k, v.label])} />
+        <Select
+          value={tracking}
+          onChange={setTracking}
+          options={Object.entries(TRACKING).map(([k, v]): [string, string] => [k, v.label])}
+        />
       </Field>
       {bases.length > 1 && (
         <Field label="What the load means">
@@ -112,7 +160,11 @@ function Form({ exercise, initialName, links, onSaved }: { exercise?: Exercise; 
           <Select value={discipline} onChange={setDiscipline} options={DISCIPLINES} />
         </Field>
         <Field label="Movement">
-          <Select value={movement} onChange={setMovement} options={[...new Set([...MOVEMENTS, movement])].map((m): [string, string] => [m, m])} />
+          <Select
+            value={movement}
+            onChange={setMovement}
+            options={[...new Set([...MOVEMENTS, movement])].map((m): [string, string] => [m, m])}
+          />
         </Field>
       </div>
       <Field label="Equipment" hint="Separate with commas. Leave empty for none.">

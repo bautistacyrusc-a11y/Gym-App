@@ -7,7 +7,7 @@ import type { Program } from '../data/types.ts'
 import type { ExerciseFilter } from '../lib/search.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
 import { DISCIPLINES, SPLITS, type Discipline } from '../lib/training.ts'
-import { Page } from '../shell/Page.tsx'
+import { Page, Tabs } from '../shell/Page.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
@@ -25,13 +25,7 @@ export function Train() {
   if (!TABS.some(([k]) => k === tab)) return <Navigate to="/train/programs" replace />
   return (
     <Page title="Train">
-      <nav className="tabs" aria-label="Train sections">
-        {TABS.map(([k, label]) => (
-          <Link key={k} to={`/train/${k}`} aria-current={tab === k ? 'page' : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <Tabs label="Train sections" root="/train" tabs={TABS} current={tab} />
       {tab === 'programs' ? <Programs /> : tab === 'library' ? <Library /> : <Routines />}
     </Page>
   )
@@ -82,14 +76,19 @@ function Programs() {
         <h2>Starter programs</h2>
         <div className="split">
           <p>
-            Ordered for {profile.experience} level, {profile.days_per_week} days a week, {profile.session_minutes} minutes{profile.equipment.length ? ', with your equipment' : ''}.
+            Ordered for {profile.experience} level, {profile.days_per_week} days a week, {profile.session_minutes} minutes
+            {profile.equipment.length ? ', with your equipment' : ''}.
           </p>
           <button type="button" className="btn" onClick={() => setDialog('prefs')}>
             Change
           </button>
         </div>
         <Field label="Discipline">
-          <Select value={discipline} onChange={(d) => setParams(d ? { discipline: d } : {}, { replace: true })} options={[['', 'All disciplines'], ...Object.entries(DISCIPLINES)]} />
+          <Select
+            value={discipline}
+            onChange={(d) => setParams(d ? { discipline: d } : {}, { replace: true })}
+            options={[['', 'All disciplines'], ...Object.entries(DISCIPLINES)]}
+          />
         </Field>
         <ul className="rows">
           {shared.map((s) => (
@@ -98,7 +97,8 @@ function Programs() {
                 <span className="grow">
                   <strong>{s.program.name}</strong>
                   <span className="block">
-                    {DISCIPLINES[s.program.discipline as Discipline]}. {SPLITS[s.program.split as keyof typeof SPLITS]} split, {s.program.days_per_week} days. {level(s.program)}.
+                    {DISCIPLINES[s.program.discipline as Discipline]}. {SPLITS[s.program.split as keyof typeof SPLITS]} split,{' '}
+                    {s.program.days_per_week} days. {level(s.program)}.
                   </span>
                   {s.reasons.length > 0 && <span className="muted small block">Why it fits: {s.reasons.join('. ')}.</span>}
                   {s.cautions.length > 0 && <span className="muted small block">Keep in mind: {s.cautions.join('. ')}.</span>}
@@ -141,7 +141,7 @@ function NewProgram({ onClose }: { onClose: () => void }) {
       session_minutes: profile.session_minutes,
     })
     for (const [position, n] of NAMES[split].entries()) await create(db, 'routines', { name: n, program_id: program.id, position })
-    navigate(`/train/programs/${program.id}`)
+    void navigate(`/train/programs/${program.id}`)
   }
   return (
     <Dialog title="New program" onClose={onClose}>
@@ -203,7 +203,7 @@ function Library() {
       </div>
       {creating && (
         <Dialog title="New exercise" onClose={() => setCreating(false)}>
-          <ExerciseForm initialName={filter.q} onSaved={(id) => navigate(`/train/library/${id}`)} />
+          <ExerciseForm initialName={filter.q} onSaved={(id) => void navigate(`/train/library/${id}`)} />
         </Dialog>
       )}
     </>
@@ -218,8 +218,17 @@ function Routines() {
     const lines = alive(await db.routine_exercises.toArray())
     const programs = new Map(alive(await db.programs.toArray()).map((p) => [p.id, p.name]))
     return routines
-      .map((routine) => ({ routine, count: lines.filter((l) => l.routine_id === routine.id).length, program: routine.program_id ? programs.get(routine.program_id) : undefined }))
-      .sort((a, b) => (a.program ?? '').localeCompare(b.program ?? '') || a.routine.position - b.routine.position || a.routine.name.localeCompare(b.routine.name))
+      .map((routine) => ({
+        routine,
+        count: lines.filter((l) => l.routine_id === routine.id).length,
+        program: routine.program_id ? programs.get(routine.program_id) : undefined,
+      }))
+      .sort(
+        (a, b) =>
+          (a.program ?? '').localeCompare(b.program ?? '') ||
+          a.routine.position - b.routine.position ||
+          a.routine.name.localeCompare(b.routine.name),
+      )
   }, [db])
   const [name, setName] = useState('')
   if (!data) return null
@@ -251,7 +260,10 @@ function Routines() {
           className="form"
           onSubmit={(e) => {
             e.preventDefault()
-            void create(db, 'routines', { name: name.trim() }).then((r) => navigate(`/train/routines/${r.id}`), (x: Error) => notify(x.message))
+            void create(db, 'routines', { name: name.trim() }).then(
+              (r) => navigate(`/train/routines/${r.id}`),
+              (x: Error) => notify(x.message),
+            )
           }}
         >
           <Field label="New routine">

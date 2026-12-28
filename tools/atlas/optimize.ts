@@ -143,7 +143,10 @@ writeFileSync(join(docs, 'coverage.md'), md.join('\n'))
 
 // Reference views and the source comparison sheet, once render_compare.py has run ---------------
 if (existsSync(join(work, 'compare.json'))) {
-  for (const view of ['front', 'back']) await sharp(join(work, `${view}.png`)).webp({ quality: 82 }).toFile(join(publicDir, `${view}.webp`))
+  for (const view of ['front', 'back'])
+    await sharp(join(work, `${view}.png`))
+      .webp({ quality: 82 })
+      .toFile(join(publicDir, `${view}.webp`))
   const tiles = ['front', 'left', 'back'].flatMap((view) => ['source', 'full', 'lite'].map((level) => `cmp-${level}-${view}.png`))
   const { width, height } = await sharp(join(work, tiles[0]!)).metadata()
   await sharp({ create: { width: width * tiles.length, height, channels: 3, background: '#F8F8F5' } })

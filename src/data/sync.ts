@@ -33,7 +33,8 @@ interface PgError {
 
 /** Throws when the whole run should stop. Returns for errors that belong to one row. */
 function stopIfGlobal(error: PgError, status: number) {
-  if (status === 0 || /failed to fetch|networkerror|load failed|fetch failed/i.test(error.message)) throw new SyncStop('offline', error.message)
+  if (status === 0 || /failed to fetch|networkerror|load failed|fetch failed/i.test(error.message))
+    throw new SyncStop('offline', error.message)
   if (status === 401 || error.code === 'PGRST301' || error.code === 'PGRST303') throw new SyncStop('signed-out', error.message)
   if (status === 429 || status >= 500) throw new SyncStop('failed', error.message)
 }
@@ -54,7 +55,12 @@ function payload(row: AnyRow) {
 
 /** Two devices that planned the same week offline wrote the same thing, which is no conflict. */
 function sameContent(a: AnyRow, b: AnyRow): boolean {
-  const norm = (v: unknown): unknown => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? Date.parse(v) : v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).sort() : v)
+  const norm = (v: unknown): unknown =>
+    typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)
+      ? Date.parse(v)
+      : v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.entries(v).sort()
+        : v
   return Object.keys(payload(a)).every((k) => k === 'last_mutation' || JSON.stringify(norm(a[k])) === JSON.stringify(norm(b[k])))
 }
 
@@ -224,10 +230,7 @@ export class SyncEngine {
   private async pullCatalog() {
     const last = (await this.db.meta.get('catalogAt'))?.value as number | undefined
     if (last && Date.now() - last < 86_400_000) return
-    const [muscles, groups] = await Promise.all([
-      this.client.from('muscles').select('*'),
-      this.client.from('muscle_groups').select('*'),
-    ])
+    const [muscles, groups] = await Promise.all([this.client.from('muscles').select('*'), this.client.from('muscle_groups').select('*')])
     for (const r of [muscles, groups]) if (r.error) stopIfGlobal(r.error, r.status)
     if (!muscles.data?.length || !groups.data) return
     await this.db.transaction('rw', this.db.muscles, this.db.muscle_groups, this.db.meta, async () => {
@@ -312,8 +315,7 @@ export interface SyncCounts {
 export async function countUnsynced(db: LocalDb): Promise<SyncCounts> {
   const counts: SyncCounts = { pending: 0, error: 0, conflict: 0 }
   for (const t of SYNC_TABLES)
-    for (const state of ['pending', 'error', 'conflict'] as const)
-      counts[state] += await db.table(t).where('_state').equals(state).count()
+    for (const state of ['pending', 'error', 'conflict'] as const) counts[state] += await db.table(t).where('_state').equals(state).count()
   return counts
 }
 

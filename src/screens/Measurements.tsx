@@ -17,7 +17,10 @@ export function Measurements() {
   const units = useUnits()
   const [params, setParams] = useSearchParams()
   const [add, setAdd] = useState(false)
-  const list = useLiveQuery(async () => alive(await db.measurements.toArray()).sort((a, b) => b.measured_at.localeCompare(a.measured_at)), [db])
+  const list = useLiveQuery(
+    async () => alive(await db.measurements.toArray()).sort((a, b) => b.measured_at.localeCompare(a.measured_at)),
+    [db],
+  )
   if (!list) return null
   const open = list.find((m) => m.id === params.get('open'))
   const close = () => setParams({}, { replace: true })
@@ -104,8 +107,22 @@ function MeasurementForm({ entry, onDone }: { entry?: Measurement; onDone: (text
   const submit = async () => {
     if (value === null) return notify('Enter a value first.')
     // Noon keeps the entry on its own day in every timezone. A new entry for today keeps its time.
-    const measured_at = entry && entry.local_date === date ? entry.measured_at : date === localDate(new Date(), settings.timezone) ? new Date().toISOString() : `${date}T12:00:00.000Z`
-    const fields = { kind, value: toCanonical(value, unit), canonical_unit: canonicalUnit(kind), input_value: value, input_unit: unit, measured_at, local_date: date, note }
+    const measured_at =
+      entry && entry.local_date === date
+        ? entry.measured_at
+        : date === localDate(new Date(), settings.timezone)
+          ? new Date().toISOString()
+          : `${date}T12:00:00.000Z`
+    const fields = {
+      kind,
+      value: toCanonical(value, unit),
+      canonical_unit: canonicalUnit(kind),
+      input_value: value,
+      input_unit: unit,
+      measured_at,
+      local_date: date,
+      note,
+    }
     if (entry) await save(db, 'measurements', entry.id, fields)
     else await create(db, 'measurements', fields)
     onDone('Measurement saved.')

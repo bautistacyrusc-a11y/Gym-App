@@ -10,14 +10,15 @@ export interface Step {
 /** Execution order: neighbours that share a group key run round by round, everything else in sequence. */
 export function executionOrder(exercises: LoadedExercise[]): Step[] {
   const out: Step[] = []
-  for (let i = 0; i < exercises.length; ) {
+  for (let i = 0; i < exercises.length;) {
     const key = exercises[i]!.exercise.group_key
     let j = i + 1
     while (key && j < exercises.length && exercises[j]!.exercise.group_key === key) j++
     const block = exercises.slice(i, j)
     // Warm-ups come first, then the rounds.
     for (const e of block)
-      for (const s of e.sets) if (block.length > 1 && s.kind === 'warmup') out.push({ exerciseId: e.exercise.id, setId: s.id, restAfter: true })
+      for (const s of e.sets)
+        if (block.length > 1 && s.kind === 'warmup') out.push({ exerciseId: e.exercise.id, setId: s.id, restAfter: true })
     const lanes = block.map((e) => ({ id: e.exercise.id, sets: block.length > 1 ? e.sets.filter((s) => s.kind !== 'warmup') : e.sets }))
     const rounds = Math.max(0, ...lanes.map((l) => l.sets.length))
     for (let r = 0; r < rounds; r++) {

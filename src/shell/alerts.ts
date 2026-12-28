@@ -42,5 +42,6 @@ export async function notifyUser(title: string, body: string, tag: string) {
 export function timerAlert(settings: Settings, text: string) {
   if (settings.timer_sound) beep()
   if (settings.timer_vibrate) navigator.vibrate?.([200, 100, 200])
-  if (settings.timer_notify && document.visibilityState !== 'visible') void notifyUser(text, 'Open the log for your next set.', 'gymlog-timer')
+  if (settings.timer_notify && document.visibilityState !== 'visible')
+    void notifyUser(text, 'Open the log for your next set.', 'gymlog-timer')
 }
