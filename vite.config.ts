@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  define: { __BUILT__: JSON.stringify(new Date().toISOString()) },
   build: {
     rollupOptions: {
       output: {
@@ -14,7 +15,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      // The new version takes over by itself. src/shell/update.ts decides when the page reloads.
+      registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['icon.svg', 'icon-180.png'],
       manifest: {
         name: 'Vigro',
@@ -31,6 +34,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp', 'vigro/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
         globIgnores: ['assets/3d/**', 'atlas/**', 'coach/**'],

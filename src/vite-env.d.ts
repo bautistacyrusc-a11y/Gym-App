@@ -1,2 +1,4 @@
 /// <reference types="vite/client" />
-/// <reference types="vite-plugin-pwa/client" />
+
+/** When this version was built. */
+declare const __BUILT__: string

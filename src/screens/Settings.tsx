@@ -421,6 +421,7 @@ function SyncSection() {
       {problems?.map((p) => (
         <ProblemRow key={p.row.id} problem={p} />
       ))}
+      <p className="muted small">App version of {new Date(__BUILT__).toLocaleString()}. New versions install when you open the app.</p>
     </Section>
   )
 }

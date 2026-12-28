@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
-import { registerSW } from 'virtual:pwa-register'
 import { useApp } from '../app-context.tsx'
 import { alive } from '../data/repo.ts'
 import { deviceTimezone } from '../lib/dates.ts'
 import { signInUrl } from '../lib/api.ts'
+import { useNewVersion } from './update.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { notifyUser } from './alerts.ts'
 import { lastIn, tabOf, TABS, useKeyboardSpace, useNavigationMemory } from './navigation.ts'
@@ -16,7 +16,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useKeyboardSpace()
   useReminder()
   const { account, toast, dismissToast, notify, counts, signedIn, online, outcome } = useApp()
-  const update = useAppUpdate()
+  const update = useNewVersion()
   const { pathname, search } = useLocation()
   const tab = tabOf(pathname)
   const attention = counts.conflict + counts.error
@@ -67,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {update && (
         <div className="banner" role="status">
           <span>A new version is ready. Your log is kept.</span>
-          <button type="button" className="btn" onClick={update}>
+          <button type="button" className="btn" onClick={() => location.reload()}>
             Update
           </button>
         </div>
@@ -98,16 +98,6 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
     </div>
   )
-}
-
-/** Never reloads by itself: a session in progress decides when to update. */
-function useAppUpdate() {
-  const [apply, setApply] = useState<(() => void) | null>(null)
-  useEffect(() => {
-    if (!import.meta.env.PROD) return
-    const update = registerSW({ onNeedRefresh: () => setApply(() => () => void update(true)) })
-  }, [])
-  return apply
 }
 
 /** A web app cannot wake itself up, so this only fires while the app is open or in the background. */
