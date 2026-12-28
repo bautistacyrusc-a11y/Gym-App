@@ -15,7 +15,7 @@
   },
   "d1_databases": [{ "binding": "DB", "database_name": "gymapp", "database_id": "d2f11966-e4aa-4377-9f56-08a0c818a805" }],
   // The client ID is public. There is no secret.
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "53029497659-b0p2hso329kau94f0e07r2pq5dqoa8k3.apps.googleusercontent.com" },
   "observability": { "enabled": true },
   "env": {
     // For this computer only (`npm start` and the tests): a local database and a stand-in for Google.
