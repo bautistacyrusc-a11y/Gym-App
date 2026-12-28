@@ -7,6 +7,7 @@ import { routineLines, workoutDetail, type RoutineLine } from '../data/queries.t
 import { alive, save } from '../data/repo.ts'
 import type { Routine, ScheduledSession } from '../data/types.ts'
 import { addDays, formatDate, relativeDate } from '../lib/dates.ts'
+import { AIMS } from '../lib/aims.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
 import { groupLabels, isWorking, SET_METHODS, targetText } from '../lib/training.ts'
 import { Page } from '../shell/Page.tsx'
@@ -87,6 +88,7 @@ export function Today() {
     }
   }, [db, today])
   const ideas = useMemo(() => (data?.isNew ? suggestPrograms(data.shared, profile).slice(0, 3) : []), [data, profile])
+  const aim = AIMS[profile.main_goal ?? '']
   if (!data) return <Page title="Today">{null}</Page>
   const { active, now, next, last } = data
   const doneSets = data.activeDetail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0)
@@ -125,8 +127,17 @@ export function Today() {
           </>
         ) : data.isNew ? (
           <>
-            <h2 className="lead">Pick a first program</h2>
-            <p>Each one plans your sessions, sets and rest. You can change everything later, or just log as you go.</p>
+            <h2 className="lead">{aim ? 'Plans that fit you' : 'Pick a first program'}</h2>
+            {aim ? (
+              <p>
+                {profile.display_name && `${profile.display_name}, these `}
+                {!profile.display_name && 'These '}
+                are ordered for your goal to {aim.verb}, {profile.days_per_week} {profile.days_per_week === 1 ? 'day' : 'days'} a week and{' '}
+                {profile.session_minutes} minutes a session.
+              </p>
+            ) : (
+              <p>Each one plans your sessions, sets and rest. You can change everything later, or just log as you go.</p>
+            )}
           </>
         ) : (
           <>
@@ -164,6 +175,8 @@ export function Today() {
                         <span className="muted small block">
                           {s.program.days_per_week} days, about {s.program.session_minutes} minutes. {s.program.summary}
                         </span>
+                        {aim && s.reasons.length > 0 && <span className="small block">Why it fits: {s.reasons.join('. ')}.</span>}
+                        {aim && s.cautions.length > 0 && <span className="muted small block">Keep in mind: {s.cautions.join('. ')}.</span>}
                       </span>
                     </Link>
                   </li>

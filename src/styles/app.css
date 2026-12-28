@@ -986,6 +986,26 @@ dialog.tall {
   gap: 18px;
   padding: 32px var(--pad);
 }
+.welcome {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin-inline: auto;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: calc(24px + env(safe-area-inset-top)) var(--pad) calc(32px + env(safe-area-inset-bottom));
+}
+.welcome h1:focus {
+  outline: none;
+}
+.welcome .form {
+  gap: 20px;
+}
+.choice {
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
 .plain .brand {
   font-weight: 600;
   color: var(--accent);

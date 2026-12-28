@@ -35,6 +35,7 @@ export interface Rows {
     created_at: string
     updated_at: string
     deleted_at: string | null
+    main_goal: string | null
   }
   user_settings: {
     id: string

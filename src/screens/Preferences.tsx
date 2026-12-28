@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../app-context.tsx'
+import { AIMS, NO_EQUIPMENT } from '../lib/aims.ts'
 import { DISCIPLINES } from '../lib/training.ts'
 import { useExercises } from '../shell/hooks.ts'
 import { CheckGroup, Field, Select } from '../ui/Fields.tsx'
@@ -9,6 +10,7 @@ export function PreferencesForm({ onSaved }: { onSaved?: () => void }) {
   const { profile, updateProfile, notify } = useApp()
   const exercises = useExercises()
   const [draft, setDraft] = useState({
+    main_goal: profile.main_goal ?? '',
     experience: profile.experience,
     days_per_week: String(profile.days_per_week),
     session_minutes: String(profile.session_minutes),
@@ -18,7 +20,7 @@ export function PreferencesForm({ onSaved }: { onSaved?: () => void }) {
   const set = (p: Partial<typeof draft>) => setDraft({ ...draft, ...p })
   const equipment = useMemo(
     () =>
-      [...new Set([...(exercises ?? []).filter((e) => !e.user_id).flatMap((e) => e.equipment), ...profile.equipment])]
+      [...new Set([NO_EQUIPMENT, ...(exercises ?? []).filter((e) => !e.user_id).flatMap((e) => e.equipment), ...profile.equipment])]
         .sort()
         .map((e): [string, string] => [e, capital(e)]),
     [exercises, profile.equipment],
@@ -28,7 +30,12 @@ export function PreferencesForm({ onSaved }: { onSaved?: () => void }) {
       className="form"
       onSubmit={(e) => {
         e.preventDefault()
-        void updateProfile({ ...draft, days_per_week: Number(draft.days_per_week), session_minutes: Number(draft.session_minutes) }).then(
+        void updateProfile({
+          ...draft,
+          main_goal: draft.main_goal || null,
+          days_per_week: Number(draft.days_per_week),
+          session_minutes: Number(draft.session_minutes),
+        }).then(
           () => {
             notify('Preferences saved.')
             onSaved?.()
@@ -37,6 +44,13 @@ export function PreferencesForm({ onSaved }: { onSaved?: () => void }) {
         )
       }}
     >
+      <Field label="Main goal">
+        <Select
+          value={draft.main_goal}
+          onChange={(main_goal) => set({ main_goal })}
+          options={[['', 'Not set'], ...Object.entries(AIMS).map(([k, a]): [string, string] => [k, a.label])]}
+        />
+      </Field>
       <div className="pair">
         <Field label="Experience">
           <Select

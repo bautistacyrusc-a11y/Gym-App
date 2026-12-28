@@ -5,6 +5,7 @@ import { useApp } from '../app-context.tsx'
 import { alive, create } from '../data/repo.ts'
 import type { Program } from '../data/types.ts'
 import type { ExerciseFilter } from '../lib/search.ts'
+import { AIMS } from '../lib/aims.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
 import { DISCIPLINES, SPLITS, type Discipline } from '../lib/training.ts'
 import { Page, Tabs } from '../shell/Page.tsx'
@@ -41,6 +42,7 @@ function Programs() {
   if (!programs) return null
   const own = programs.filter((p) => p.user_id).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
   const discipline = params.get('discipline') ?? ''
+  const aim = AIMS[profile.main_goal ?? '']
   const shared = suggestPrograms(
     programs.filter((p) => !p.user_id && (!discipline || p.discipline === discipline)),
     profile,
@@ -76,7 +78,8 @@ function Programs() {
         <h2>Starter programs</h2>
         <div className="split">
           <p>
-            Ordered for {profile.experience} level, {profile.days_per_week} days a week, {profile.session_minutes} minutes
+            Ordered for {aim && `your goal to ${aim.verb}, `}
+            {profile.experience} level, {profile.days_per_week} days a week, {profile.session_minutes} minutes
             {profile.equipment.length ? ', with your equipment' : ''}.
           </p>
           <button type="button" className="btn" onClick={() => setDialog('prefs')}>

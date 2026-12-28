@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { AppProvider, useAuth } from './app-context.tsx'
+import { AppProvider, useApp, useAuth } from './app-context.tsx'
 import { Anatomy } from './screens/Anatomy.tsx'
 import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
 import { ExercisePage } from './screens/Exercise.tsx'
@@ -9,8 +9,15 @@ import { RoutinePage } from './screens/Routine.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
 import { Today } from './screens/Today.tsx'
 import { Train } from './screens/Train.tsx'
+import { Welcome } from './screens/Welcome.tsx'
 import { WorkoutPage } from './screens/Workout.tsx'
 import { Shell } from './shell/Shell.tsx'
+import type { ReactNode } from 'react'
+
+/** A new account answers a few questions first. Nothing else is suggested before that. */
+function AskFirst({ children }: { children: ReactNode }) {
+  return useApp().profile.onboarded_at ? children : <Welcome />
+}
 
 export function App() {
   const auth = useAuth()
@@ -20,23 +27,25 @@ export function App() {
     <AppProvider key={auth.account.id} auth={auth} account={auth.account}>
       {(state, retry) =>
         state === 'ready' ? (
-          <Shell>
-            <Routes>
-              <Route path="/" element={<Today />} />
-              <Route path="/workout/:id" element={<WorkoutPage />} />
-              <Route path="/train" element={<Navigate to="/train/programs" replace />} />
-              <Route path="/train/programs/:id" element={<ProgramPage />} />
-              <Route path="/train/library/:id" element={<ExercisePage />} />
-              <Route path="/train/routines/:id" element={<RoutinePage />} />
-              <Route path="/train/:tab" element={<Train />} />
-              <Route path="/anatomy" element={<Anatomy />} />
-              <Route path="/progress" element={<Navigate to="/progress/history" replace />} />
-              <Route path="/progress/workout/:id" element={<WorkoutPage />} />
-              <Route path="/progress/:tab" element={<Progress />} />
-              <Route path="/settings" element={<SettingsScreen />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Shell>
+          <AskFirst>
+            <Shell>
+              <Routes>
+                <Route path="/" element={<Today />} />
+                <Route path="/workout/:id" element={<WorkoutPage />} />
+                <Route path="/train" element={<Navigate to="/train/programs" replace />} />
+                <Route path="/train/programs/:id" element={<ProgramPage />} />
+                <Route path="/train/library/:id" element={<ExercisePage />} />
+                <Route path="/train/routines/:id" element={<RoutinePage />} />
+                <Route path="/train/:tab" element={<Train />} />
+                <Route path="/anatomy" element={<Anatomy />} />
+                <Route path="/progress" element={<Navigate to="/progress/history" replace />} />
+                <Route path="/progress/workout/:id" element={<WorkoutPage />} />
+                <Route path="/progress/:tab" element={<Progress />} />
+                <Route path="/settings" element={<SettingsScreen />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Shell>
+          </AskFirst>
         ) : (
           <Plain title={state === 'loading' ? 'Opening your log' : 'Your log could not be loaded'}>
             {state === 'loading' ? (

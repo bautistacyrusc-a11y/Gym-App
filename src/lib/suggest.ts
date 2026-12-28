@@ -1,4 +1,5 @@
 import type { Exercise, Program, Profile } from '../data/types.ts'
+import { AIMS, NO_EQUIPMENT, SPORTS } from './aims.ts'
 import { DISCIPLINES, type Discipline } from './training.ts'
 
 export interface Suggestion {
@@ -13,17 +14,26 @@ const LEVEL = { beginner: 0, intermediate: 1, advanced: 2 } as Record<string, nu
 /** Ranks starter programs against the profile and says why. Nothing is hidden, only ordered. */
 export function suggestPrograms(programs: Program[], profile: Profile): Suggestion[] {
   const own = new Set(profile.equipment)
+  // Between equals, the one closest to the time they have comes first.
+  const spare = (s: Suggestion) => Math.abs(profile.session_minutes - s.program.session_minutes)
+  const aim = AIMS[profile.main_goal ?? '']
   return programs
     .map((program) => {
       const reasons: string[] = []
       const cautions: string[] = []
       let score = 0
+      const place = aim?.suits.indexOf(program.discipline as Discipline) ?? -1
+      if (place >= 0) {
+        score += place ? 3 : 4
+        reasons.push(`Suits your goal to ${aim!.verb}`)
+      } else if (aim?.suits.length && !profile.disciplines.includes(program.discipline)) score -= 6
       if (profile.disciplines.includes(program.discipline)) {
-        score += 4
+        // A chosen sport comes first, even when its program is demanding. The cautions say so.
+        score += profile.main_goal === 'sport' && SPORTS.includes(program.discipline as Discipline) ? 14 : 4
         reasons.push(`Matches your interest in ${DISCIPLINES[program.discipline as Discipline].toLowerCase()}`)
       }
       // Without a stated interest, general strength is the plainest place to begin.
-      if (!profile.disciplines.length && program.discipline === 'strength') score += 1
+      if (!aim && !profile.disciplines.length && program.discipline === 'strength') score += 1
       const gap = (LEVEL[program.experience] ?? 0) - (LEVEL[profile.experience] ?? 0)
       if (gap === 0) {
         score += 2
@@ -50,7 +60,11 @@ export function suggestPrograms(programs: Program[], profile: Profile): Suggesti
         const missing = program.equipment.filter((e) => !own.has(e))
         if (missing.length) {
           score -= Math.min(4, missing.length)
-          cautions.push(`Needs ${missing.join(', ')}. Substitutes are offered when you add it`)
+          cautions.push(
+            own.has(NO_EQUIPMENT) && own.size === 1
+              ? `Needs ${missing.join(', ')}`
+              : `Needs ${missing.join(', ')}. Substitutes are offered when you add it`,
+          )
         } else {
           score += 2
           reasons.push(program.equipment.length ? 'You have all the equipment' : 'Needs no equipment')
@@ -58,7 +72,7 @@ export function suggestPrograms(programs: Program[], profile: Profile): Suggesti
       }
       return { program, score, reasons, cautions }
     })
-    .sort((a, b) => b.score - a.score || a.program.name.localeCompare(b.program.name))
+    .sort((a, b) => b.score - a.score || spare(a) - spare(b) || a.program.name.localeCompare(b.program.name))
 }
 
 /** Same movement first, with equipment the person has. */

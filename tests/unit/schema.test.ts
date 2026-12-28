@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it } from 'vitest'
 import { SYNC_TABLES } from '../../src/data/types.ts'
 import { TABLES } from '../../worker/tables.ts'
 
 const db = new DatabaseSync(':memory:')
-db.exec(readFileSync('migrations/0001_schema.sql', 'utf8'))
+for (const file of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${file}`, 'utf8'))
 const rows = readFileSync('src/data/rows.ts', 'utf8')
 
 it.each(Object.keys(TABLES))('%s has the same columns in the schema, the Worker and the app', (name) => {

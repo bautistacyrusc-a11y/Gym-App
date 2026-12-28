@@ -13,14 +13,19 @@ export async function google(page: Page, user: TestUser) {
   await page.getByLabel('Test email').fill(user.email)
   await page.getByRole('button', { name: 'Continue' }).click()
 }
-export async function signIn(page: Page, user: TestUser) {
+export async function enter(page: Page, user: TestUser) {
   await page.goto('/')
   await page.getByRole('link', { name: 'Continue with Google' }).click()
   await google(page, user)
+}
+/** For an account that has already answered or skipped the first questions. */
+export async function signIn(page: Page, user: TestUser) {
+  await enter(page, user)
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 }
 export async function signUp(page: Page, user = newUser()): Promise<TestUser> {
-  await signIn(page, user)
+  await enter(page, user)
+  await page.getByRole('button', { name: 'Skip the questions' }).click()
   await expect(page.getByRole('heading', { name: 'Pick a first program' })).toBeVisible()
   return user
 }

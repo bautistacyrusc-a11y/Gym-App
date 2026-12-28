@@ -23,6 +23,7 @@ export const TABLES: Record<string, Table> = {
       'created_at',
       'updated_at',
       'deleted_at',
+      'main_goal',
     ],
     json: ['equipment', 'disciplines'],
   },
