@@ -112,9 +112,13 @@ export function AppProvider({
   const [toast, setToast] = useState<Toast | null>(null)
   const [now, setNow] = useState(() => Date.now())
 
+  // Set in the same moment as a write, because counting the queue takes a little longer.
+  const [written, setWritten] = useState(false)
+
   const syncNow = useCallback(async () => {
     setSyncing(true)
     const r = await engine.run()
+    setWritten(false)
     setOutcome(r)
     setSyncing(false)
     return r
@@ -126,7 +130,10 @@ export function AppProvider({
       clearTimeout(wait)
       wait = setTimeout(() => void syncNow(), ms)
     }
-    setWriteListener(() => soon(1200))
+    setWriteListener(() => {
+      setWritten(true)
+      soon(1200)
+    })
     soon(0)
     const up = () => {
       setOnline(true)
@@ -213,7 +220,7 @@ export function AppProvider({
     signedIn: auth.signedIn,
     online,
     syncing,
-    counts,
+    counts: written && !counts.pending ? { ...counts, pending: 1 } : counts,
     outcome,
     engine,
     syncNow,

@@ -84,7 +84,7 @@ function AccountSection() {
   const unsynced = counts.pending + counts.error + counts.conflict
   const signOut = async () => {
     await supabase.auth.signOut({ scope: 'local' })
-    await navigate('/', { replace: true })
+    void navigate('/', { replace: true })
     // Leave the log before removing its database, so no screen reads from it any more.
     forget()
     await wipeLocal(db)
@@ -562,7 +562,7 @@ function DataSection() {
             const { error } = await supabase.rpc('delete_my_account')
             if (error) return `The account was not deleted. ${error.message}`
             await supabase.auth.signOut({ scope: 'local' })
-            await navigate('/', { replace: true })
+            void navigate('/', { replace: true })
             forget()
             await wipeLocal(db)
             return null

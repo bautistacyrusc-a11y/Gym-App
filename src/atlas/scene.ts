@@ -84,6 +84,7 @@ export class AtlasScene {
     this.observer.observe(o.canvas.parentElement!)
     o.canvas.addEventListener('pointerdown', this.down)
     o.canvas.addEventListener('pointerup', this.up)
+    o.canvas.addEventListener('pointercancel', this.cancel)
     o.canvas.addEventListener('webglcontextlost', this.lost)
     this.resize()
   }
@@ -272,6 +273,9 @@ export class AtlasScene {
     const found = hit && shown.find((m) => m.mesh === hit.object)
     this.o.onPick(found?.muscle ?? null, found?.side ?? null)
   }
+  private cancel = () => {
+    this.start = null
+  }
   private lost = (e: Event) => {
     e.preventDefault()
     this.o.onLost()
@@ -288,10 +292,14 @@ export class AtlasScene {
     for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 60))) {
       const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.mesh.matrixWorld).project(this.camera)
       if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.95) continue
-      const ray = new THREE.Raycaster()
-      ray.setFromCamera(new THREE.Vector2(p.x, p.y), this.camera)
-      if (ray.intersectObjects(shown, false)[0]?.object === m.mesh)
-        return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+      // The spot and its surroundings must belong to the structure, so rounding to a pixel cannot miss.
+      const near = [0, 0, 4, 0, -4, 0, 0, 4, 0, -4]
+      const inside = [0, 1, 2, 3, 4].every((k) => {
+        const ray = new THREE.Raycaster()
+        ray.setFromCamera(new THREE.Vector2(p.x + (near[2 * k]! * 2) / r.width, p.y + (near[2 * k + 1]! * 2) / r.height), this.camera)
+        return ray.intersectObjects(shown, false)[0]?.object === m.mesh
+      })
+      if (inside) return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
     }
     return null
   }
@@ -303,6 +311,7 @@ export class AtlasScene {
     this.controls.dispose()
     this.o.canvas.removeEventListener('pointerdown', this.down)
     this.o.canvas.removeEventListener('pointerup', this.up)
+    this.o.canvas.removeEventListener('pointercancel', this.cancel)
     this.o.canvas.removeEventListener('webglcontextlost', this.lost)
     for (const m of this.meshes) m.mesh.geometry.dispose()
     this.skeleton?.geometry.dispose()
