@@ -1,0 +1,237 @@
+id	source	anatomical	common	region	layer	group	function
+pectoralis-major-clavicular	Clavicular head of pectoralis major muscle	Pectoralis major, clavicular head	Upper chest	chest	1	pectoralis-major	Flexes the shoulder and draws the arm across the body, most in the raised-arm range.
+pectoralis-major-sternocostal	Sternocostal head of pectoralis major muscle	Pectoralis major, sternocostal head	Mid chest	chest	1	pectoralis-major	Draws the arm across the body and down from overhead.
+pectoralis-major-abdominal	(Abdominal part of pectoralis major muscle)	Pectoralis major, abdominal part	Lower chest	chest	1	pectoralis-major	Draws the raised arm down and across the body.
+pectoralis-minor	Pectoralis minor muscle	Pectoralis minor	Pec minor	chest	2		Tips the shoulder blade forward and down against the ribs.
+subclavius	Subclavius muscle	Subclavius	Subclavius	chest	3		Steadies the collarbone at its inner joint.
+serratus-anterior	Serratus anterior muscle	Serratus anterior	Serratus	chest	1		Protracts and upwardly rotates the shoulder blade and holds it to the ribs.
+external-intercostals	External intercostal muscles	External intercostals	Outer rib muscles	chest	2	intercostals	Lift the ribs during breathing in.
+internal-intercostals	Internal intercostal muscles	Internal intercostals	Inner rib muscles	chest	3	intercostals	Lower the ribs during forced breathing out.
+innermost-intercostals	Innermost intercostal muscles	Innermost intercostals	Innermost rib muscles	chest	3	intercostals	Act with the internal intercostals on the ribs.
+transversus-thoracis	Transversus thoracis muscle	Transversus thoracis	Transversus thoracis	chest	3		Draws the rib cartilages down.
+diaphragm	Diaphragm	Diaphragm	Diaphragm	chest	3		Main muscle of breathing in. Also raises pressure in the abdomen when bracing.
+levatores-costarum-breves	Levatores breves costarum	Levatores costarum breves	Short rib lifters	back	3	deep-spinal	Lift the rib below their vertebra.
+levatores-costarum-longi	Levatores longi costarum	Levatores costarum longi	Long rib lifters	back	3	deep-spinal	Lift the second rib below their vertebra.
+deltoid-clavicular	Clavicular part of deltoid muscle	Deltoid, clavicular part	Front delt	shoulder	1	deltoid	Flexes and inwardly rotates the shoulder.
+deltoid-acromial	Acromial part of deltoid muscle	Deltoid, acromial part	Side delt	shoulder	1	deltoid	Lifts the arm out to the side.
+deltoid-spinal	Scapular spinal part of deltoid muscle	Deltoid, spinal part	Rear delt	shoulder	1	deltoid	Extends and outwardly rotates the shoulder.
+supraspinatus	Supraspinatus muscle	Supraspinatus	Supraspinatus	shoulder	2	rotator-cuff	Starts arm abduction and centres the shoulder joint.
+infraspinatus	Infraspinatus muscle	Infraspinatus	Infraspinatus	shoulder	2	rotator-cuff	Turns the arm outward.
+teres-minor	Teres minor muscle	Teres minor	Teres minor	shoulder	2	rotator-cuff	Turns the arm outward and assists adduction.
+subscapularis	Subscapularis muscle	Subscapularis	Subscapularis	shoulder	3	rotator-cuff	Turns the arm inward and steadies the front of the shoulder.
+teres-major	Teres major muscle	Teres major	Teres major	shoulder	2		Extends, adducts and inwardly rotates the arm.
+trapezius-descending	Descending part of trapezius muscle	Trapezius, descending part	Upper traps	back	1	trapezius	Raises and upwardly rotates the shoulder blade and extends the neck.
+trapezius-transverse	Transverse part of trapezius muscle	Trapezius, transverse part	Mid traps	back	1	trapezius	Draws the shoulder blade toward the spine.
+trapezius-ascending	Ascending part of trapezius muscle	Trapezius, ascending part	Lower traps	back	1	trapezius	Lowers and upwardly rotates the shoulder blade.
+latissimus-dorsi	Latissimus dorsi muscle	Latissimus dorsi	Lats	back	1		Pulls the arm down and back and turns it inward.
+rhomboid-major	Rhomboid major muscle	Rhomboid major	Rhomboid major	back	2	rhomboids	Pulls the shoulder blade toward the spine.
+rhomboid-minor	Rhomboid minor muscle	Rhomboid minor	Rhomboid minor	back	2	rhomboids	Pulls the shoulder blade toward the spine.
+levator-scapulae	Levator scapulae	Levator scapulae	Levator scapulae	neck	2		Raises the shoulder blade and side-bends the neck.
+serratus-posterior-superior	Serratus posterior superior muscle	Serratus posterior superior	Upper posterior serratus	back	2		Attaches to the upper ribs. Its part in breathing is debated.
+serratus-posterior-inferior	Serratus posterior inferior muscle	Serratus posterior inferior	Lower posterior serratus	back	2		Attaches to the lower ribs. Its part in breathing is debated.
+splenius-capitis	Splenius capitis muscle	Splenius capitis	Splenius capitis	neck	2		Extends and rotates the head to the same side.
+splenius-colli	Splenius colli muscle	Splenius cervicis	Splenius cervicis	neck	2		Extends and rotates the neck to the same side.
+iliocostalis-lumborum	Iliocostalis lumborum muscle	Iliocostalis lumborum	Outer lower-back erector	back	2	erector-spinae	Extends and side-bends the lower back.
+iliocostalis-thoracis	Iliocostalis thoracis muscle	Iliocostalis thoracis	Outer mid-back erector	back	2	erector-spinae	Extends and side-bends the thoracic spine.
+iliocostalis-colli	Iliocostalis colli muscle	Iliocostalis cervicis	Outer neck erector	neck	2	erector-spinae	Extends and side-bends the lower neck.
+longissimus-thoracis	Longissimus thoracis muscle	Longissimus thoracis	Main spinal erector	back	2	erector-spinae	Extends the back.
+longissimus-colli	Longissimus colli muscle	Longissimus cervicis	Longissimus cervicis	neck	3	erector-spinae	Extends the neck.
+longissimus-capitis	Longissimus capitis muscle	Longissimus capitis	Longissimus capitis	neck	3	erector-spinae	Extends the head and turns it to the same side.
+spinalis-thoracis	Spinalis thoracis muscle	Spinalis thoracis	Inner spinal erector	back	2	erector-spinae	Extends the thoracic spine.
+spinalis-colli	Spinalis colli muscle	Spinalis cervicis	Spinalis cervicis	neck	3	erector-spinae	Extends the neck.
+spinalis-capitis	Spinalis capitis muscle	Spinalis capitis	Spinalis capitis	neck	3	erector-spinae	Extends the head.
+semispinalis-thoracis	Semispinalis thoracis muscle	Semispinalis thoracis	Semispinalis thoracis	back	3	deep-spinal	Extends and rotates the upper spine.
+semispinalis-colli	Semispinalis colli muscle	Semispinalis cervicis	Semispinalis cervicis	neck	3	deep-spinal	Extends and rotates the neck.
+multifidus-lumborum	Multifidus lumborum muscle	Multifidus lumborum	Lumbar multifidus	back	3	deep-spinal	Steadies and extends the lumbar vertebrae.
+multifidus-thoracis	Multifidus thoracis muscle	Multifidus thoracis	Thoracic multifidus	back	3	deep-spinal	Steadies and rotates the thoracic vertebrae.
+multifidus-colli	Multifidus colli muscle	Multifidus cervicis	Cervical multifidus	neck	3	deep-spinal	Steadies and extends the neck vertebrae.
+rotatores	Rotatores	Rotatores	Rotatores	back	3	deep-spinal	Small muscles between neighbouring vertebrae that assist rotation and position sense.
+interspinales-lumborum	Interspinales lumborum muscles	Interspinales lumborum	Lumbar interspinales	back	3	deep-spinal	Assist extension between neighbouring lumbar vertebrae.
+interspinales-thoracis	Interspinales thoracis muscles	Interspinales thoracis	Thoracic interspinales	back	3	deep-spinal	Assist extension between neighbouring thoracic vertebrae.
+interspinales-colli	Interspinales colli muscles	Interspinales cervicis	Cervical interspinales	neck	3	deep-spinal	Assist extension between neighbouring neck vertebrae.
+intertransversarii-lumborum-dorsal	Dorsal parts of lateral intertransversarii lumborum muscles	Intertransversarii laterales lumborum, dorsal parts	Lumbar intertransversarii, rear	back	3	deep-spinal	Assist side-bending between neighbouring lumbar vertebrae.
+intertransversarii-lumborum-ventral	Ventral parts of lateral intertransversarii lumborum muscles	Intertransversarii laterales lumborum, ventral parts	Lumbar intertransversarii, front	back	3	deep-spinal	Assist side-bending between neighbouring lumbar vertebrae.
+quadratus-lumborum	Quadratus lumborum muscle	Quadratus lumborum	QL	abdomen	3		Side-bends the trunk, hikes the hip and steadies the lowest rib.
+rectus-abdominis	Rectus abdominis muscle	Rectus abdominis	Abs	abdomen	1		Flexes the trunk and resists the lower back arching.
+external-oblique	External abdominal oblique muscle	External oblique	Outer obliques	abdomen	1	obliques	Rotates the trunk to the opposite side and side-bends it.
+internal-oblique	Internal abdominal oblique muscle	Internal oblique	Inner obliques	abdomen	2	obliques	Rotates the trunk to the same side and side-bends it.
+transversus-abdominis	Transversus abdominis muscle	Transversus abdominis	Deep abs	abdomen	3		Draws the abdominal wall in and supports bracing.
+pyramidalis	Pyramidalis muscle	Pyramidalis	Pyramidalis	abdomen	2		Tenses the linea alba. Absent in some people.
+linea-alba	Linea alba	Linea alba	Midline abdominal tendon	abdomen	1		Connective tissue, not a muscle. Joins the left and right abdominal wall.
+biceps-brachii-long	Long head of biceps brachii	Biceps brachii, long head	Biceps, outer head	arm	1	biceps-brachii	Bends the elbow and turns the palm up.
+biceps-brachii-short	Short head of biceps brachii	Biceps brachii, short head	Biceps, inner head	arm	1	biceps-brachii	Bends the elbow and turns the palm up.
+brachialis	Brachialis muscle	Brachialis	Brachialis	arm	2		Bends the elbow in any forearm position.
+coracobrachialis	Coracobrachialis muscle	Coracobrachialis	Coracobrachialis	arm	2		Flexes and adducts the arm at the shoulder.
+triceps-brachii-long	Long head of triceps brachii	Triceps brachii, long head	Triceps, long head	arm	1	triceps-brachii	Straightens the elbow and extends the shoulder.
+triceps-brachii-lateral	Lateral head of triceps brachii	Triceps brachii, lateral head	Triceps, outer head	arm	1	triceps-brachii	Straightens the elbow.
+triceps-brachii-medial	Medial head of triceps brachii	Triceps brachii, medial head	Triceps, inner head	arm	2	triceps-brachii	Straightens the elbow.
+anconeus	Anconeus muscle	Anconeus	Anconeus	forearm	1		Assists elbow extension and steadies the joint.
+brachioradialis	Brachioradialis muscle	Brachioradialis	Brachioradialis	forearm	1		Bends the elbow, strongest with the thumb up.
+pronator-teres-superficial	Superficial head of pronator teres	Pronator teres, humeral head	Pronator teres, main head	forearm	1	forearm-flexors	Turns the palm down and assists elbow flexion.
+pronator-teres-deep	Deep head of pronator teres	Pronator teres, ulnar head	Pronator teres, deep head	forearm	2	forearm-flexors	Turns the palm down.
+flexor-carpi-radialis	Flexor carpi radialis	Flexor carpi radialis	Wrist flexor, thumb side	forearm	1	forearm-flexors	Bends the wrist and tilts it to the thumb side.
+palmaris-longus	Palmaris longus muscle	Palmaris longus	Palmaris longus	forearm	1	forearm-flexors	Assists wrist flexion. Absent in some people.
+flexor-carpi-ulnaris-humeral	Humeral head of flexor carpi ulnaris	Flexor carpi ulnaris, humeral head	Wrist flexor, little-finger side	forearm	1	forearm-flexors	Bends the wrist and tilts it to the little-finger side.
+flexor-carpi-ulnaris-ulnar	Ulnar head of flexor carpi ulnaris	Flexor carpi ulnaris, ulnar head	Wrist flexor, ulnar head	forearm	1	forearm-flexors	Bends the wrist and tilts it to the little-finger side.
+flexor-digitorum-superficialis-humeroulnar	Humero-ulnar head of flexor digitorum superficialis	Flexor digitorum superficialis, humero-ulnar head	Finger flexor	forearm	2	forearm-flexors	Bends the middle joints of the fingers.
+flexor-digitorum-superficialis-radial	Radial head of flexor digitorum superficialis	Flexor digitorum superficialis, radial head	Finger flexor, radial head	forearm	2	forearm-flexors	Bends the middle joints of the fingers.
+flexor-digitorum-profundus	Flexor digitorum profundus	Flexor digitorum profundus	Deep finger flexor	forearm	3	forearm-flexors	Bends the fingertips and drives crushing grip.
+flexor-pollicis-longus	Flexor pollicis longus	Flexor pollicis longus	Long thumb flexor	forearm	3	forearm-flexors	Bends the tip of the thumb.
+pronator-quadratus	Pronator quadratus	Pronator quadratus	Pronator quadratus	forearm	3	forearm-flexors	Turns the palm down.
+extensor-carpi-radialis-longus	Extensor carpi radialis longus	Extensor carpi radialis longus	Long wrist extensor	forearm	1	forearm-extensors	Extends the wrist and tilts it to the thumb side.
+extensor-carpi-radialis-brevis	Extensor carpi radialis brevis	Extensor carpi radialis brevis	Short wrist extensor	forearm	1	forearm-extensors	Extends the wrist and steadies it during gripping.
+extensor-digitorum	Extensor digitorum	Extensor digitorum	Finger extensor	forearm	1	forearm-extensors	Straightens the fingers.
+extensor-digiti-minimi	Extensor digiti minimi	Extensor digiti minimi	Little-finger extensor	forearm	1	forearm-extensors	Straightens the little finger.
+extensor-carpi-ulnaris-humeral	Humeral head of extensor carpi ulnaris	Extensor carpi ulnaris, humeral head	Wrist extensor, little-finger side	forearm	1	forearm-extensors	Extends the wrist and tilts it to the little-finger side.
+extensor-carpi-ulnaris-ulnar	Ulnar head of extensor carpi ulnaris	Extensor carpi ulnaris, ulnar head	Wrist extensor, ulnar head	forearm	1	forearm-extensors	Extends the wrist and tilts it to the little-finger side.
+supinator	Supinator	Supinator	Supinator	forearm	3	forearm-extensors	Turns the palm up.
+abductor-pollicis-longus	Abductor pollicis longus	Abductor pollicis longus	Long thumb abductor	forearm	3	forearm-extensors	Moves the thumb away from the hand.
+extensor-pollicis-brevis	Extensor pollicis brevis	Extensor pollicis brevis	Short thumb extensor	forearm	3	forearm-extensors	Straightens the base joint of the thumb.
+extensor-pollicis-longus	Extensor pollicis longus	Extensor pollicis longus	Long thumb extensor	forearm	3	forearm-extensors	Straightens the tip of the thumb.
+extensor-indicis	Extensor indicis	Extensor indicis	Index-finger extensor	forearm	3	forearm-extensors	Straightens the index finger.
+abductor-pollicis-brevis	Abductor pollicis brevis	Abductor pollicis brevis	Short thumb abductor	hand	1	hand-intrinsics	Lifts the thumb away from the palm.
+flexor-pollicis-brevis-superficial	Superficial head of flexor pollicis brevis	Flexor pollicis brevis, superficial head	Short thumb flexor	hand	1	hand-intrinsics	Bends the thumb at its base.
+flexor-pollicis-brevis-deep	Deep head of flexor pollicis brevis	Flexor pollicis brevis, deep head	Short thumb flexor, deep head	hand	2	hand-intrinsics	Bends the thumb at its base.
+opponens-pollicis	Opponens pollicis muscle	Opponens pollicis	Thumb opposer	hand	2	hand-intrinsics	Brings the thumb across to meet the fingers.
+adductor-pollicis-oblique	Oblique head of adductor pollicis	Adductor pollicis, oblique head	Thumb adductor, oblique head	hand	3	hand-intrinsics	Pulls the thumb toward the palm for pinch grip.
+adductor-pollicis-transverse	Transverse head of adductor pollicis	Adductor pollicis, transverse head	Thumb adductor, transverse head	hand	3	hand-intrinsics	Pulls the thumb toward the palm for pinch grip.
+abductor-digiti-minimi-hand	Abductor digiti minimi of hand	Abductor digiti minimi of hand	Little-finger abductor	hand	1	hand-intrinsics	Moves the little finger away from the others.
+flexor-digiti-minimi-hand	Flexor digiti minimi of hand	Flexor digiti minimi brevis of hand	Little-finger flexor	hand	1	hand-intrinsics	Bends the little finger at its base.
+opponens-digiti-minimi-hand	Opponens digiti minimi muscle of hand	Opponens digiti minimi of hand	Little-finger opposer	hand	2	hand-intrinsics	Draws the little finger toward the thumb.
+lumbricals-hand	Lumbrical muscles of hand	Lumbricals of hand	Hand lumbricals	hand	2	hand-intrinsics	Bend the knuckles while straightening the fingers.
+dorsal-interossei-hand	Dorsal interossei muscles of hand	Dorsal interossei of hand	Hand interossei, back	hand	3	hand-intrinsics	Spread the fingers.
+palmar-interossei	Palmar interossei muscles	Palmar interossei	Hand interossei, palm	hand	3	hand-intrinsics	Bring the fingers together.
+gluteus-maximus	Gluteus maximus muscle	Gluteus maximus	Glute max	hip	1	gluteals	Extends and outwardly rotates the hip.
+gluteus-medius	Gluteus medius muscle	Gluteus medius	Glute med	hip	2	gluteals	Abducts the hip and keeps the pelvis level on one leg.
+gluteus-minimus	Gluteus minimus muscle	Gluteus minimus	Glute min	hip	3	gluteals	Abducts and inwardly rotates the hip.
+tensor-fasciae-latae	Tensor fasciae latae	Tensor fasciae latae	TFL	hip	1		Flexes, abducts and inwardly rotates the hip and tenses the iliotibial tract.
+iliotibial-tract	Iliotibial tract	Iliotibial tract	IT band	thigh	1		Connective tissue, not a muscle. Links the hip muscles to the outer knee.
+piriformis	Piriformis muscle	Piriformis	Piriformis	hip	3	hip-rotators	Turns the thigh outward and abducts it when the hip is bent.
+obturator-internus	Obturator internus	Obturator internus	Obturator internus	hip	3	hip-rotators	Turns the thigh outward.
+obturator-externus	Obturator externus	Obturator externus	Obturator externus	hip	3	hip-rotators	Turns the thigh outward and assists adduction.
+gemellus-superior	Superior gemellus muscle	Gemellus superior	Upper gemellus	hip	3	hip-rotators	Turns the thigh outward.
+gemellus-inferior	Inferior gemellus muscle	Gemellus inferior	Lower gemellus	hip	3	hip-rotators	Turns the thigh outward.
+quadratus-femoris	Quadratus femoris muscle	Quadratus femoris	Quadratus femoris	hip	3	hip-rotators	Turns the thigh outward and adducts it.
+psoas-major	Psoas major	Psoas major	Psoas	hip	3	iliopsoas	Flexes the hip and assists in steadying the lower spine.
+iliacus	Iliacus muscle	Iliacus	Iliacus	hip	3	iliopsoas	Flexes the hip.
+sartorius	Sartorius muscle	Sartorius	Sartorius	thigh	1		Flexes, abducts and outwardly rotates the hip and bends the knee.
+rectus-femoris	Rectus femoris muscle	Rectus femoris	Front quad	thigh	1	quadriceps	Straightens the knee and flexes the hip.
+vastus-lateralis	Vastus lateralis muscle	Vastus lateralis	Outer quad	thigh	1	quadriceps	Straightens the knee.
+vastus-medialis	Vastus medialis muscle	Vastus medialis	Inner quad	thigh	1	quadriceps	Straightens the knee and guides the kneecap.
+vastus-intermedius	Vastus intermedius muscle	Vastus intermedius	Deep quad	thigh	3	quadriceps	Straightens the knee.
+gracilis	Gracilis muscle	Gracilis	Gracilis	thigh	1	hip-adductors	Adducts the hip and bends the knee.
+pectineus	Pectineus muscle	Pectineus	Pectineus	thigh	2	hip-adductors	Flexes and adducts the hip.
+adductor-longus	Adductor longus	Adductor longus	Long adductor	thigh	1	hip-adductors	Adducts and flexes the hip.
+adductor-brevis	Adductor brevis	Adductor brevis	Short adductor	thigh	3	hip-adductors	Adducts the hip.
+adductor-magnus	Adductor magnus	Adductor magnus	Big adductor	thigh	3	hip-adductors	Adducts the hip. Its rear portion is a strong hip extensor.
+adductor-minimus	(Adductor minimus)	Adductor minimus	Upper part of adductor magnus	thigh	3	hip-adductors	Adducts and outwardly rotates the hip.
+biceps-femoris-long	Long head of biceps femoris	Biceps femoris, long head	Outer hamstring	thigh	1	hamstrings	Extends the hip, bends the knee and turns the shin outward.
+biceps-femoris-short	Short head of biceps femoris	Biceps femoris, short head	Outer hamstring, short head	thigh	2	hamstrings	Bends the knee and turns the shin outward.
+semitendinosus	Semitendinosus muscle	Semitendinosus	Inner hamstring	thigh	1	hamstrings	Extends the hip, bends the knee and turns the shin inward.
+semimembranosus	Semimembranosus muscle	Semimembranosus	Deep inner hamstring	thigh	2	hamstrings	Extends the hip, bends the knee and turns the shin inward.
+gastrocnemius-medial	Medial head of gastrocnemius	Gastrocnemius, medial head	Inner calf	leg	1	triceps-surae	Points the foot down and bends the knee.
+gastrocnemius-lateral	Lateral head of gastrocnemius	Gastrocnemius, lateral head	Outer calf	leg	1	triceps-surae	Points the foot down and bends the knee.
+soleus	Soleus muscle	Soleus	Soleus	leg	2	triceps-surae	Points the foot down, including with the knee bent.
+calcaneal-tendon	Calcaneal tendon	Calcaneal tendon	Achilles tendon	leg	1		Connective tissue, not a muscle. Joins the calf muscles to the heel.
+plantaris	Plantaris muscle	Plantaris	Plantaris	leg	3		Weakly assists the calf. Absent in some people.
+popliteus	Popliteus muscle	Popliteus	Popliteus	leg	3		Unlocks the straight knee and turns the shin inward.
+tibialis-anterior	Tibialis anterior muscle	Tibialis anterior	Shin	leg	1		Lifts the foot and turns the sole inward.
+extensor-digitorum-longus	Extensor digitorum longus+Tendon of extensor digitorum longus	Extensor digitorum longus	Long toe extensor	leg	1		Straightens the toes and lifts the foot.
+extensor-hallucis-longus	Extensor hallucis longus	Extensor hallucis longus	Long big-toe extensor	leg	2		Straightens the big toe and lifts the foot.
+fibularis-tertius	Fibularis tertius muscle	Fibularis tertius	Third peroneal	leg	2	fibulares	Lifts the foot and turns the sole outward.
+fibularis-longus	Fibularis longus muscle	Fibularis longus	Long peroneal	leg	1	fibulares	Turns the sole outward and supports the arch.
+fibularis-brevis	Fibularis brevis muscle	Fibularis brevis	Short peroneal	leg	2	fibulares	Turns the sole outward.
+tibialis-posterior	Tibialis posterior muscle	Tibialis posterior	Tibialis posterior	leg	3		Turns the sole inward and holds up the arch.
+flexor-digitorum-longus	Flexor digitorum longus	Flexor digitorum longus	Long toe flexor	leg	3		Bends the toes and assists pointing the foot.
+flexor-hallucis-longus	Flexor hallucis longus	Flexor hallucis longus	Long big-toe flexor	leg	3		Bends the big toe and assists push-off.
+extensor-digitorum-brevis	Extensor digitorum brevis	Extensor digitorum brevis	Short toe extensor	foot	1	foot-intrinsics	Straightens the middle toes.
+extensor-hallucis-brevis	Extensor hallucis brevis	Extensor hallucis brevis	Short big-toe extensor	foot	1	foot-intrinsics	Straightens the big toe at its base.
+abductor-hallucis	Abductor hallucis	Abductor hallucis	Big-toe abductor	foot	1	foot-intrinsics	Moves the big toe inward and supports the arch.
+flexor-digitorum-brevis	Flexor digitorum brevis	Flexor digitorum brevis	Short toe flexor	foot	1	foot-intrinsics	Bends the toes.
+abductor-digiti-minimi-foot	Abductor digiti minimi of foot	Abductor digiti minimi of foot	Little-toe abductor	foot	1	foot-intrinsics	Moves the little toe outward.
+quadratus-plantae	Quadratus plantae muscle	Quadratus plantae	Quadratus plantae	foot	2	foot-intrinsics	Assists the long toe flexor.
+lumbricals-foot	Lumbrical muscles of foot	Lumbricals of foot	Foot lumbricals	foot	2	foot-intrinsics	Bend the base of the toes while straightening the tips.
+flexor-hallucis-brevis-medial	Medial head of flexor hallucis brevis	Flexor hallucis brevis, medial head	Short big-toe flexor, inner head	foot	2	foot-intrinsics	Bends the big toe at its base.
+flexor-hallucis-brevis-lateral	Lateral head of flexor hallucis brevis	Flexor hallucis brevis, lateral head	Short big-toe flexor, outer head	foot	2	foot-intrinsics	Bends the big toe at its base.
+adductor-hallucis-oblique	Oblique head of adductor hallucis	Adductor hallucis, oblique head	Big-toe adductor, oblique head	foot	3	foot-intrinsics	Pulls the big toe toward the others and supports the arch.
+adductor-hallucis-transverse	Transverse head of adductor hallucis	Adductor hallucis, transverse head	Big-toe adductor, transverse head	foot	3	foot-intrinsics	Supports the front arch of the foot.
+flexor-digiti-minimi-foot	Flexor digiti minimi of foot	Flexor digiti minimi brevis of foot	Little-toe flexor	foot	3	foot-intrinsics	Bends the little toe at its base.
+opponens-digiti-minimi-foot	(Opponens digiti minimi muscle of foot)	Opponens digiti minimi of foot	Little-toe opposer	foot	3	foot-intrinsics	Draws the fifth metatarsal inward. Absent in many people.
+dorsal-interossei-foot	Dorsal interossei muscles of foot	Dorsal interossei of foot	Foot interossei, top	foot	3	foot-intrinsics	Spread the toes.
+plantar-interossei	Plantar interossei muscles	Plantar interossei	Foot interossei, sole	foot	3	foot-intrinsics	Bring the toes together.
+sternocleidomastoid	Sternocleidomastoid muscle	Sternocleidomastoid	SCM	neck	1		Turns the head to the opposite side and flexes the neck.
+platysma	Platysma	Platysma	Platysma	neck	1		Tenses the skin of the neck and draws the mouth corners down.
+scalenus-anterior	Scalenus anterior muscle	Scalenus anterior	Front scalene	neck	3	scalenes	Side-bends the neck and lifts the first rib.
+scalenus-medius	Scalenus medius muscle	Scalenus medius	Middle scalene	neck	3	scalenes	Side-bends the neck and lifts the first rib.
+scalenus-posterior	Scalenus posterior muscle	Scalenus posterior	Rear scalene	neck	3	scalenes	Side-bends the neck and lifts the second rib.
+longus-colli	Longus colli muscle	Longus colli	Deep neck flexor	neck	3		Flexes and steadies the front of the neck.
+longus-capitis	Longus capitis muscle	Longus capitis	Deep head flexor	neck	3		Nods the head forward.
+rectus-capitis-anterior	Rectus anterior capitis muscle	Rectus capitis anterior	Rectus capitis anterior	neck	3		Assists nodding and steadies the skull on the neck.
+rectus-capitis-lateralis	Rectus lateralis capitis muscle	Rectus capitis lateralis	Rectus capitis lateralis	neck	3		Tilts the head sideways and steadies it.
+rectus-capitis-posterior-major	Rectus posterior major capitis muscle	Rectus capitis posterior major	Suboccipital, large rectus	neck	3	suboccipitals	Extends the head and turns it to the same side.
+rectus-capitis-posterior-minor	Rectus posterior minor capitis muscle	Rectus capitis posterior minor	Suboccipital, small rectus	neck	3	suboccipitals	Assists head extension.
+obliquus-capitis-superior	Obliquus superior capitis muscle	Obliquus capitis superior	Suboccipital, upper oblique	neck	3	suboccipitals	Extends and tilts the head.
+obliquus-capitis-inferior	Obliquus inferior capitis muscle	Obliquus capitis inferior	Suboccipital, lower oblique	neck	3	suboccipitals	Turns the head to the same side.
+digastric-anterior	Anterior belly of digastric muscle+Intermediate tendon of digastric muscle	Digastric, anterior belly	Digastric, front belly	neck	2		Opens the jaw and lifts the hyoid bone.
+digastric-posterior	Posterior belly of digastric muscle	Digastric, posterior belly	Digastric, rear belly	neck	2		Lifts and draws back the hyoid bone.
+mylohyoid	Mylohyoid muscle	Mylohyoid	Floor of the mouth	neck	2		Lifts the floor of the mouth when swallowing.
+geniohyoid	Geniohyoid muscle	Geniohyoid	Geniohyoid	neck	3		Draws the hyoid bone forward.
+stylohyoid	Stylohyoid muscle	Stylohyoid	Stylohyoid	neck	3		Lifts and draws back the hyoid bone.
+sternohyoid	Sternohyoid muscle	Sternohyoid	Sternohyoid	neck	2		Lowers the hyoid bone after swallowing.
+sternothyroid	Sternothyroid muscle	Sternothyroid	Sternothyroid	neck	3		Lowers the larynx.
+thyrohyoid	Thyrohyoid muscle	Thyrohyoid	Thyrohyoid	neck	3		Lowers the hyoid bone or lifts the larynx.
+omohyoid	Omohyoid muscle	Omohyoid	Omohyoid	neck	2		Lowers and steadies the hyoid bone.
+cricothyroid-straight	Straight part of cricothyroid muscle	Cricothyroid, straight part	Voice pitch muscle, straight part	neck	3		Tenses the vocal folds to raise pitch.
+cricothyroid-oblique	Oblique part of cricothyroid muscle	Cricothyroid, oblique part	Voice pitch muscle, oblique part	neck	3		Tenses the vocal folds to raise pitch.
+crico-arytenoid-lateral	Lateral crico-arytenoid muscle	Lateral crico-arytenoid	Lateral crico-arytenoid	neck	3		Closes the vocal folds.
+crico-arytenoid-posterior	Posterior crico-arytenoid muscle	Posterior crico-arytenoid	Posterior crico-arytenoid	neck	3		Opens the vocal folds for breathing.
+arytenoid-transverse	Transverse arytenoid muscle	Transverse arytenoid	Transverse arytenoid	neck	3		Closes the rear of the vocal folds.
+arytenoid-oblique	Ary-epiglottic part of oblique arytenoid muscle	Oblique arytenoid, ary-epiglottic part	Oblique arytenoid	neck	3		Narrows the entrance to the larynx.
+thyro-arytenoid-external	External part of thyro-arytenoid muscle	Thyro-arytenoid, external part	Thyro-arytenoid	neck	3		Relaxes and closes the vocal folds.
+thyro-arytenoid-epiglottic	Thyro-epiglottic part of thyro-arytenoid muscle	Thyro-arytenoid, thyro-epiglottic part	Thyro-epiglottic part	neck	3		Widens the entrance to the larynx.
+pharyngeal-constrictor-superior	Superior pharyngeal constrictor	Superior pharyngeal constrictor	Upper throat constrictor	neck	3		Narrows the throat when swallowing.
+pharyngeal-constrictor-middle	Middle pharyngeal constrictor	Middle pharyngeal constrictor	Middle throat constrictor	neck	3		Narrows the throat when swallowing.
+pharyngeal-constrictor-inferior	Inferior pharyngeal constrictor	Inferior pharyngeal constrictor	Lower throat constrictor	neck	3		Narrows the throat when swallowing.
+stylopharyngeus	Stylopharyngeus muscle	Stylopharyngeus	Stylopharyngeus	neck	3		Lifts the throat when swallowing.
+palatopharyngeus	Palatopharyngeus muscle	Palatopharyngeus	Palatopharyngeus	head	3		Lifts the throat and lowers the soft palate.
+genioglossus	Genioglossus muscle	Genioglossus	Main tongue muscle	head	3		Pushes the tongue forward.
+hyoglossus	Hyoglossus muscle	Hyoglossus	Hyoglossus	head	3		Lowers the sides of the tongue.
+masseter-superficial	Superficial part of masseter	Masseter, superficial part	Jaw muscle	head	1	masticatory	Closes the jaw.
+masseter-deep	Deep part of masseter	Masseter, deep part	Jaw muscle, deep part	head	2	masticatory	Closes the jaw.
+temporalis	Temporalis muscle	Temporalis	Temple muscle	head	2	masticatory	Closes and draws back the jaw.
+medial-pterygoid	Medial pterygoid muscle	Medial pterygoid	Medial pterygoid	head	3	masticatory	Closes the jaw and moves it sideways.
+lateral-pterygoid-superior	Superior head of lateral pterygoid muscle	Lateral pterygoid, superior head	Lateral pterygoid, upper head	head	3	masticatory	Guides the jaw joint while closing.
+lateral-pterygoid-inferior	Inferior head of lateral pterygoid muscle	Lateral pterygoid, inferior head	Lateral pterygoid, lower head	head	3	masticatory	Opens the jaw and slides it forward.
+frontalis	Frontalis muscle	Occipitofrontalis, frontal belly	Forehead	head	1		Raises the eyebrows.
+occipitalis	Occipitalis muscle	Occipitofrontalis, occipital belly	Back of the scalp	head	1		Draws the scalp back.
+temporoparietalis	Temporoparietalis muscle	Temporoparietalis	Side of the scalp	head	1		Tenses the scalp above the ear.
+epicranial-aponeurosis	Epicranial aponeurosis	Epicranial aponeurosis	Scalp tendon	head	1		Connective tissue, not a muscle. Joins the front and rear scalp muscles.
+orbicularis-oculi-orbital	Orbital part of orbicularis oculi	Orbicularis oculi, orbital part	Eye ring	head	1		Closes the eye firmly.
+orbicularis-oculi-palpebral	Palpebral part of orbicularis oculi	Orbicularis oculi, palpebral part	Eyelid muscle	head	1		Blinks the eyelids.
+corrugator-supercilii	Corrugator supercilii	Corrugator supercilii	Frown muscle	head	2		Draws the eyebrows together.
+procerus	Procerus muscle	Procerus	Procerus	head	1		Draws the skin between the brows down.
+nasalis	Nasalis muscle	Nasalis	Nose muscle	head	1		Narrows and flares the nostrils.
+depressor-septi-nasi	Depressor septi nasi	Depressor septi nasi	Depressor septi	head	2		Draws the tip of the nose down.
+levator-labii-superioris	Levator labii superioris	Levator labii superioris	Upper-lip lifter	head	1		Lifts the upper lip.
+levator-nasolabialis	Levator nasolabialis	Levator labii superioris alaeque nasi	Nostril and lip lifter	head	1		Lifts the nostril and upper lip.
+levator-anguli-oris	Levator anguli oris	Levator anguli oris	Mouth-corner lifter	head	2		Lifts the corner of the mouth.
+zygomaticus-major	Zygomaticus major muscle	Zygomaticus major	Smile muscle	head	1		Draws the mouth corner up and out.
+zygomaticus-minor	Zygomaticus minor muscle	Zygomaticus minor	Small smile muscle	head	1		Lifts the upper lip.
+risorius	Risorius muscle	Risorius	Risorius	head	1		Draws the mouth corner sideways.
+orbicularis-oris	Orbicularis oris muscle	Orbicularis oris	Lip ring	head	1		Closes and purses the lips.
+depressor-anguli-oris	Depressor anguli oris	Depressor anguli oris	Mouth-corner depressor	head	1		Draws the mouth corner down.
+depressor-labii-inferioris	Depressor labii inferioris	Depressor labii inferioris	Lower-lip depressor	head	1		Draws the lower lip down.
+mentalis	Mentalis muscle	Mentalis	Chin muscle	head	1		Lifts the chin skin and lower lip.
+buccinator	Bucinator	Buccinator	Cheek muscle	head	2		Presses the cheek against the teeth.
+levator-palpebrae-superioris	Levator palpebrae superioris	Levator palpebrae superioris	Eyelid lifter	head	3		Raises the upper eyelid.
+superior-rectus	Superior rectus muscle	Superior rectus	Upper eye muscle	head	3		Turns the eye up.
+inferior-rectus	Inferior rectus muscle	Inferior rectus	Lower eye muscle	head	3		Turns the eye down.
+medial-rectus	Medial rectus muscle	Medial rectus	Inner eye muscle	head	3		Turns the eye toward the nose.
+lateral-rectus	Lateral rectus muscle	Lateral rectus	Outer eye muscle	head	3		Turns the eye outward.
+superior-oblique	Superior oblique muscle	Superior oblique	Upper oblique eye muscle	head	3		Rolls the eye inward and turns it down.
+inferior-oblique	Inferior oblique muscle	Inferior oblique	Lower oblique eye muscle	head	3		Rolls the eye outward and turns it up.
+pubococcygeus	Pubococcygeus muscle	Pubococcygeus	Pubococcygeus	pelvis	3	pelvic-floor	Lifts and supports the pelvic floor.
+iliococcygeus	Iliococcygeus muscle	Iliococcygeus	Iliococcygeus	pelvis	3	pelvic-floor	Lifts and supports the pelvic floor.
+pubo-analis	Pubo-analis muscle	Pubo-analis	Pubo-analis	pelvis	3	pelvic-floor	Supports the anal canal.
+coccygeus	Coccygeus muscle	Coccygeus	Coccygeus	pelvis	3	pelvic-floor	Supports the rear of the pelvic floor.
+external-anal-sphincter	External anal sphincter	External anal sphincter	External anal sphincter	pelvis	3	pelvic-floor	Closes the anal canal under voluntary control.

@@ -1,0 +1,219 @@
+import type { Session } from '@supabase/supabase-js'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { LocalDb, type RestTimer } from './data/db.ts'
+import { save, setWriteListener } from './data/repo.ts'
+import { countUnsynced, SyncEngine, type SyncCounts, type SyncOutcome } from './data/sync.ts'
+import type { Muscle, MuscleGroup, Profile, Settings } from './data/types.ts'
+import { deviceTimezone, localDate } from './lib/dates.ts'
+import { supabase } from './lib/supabase.ts'
+
+const ACCOUNT_KEY = 'gymlog.account'
+export interface Account {
+  id: string
+  email: string
+}
+function rememberedAccount(): Account | null {
+  try {
+    return JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? 'null') as Account | null
+  } catch {
+    return null
+  }
+}
+
+export interface AuthState {
+  /** undefined while the first check runs. */
+  account: Account | null | undefined
+  /** False when the account is known but its sign-in has expired: the log still works on this device. */
+  signedIn: boolean
+  recovering: boolean
+  finishRecovery: () => void
+  forget: () => void
+}
+
+/** Remembers the last account, so the log opens offline even when the access token has expired. */
+export function useAuth(): AuthState {
+  const [account, setAccount] = useState<Account | null | undefined>(() => rememberedAccount() ?? undefined)
+  const [signedIn, setSignedIn] = useState(false)
+  const [recovering, setRecovering] = useState(false)
+  useEffect(() => {
+    const use = (session: Session | null) => {
+      setSignedIn(Boolean(session))
+      if (session) {
+        const a = { id: session.user.id, email: session.user.email ?? '' }
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a))
+        setAccount((old) => (old && old.id === a.id && old.email === a.email ? old : a))
+      } else setAccount((old) => old ?? null)
+    }
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      use(session)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+  const forget = useCallback(() => {
+    localStorage.removeItem(ACCOUNT_KEY)
+    setAccount(null)
+  }, [])
+  return { account, signedIn, recovering, finishRecovery: () => setRecovering(false), forget }
+}
+
+interface Toast {
+  text: string
+  undo?: () => Promise<unknown>
+  id: number
+}
+interface AppValue {
+  account: Account
+  db: LocalDb
+  settings: Settings
+  profile: Profile
+  muscles: Muscle[]
+  muscleMap: Map<string, Muscle>
+  groups: MuscleGroup[]
+  signedIn: boolean
+  online: boolean
+  syncing: boolean
+  counts: SyncCounts
+  outcome: SyncOutcome | null
+  engine: SyncEngine
+  syncNow: () => Promise<SyncOutcome>
+  today: string
+  updateSettings: (patch: Partial<Settings>) => Promise<void>
+  updateProfile: (patch: Partial<Profile>) => Promise<void>
+  toast: Toast | null
+  notify: (text: string, undo?: () => Promise<unknown>) => void
+  dismissToast: () => void
+  timer: RestTimer | null
+  setTimer: (t: RestTimer | null) => Promise<void>
+  forget: () => void
+}
+const Ctx = createContext<AppValue | null>(null)
+export function useApp(): AppValue {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useApp outside AppProvider')
+  return v
+}
+
+export function AppProvider({ auth, account, children }: { auth: AuthState; account: Account; children: (state: 'ready' | SyncOutcome | 'loading', retry: () => void) => ReactNode }) {
+  const db = useMemo(() => new LocalDb(account.id), [account.id])
+  const engine = useMemo(() => new SyncEngine(db, supabase), [db])
+  const [online, setOnline] = useState(() => navigator.onLine)
+  const [syncing, setSyncing] = useState(false)
+  const [outcome, setOutcome] = useState<SyncOutcome | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  const syncNow = useCallback(async () => {
+    setSyncing(true)
+    const r = await engine.run()
+    setOutcome(r)
+    setSyncing(false)
+    return r
+  }, [engine])
+
+  useEffect(() => {
+    let wait: ReturnType<typeof setTimeout> | undefined
+    const soon = (ms: number) => {
+      clearTimeout(wait)
+      wait = setTimeout(() => void syncNow(), ms)
+    }
+    setWriteListener(() => soon(1200))
+    soon(0)
+    const up = () => {
+      setOnline(true)
+      soon(200)
+    }
+    const down = () => setOnline(false)
+    const seen = () => {
+      setNow(Date.now())
+      if (document.visibilityState === 'visible') soon(200)
+    }
+    addEventListener('online', up)
+    addEventListener('offline', down)
+    document.addEventListener('visibilitychange', seen)
+    const beat = setInterval(() => {
+      setNow(Date.now())
+      if (document.visibilityState === 'visible') soon(0)
+    }, 60_000)
+    return () => {
+      clearTimeout(wait)
+      clearInterval(beat)
+      setWriteListener(() => {})
+      removeEventListener('online', up)
+      removeEventListener('offline', down)
+      document.removeEventListener('visibilitychange', seen)
+    }
+  }, [syncNow, auth.signedIn])
+
+  const settings = useLiveQuery(() => db.user_settings.get(account.id), [db, account.id])
+  const profile = useLiveQuery(() => db.profiles.get(account.id), [db, account.id])
+  const muscles = useLiveQuery(() => db.muscles.toArray(), [db])
+  const groups = useLiveQuery(() => db.muscle_groups.toArray(), [db])
+  const counts = useLiveQuery(() => countUnsynced(db), [db])
+  const timer = useLiveQuery(async () => ((await db.meta.get('timer'))?.value as RestTimer | undefined) ?? null, [db])
+
+  // The first sign-in stores the device timezone. After that only the person changes it.
+  const tzDone = useRef(false)
+  useEffect(() => {
+    if (!settings || tzDone.current) return
+    tzDone.current = true
+    if (settings.timezone === 'UTC' && settings.version === 1 && deviceTimezone() !== 'UTC') void save(db, 'user_settings', account.id, { timezone: deviceTimezone() })
+  }, [settings, db, account.id])
+
+  const theme = settings?.theme ?? 'system'
+  const scale = settings?.text_scale ?? 1
+  const calm = settings?.reduce_motion ?? false
+  useEffect(() => {
+    const root = document.documentElement
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'system' && media.matches)
+      root.dataset.theme = dark ? 'dark' : 'light'
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1b1d1e' : '#f8f8f5')
+    }
+    apply()
+    root.style.setProperty('--text-scale', String(scale))
+    root.dataset.motion = calm ? 'reduce' : ''
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [theme, scale, calm])
+
+  const muscleMap = useMemo(() => new Map((muscles ?? []).map((m) => [m.id, m])), [muscles])
+  const notify = useCallback((text: string, undo?: Toast['undo']) => setToast({ text, undo, id: Date.now() }), [])
+  const dismissToast = useCallback(() => setToast(null), [])
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast((x) => (x?.id === toast.id ? null : x)), toast.undo ? 8000 : 5000)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  const ready = settings && profile && muscles && groups && counts
+  if (!ready) return <>{children(outcome && outcome !== 'ok' ? outcome : 'loading', () => void syncNow())}</>
+  const value: AppValue = {
+    account,
+    db,
+    settings,
+    profile,
+    muscles,
+    muscleMap,
+    groups,
+    signedIn: auth.signedIn,
+    online,
+    syncing,
+    counts,
+    outcome,
+    engine,
+    syncNow,
+    today: localDate(now, settings.timezone),
+    updateSettings: (p) => save(db, 'user_settings', account.id, p),
+    updateProfile: (p) => save(db, 'profiles', account.id, p),
+    toast,
+    notify,
+    dismissToast,
+    timer: timer ?? null,
+    setTimer: async (t) => void (t ? await db.meta.put({ key: 'timer', value: t }) : await db.meta.delete('timer')),
+    forget: auth.forget,
+  }
+  return <Ctx.Provider value={value}>{children('ready', () => {})}</Ctx.Provider>
+}
