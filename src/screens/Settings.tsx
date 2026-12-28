@@ -16,6 +16,7 @@ import { updateNow, useNewVersion, useUpdateState, type UpdateState } from '../s
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { GoogleButton } from './Auth.tsx'
+import { useWho } from './Pictures.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const SECTIONS = [
@@ -333,6 +334,7 @@ function ReminderSection() {
 
 function DisplaySection() {
   const { settings, updateSettings } = useApp()
+  const who = useWho()
   return (
     <Section id="display">
       <div className="pair">
@@ -354,6 +356,9 @@ function DisplaySection() {
               ['1.5', 'Largest'],
             ]}
           />
+        </Field>
+        <Field label="Model in the demos">
+          <Select value={who} onChange={(coach) => void updateSettings({ coach })} options={{ man: 'Man', woman: 'Woman' }} />
         </Field>
         <Field label="3D model detail">
           <Select

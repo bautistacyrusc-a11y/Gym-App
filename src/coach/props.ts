@@ -15,7 +15,7 @@ const COLORS: Record<Finish, [string, number, number]> = {
   water: ['#2f8fa8', 0, 0.2],
 }
 
-interface Item {
+export interface Item {
   object: THREE.Object3D
   prop: Prop
 }
@@ -40,6 +40,11 @@ export class Kit {
       this.items.push({ object, prop })
       this.root.add(object)
     }
+  }
+
+  /** Every piece with its place in the room. */
+  pieces(): readonly Item[] {
+    return this.items
   }
 
   private mat(f: Finish = 'metal') {
@@ -156,8 +161,8 @@ export class Kit {
             ? h.f
             : p.hang === 'rack'
               ? h.palm
-                  .multiplyScalar(-0.8)
-                  .addScaledVector(h.f, -0.6)
+                  .multiplyScalar(-1)
+                  .addScaledVector(h.f, -0.25)
                   // Below the shoulder the bell swings out on the end of the arm. Above it, it rests on the forearm.
                   .lerp(rig.handNow(one).f, 1 - THREE.MathUtils.smoothstep(f.at.y - rig.at(`upperarm01${one}`).y, -0.36, -0.14))
               : p.hang === 'up'

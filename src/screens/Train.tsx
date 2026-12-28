@@ -13,6 +13,7 @@ import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
 import { ExerciseSearch } from './ExerciseList.tsx'
+import { useWho } from './Pictures.tsx'
 import { PlanPicture, styleArt, Why } from './Plans.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
@@ -37,6 +38,7 @@ const level = (p: Program) => p.experience.charAt(0).toUpperCase() + p.experienc
 
 function Programs() {
   const { db, profile } = useApp()
+  const who = useWho()
   const [params, setParams] = useSearchParams()
   const [dialog, setDialog] = useState<'prefs' | 'new' | null>(null)
   const programs = useLiveQuery(async () => alive(await db.programs.toArray()), [db])
@@ -110,7 +112,7 @@ function Programs() {
                   e.currentTarget.closest('.section')?.scrollIntoView({ block: 'start' })
                 }}
               >
-                <img src={styleArt(k)!} alt="" width="96" height="96" loading="lazy" />
+                <img src={styleArt(k, who)!} alt="" width="96" height="96" loading="lazy" />
                 <span>{name}</span>
               </button>
             </li>

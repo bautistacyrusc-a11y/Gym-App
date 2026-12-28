@@ -2,7 +2,8 @@ import stills from '../coach/stills.json'
 import type { Program } from '../data/types.ts'
 import type { Discipline } from '../lib/training.ts'
 import { Icon } from '../ui/Icon.tsx'
-import { Shot } from './Pictures.tsx'
+import type { Who } from '../coach/figure.ts'
+import { Shot, useWho } from './Pictures.tsx'
 
 /** One exercise that stands for each style of training. */
 const FACES: Record<Discipline, keyof typeof stills> = {
@@ -16,12 +17,14 @@ const FACES: Record<Discipline, keyof typeof stills> = {
   endurance: 'Run',
   mobility: 'Cat-cow',
 }
-export const styleArt = (discipline: string) => {
+export const styleArt = (discipline: string, who: Who) => {
   const file = stills[FACES[discipline as Discipline]]
-  return file ? `/art/moves/${file}.webp` : null
+  return file ? `/art/moves/${who}/${file}.webp` : null
 }
 
-export const PlanPicture = ({ program }: { program: Program }) => <Shot of={styleArt(program.discipline)} />
+export function PlanPicture({ program }: { program: Program }) {
+  return <Shot of={styleArt(program.discipline, useWho())} />
+}
 
 /** Why a plan fits, as a short list of ticks. */
 export const Why = ({ reasons }: { reasons: string[] }) => (

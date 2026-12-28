@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
-import { activateProgram, adoptProgram, deleteProgram, stopProgram } from '../data/actions.ts'
+import { activateProgram, adoptProgram, deleteProgram, setPlanWeights, stopProgram } from '../data/actions.ts'
 import { programRoutines, routineLines } from '../data/queries.ts'
 import { create, save } from '../data/repo.ts'
 import type { Program } from '../data/types.ts'
@@ -16,6 +16,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { CheckGroup, DraftText, Field, Select } from '../ui/Fields.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
 import { PlanLines } from './Today.tsx'
+import { LiftFields, liftsOf, maxesOf, problemOf, useAnswers, WeightsDialog } from './Weights.tsx'
 
 /** Styles that progress by adding weight. */
 const PLAIN = ['strength', 'bodybuilding', 'powerlifting']
@@ -24,7 +25,7 @@ export function ProgramPage() {
   const { id = '' } = useParams()
   const { db, today, notify, profile } = useApp()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState<'use' | 'edit' | null>(null)
+  const [dialog, setDialog] = useState<'use' | 'edit' | 'weights' | null>(null)
   const data = useLiveQuery(async () => {
     const program = await db.programs.get(id)
     const routines = await programRoutines(db, id)
@@ -37,6 +38,7 @@ export function ProgramPage() {
   const { program, sessions } = data
   if (!program) return <Missing what="plan" back="/train/programs" />
   const own = program.user_id !== null
+  const names = sessions.flatMap((s) => s.lines.map((l) => l.exercise.name))
   const fit = suggestPrograms([program], profile)[0]
   return (
     <Page title={program.name} back="/train/programs">
@@ -90,6 +92,11 @@ export function ProgramPage() {
                 onClick={() => void stopProgram(db, id, today).then(() => notify('Plan stopped. Your history is kept.'))}
               >
                 Stop plan
+              </button>
+            )}
+            {liftsOf(names).length > 0 && (
+              <button type="button" className="btn" onClick={() => setDialog('weights')}>
+                My weights
               </button>
             )}
             <button type="button" className="btn" onClick={() => setDialog('edit')}>
@@ -161,18 +168,31 @@ export function ProgramPage() {
       {dialog === 'use' && (
         <UseDialog
           program={program}
+          names={names}
           exerciseIds={sessions.flatMap((s) => s.lines.map((l) => l.exercise.id))}
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog === 'weights' && <WeightsDialog programId={id} names={names} onClose={() => setDialog(null)} />}
       {dialog === 'edit' && <EditDialog program={program} onClose={() => setDialog(null)} />}
     </Page>
   )
 }
 
-function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerciseIds: string[]; onClose: () => void }) {
+function UseDialog({
+  program,
+  names,
+  exerciseIds,
+  onClose,
+}: {
+  program: Program
+  names: string[]
+  exerciseIds: string[]
+  onClose: () => void
+}) {
   const { db, profile, settings, today, notify } = useApp()
   const navigate = useNavigate()
+  const unit = settings.load_unit as 'kg' | 'lb'
   const all = useExercises()
   const shared = program.user_id === null
   const [startOn, setStartOn] = useState(today)
@@ -193,7 +213,11 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
       return e && e.equipment.some((q) => !own.has(q)) ? [{ exercise: e, options: substitutesFor(e, all, profile.equipment) }] : []
     })
   }, [shared, all, profile.equipment, exerciseIds])
+  const lifts = shared ? liftsOf(names) : []
+  const [answers, setAnswers] = useAnswers()
   const submit = async () => {
+    const wrong = answers && lifts.length ? problemOf(answers) : ''
+    if (wrong) return notify(wrong)
     setBusy(true)
     const weekdays = days.map(Number).sort((a, b) => a - b)
     if (shared) {
@@ -203,7 +227,8 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
           return to ? [[m.exercise.id, to] as const] : []
         }),
       )
-      await adoptProgram(db, program, { startOn, weekdays, swap })
+      const copy = await adoptProgram(db, program, { startOn, weekdays, swap })
+      if (answers && lifts.length) await setPlanWeights(db, copy, maxesOf(answers, unit), unit)
     } else await activateProgram(db, program.id, startOn, weekdays)
     notify(`${program.name} starts ${startOn === today ? 'today' : formatDate(startOn)}.`)
     void navigate('/')
@@ -234,6 +259,7 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
           The first session falls on the first training day from your start date. Sessions then rotate in order, so any number of days
           works.
         </p>
+        {answers && lifts.length > 0 && <LiftFields lifts={lifts} value={answers} onChange={setAnswers} />}
         {missing.length > 0 && (
           <fieldset className="form">
             <legend>Substitutes for your equipment</legend>

@@ -7,7 +7,7 @@ import { routineLines, type RoutineLine } from '../data/queries.ts'
 import { create, remove, save, type Fields } from '../data/repo.ts'
 import type { Exercise, RoutineExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
-import { groupLabels, SET_METHODS, planText } from '../lib/training.ts'
+import { groupLabels, loadLabel, SET_METHODS, planText } from '../lib/training.ts'
 import { formatNumber, fromKg, round, toKg } from '../lib/units.ts'
 import { Missing, Page } from '../shell/Page.tsx'
 import { useStart, useUnits } from '../shell/hooks.ts'
@@ -264,6 +264,20 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
             onChange={(v) => set({ rest_seconds: v === null ? null : Math.round(v / 1000) })}
           />
         </Field>
+        {exercise.load_basis !== 'none' && !distance && (
+          <Field
+            label={`Weight, ${loadLabel(exercise.load_basis, units.load)}`}
+            hint="Used the next time. After that, what you log takes over."
+          >
+            <NumberInput
+              max={5000}
+              value={line.load_kg == null ? null : round(fromKg(line.load_kg, units.load), 2)}
+              onChange={(v) =>
+                set({ load_kg: v === null ? null : toKg(v, units.load), load_set_at: v === null ? null : new Date().toISOString() })
+              }
+            />
+          </Field>
+        )}
         {reps && (
           <>
             <Field label="Reps to leave" hint="How many more you could still do when you stop.">

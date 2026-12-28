@@ -73,17 +73,9 @@ export class Player {
     this.o = o
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-    studio(this.scene)
+    studio(this.scene, this.renderer)
     this.kit = new Kit(motion.props)
     this.scene.add(figure.rig.root, this.kit.root)
-    const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 48),
-      new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.16, depthWrite: false }),
-    )
-    floor.rotation.x = -Math.PI / 2
-    floor.position.y = -0.004
-    floor.scale.setScalar(1.15)
-    this.scene.add(floor)
     this.time = motion.still
     this.angle = motion.view
     this.controls = new OrbitControls(this.camera, canvas)

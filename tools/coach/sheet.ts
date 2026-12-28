@@ -1,19 +1,27 @@
 /** Used while making movements: draws stops of the named exercises next to each other and lists what cannot be reached. */
 import * as THREE from 'three'
-import { Figure, studio } from '../../src/coach/figure.ts'
+import { Figure, studio, type Who } from '../../src/coach/figure.ts'
 import { motionFor } from '../../src/coach/moves.ts'
 import { Kit } from '../../src/coach/props.ts'
 import { frameOf } from '../../src/coach/player.ts'
 
-export async function sheet(canvas: HTMLCanvasElement, names: string[], cols: number, w: number, h: number, shots: number) {
-  const f = await Figure.load()
+export async function sheet(
+  canvas: HTMLCanvasElement,
+  names: string[],
+  cols: number,
+  w: number,
+  h: number,
+  shots: number,
+  who: Who = 'man',
+) {
+  const f = await Figure.load(who)
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
   r.setSize(cols * w, Math.ceil((names.length * shots) / cols) * h)
   r.autoClear = false
   r.setScissorTest(true)
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#10181a')
-  studio(scene)
+  studio(scene, r)
   scene.add(f.rig.root)
   const camera = new THREE.PerspectiveCamera(26, w / h, 0.05, 30)
   const bad: string[] = []

@@ -59,6 +59,72 @@ export class Rig {
         this.rest.set(o.name, o.getWorldPosition(new THREE.Vector3()))
       }
     })
+    this.measure()
+  }
+
+  /** How far the skin stands out in front of the bones, along the trunk and the legs. */
+  private front: { from: string; to: string; out: number[] }[] = []
+  private measure() {
+    const p = new THREE.Vector3()
+    const skin: number[] = []
+    for (const name of ['skin', 'shorts']) {
+      const m = this.meshes.get(name)
+      if (!m) continue
+      const at = m.geometry.getAttribute('position')
+      for (let i = 0; i < at.count; i++) {
+        m.applyBoneTransform(i, p.fromBufferAttribute(at, i)).applyMatrix4(m.matrixWorld)
+        if (p.z > 0) skin.push(p.x, p.y, p.z)
+      }
+    }
+    for (const [from, to] of [
+      ['spine01', 'spine03'],
+      ['spine03', 'spine05'],
+      ['spine05', 'upperleg02L'],
+      ['upperleg02L', 'lowerleg01L'],
+      ['lowerleg01L', 'footL'],
+    ] as const) {
+      const [a, b] = [this.rest.get(from)!, this.rest.get(to)!]
+      const out = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const c = a.clone().lerp(b, t)
+        let z = c.z
+        for (let i = 0; i < skin.length; i += 3)
+          if (Math.abs(skin[i + 1]! - c.y) < 0.025 && Math.abs(skin[i]! - c.x) < 0.09) z = Math.max(z, skin[i + 2]!)
+        return z - c.z
+      })
+      this.front.push({ from, to, out })
+    }
+  }
+  /** Moves a bar forward until it no longer cuts into the trunk or the legs. */
+  private clear(y: number, z: number, radius: number): [number, number] {
+    for (let round = 0; round < 3; round++)
+      for (const { from, to, out } of this.front) {
+        const [a, b] = [this.at(from), this.at(to)]
+        const [dy, dz] = [b.y - a.y, b.z - a.z]
+        const l = Math.hypot(dy, dz)
+        if (l < 0.05) continue
+        const t = ((y - a.y) * dy + (z - a.z) * dz) / (l * l)
+        if (t < 0 || t > 1) continue
+        // Downward along the body, its front lies to this side.
+        const [ny, nz] = [dz / l, -dy / l]
+        const k = Math.min(3, Math.floor(t * 4))
+        const need = THREE.MathUtils.lerp(out[k]!, out[k + 1]!, t * 4 - k) + radius + 0.014
+        const now = (y - a.y) * ny + (z - a.z) * nz
+        if (now > -0.03 && now < need) [y, z] = [y + ny * (need - now), z + nz * (need - now)]
+      }
+    // A bar that goes overhead passes in front of the face.
+    const [a, b] = [this.at('neck02'), this.at('head')]
+    const [dy, dz] = [b.y - a.y, b.z - a.z]
+    const l = Math.hypot(dy, dz) || 1
+    const t = THREE.MathUtils.clamp(((y - a.y) * dy + (z - a.z) * dz) / l, 0, l + 0.09)
+    const [cy, cz] = [a.y + (dy / l) * t, a.z + (dz / l) * t]
+    const need = 0.125 + radius
+    const far = Math.hypot(y - cy, z - cz)
+    if (far < need && z > cz - 0.02) {
+      const [ny, nz] = far > 1e-4 ? [(y - cy) / far, Math.max(0.3, (z - cz) / far)] : [0, 1]
+      const n = Math.hypot(ny, nz)
+      ;[y, z] = [cy + (ny / n) * need, cz + (nz / n) * need]
+    }
+    return [y, z]
   }
 
   at(bone: string) {
@@ -120,9 +186,17 @@ export class Rig {
         .multiply(axis(X, p.look / 4))
       this.set(n, q)
     }
+    for (const s of SIDES) this.leg(s, s === 'L' ? p.footL : p.footR, s === 'L' ? p.kneeL : p.kneeR)
+    let [handL, handR] = [p.handL, p.handR]
+    if (p.bar !== undefined) {
+      ;[handL, handR] = [this.carried(handL), this.carried(handR)]
+      const [y, z] = [(handL.at[1] + handR.at[1]) / 2, (handL.at[2] + handR.at[2]) / 2]
+      const [ny, nz] = this.clear(y, z, p.bar)
+      const shift = (h: Hold): Hold => ({ ...h, at: [h.at[0], h.at[1] + ny - y, h.at[2] + nz - z] })
+      if (ny !== y || nz !== z) [handL, handR] = [shift(handL), shift(handR)]
+    }
     for (const s of SIDES) {
-      this.leg(s, s === 'L' ? p.footL : p.footR, s === 'L' ? p.kneeL : p.kneeR)
-      this.arm(s, s === 'L' ? p.handL : p.handR, s === 'L' ? p.elbowL : p.elbowR, p.shrug, p.reach)
+      this.arm(s, s === 'L' ? handL : handR, s === 'L' ? p.elbowL : p.elbowR, p.shrug, p.reach)
     }
     this.root.updateMatrixWorld(true)
   }
@@ -160,13 +234,26 @@ export class Rig {
     const fq = axis(Y, foot.yaw).multiply(axis(Z, foot.roll)).multiply(axis(X, foot.pitch))
     // The given point is the ground under the ankle, so the ankle sits above it by its rest height.
     const lift = new THREE.Vector3(0, this.rest.get(ankle)!.y, 0)
-    const pivot = new THREE.Vector3(0, 0, foot.pivot === 'toe' ? 0.13 : foot.pivot === 'heel' ? -0.05 : 0)
-    const target =
-      foot.pivot === 'air'
-        ? V(foot.at)
-        : V(foot.at)
-            .add(pivot.clone().applyQuaternion(axis(Y, foot.yaw)))
-            .add(lift.clone().sub(pivot).applyQuaternion(fq))
+    const ball = new THREE.Vector3(0, this.rest.get(toe)!.y, this.span(ankle, toe).z)
+    const heel = new THREE.Vector3(0, 0, -0.05)
+    const place = (pivot: Pose['footL']['pivot']) => {
+      if (pivot === 'air') return V(foot.at)
+      const p = pivot === 'toe' ? ball : pivot === 'heel' ? heel : new THREE.Vector3()
+      return V(foot.at)
+        .add(p.clone().applyQuaternion(axis(Y, foot.yaw)))
+        .add(lift.clone().sub(p).applyQuaternion(fq))
+    }
+    const [one, two, part] = foot.between ?? [foot.pivot, foot.pivot, 0]
+    const target = place(one).lerp(place(two), part)
+    const toes = Math.min(foot.toes, foot.pivot === 'toe' && foot.at[1] < 0.05 ? -foot.pitch : 90)
+    const tq0 = fq.clone().multiply(axis(X, toes))
+    if (foot.pivot !== 'air') {
+      // No part of a standing foot sinks into the floor.
+      const ankleUp = (p: THREE.Vector3) => target.y + p.clone().sub(lift).applyQuaternion(fq).y
+      const tip = target.y + ball.clone().sub(lift).applyQuaternion(fq).y + new THREE.Vector3(0, -ball.y, 0.07).applyQuaternion(tq0).y
+      const low = Math.min(ankleUp(heel), ankleUp(new THREE.Vector3(0, 0, ball.z)), tip)
+      if (low < 0) target.y -= low * (one === 'air' ? part : two === 'air' ? 1 - part : 1)
+    }
     const { mid, end } = this.reach(from, target, V(hint), upper.length(), lower.length())
     this.misses[`foot${s}`] = end.distanceTo(target)
     const forward = V(hint)
@@ -177,7 +264,7 @@ export class Rig {
     this.setAt(thigh, tq, from)
     this.set(shin, turnTo(lower, Z, end.clone().sub(mid), this.kneeFront(mid.clone().sub(from), end.clone().sub(mid), forward)))
     this.set(ankle, fq)
-    this.set(toe, fq.clone().multiply(axis(X, foot.toes)))
+    this.set(toe, tq0)
   }
   /** Direction the shin faces once the knee is bent. */
   private kneeFront(u: THREE.Vector3, l: THREE.Vector3, forward: THREE.Vector3) {

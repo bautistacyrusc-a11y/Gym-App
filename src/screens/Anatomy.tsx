@@ -19,7 +19,7 @@ import { Catch } from '../ui/Catch.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { capital } from './ExerciseList.tsx'
-import { MoveCard, PartTiles, usePictures } from './Pictures.tsx'
+import { MoveCard, PartTiles, usePictures, useWho, WhoSwitch } from './Pictures.tsx'
 
 const load = () => import('../atlas/Viewer.tsx')
 const SHOWS: [Show, string][] = [
@@ -73,9 +73,10 @@ export function Anatomy() {
   )
   const roles = useMemo(() => (exercise ? expandRoles(exercise.roles, muscles) : new Map<string, Role>()), [exercise, muscles])
   const dark = useDark(settings.theme)
+  const who = useWho()
   const view = useMemo<AtlasView>(
-    () => ({ show, selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
-    [show, ids, side, roles, depth, hidden, isolate, dark],
+    () => ({ who, show, selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
+    [who, show, ids, side, roles, depth, hidden, isolate, dark],
   )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)
@@ -117,6 +118,7 @@ export function Anatomy() {
               <Icon name="turn" /> Turn around
             </button>
           </Stage>
+          {show !== 'muscles' && <WhoSwitch />}
           <p className="muted small tip">Tap a muscle. Drag to turn the body.</p>
           {show === 'fat' && (
             <p className="muted small">

@@ -3,13 +3,14 @@
  * The body comes from MakeHuman data under CC0, the muscle relief from Z-Anatomy under CC BY-SA. See the README for how to get the two sources.
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Document, NodeIO, type Material, type Node } from '@gltf-transform/core'
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { meshopt } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import sharp, { type Sharp } from 'sharp'
+import * as THREE from 'three'
 import { root } from '../seed/tsv.ts'
 import { muscles, paint } from './regions.ts'
 import { relief } from './relief.ts'
@@ -21,27 +22,94 @@ const arg = (name: string) => {
   return process.argv[i + 1]!
 }
 const assets = arg('assets')
-const { base, pos } = shape(assets, {
-  'macrodetails/caucasian-male-young': 0.6,
-  'macrodetails/asian-male-young': 0.4,
-  'macrodetails/universal-male-young-maxmuscle-averageweight': 0.72,
-  'macrodetails/universal-male-young-maxmuscle-minweight': 0.28,
-  'stomach/stomach-tone-incr': 0.9,
-  'torso/torso-vshape-incr': 0.45,
-  'torso/torso-muscle-dorsi-incr': 0.5,
-  'torso/torso-muscle-pectoral-incr': 0.45,
-  ...Object.fromEntries(
-    ['l', 'r'].flatMap((s) => [
-      [`armslegs/${s}-upperarm-muscle-incr`, 0.55],
-      [`armslegs/${s}-upperarm-shoulder-muscle-incr`, 0.5],
-      [`armslegs/${s}-lowerarm-muscle-incr`, 0.4],
-      [`armslegs/${s}-upperleg-muscle-incr`, 0.35],
-      [`armslegs/${s}-lowerleg-muscle-incr`, 0.4],
-    ]),
-  ),
-  'macrodetails/height/male-young-averagemuscle-averageweight-maxheight': 0.15,
-  'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions': 0.6,
-})
+const who = arg('person') as 'man' | 'woman'
+const both = (list: [string, number][]) => ['l', 'r'].flatMap((x) => list.map(([n, w]): [string, number] => [`armslegs/${x}-${n}`, w]))
+const PEOPLE = {
+  man: {
+    recipe: {
+      'macrodetails/caucasian-male-young': 0.6,
+      'macrodetails/asian-male-young': 0.4,
+      'macrodetails/universal-male-young-maxmuscle-averageweight': 0.88,
+      'macrodetails/universal-male-young-maxmuscle-minweight': 0.12,
+      'stomach/stomach-tone-incr': 0.6,
+      'torso/torso-vshape-incr': 0.25,
+      'torso/torso-muscle-dorsi-incr': 0.35,
+      'torso/torso-muscle-pectoral-incr': 0.6,
+      ...Object.fromEntries(
+        both([
+          ['upperarm-muscle-incr', 0.7],
+          ['upperarm-shoulder-muscle-incr', 0.4],
+          ['lowerarm-muscle-incr', 0.6],
+          ['upperleg-muscle-incr', 0.7],
+          ['lowerleg-muscle-incr', 0.6],
+        ]),
+      ),
+      'expression/units/caucasian/mouth-corner-puller': 0.45,
+      'macrodetails/height/male-young-averagemuscle-averageweight-maxheight': 0.15,
+      'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions': 0.7,
+    } as Record<string, number>,
+    skin: 'skin_young_caucasian_male2',
+    tan: [205, 158, 130],
+    hair: 'hair_short02',
+    hairColor: [46, 35, 29],
+    hairTint: [0.34, 0.27, 0.24],
+    brows: 'eyebrow001',
+    lashes: 'eyelashes01',
+    strength: 1.05,
+    abs: 1.05,
+    top: false,
+    cloth: [0.022, 0.03, 0.033, 1] as [number, number, number, number],
+  },
+  woman: {
+    recipe: {
+      'macrodetails/caucasian-female-young': 0.6,
+      'macrodetails/asian-female-young': 0.4,
+      'macrodetails/universal-female-young-maxmuscle-averageweight': 0.4,
+      'macrodetails/universal-female-young-averagemuscle-averageweight': 0.6,
+      'breast/female-young-averagemuscle-averageweight-mincup-maxfirmness': 0.6,
+      'stomach/stomach-tone-incr': 0.4,
+      'torso/torso-scale-vert-decr': 1,
+      // The joints sit where the man's do, so that every movement fits both.
+      'armslegs/l-upperleg-scale-vert-incr': 0.5,
+      'armslegs/r-upperleg-scale-vert-incr': 0.5,
+      'expression/units/caucasian/mouth-corner-puller': 0.45,
+      'expression/units/caucasian/eyebrows-left-extern-up': 0.3,
+      'expression/units/caucasian/eyebrows-right-extern-up': 0.3,
+      'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions': 0.6,
+      ...Object.fromEntries(
+        both([
+          ['upperarm-muscle-incr', 0.2],
+          ['upperleg-muscle-incr', 0.25],
+          ['lowerleg-muscle-incr', 0.2],
+        ]),
+      ),
+    } as Record<string, number>,
+    skin: 'skin_young_caucasian_female2',
+    tan: [208, 160, 134],
+    hair: 'hair_ponytail01',
+    hairColor: [58, 40, 30],
+    hairTint: [0.36, 0.34, 0.4],
+    brows: 'eyebrow009',
+    lashes: 'eyelashes02',
+    strength: 0.6,
+    abs: 0.45,
+    top: true,
+    cloth: [0.022, 0.03, 0.033, 1] as [number, number, number, number],
+  },
+}
+const person = PEOPLE[who]
+const { base, pos } = shape(assets, person.recipe)
+/* Movements are written for legs of one length, so both people get it. */
+{
+  const joint = (n: string, k: number) => {
+    const v = base.meta.joints[n] as number[]
+    return v.reduce((t, i) => t + pos[3 * i + k]!, 0) / v.length
+  }
+  const leg = joint('upperleg02.L____head', 1) - joint('foot.L____head', 1)
+  const factor = 8.21 / leg
+  console.log(who, 'leg', leg.toFixed(3), 'scaled by', factor.toFixed(3))
+  for (let i = 0; i < pos.length; i++) pos[i]! *= factor
+}
 const shoes = fit(join(assets, 'proxies/shoes_shoes05.pack'), pos)
 let ground = Infinity
 for (let i = 1; i < shoes.pos.length; i += 3) ground = Math.min(ground, shoes.pos[i]!)
@@ -170,12 +238,74 @@ const body = metres(pos)
 /* Shorts follow the body's own surface, a little outside it, so no pose can push the skin through. */
 const hip = at('upperleg01.L____head')
 const knee = at('lowerleg01.L____head')
-const waist = hip[1] + 0.045
-const hem = knee[1] + (hip[1] - knee[1]) * 0.5
+const waist = hip[1] + 0.09
+const hem = knee[1] + (hip[1] - knee[1]) * 0.24
 const faces = [...quads(base.a.faceVerts!, base.a.faceUVs!)]
+/* A sports top holds the chest as one smooth, even shape. */
+if (person.top) {
+  const [collar, ribs] = [at('upperarm01.L____head')[1], at('spine01____head')[1] - 0.1]
+  // The front of the chest as a height map, five millimetres a step, softened and laid back over the body.
+  const [W, H, STEP] = [80, 80, 0.005]
+  const [left, low] = [-(W / 2) * STEP, ribs - 0.08]
+  let map = new Float32Array(W * H).fill(-1)
+  for (const { v } of faces)
+    for (const t of [
+      [v[0]!, v[1]!, v[2]!],
+      [v[0]!, v[2]!, v[3]!],
+    ]) {
+      const [a, b, c] = t.map((q) => [(body[3 * q]! - left) / STEP, (body[3 * q + 1]! - low) / STEP, body[3 * q + 2]!]) as [
+        number[],
+        number[],
+        number[],
+      ]
+      const area = (b[0]! - a[0]!) * (c[1]! - a[1]!) - (c[0]! - a[0]!) * (b[1]! - a[1]!)
+      if (Math.min(a[2]!, b[2]!, c[2]!) < -0.02 || Math.abs(area) < 1e-9) continue
+      const span = (k: number, max: number) => [
+        Math.max(0, Math.ceil(Math.min(a[k]!, b[k]!, c[k]!))),
+        Math.min(max - 1, Math.floor(Math.max(a[k]!, b[k]!, c[k]!))),
+      ]
+      const [[x0, x1], [y0, y1]] = [span(0, W), span(1, H)] as [[number, number], [number, number]]
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          const p = ((x - a[0]!) * (c[1]! - a[1]!) - (c[0]! - a[0]!) * (y - a[1]!)) / area
+          const q = ((b[0]! - a[0]!) * (y - a[1]!) - (x - a[0]!) * (b[1]! - a[1]!)) / area
+          if (p < -1e-3 || q < -1e-3 || p + q > 1.001) continue
+          map[y * W + x] = Math.max(map[y * W + x]!, a[2]! + p * (b[2]! - a[2]!) + q * (c[2]! - a[2]!))
+        }
+    }
+  for (let round = 0; round < 30; round++) {
+    const was = map
+    map = was.map((z, i) => {
+      if (z < -0.5) return z
+      const n = [i - 1, i + 1, i - W, i + W].map((k) => was[k] ?? -1).filter((q) => q > -0.5)
+      return n.length < 4 ? z : 0.4 * z + 0.15 * n.reduce((s, q) => s + q, 0)
+    })
+  }
+  const t = THREE.MathUtils
+  const used = new Set(faces.flatMap((f) => f.v))
+  for (const v of used) {
+    const [x, y, z] = [body[3 * v]!, body[3 * v + 1]!, body[3 * v + 2]!]
+    const w =
+      t.smoothstep(z, 0.01, 0.04) *
+      t.smoothstep(y, ribs - 0.02, ribs + 0.01) *
+      (1 - t.smoothstep(y, collar - 0.07, collar - 0.02)) *
+      (1 - t.smoothstep(Math.abs(x), 0.13, 0.155))
+    if (!w) continue
+    const [i, j] = [(x - left) / STEP, (y - low) / STEP]
+    const [a, b] = [Math.floor(i), Math.floor(j)]
+    const get = (p: number, q: number) => {
+      const m = map[q * W + p] ?? -1
+      return m < -0.5 ? z : m
+    }
+    const soft = t.lerp(t.lerp(get(a, b), get(a + 1, b), i - a), t.lerp(get(a, b + 1), get(a + 1, b + 1), i - a), j - b)
+    body[3 * v + 2] = z + w * (soft - z)
+  }
+}
 const legs = (v: number) => Math.abs(body[3 * v]!) < 0.3 && base.a.regions![v] !== 255
 const shell = faces.map((f) => f.v).filter((f) => f.every(legs) && f.some((v) => body[3 * v + 1]! < waist && body[3 * v + 1]! > hem))
 const cloth = Float32Array.from(body)
+/** Edge points of the shorts lie between two points of the body and move with both. */
+const edge = new Map<number, [number, number][]>()
 {
   const raw = build(
     'tmp',
@@ -196,10 +326,10 @@ const cloth = Float32Array.from(body)
         .add(f[(i + 1) % f.length]!)
         .add(f[(i + f.length - 1) % f.length]!)
     })
-  const loose = (v: number) => 0.006 + 0.014 * Math.min(1, Math.max(0, (hip[1] + 0.02 - body[3 * v + 1]!) / (hip[1] - hem)))
+  const loose = (v: number) => 0.01 + 0.01 * Math.min(1, Math.max(0, (hip[1] + 0.02 - body[3 * v + 1]!) / (hip[1] - hem)))
   for (const [v, d] of n) for (let k = 0; k < 3; k++) cloth[3 * v + k] = body[3 * v + k]! + d[k]! * loose(v)
   // Cloth bridges small hollows, but never sinks into the body.
-  for (let round = 0; round < 14; round++) {
+  for (let round = 0; round < 30; round++) {
     const was = Float32Array.from(cloth)
     for (const [v, d] of n) {
       const near = [...next.get(v)!]
@@ -209,14 +339,40 @@ const cloth = Float32Array.from(body)
       for (let k = 0; k < 3; k++) cloth[3 * v + k] = p[k]! + d[k]! * push
     }
   }
-  for (const v of n.keys()) cloth[3 * v + 1] = Math.min(waist, Math.max(hem, cloth[3 * v + 1]!))
+  // The edges are cut straight through the faces.
+  const uncut = Float32Array.from(cloth)
+  const mates = new Map<number, Set<number>>()
+  for (const f of shell) for (const v of f) mates.set(v, new Set([...(mates.get(v) ?? []), ...f]))
+  for (const v of n.keys()) {
+    const y = uncut[3 * v + 1]!
+    const cut = body[3 * v + 1]! <= hem || y < hem ? hem : body[3 * v + 1]! >= waist || y > waist ? waist : undefined
+    if (cut === undefined) continue
+    const inside = (w: number) =>
+      cut === hem
+        ? uncut[3 * w + 1]! > hem + 0.002 && body[3 * w + 1]! > hem
+        : uncut[3 * w + 1]! < waist - 0.002 && body[3 * w + 1]! < waist
+    const sideways = (w: number) =>
+      Math.hypot(uncut[3 * w]! - uncut[3 * v]!, uncut[3 * w + 2]! - uncut[3 * v + 2]!) / Math.abs(uncut[3 * w + 1]! - y)
+    const w = [...mates.get(v)!].filter((w) => w !== v && inside(w)).sort((a, b) => sideways(a) - sideways(b))[0]
+    // The waistband stays as smooth as the body below it.
+    if (w === undefined || cut === waist) {
+      cloth[3 * v + 1] = cut
+      continue
+    }
+    const t = Math.min(1, Math.max(0, (cut - y) / (uncut[3 * w + 1]! - y)))
+    for (let k = 0; k < 3; k++) cloth[3 * v + k] = uncut[3 * v + k]! * (1 - t) + uncut[3 * w + k]! * t
+    edge.set(v, [
+      [v, 1 - t],
+      [w, t],
+    ])
+  }
 }
 const shorts = build(
   'shorts',
   cloth,
   shell.map((v) => ({ v, t: null })),
   null,
-  (v) => [[v, 1]],
+  (v) => edge.get(v) ?? [[v, 1]],
 )
 
 const under = (v: number) => {
@@ -294,21 +450,40 @@ function put(p: Part, material: Material) {
 const mat = (name: string, rough: number) => doc.createMaterial(name).setRoughnessFactor(rough).setMetallicFactor(0)
 
 const { list: atlas, bones: skeleton } = await muscles()
-const who = { bones: kept.map((b) => b.name), at: (name: string) => at(byName.get(name)!.head), skin }
-const looks = await relief(atlas, skeleton, who, {
-  bones: who.bones,
-  skin: join(assets, 'textures/skin_young_caucasian_male2.jpg'),
-  bare: join(assets, 'textures/skin_young_caucasian_male2_bare.jpg'),
+const figure = { bones: kept.map((b) => b.name), at: (name: string) => at(byName.get(name)!.head), skin }
+// A sports top is part of the skin picture, so it can never come loose from the body.
+const shoulder = at('upperarm01.L____head')
+const chest = at('spine01____head')
+const top = (p: number[]) => {
+  const [x, y, z] = [Math.abs(p[0]!), p[1]!, p[2]!]
+  const t = THREE.MathUtils
+  const low = chest[1] - 0.12
+  const front = t.smoothstep(z, -0.06, 0.05)
+  // A round neckline and straps over the middle of the shoulders.
+  const strap = Math.min(1, x / (shoulder[0] * 0.62))
+  const neck = shoulder[1] + 0.075 - (0.1 * front + 0.055 * (1 - front)) * Math.sqrt(Math.max(0, 1 - strap * strap))
+  const arm = shoulder[0] * (0.8 + 0.12 * t.smoothstep(shoulder[1] - y, 0.03, 0.12) + 0.4 * t.smoothstep(shoulder[1] - y, 0.09, 0.16))
+  return Math.min(y - low, Math.max(neck - y, x - shoulder[0] * 0.62), arm - x)
+}
+const looks = await relief(atlas, skeleton, figure, {
+  bones: figure.bones,
+  skin: join(assets, `textures/${person.skin}.jpg`),
+  bare: join(assets, `textures/${person.skin}_bare.jpg`),
   size: 2048,
+  tan: person.tan,
+  hair: person.hairColor,
+  strength: person.strength,
+  abs: person.abs,
+  ...(person.top && { top }),
 })
 const picture = (name: string, bytes: Buffer) => doc.createTexture(name).setMimeType('image/webp').setImage(new Uint8Array(bytes))
 put(
   skin,
-  mat('skin', 0.52)
+  mat('skin', 0.62)
     .setBaseColorTexture(picture('skin', await looks.color.webp({ quality: 80 }).toBuffer()))
     .setNormalTexture(picture('relief', await looks.normal.webp({ quality: 88 }).toBuffer())),
 )
-put(shorts, mat('shorts', 0.9).setBaseColorFactor([0.022, 0.03, 0.033, 1]).setDoubleSided(true))
+put(shorts, mat('shorts', 0.9).setBaseColorFactor(person.cloth).setDoubleSided(true))
 put(worn('shoes', 'shoes_shoes05').part, mat('shoes', 0.7).setBaseColorTexture(await image('outfit_shoes05.jpg', 512)))
 put(
   worn('eyes', 'eyes_high-poly').part,
@@ -318,11 +493,21 @@ put(
     .setAlphaCutoff(0.3),
 )
 const cut = (name: string, t: Awaited<ReturnType<typeof image>>) =>
-  mat(name, 0.75).setBaseColorTexture(t).setAlphaMode('BLEND').setDoubleSided(true)
-put(worn('brows', 'eyebrows_eyebrow001').part, cut('brows', await image('eyebrows_eyebrow001.png', 256)))
-put(worn('lashes', 'eyelashes_eyelashes01').part, cut('lashes', await image('eyelashes_eyelashes01.png', 256)))
+  mat(name, 0.7).setBaseColorTexture(t).setAlphaMode('BLEND').setDoubleSided(true)
+put(worn('brows', `eyebrows_${person.brows}`).part, cut('brows', await image(`eyebrows_${person.brows}.png`, 256)))
+put(
+  worn('lashes', `eyelashes_${person.lashes}`).part,
+  cut('lashes', await image(`eyelashes_${person.lashes}.png`, 256)).setBaseColorFactor([0.03, 0.02, 0.02, 1]),
+)
+put(
+  worn('hair', person.hair).part,
+  cut('hair', await image(`${person.hair}.png`, 512))
+    .setBaseColorFactor([...(person.hairTint as [number, number, number]), 1])
+    .setAlphaMode('MASK')
+    .setAlphaCutoff(0.42),
+)
 doc.getRoot().getAsset().copyright =
-  'Body, eyes and shoes: MakeHuman data, CC0 1.0. Muscle relief on the skin: derived from Z-Anatomy, CC BY-SA 4.0. See /coach/manifest.json.'
+  'Body, hair, eyes and shoes: MakeHuman data, CC0 1.0. Muscle relief on the skin: derived from Z-Anatomy, CC BY-SA 4.0. See /coach/manifest.json.'
 
 await MeshoptEncoder.ready
 await MeshoptDecoder.ready
@@ -343,20 +528,22 @@ const places = (name: string) => {
   return Array.from({ length: a.getCount() }, (_, i) => a.getElement(i, [0, 0, 0]) as [number, number, number])
 }
 const regions = await paint(atlas, {
-  ...who,
+  ...figure,
   parts: [skin, shorts].map((p) => ({ part: p, packed: places(p.name) })),
 })
 const dir = join(root, 'public/coach')
 mkdirSync(dir, { recursive: true })
-for (const f of readdirSync(dir)) if (/^person\..*glb$/.test(f)) rmSync(join(dir, f))
-const file = `person.${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.glb`
+for (const f of readdirSync(dir)) if (f.startsWith(`${who}.`)) rmSync(join(dir, f))
+const file = `${who}.${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.glb`
 writeFileSync(join(dir, file), bytes)
 const map = JSON.stringify(regions)
-const mapFile = `regions.${createHash('sha256').update(map).digest('hex').slice(0, 10)}.json`
-for (const f of readdirSync(dir)) if (/^regions\./.test(f)) rmSync(join(dir, f))
+const mapFile = `regions-${who}.${createHash('sha256').update(map).digest('hex').slice(0, 10)}.json`
+for (const f of readdirSync(dir)) if (f.startsWith(`regions-${who}.`)) rmSync(join(dir, f))
 writeFileSync(join(dir, mapFile), map)
+const index = join(root, 'src/coach/person.json')
+const known = JSON.parse(readFileSync(index, 'utf8')) as Record<string, unknown>
 writeFileSync(
-  join(root, 'src/coach/person.json'),
-  `${JSON.stringify({ file: `/coach/${file}`, bytes: bytes.byteLength, regions: `/coach/${mapFile}` })}\n`,
+  index,
+  `${JSON.stringify({ man: known.man, woman: known.woman, [who]: { file: `/coach/${file}`, bytes: bytes.byteLength, regions: `/coach/${mapFile}` } })}\n`,
 )
 console.log(file, (bytes.byteLength / 1e6).toFixed(2), 'MB', kept.length, 'bones')

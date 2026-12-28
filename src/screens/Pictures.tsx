@@ -4,16 +4,23 @@ import { useApp } from '../app-context.tsx'
 import art from '../atlas/art.json'
 import stills from '../coach/stills.json'
 import type { Exercise, MuscleRole } from '../data/types.ts'
+import type { Who } from '../coach/figure.ts'
 import { PARTS, partOf, type Part } from '../lib/parts.ts'
 import { Icon } from '../ui/Icon.tsx'
 
 const drawn = new Set<string>(art)
 const moves = new Map<string, string>(Object.entries(stills))
 
+/** The person chosen to show the exercises. */
+export function useWho(): Who {
+  const { settings } = useApp()
+  return settings.coach === 'woman' ? 'woman' : 'man'
+}
+
 /** A still of the person doing a catalog exercise. Exercises people make themselves have none. */
-export const stillOf = (e: { name: string; user_id?: string | null }): string | null => {
+export const stillOf = (e: { name: string; user_id?: string | null }, who: Who): string | null => {
   const file = e.user_id ? undefined : moves.get(e.name)
-  return file ? `/art/moves/${file}.webp` : null
+  return file ? `/art/moves/${who}/${file}.webp` : null
 }
 
 /** The picture that shows the main muscle of an exercise, when there is one. */
@@ -34,6 +41,7 @@ export function useMuscleArt() {
 
 export function usePictures(): (e: Pick<Exercise, 'id' | 'name' | 'user_id'>) => string | null {
   const { db } = useApp()
+  const who = useWho()
   const artOf = useMuscleArt()
   const links = useLiveQuery(() => db.exercise_muscles.toArray(), [db])
   const by = useMemo(() => {
@@ -41,7 +49,7 @@ export function usePictures(): (e: Pick<Exercise, 'id' | 'name' | 'user_id'>) =>
     for (const l of links ?? []) if (!l.deleted_at) roles.set(l.exercise_id, [...(roles.get(l.exercise_id) ?? []), l])
     return new Map([...roles].map(([id, r]) => [id, artOf(r as unknown as MuscleRole[])]))
   }, [links, artOf])
-  return useCallback((e) => stillOf(e) ?? by.get(e.id) ?? null, [by])
+  return useCallback((e) => stillOf(e, who) ?? by.get(e.id) ?? null, [by, who])
 }
 
 /** Decorative: the exercise name next to it says the same. */
@@ -55,19 +63,21 @@ export function Picture({ of }: { of: string | null }) {
 
 export function RolePicture({ name, roles }: { name: string; roles: MuscleRole[] }) {
   const artOf = useMuscleArt()
-  return <Picture of={stillOf({ name }) ?? artOf(roles)} />
+  const who = useWho()
+  return <Picture of={stillOf({ name }, who) ?? artOf(roles)} />
 }
 
-export const partArt = (p: Part) => `/art/parts/${p.id}.webp`
+export const partArt = (p: Part, who: Who) => `/art/parts/${who}/${p.id}.webp`
 
 /** The parts of the body as pictures to choose from. */
 export function PartTiles({ chosen, onPick }: { chosen?: string; onPick: (p: Part) => void }) {
+  const who = useWho()
   return (
     <ul className="tiles">
       {PARTS.map((p) => (
         <li key={p.id}>
           <button type="button" className="tile" aria-pressed={chosen === p.id} onClick={() => onPick(p)}>
-            <img src={partArt(p)} alt="" width="72" height="72" loading="lazy" />
+            <img src={partArt(p, who)} alt="" width="72" height="72" loading="lazy" />
             <span>{p.name}</span>
           </button>
         </li>
@@ -114,7 +124,8 @@ export function Shot({ of, play }: { of: string | null; play?: boolean }) {
 
 export function RoleShot({ name, roles, play }: { name: string; roles: MuscleRole[]; play?: boolean }) {
   const artOf = useMuscleArt()
-  return <Shot of={stillOf({ name }) ?? artOf(roles)} play={play} />
+  const who = useWho()
+  return <Shot of={stillOf({ name }, who) ?? artOf(roles)} play={play} />
 }
 
 /** An exercise as a picture with its name, for a grid. Goes inside a link or a button. */
@@ -125,3 +136,18 @@ export const MoveCard = ({ of, name, note }: { of: string | null; name: string; 
     {note && <span className="muted small">{note}</span>}
   </>
 )
+
+/** Man or woman. The choice counts everywhere and is kept with the settings. */
+export function WhoSwitch() {
+  const { updateSettings } = useApp()
+  const who = useWho()
+  return (
+    <div className="faces two" role="group" aria-label="Model">
+      {(['man', 'woman'] as const).map((w) => (
+        <button type="button" key={w} aria-pressed={who === w} onClick={() => void updateSettings({ coach: w })}>
+          {w === 'man' ? 'Man' : 'Woman'}
+        </button>
+      ))}
+    </div>
+  )
+}

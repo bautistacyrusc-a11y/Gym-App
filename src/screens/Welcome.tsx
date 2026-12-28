@@ -143,6 +143,7 @@ export function Welcome() {
           starts_on: today,
         })
       if (unit !== settings.load_unit) await updateSettings({ load_unit: unit })
+      if (body.sex && !settings.coach) await updateSettings({ coach: body.sex === 'female' ? 'woman' : 'man' })
       await updateProfile({
         display_name: name.trim(),
         main_goal: goal,
@@ -219,7 +220,10 @@ export function Welcome() {
           <>
             <p>Optional. With a tape measure you get your BMI and an estimate of your body fat.</p>
             <BodyFields value={body} weight={weight} unit={unit} onChange={setBody} onWeight={setWeight} />
-            <p className="muted small">Your measurements and the estimate are saved under Progress. Height and sex are not stored.</p>
+            <p className="muted small">
+              Your measurements and the estimate are saved under Progress. Height and sex are not stored. Your answer only chooses whether a
+              man or a woman shows the exercises, which you can change in Settings.
+            </p>
           </>
         )}
         {step === 2 && (

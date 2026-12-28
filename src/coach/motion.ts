@@ -118,6 +118,17 @@ export function pose(s: Sketch): Pose {
   }
 }
 
+/** Radius of a bar that both hands hold in front of the body. */
+const barOf = (props: Prop[]) => {
+  for (const p of props) {
+    if (p.kind === 'barbell' && (p.on ?? 'hands') === 'hands' && !p.at) return p.bar ?? 0.014
+    // A log sits a little in front of the hands, so less of it lies between them and the body.
+    if (p.kind === 'tube' && p.on === 'hands' && !p.at[0] && !p.at[1] && !p.turn) return p.radius - Math.max(0, p.at[2])
+  }
+  return undefined
+}
+const holding = (p: Pose, bar: number | undefined): Pose => (bar === undefined ? p : { ...p, bar })
+
 /** One stop in a movement: how long it takes to get there, how long it is held, and what to do on the way. */
 export interface Stop {
   to: Pose
@@ -150,6 +161,7 @@ export function through(stops: Stop[], props: Prop[] = [], look: Look = {}): Mot
     }
   })
   const seconds = t
+  const bar = barOf(props)
   return {
     seconds,
     cues,
@@ -162,7 +174,7 @@ export function through(stops: Stop[], props: Prop[] = [], look: Look = {}): Mot
       const at = ((time % seconds) + seconds) % seconds
       const m = marks.find((x) => at < x.until) ?? marks.at(-1)!
       const k = Math.min(1, (at - m.from) / Math.max(1e-6, m.until - m.from))
-      return blend(m.a, m.b, m.snap ? k * k * (2 - k) : k * k * (3 - 2 * k))
+      return holding(blend(m.a, m.b, m.snap ? k * k * (2 - k) : k * k * (3 - 2 * k)), bar)
     },
   }
 }
@@ -175,7 +187,7 @@ export const cycle = (seconds: number, at: (phase: number) => Pose, cues: Cue[],
   tilt: look.tilt ?? 8,
   stops: Array.from({ length: 12 }, (_, i) => (i / 12) * seconds),
   still: look.still ?? 0,
-  pose: (t) => at((((t / seconds) % 1) + 1) % 1),
+  pose: (t) => holding(at((((t / seconds) % 1) + 1) % 1), barOf(props)),
 })
 /** Moves a whole pose, for exercises that share a shape. */
 export const change = (p: Pose, s: Partial<Pose>): Pose => ({ ...p, ...s })

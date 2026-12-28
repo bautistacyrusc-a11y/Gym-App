@@ -283,6 +283,34 @@ export async function paint(list: Muscle[], o: Body & { parts: { part: Part; pac
     })
     if (worst > 0.001) throw new Error(`${part.name}: packed vertices do not match, off by ${worst}`)
 
+    // Neighbours on the surface, across the seams of the texture. Averaging over them rounds off ragged edges.
+    const at = new Map<number, number>()
+    const point = part.key.map((k) => at.get(k) ?? at.set(k, at.size).get(k)!)
+    const next = Array.from({ length: at.size }, () => new Set<number>())
+    for (let i = 0; i < part.index.length; i += 3)
+      for (let c = 0; c < 3; c++) {
+        const [x, y] = [point[part.index[i + c]!]!, point[part.index[i + ((c + 1) % 3)]!]!]
+        next[x]!.add(y)
+        next[y]!.add(x)
+      }
+    const soften = (weight: Float32Array) => {
+      let w = new Float32Array(at.size)
+      point.forEach((x, i) => (w[x] = Math.max(w[x]!, weight[i]!)))
+      for (let round = 0; round < 5; round++) {
+        const to = new Float32Array(at.size)
+        next.forEach((near, x) => {
+          let sum = 0
+          for (const y of near) sum += w[y]!
+          to[x] = near.size ? w[x]! * 0.4 + (sum / near.size) * 0.6 : w[x]!
+        })
+        w = to
+      }
+      // Bring the edge back to a clear line after the averaging. Small areas are first raised to their old strength.
+      const most = (v: Float32Array) => v.reduce((a, b) => Math.max(a, b), 0)
+      const lift = most(weight) / (most(w) || 1)
+      point.forEach((x, i) => (weight[i] = THREE.MathUtils.smoothstep(w[x]! * lift, 0.22, 0.68)))
+    }
+
     const record: Record<string, string> = {}
     list.forEach((m, k) => {
       const near = found[k]!
@@ -295,6 +323,7 @@ export async function paint(list: Muscle[], o: Body & { parts: { part: Part; pac
         const top1 = 1 - THREE.MathUtils.smoothstep(d - nearest[i]! - cover, 0.002, 0.012)
         weight[i] = top1 * (1 - THREE.MathUtils.smoothstep(d - floor, 0.018, 0.04))
       }
+      soften(weight)
       const idx: number[] = []
       const val: number[] = []
       source.forEach((i, v) => {

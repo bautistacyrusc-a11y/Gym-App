@@ -6,7 +6,7 @@ import type { MuscleRole, Role } from '../data/types.ts'
 import { expandRoles } from '../lib/muscles.ts'
 import { Catch } from '../ui/Catch.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { stillOf } from './Pictures.tsx'
+import { stillOf, useWho, WhoSwitch } from './Pictures.tsx'
 
 const load = () => import('../coach/Stage.tsx')
 interface Guide {
@@ -34,7 +34,8 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
   const [Stage, setStage] = useState(() => lazy(load))
   const [guide, setGuide] = useState<Guide | null | undefined>(undefined)
   const player = useRef<Player | null>(null)
-  const still = stillOf({ name })
+  const who = useWho()
+  const still = stillOf({ name }, who)
 
   useEffect(() => {
     import('../coach/how-to.json').then((m) => setGuide((m.default as Record<string, Guide>)[name] ?? null)).catch(() => setGuide(null))
@@ -59,6 +60,7 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
             <Suspense fallback={null}>
               <Stage
                 name={name}
+                who={who}
                 lit={lit}
                 foot={foot}
                 playing={playing}
@@ -81,7 +83,7 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
       {ready && <p className="cue">{cue}</p>}
       {wait && (
         <button type="button" className="btn" onClick={() => setWait(false)}>
-          Load the demonstration, 0.6 MB
+          Load the demonstration, under 1 MB
         </button>
       )}
       {failure && (
@@ -124,6 +126,7 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
           </div>
         </div>
       )}
+      <WhoSwitch />
       <ul className="works">
         {names('primary') && (
           <li>

@@ -85,6 +85,82 @@ export const programs: ProgramSource[] = [
     ],
   },
   {
+    name: 'Power and muscle',
+    discipline: 'powerlifting',
+    split: 'body_part',
+    experience: 'intermediate',
+    days: 6,
+    minutes: 75,
+    equipment: ['barbell', 'rack', 'bench', 'cable machine', 'dumbbells', 'machines', 'pull-up bar'],
+    summary:
+      'Squat, bench and deadlift heavy, then basic bodybuilding for every muscle. Five days a week works as well: the days simply take turns.',
+    progression:
+      'Heavy lifts: when the first set reaches the top of its reps, add the listed weight next time. The sets after it use about 90%. Other lifts: when every set reaches the top, take the next weight up. If you miss the lowest number of reps twice in a row, go 10% lighter and build back up.',
+    deloadEvery: 6,
+    sessions: [
+      {
+        name: 'Squat and legs',
+        lines: [
+          'Back squat | top_backoff | 4 | 3-5 | 240 | w=3 rir=1 inc=2.5',
+          'Leg press | straight | 3 | 8-12 | 150 | w=1 rir=2 inc=5',
+          'Leg extension | straight | 3 | 10-15 | 75 | rir=1 inc=2.5',
+          'Seated calf raise | straight | 3 | 10-15 | 60 | rir=1 inc=2.5',
+          'Cable crunch | straight | 3 | 10-15 | 60 | rir=1 inc=2.5',
+        ],
+      },
+      {
+        name: 'Bench and chest',
+        lines: [
+          'Bench press | top_backoff | 5 | 3-5 | 210 | w=3 rir=1 inc=2.5',
+          'Incline dumbbell press | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=2',
+          'Cable fly | straight | 3 | 12-15 | 75 | rir=1 inc=2.5',
+          'Lateral raise | superset | 3 | 12-20 | 75 | g=A rir=1 inc=2',
+          'Triceps pushdown | superset | 3 | 10-15 | 75 | g=A rir=1 inc=2.5',
+        ],
+      },
+      {
+        name: 'Back and biceps',
+        lines: [
+          'Barbell row | straight | 4 | 6-8 | 150 | w=2 rir=2 inc=2.5',
+          'Lat pulldown | straight | 3 | 8-12 | 105 | rir=1 inc=2.5',
+          'Seated cable row | straight | 3 | 10-12 | 105 | rir=1 inc=2.5',
+          'Face pull | superset | 3 | 12-20 | 75 | g=A rir=1 inc=2.5',
+          'Barbell curl | superset | 3 | 8-12 | 75 | g=A rir=1 inc=2.5',
+        ],
+      },
+      {
+        name: 'Deadlift and back of legs',
+        lines: [
+          'Conventional deadlift | top_backoff | 3 | 2-4 | 270 | w=3 rir=1 inc=5',
+          'Romanian deadlift | straight | 3 | 8-10 | 150 | rir=2 inc=5',
+          'Lying leg curl | straight | 3 | 8-12 | 90 | rir=1 inc=2.5',
+          'Standing calf raise | straight | 3 | 8-12 | 60 | rir=1 inc=2.5',
+          'Hanging leg raise | straight | 3 | 8-15 | 60 | rir=1',
+        ],
+      },
+      {
+        name: 'Shoulders and light bench',
+        lines: [
+          'Overhead press | straight | 4 | 5-8 | 150 | w=2 rir=2 inc=2.5',
+          'Paused bench press | straight | 3 | 5-6 | 150 | w=2 rir=3 inc=2.5',
+          'Lateral raise | superset | 4 | 12-20 | 75 | g=A rir=1 inc=2',
+          'Rear delt fly | superset | 4 | 12-20 | 75 | g=A rir=1 inc=2',
+          'Overhead triceps extension | straight | 3 | 10-15 | 75 | rir=1 inc=2',
+        ],
+      },
+      {
+        name: 'Light squat and arms',
+        lines: [
+          'Paused squat | straight | 3 | 4-6 | 180 | w=2 rir=3 inc=2.5',
+          'Bulgarian split squat | straight | 2 | 8-12 | 120 | rir=2 inc=2',
+          'Pull-up | straight | 3 | 5-10 | 120 | rir=1 inc=2.5',
+          'Dumbbell curl | superset | 3 | 8-12 | 75 | g=A rir=1 inc=2',
+          'Lying triceps extension | superset | 3 | 8-12 | 75 | g=A rir=1 inc=2.5',
+        ],
+      },
+    ],
+  },
+  {
     name: 'Upper/lower powerbuilding',
     discipline: 'strength',
     split: 'upper_lower',

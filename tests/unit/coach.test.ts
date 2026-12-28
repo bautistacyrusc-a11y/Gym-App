@@ -17,18 +17,19 @@ describe('demonstrations', () => {
     expect(motionNames().sort()).toEqual(names)
     expect(Object.keys(guide).sort()).toEqual(names)
     expect(Object.keys(stills).sort()).toEqual(names)
-    for (const file of Object.values(stills)) expect(existsSync(`public/art/moves/${file}.webp`), file).toBe(true)
+    for (const who of ['man', 'woman'])
+      for (const file of Object.values(stills)) expect(existsSync(`public/art/moves/${who}/${file}.webp`), `${who} ${file}`).toBe(true)
     for (const [name, g] of Object.entries(guide)) {
       expect(g.steps.length, name).toBeGreaterThanOrEqual(3)
       expect(g.avoid.length, name).toBeGreaterThanOrEqual(1)
     }
   })
 
-  it('keep hands and feet where they belong', async () => {
+  it.each(['man', 'woman'] as const)('keep the hands and feet of the %s where they belong', async (who) => {
     // The skeleton is all that matters here, so pictures do not have to be decoded.
     vi.stubGlobal('self', globalThis)
     vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 1, height: 1, close() {} }))
-    const file = readFileSync(`public${person.file}`)
+    const file = readFileSync(`public${person[who].file}`)
     const rig = await Rig.load(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer)
     for (const name of names) {
       const m = motionFor(name)!
@@ -40,8 +41,8 @@ describe('demonstrations', () => {
     }
   })
 
-  it('light a real area of the body for every muscle an exercise names', () => {
-    const areas = JSON.parse(readFileSync(`public${person.regions}`, 'utf8')) as Record<'skin' | 'shorts', Record<string, string>>
+  it.each(['man', 'woman'] as const)('light a real area of the %s for every muscle an exercise names', (who) => {
+    const areas = JSON.parse(readFileSync(`public${person[who].regions}`, 'utf8')) as Record<'skin' | 'shorts', Record<string, string>>
     for (const e of catalog)
       for (const id of [...list(e.primary), ...list(e.assisting)]) {
         const roles = new Map(muscles.filter((m) => m.id === id || m.group === id).map((m) => [m.id, 'primary' as const]))

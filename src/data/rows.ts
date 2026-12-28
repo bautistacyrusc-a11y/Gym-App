@@ -61,6 +61,7 @@ export interface Rows {
     created_at: string
     updated_at: string
     deleted_at: string | null
+    coach: string | null
   }
   exercises: {
     id: string
@@ -156,6 +157,8 @@ export interface Rows {
     created_at: string
     updated_at: string
     deleted_at: string | null
+    load_kg: number | null
+    load_set_at: string | null
   }
   workouts: {
     id: string

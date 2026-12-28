@@ -1,5 +1,6 @@
 import { groupBy } from '../lib/group.ts'
-import type { LoggedExercise } from '../lib/records.ts'
+import { countsForRecords, type LoggedExercise } from '../lib/records.ts'
+import { maxOf, type Lift } from '../lib/weights.ts'
 import type { LocalDb } from './db.ts'
 import { alive, byPosition } from './repo.ts'
 import type { Exercise, MuscleRole, RoutineExercise, SetRow, WorkoutExercise } from './types.ts'
@@ -41,7 +42,7 @@ export async function previousPerformance(
   db: LocalDb,
   match: { exerciseId: string; tracking: string; basis: string; implement: string },
   before?: { startedAt: string; workoutId: string },
-): Promise<{ date: string; sets: SetRow[]; workoutId: string } | null> {
+): Promise<{ date: string; startedAt: string; sets: SetRow[]; workoutId: string } | null> {
   const entries = alive(await db.workout_exercises.where('exercise_id').equals(match.exerciseId).toArray()).filter(
     (e) => e.tracking === match.tracking && e.load_basis === match.basis && e.implement === match.implement,
   )
@@ -54,7 +55,7 @@ export async function previousPerformance(
   for (const w of candidates) {
     const ids = entries.filter((e) => e.workout_id === w!.id).map((e) => e.id)
     const sets = byPosition(alive(await db.sets.where('workout_exercise_id').anyOf(ids).toArray()).filter((s) => s.status === 'done'))
-    if (sets.length) return { date: w!.local_date, sets, workoutId: w!.id }
+    if (sets.length) return { date: w!.local_date, startedAt: w!.started_at, sets, workoutId: w!.id }
   }
   return null
 }
@@ -75,6 +76,43 @@ export async function routineLines(db: LocalDb, routineId: string): Promise<Rout
   const lines = byPosition(alive(await db.routine_exercises.where('routine_id').equals(routineId).toArray()))
   const exercises = await db.exercises.bulkGet(lines.map((l) => l.exercise_id))
   return lines.flatMap((line, i) => (exercises[i] ? [{ line, exercise: exercises[i] }] : []))
+}
+
+/** Heaviest plain working set of the last session with this exercise, or the plan's own weight if that was set later. */
+export async function plannedLoads(db: LocalDb, lines: RoutineLine[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>()
+  for (const { line, exercise } of lines) {
+    const last = await previousPerformance(db, {
+      exerciseId: exercise.id,
+      tracking: exercise.tracking,
+      basis: exercise.load_basis,
+      implement: exercise.implement,
+    })
+    const planned = line.load_kg != null && (!last || (line.load_set_at ?? '') > last.startedAt) ? line.load_kg : null
+    const load = planned ?? Math.max(0, ...(last?.sets ?? []).filter((s) => s.kind === 'working').map((s) => s.load_kg ?? 0))
+    if (load) out.set(line.id, load)
+  }
+  return out
+}
+
+/** The logged set of up to 10 reps that says most about each main lift. */
+export async function bestLifts(db: LocalDb): Promise<Partial<Record<Lift, { kg: number; reps: number }>>> {
+  const out: Partial<Record<Lift, { kg: number; reps: number }>> = {}
+  for (const { exercise, sets } of await loadLog(db)) {
+    const lift = exercise.competition_lift as Lift | null
+    if (lift !== 'squat' && lift !== 'bench' && lift !== 'deadlift') continue
+    for (const s of sets) {
+      if (!countsForRecords(s) || !s.load_kg || !s.reps || s.reps > 10) continue
+      const best = out[lift]
+      if (!best || maxOf(s.load_kg, s.reps) > maxOf(best.kg, best.reps)) out[lift] = { kg: s.load_kg, reps: s.reps }
+    }
+  }
+  return out
+}
+
+export async function latestBodyWeight(db: LocalDb): Promise<number | null> {
+  const rows = alive(await db.measurements.toArray()).filter((m) => m.kind === 'body_weight')
+  return rows.sort((a, b) => a.measured_at.localeCompare(b.measured_at)).at(-1)?.value ?? null
 }
 
 export async function programRoutines(db: LocalDb, programId: string) {

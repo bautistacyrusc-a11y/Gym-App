@@ -1,6 +1,8 @@
 /** The things a person can do, each written as one local transaction-like step on top of repo.ts. */
 import { addDays, daysBetween, deviceTimezone, localDate } from '../lib/dates.ts'
 import { planSessions } from '../lib/schedule.ts'
+import { enterLoad, fromKg, round, type LoadUnit } from '../lib/units.ts'
+import { loadable, startingLoad, warmups, type Maxes } from '../lib/weights.ts'
 import type { LocalDb } from './db.ts'
 import { previousPerformance, programRoutines, rolesOf, routineLines, workoutDetail } from './queries.ts'
 import { alive, create, createMany, draft, newId, put, remove, save, type Fields } from './repo.ts'
@@ -101,6 +103,15 @@ async function buildExercise(
     ...(method === 'drop' ? ['drop'] : []),
   ]
   const seen: Record<string, number> = {}
+  // A weight set for this plan counts until something newer has been logged.
+  const planned = line.load_kg != null && (!previous || (line.load_set_at ?? '') > previous.startedAt) ? line.load_kg : null
+  const unit = settings.load_unit as LoadUnit
+  const light = planned === null ? [] : warmups(planned, line.warmup_sets ?? 0, exercise.implement, unit)
+  const share: Record<string, number> = { backoff: 0.9, drop: 0.67 }
+  const fromPlan = (kind: string, nth: number): Values => {
+    const kg = kind === 'warmup' ? light[nth]!.kg : share[kind] ? loadable(planned! * share[kind], exercise.implement, unit) : planned!
+    return { ...enterLoad(round(fromKg(kg, unit), 2), unit), ...(kind === 'warmup' && { reps: light[nth]!.reps }) }
+  }
   const base = targetValues(line, tracking, settings)
   const sets = kinds.map((kind, i) => {
     const nth = (seen[kind] = (seen[kind] ?? -1) + 1)
@@ -110,7 +121,7 @@ async function buildExercise(
       load_unit: settings.load_unit,
       load_basis: basis,
       ...base,
-      ...(from ? valuesOf(from) : {}),
+      ...(planned !== null ? fromPlan(kind, nth) : from ? valuesOf(from) : {}),
       workout_exercise_id: we.id,
       position: i,
       kind,
@@ -498,6 +509,20 @@ export async function adoptProgram(
   for (const r of await programRoutines(db, program.id)) await copyRoutine(db, r.id, { program_id: copy.id }, o.swap)
   await activateProgram(db, copy.id, o.startOn, o.weekdays)
   return copy.id
+}
+
+/** Gives every exercise that can be worked out from the three lifts its weight. Returns how many got one. */
+export async function setPlanWeights(db: LocalDb, programId: string, maxes: Maxes, unit: LoadUnit): Promise<number> {
+  const load_set_at = new Date().toISOString()
+  let count = 0
+  for (const r of await programRoutines(db, programId))
+    for (const { line, exercise } of await routineLines(db, r.id)) {
+      const load_kg = startingLoad(exercise, line, maxes, unit)
+      if (load_kg === null) continue
+      await save(db, 'routine_exercises', line.id, { load_kg, load_set_at })
+      count++
+    }
+  return count
 }
 
 /** Makes one program the current one. Past sessions of other programs stay exactly as they were. */

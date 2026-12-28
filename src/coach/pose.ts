@@ -15,6 +15,8 @@ export interface Foot {
   toes: number
   /** Point that stays put while the foot pitches. With "air", the point given is the ankle itself. */
   pivot: 'ankle' | 'toe' | 'heel' | 'air'
+  /** Two ways of standing and how far the foot is from the first to the second. */
+  between?: [Foot['pivot'], Foot['pivot'], number]
 }
 export interface Hold {
   /** Two grips and how far the hand is from the first to the second. */
@@ -57,6 +59,8 @@ export interface Pose {
   handR: Hold
   elbowL: V3
   elbowR: V3
+  /** Thickness of a bar in the hands, which has to stay in front of the body. */
+  bar?: number
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -93,6 +97,7 @@ export function blend<T>(a: T, b: T, t: number): T {
       const [x, y] = [(a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]]
       out[k] = x === undefined ? y : y === undefined ? x : blend(x, y, t)
     }
+    if ('pivot' in a && 'pivot' in b) out.between = [a.pivot, b.pivot, t]
     return out as T
   }
   return t < 0.5 ? a : b

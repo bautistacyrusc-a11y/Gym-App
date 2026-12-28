@@ -1,6 +1,7 @@
 /** Creates the tables and loads the shared catalog, so a deploy needs no separate database step. */
 import schema from '../migrations/0001_schema.sql'
 import mainGoal from '../migrations/0002_main_goal.sql'
+import modelAndLoads from '../migrations/0003_model_and_loads.sql'
 import catalog from './catalog.json'
 import { TABLES } from './tables.ts'
 
@@ -8,6 +9,7 @@ import { TABLES } from './tables.ts'
 const MIGRATIONS: [string, string][] = [
   ['0001_schema.sql', schema],
   ['0002_main_goal.sql', mainGoal],
+  ['0003_model_and_loads.sql', modelAndLoads],
 ]
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 

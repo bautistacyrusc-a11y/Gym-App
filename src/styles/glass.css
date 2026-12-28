@@ -908,3 +908,69 @@ circle.fatty {
 .tiles + .muted {
   margin-top: 18px;
 }
+
+/* Man or woman, male or female */
+.faces.two {
+  grid-template-columns: repeat(2, 1fr);
+  width: min(100%, 15rem);
+  margin: 0 auto;
+}
+.faces.two button {
+  min-height: 44px;
+}
+
+/* Weights and plates */
+.plan .load {
+  display: block;
+  font-size: 1rem;
+}
+.plan .load b {
+  color: var(--accent);
+}
+.lifts .lift {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1.3fr) 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+.lifts .lift strong {
+  padding-bottom: 12px;
+}
+.plates {
+  margin: 12px 0;
+  text-align: center;
+}
+.plates > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+}
+.plates .bar {
+  width: 72px;
+  height: 6px;
+  background: var(--muted);
+}
+.side-plates {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.side-plates::before,
+.side-plates::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  background: var(--muted);
+}
+.side-plates i {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-cta);
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

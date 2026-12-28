@@ -17,6 +17,7 @@ import { useExercises, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { Plates } from '../ui/Plates.tsx'
 import { Demo } from './Demo.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
 import { RoleShot, stillOf } from './Pictures.tsx'
@@ -78,7 +79,8 @@ export function ExerciseBlock({
     [db, e.exercise_id, e.tracking, e.load_basis, e.implement, workout.id, workout.started_at],
   )
   const current = sets.find((s) => s.id === currentId)
-  const clock = live ? clockFor(e, sets, current ?? sets.find((s) => s.status === 'planned')) : null
+  const next = current ?? sets.find((s) => s.status === 'planned')
+  const clock = live ? clockFor(e, sets, next) : null
   const suggested = live && !(workout.plan as { deload?: boolean }).deload ? nextLoad(target, previous?.sets) : null
   const open = sets.filter((s) => s.status === 'planned' && s.kind === 'working')
   const offer =
@@ -121,7 +123,7 @@ export function ExerciseBlock({
   return (
     <section className={`exercise wide-fields${current ? ' current' : ''}`} aria-labelledby={`ex-${e.id}`}>
       <header>
-        {stillOf({ name: e.exercise_name }) ? (
+        {stillOf({ name: e.exercise_name }, 'man') ? (
           <button type="button" className="how" onClick={() => setHow(true)} aria-label={`How to do ${e.exercise_name}`}>
             <RoleShot name={e.exercise_name} roles={roles} play />
             <span>How to</span>
@@ -171,6 +173,7 @@ export function ExerciseBlock({
         </p>
       )}
       {e.event_rules && <p className="small">Rules: {e.event_rules}</p>}
+      {live && e.implement === 'barbell' && next?.load_kg ? <Plates kg={next.load_kg} unit={units.load} /> : null}
       <SetTable exercise={e} sets={sets} previous={previous?.sets} currentId={currentId} live={live} onDone={onDone} />
       {current?.kind === 'warmup' && <p className="muted small">W is a warm-up. Use a light weight.</p>}
       {e.notes && <p className="small note-line">{e.notes}</p>}

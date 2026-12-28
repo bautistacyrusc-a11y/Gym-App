@@ -1,21 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { partArt, Picture, Shot, stillOf, useParts, usePictures } from './Pictures.tsx'
+import { partArt, Picture, Shot, stillOf, useParts, usePictures, useWho } from './Pictures.tsx'
 import { useApp } from '../app-context.tsx'
 import { activeWorkout, extendSchedule, repeatWorkout, reschedule, startEmpty, startRoutine } from '../data/actions.ts'
-import { routineLines, workoutDetail, type RoutineLine } from '../data/queries.ts'
+import { plannedLoads, routineLines, workoutDetail, type RoutineLine } from '../data/queries.ts'
 import { alive, save } from '../data/repo.ts'
 import type { Routine, ScheduledSession } from '../data/types.ts'
 import { addDays, formatDate, dayName, relativeDate } from '../lib/dates.ts'
 import { AIMS } from '../lib/aims.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
-import { isWorking, planText } from '../lib/training.ts'
+import { isWorking, loadLabel, planText } from '../lib/training.ts'
+import { formatNumber, fromKg } from '../lib/units.ts'
 import { Page } from '../shell/Page.tsx'
-import { useLog, useStart } from '../shell/hooks.ts'
+import { useLog, useStart, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { platesText } from '../ui/Plates.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
 import { Activity, Week } from './Week.tsx'
 
@@ -26,7 +28,10 @@ interface Planned {
 
 /** The exercises of a session as pictures. Each opens its demonstration. */
 export function PlanLines({ lines }: { lines: RoutineLine[] }) {
+  const { db } = useApp()
+  const { load: unit } = useUnits()
   const picture = usePictures()
+  const loads = useLiveQuery(() => (lines[0]?.line.user_id ? plannedLoads(db, lines) : new Map<string, number>()), [db, lines])
   const grouped = (key: string | null) => (key ? lines.filter((l) => l.line.group_key === key) : [])
   return (
     <ol className="plan">
@@ -37,10 +42,18 @@ export function PlanLines({ lines }: { lines: RoutineLine[] }) {
           <li key={line.id} className={group.length > 1 ? 'joined' : undefined}>
             {first && <p className="join small">{group.length === 2 ? 'Do these two back to back' : 'Do these one after another'}</p>}
             <Link className="move" to={`/train/library/${exercise.id}`}>
-              <Shot of={picture(exercise)} play={stillOf(exercise) !== null} />
+              <Shot of={picture(exercise)} play={stillOf(exercise, 'man') !== null} />
               <span className="grow">
                 <strong>{exercise.name}</strong>
                 <span className="muted block">{planText(line)}</span>
+                {loads?.has(line.id) && (
+                  <span className="load">
+                    <b>
+                      {formatNumber(fromKg(loads.get(line.id)!, unit), 1)} {loadLabel(exercise.load_basis, unit).replace('+', 'extra ')}
+                    </b>
+                    {exercise.implement === 'barbell' && <span className="muted small"> {platesText(loads.get(line.id)!, unit)}</span>}
+                  </span>
+                )}
               </span>
             </Link>
           </li>
@@ -55,6 +68,7 @@ export function Today() {
   const start = useStart()
   const log = useLog()
   const partsOf = useParts()
+  const who = useWho()
   const picture = usePictures()
   const [dialog, setDialog] = useState<Planned | null>(null)
 
@@ -184,7 +198,7 @@ export function Today() {
                     {parts.map((p) => (
                       <li key={p.id}>
                         <Link to={`/anatomy?g=${p.groups[0]}`}>
-                          <img src={partArt(p)} alt="" width="72" height="72" />
+                          <img src={partArt(p, who)} alt="" width="72" height="72" />
                           <span>{p.name}</span>
                         </Link>
                       </li>

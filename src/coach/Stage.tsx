@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { Figure } from './figure.ts'
+import { Figure, type Who } from './figure.ts'
 import type { Lit } from './lit.ts'
 import { motionFor } from './moves.ts'
 import { Player } from './player.ts'
@@ -14,6 +14,7 @@ declare global {
 /** The moving person. Loaded only when a demonstration is opened. */
 export default function Stage({
   name,
+  who,
   lit,
   foot,
   playing,
@@ -25,6 +26,7 @@ export default function Stage({
   onFail,
 }: {
   name: string
+  who: Who
   lit: Lit
   foot?: 'primary' | 'assisting'
   playing: boolean
@@ -42,6 +44,7 @@ export default function Stage({
   })
   useEffect(() => {
     let stopped = false
+    let player: Player | null = null
     let figure: Figure | null = null
     const canvas = document.createElement('canvas')
     canvas.setAttribute('role', 'img')
@@ -50,7 +53,7 @@ export default function Stage({
       const motion = motionFor(name)
       if (!motion) return latest.current.onFail('This exercise has no demonstration.')
       try {
-        figure = await Figure.load()
+        figure = await Figure.load(who)
       } catch {
         if (!stopped) latest.current.onFail('The demonstration could not be downloaded.')
         return
@@ -64,7 +67,7 @@ export default function Stage({
           onTurn: () => latest.current.onTurn(),
           onLost: () => latest.current.onFail('The demonstration stopped. This can happen when the device is low on memory.'),
         })
-        playerRef.current = window.__coach = p
+        player = playerRef.current = window.__coach = p
         p.light(latest.current.lit, latest.current.foot)
         p.pace(latest.current.speed)
         p.draw()
@@ -76,12 +79,12 @@ export default function Stage({
     })()
     return () => {
       stopped = true
-      playerRef.current?.dispose()
-      playerRef.current = null
-      delete window.__coach
+      player?.dispose()
+      if (playerRef.current === player) playerRef.current = null
+      if (window.__coach === player) delete window.__coach
       canvas.remove()
     }
-  }, [name, playerRef])
+  }, [name, who, playerRef])
   useEffect(() => playerRef.current?.play(playing), [playing, playerRef])
   useEffect(() => {
     playerRef.current?.pace(speed)

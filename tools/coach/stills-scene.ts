@@ -18,11 +18,12 @@ export interface Stills {
   }
 }
 const SIZE = 640
-const figure = await Figure.load()
+const who = new URLSearchParams(location.search).get('who') === 'woman' ? 'woman' : 'man'
+const figure = await Figure.load(who)
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
 renderer.setSize(SIZE, SIZE)
 const scene = new THREE.Scene()
-studio(scene)
+studio(scene, renderer)
 scene.add(figure.rig.root)
 const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 30)
 ;(window as unknown as Stills).stills = {

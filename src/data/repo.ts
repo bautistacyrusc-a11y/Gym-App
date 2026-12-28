@@ -40,6 +40,8 @@ const DEFAULTS: Defaults = {
     tempo: '',
     increment_kg: null,
     notes: '',
+    load_kg: null,
+    load_set_at: null,
   },
   workouts: { routine_id: null, program_id: null, status: 'active', finished_at: null, notes: '', plan: {}, timezone: 'UTC' },
   scheduled_sessions: {

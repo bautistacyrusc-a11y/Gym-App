@@ -10,7 +10,7 @@ import { useExerciseIndex } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { partArt, PartTiles, MoveCard, usePictures } from './Pictures.tsx'
+import { partArt, PartTiles, MoveCard, usePictures, useWho } from './Pictures.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -30,6 +30,7 @@ export function ExerciseSearch({
 }) {
   const { profile } = useApp()
   const index = useExerciseIndex()
+  const who = useWho()
   const picture = usePictures()
   const [shown, setShown] = useState(PAGE)
   const options = useMemo(() => {
@@ -89,7 +90,7 @@ export function ExerciseSearch({
       </div>
       {part ? (
         <div className="chosen">
-          <img src={partArt(part)} alt="" width="52" height="52" />
+          <img src={partArt(part, who)} alt="" width="52" height="52" />
           <h2>{part.name}</h2>
           <button type="button" className="btn" onClick={() => set({ part: '' })}>
             <Icon name="back" size={18} /> All

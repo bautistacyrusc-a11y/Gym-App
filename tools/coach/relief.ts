@@ -123,7 +123,19 @@ export async function relief(
   list: Muscle[],
   bones: Float32Array,
   body: { bones: string[]; at: (b: string) => [number, number, number]; skin: Part },
-  o: { bones: string[]; skin: string; bare: string; size: number },
+  o: {
+    bones: string[]
+    skin: string
+    bare: string
+    size: number
+    tan: number[]
+    hair: number[]
+    /** How deep the lines between the muscles are. */
+    strength: number
+    abs: number
+    /** How far inside the edge of a painted top a point of the body lies, in metres. */
+    top?: (p: number[]) => number
+  },
 ) {
   const N = 1024
   const p = body.skin
@@ -144,7 +156,7 @@ export async function relief(
   const plain = p.key.map((_, i) => {
     // Hands, feet, face and neck keep their own shape.
     let s = 0
-    for (let j = 0; j < 4; j++) if (/finger|wrist|foot|toe|head|neck0[23]/.test(o.bones[p.joints[4 * i + j]!]!)) s += p.weights[4 * i + j]!
+    for (let j = 0; j < 4; j++) if (/finger|wrist|foot|toe|head|neck/.test(o.bones[p.joints[4 * i + j]!]!)) s += p.weights[4 * i + j]!
     return s
   })
 
@@ -154,6 +166,7 @@ export async function relief(
   const drawn = new Float32Array(N * N)
   const keep = new Float32Array(N * N)
   const head = new Float32Array(N * N)
+  const cloth = new Float32Array(N * N)
   const perU = new Float32Array(N * N).fill(1)
   const perV = new Float32Array(N * N).fill(1)
   const OUT = 0.03
@@ -195,6 +208,7 @@ export async function relief(
         perU[k] = pu
         perV[k] = pv
         const still = mix((v) => plain[v]!)
+        if (o.top) cloth[k] = o.top([0, 1, 2].map((j) => mix((v) => p.pos[3 * v + j]!)))
         head[k] = mix((v) => {
           let s = 0
           for (let j = 0; j < 4; j++) if (/head|neck0[23]/.test(o.bones[p.joints[4 * v + j]!]!)) s += p.weights[4 * v + j]!
@@ -204,7 +218,7 @@ export async function relief(
         const d = [0, 1, 2].map((j) => mix((v) => dir.get(p.key[v]!)!.getComponent(j)))
         const l = Math.hypot(...d) || 1
         const spot = [0, 1, 2].map((j) => mix((v) => spots[v]!.getComponent(j)))
-        drawn[k] = abs(spot, d[2]! / l)
+        drawn[k] = o.abs * abs(spot, d[2]! / l)
         const from = [0, 1, 2].map((j) => mix((v) => spots[v]!.getComponent(j)) + (d[j]! / l) * OUT)
         const hit = ray(
           from,
@@ -219,16 +233,21 @@ export async function relief(
           smooth(spot[1]!, 0.86, 0.92) *
           (1 - smooth(spot[1]!, 1.06, 1.14)) *
           (1 - smooth(Math.abs(spot[0]!), 0.2, 0.24))
-        keep[k] = (1 - smooth(still, 0.3, 0.95)) * (1 - 0.75 * loin) * (spot[1]! < 0.84 && Math.abs(spot[0]!) < 0.26 ? 0.72 : 1)
+        keep[k] =
+          (1 - smooth(still, 0.3, 0.95)) *
+          (1 - 0.75 * loin) *
+          (1 - 0.8 * smooth(spot[1]!, 1.36, 1.42) * (1 - smooth(Math.abs(spot[0]!), 0.05, 0.1))) *
+          (spot[1]! < 0.84 && Math.abs(spot[0]!) < 0.26 ? 0.72 : 1)
       }
   }
   const known = inside.map((x, i) => (x && keep[i]! > 0 ? 1 : 0))
-  const fine = blur(raw, known, N, 2)
-  const wide = blur(raw, known, N, 20)
+  const fine = blur(raw, known, N, 4)
+  const wide = blur(raw, known, N, 24)
   const high = fine.map((h, i) =>
-    known[i] ? THREE.MathUtils.clamp(h - wide[i]!, -0.006, 0.006) * keep[i]! * (drawn[i] ? 0.4 : 1) + drawn[i]! : 0,
+    known[i] ? THREE.MathUtils.clamp(h - wide[i]!, -0.006, 0.006) * o.strength * keep[i]! * (drawn[i] ? 0.4 : 1) + drawn[i]! : 0,
   )
-  const soft = blur(high, inside, N, 2)
+  // Cloth spans the hollows below it.
+  const soft = blur(high, inside, N, 3).map((h, i) => h * (1 - 0.85 * (o.top ? smooth(cloth[i]!, 0, 0.012) : 0)))
   // Only narrow furrows get darker. Wide hollows are left to the light.
   const broad = blur(soft, inside, N, 9)
 
@@ -255,7 +274,7 @@ export async function relief(
   const [skin, bare] = await Promise.all([read(o.skin), read(o.bare)])
   const small = await sharp(o.bare).resize(N, N).removeAlpha().raw().toBuffer()
   const torso = inside.map((x, i) => (x && head[i]! < 0.5 ? 1 : 0))
-  const goal = [201, 146, 112]
+  const goal = o.tan
   const local = [0, 1, 2].map((c) =>
     blur(
       Float32Array.from({ length: N * N }, (_, i) => small[3 * i + c]!),
@@ -264,9 +283,9 @@ export async function relief(
       12,
     ),
   )
-  const face = [0, 1, 2].map((c) => {
+  const mean = [0, 1, 2].map((c) => {
     let [s, w] = [0, 0]
-    for (let i = 0; i < N * N; i++) if (inside[i] && head[i]! > 0.9) [s, w] = [s + small[3 * i + c]!, w + 1]
+    for (let i = 0; i < N * N; i++) if (torso[i]) [s, w] = [s + small[3 * i + c]!, w + 1]
     return s / w
   })
   // The stubble of the source, spread a little so that it closes over the seam at the back of the head.
@@ -274,7 +293,7 @@ export async function relief(
   const lum = (b: Buffer, i: number) => 0.3 * b[3 * i]! + 0.59 * b[3 * i + 1]! + 0.11 * b[3 * i + 2]!
   const stubble = Float32Array.from({ length: N * N }, (_, i) => (head[i]! > 0.3 ? smooth(lum(small, i) - lum(tiny, i), 4, 24) : 0))
   let grown = stubble
-  for (let r = 0; r < 18; r++) {
+  for (let r = 0; r < 4; r++) {
     const was = grown
     grown = was.map((v, i) => Math.max(v, 0.97 * Math.max(was[i - 1] ?? 0, was[i + 1] ?? 0, was[i - N] ?? 0, was[i + N] ?? 0)))
   }
@@ -286,6 +305,16 @@ export async function relief(
     for (let i = 0; i < N * N; i++)
       if (was[i]! < 0) near[i] = [i - 1, i + 1, i - N, i + N].map((q) => was[q] ?? -1).find((q) => q >= 0) ?? -1
   }
+  const edge = (x: number, y: number) => {
+    const [u, v] = [Math.max(0, ((x + 0.5) * N) / S - 0.5), Math.max(0, ((y + 0.5) * N) / S - 0.5)]
+    const [i, j] = [Math.floor(u), Math.floor(v)]
+    const get = (a: number, b: number) => {
+      const q = near[Math.min(N - 1, b) * N + Math.min(N - 1, a)]!
+      return q < 0 ? 0 : cloth[q]!
+    }
+    const mix = THREE.MathUtils.lerp
+    return mix(mix(get(i, j), get(i + 1, j), u - i), mix(get(i, j + 1), get(i + 1, j + 1), u - i), v - j)
+  }
   const color = Buffer.alloc(S * S * 3)
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
@@ -293,17 +322,20 @@ export async function relief(
       const own = Math.floor((y * N) / S) * N + Math.floor((x * N) / S)
       const k = near[own]! < 0 ? own : near[own]!
       const isHead = head[k]!
-      const even = torso[k] ? 0.9 : 0
+      // Differences in tone between the parts of the source are halved, so that legs and trunk belong together.
+      const even = 0.65 * (1 - smooth(isHead, 0, 0.5))
       const h = soft[k]!
-      const shade = 1 - 0.2 * smooth(broad[k]! - h, 0.0002, 0.003)
+      const shade = 1 - 0.13 * smooth(broad[k]! - h, 0.0003, 0.003)
       const hair = isHead > 0.3 ? grown[k]! : 0
+      const worn = o.top ? smooth(edge(x, y), -0.0008, 0.0008) : 0
+      const seam = o.top ? 1 - Math.min(1, Math.abs(edge(x, y) - 0.008) / 0.002) : 0
       for (let c = 0; c < 3; c++) {
         const src = isHead > 0.5 ? bare[3 * i + c]! : skin[3 * i + c]!
-        const mean = torso[k] ? local[c]![k]! : face[c]!
-        const tan = goal[c]! / (torso[k] ? even * mean + (1 - even) * face[c]! : mean)
-        let v = src * tan * shade
+        const from = torso[k] ? even * local[c]![k]! + (1 - even) * mean[c]! : mean[c]!
+        let v = src * (goal[c]! / from) * shade
         const grain = skin[3 * i + c]! / Math.max(40, bare[3 * i + c]!)
-        v = v * (1 - 0.86 * hair) + [30, 25, 23][c]! * grain * 0.86 * hair
+        v = v * (1 - 0.9 * hair) + o.hair[c]! * grain * 0.9 * hair
+        v = v * (1 - worn) + worn * ([27, 33, 35][c]! + 32 * Math.max(0, seam))
         color[3 * i + c] = Math.min(255, Math.max(0, Math.round(v)))
       }
     }

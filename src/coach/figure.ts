@@ -1,22 +1,28 @@
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { Lit } from './lit.ts'
 import person from './person.json'
 import { Rig } from './rig.ts'
 
 type Regions = Record<'skin' | 'shorts', Record<string, string>>
 export type Cover = 'skin' | 'fat'
+export type Who = keyof typeof person
 
-const cache: { bytes?: Promise<ArrayBuffer>; regions?: Promise<Regions> } = {}
+const cache = new Map<string, Promise<unknown>>()
 const get = async (url: string) => {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`The figure could not be downloaded (${r.status}).`)
   return r
 }
-function once<K extends keyof typeof cache>(key: K, load: () => NonNullable<(typeof cache)[K]>) {
-  const p = (cache[key] ??= load()) as Promise<unknown>
-  // A failed download is tried again the next time.
-  p.catch(() => delete cache[key])
-  return p as NonNullable<(typeof cache)[K]>
+function once<T>(url: string, read: (r: Response) => Promise<T>) {
+  let p = cache.get(url) as Promise<T> | undefined
+  if (!p) {
+    p = get(url).then(read)
+    cache.set(url, p)
+    // A failed download is tried again the next time.
+    p.catch(() => cache.delete(url))
+  }
+  return p
 }
 
 /** The person, with muscle areas that can light up on the skin and an optional fat layer. */
@@ -31,10 +37,10 @@ export class Figure {
   private glow = new Map<string, THREE.BufferAttribute>()
   private shoes: THREE.MeshStandardMaterial | null = null
 
-  static async load() {
+  static async load(who: Who = 'man') {
     const [bytes, regions] = await Promise.all([
-      once('bytes', () => get(person.file).then((r) => r.arrayBuffer())),
-      once('regions', () => get(person.regions).then((r) => r.json() as Promise<Regions>)),
+      once(person[who].file, (r) => r.arrayBuffer()),
+      once(person[who].regions, (r) => r.json() as Promise<Regions>),
     ])
     return new Figure(await Rig.load(bytes), regions)
   }
@@ -50,6 +56,13 @@ export class Figure {
     }
     // The cloth wins where it touches the skin in a deep bend.
     Object.assign(rig.meshes.get('shorts')!.material, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -40 })
+    for (const mesh of rig.meshes.values()) {
+      const small = ['eyes', 'brows', 'lashes'].includes(mesh.name)
+      mesh.castShadow = !small
+      mesh.receiveShadow = !small
+    }
+    // Strands end softly instead of in steps.
+    Object.assign(rig.meshes.get('hair')!.material, { transparent: true, alphaTest: 0.2, depthWrite: true, side: THREE.DoubleSide })
     this.shoes = rig.meshes.get('shoes')!.material as THREE.MeshStandardMaterial
   }
 
@@ -163,15 +176,38 @@ export class Figure {
   }
 }
 
-/** Studio light that shows muscle definition. */
-export function studio(scene: THREE.Object3D) {
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x39474c, 1.25))
+/** Studio light with soft shadows. Call before the first picture is drawn. */
+export function studio(scene: THREE.Scene, renderer?: THREE.WebGLRenderer) {
   const add = (color: number, power: number, at: [number, number, number]) => {
     const l = new THREE.DirectionalLight(color, power)
     l.position.set(...at)
     scene.add(l)
+    return l
   }
-  add(0xfff4e8, 3.1, [1.6, 3.4, 1.5])
-  add(0xdfeeff, 0.7, [-2, 1, 3])
-  add(0xe6f4f2, 2, [-2, 2, -3])
+  const key = add(0xfff1e2, 2.5, [2.3, 3.3, 1.7])
+  add(0xdfeeff, 0.35, [-2.4, 1, 2.6])
+  add(0xe2f6f4, 1.5, [-2, 2.2, -3])
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x4a4340, renderer ? 0.35 : 1.25))
+  if (!renderer) return
+  renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.toneMappingExposure = 1.02
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFShadowMap
+  key.castShadow = true
+  key.shadow.mapSize.set(1536, 1536)
+  key.shadow.radius = 5
+  key.shadow.bias = -0.0004
+  key.shadow.normalBias = 0.012
+  Object.assign(key.shadow.camera, { left: -1.7, right: 1.7, top: 2.2, bottom: -1.7, near: 0.5, far: 8 })
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  scene.environment = pmrem.fromScene(room, 0.04).texture
+  scene.environmentIntensity = 0.34
+  room.dispose()
+  pmrem.dispose()
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.ShadowMaterial({ opacity: 0.42 }))
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = -0.024
+  floor.receiveShadow = true
+  scene.add(floor)
 }

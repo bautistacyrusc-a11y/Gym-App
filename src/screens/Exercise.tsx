@@ -98,7 +98,7 @@ export function ExercisePage() {
   if (!data) return null
   const { exercise: e, roles } = data
   if (!e || e.deleted_at) return <Missing what="exercise" back="/train/library" />
-  const demo = stillOf(e) !== null
+  const demo = stillOf(e, 'man') !== null
   return (
     <Page title={e.name} back="/train/library">
       <section className="section">

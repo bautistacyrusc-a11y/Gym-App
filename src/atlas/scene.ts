@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { Figure, studio } from '../coach/figure.ts'
+import { Figure, studio, type Who } from '../coach/figure.ts'
 import { litOf } from '../coach/lit.ts'
 import { STANDING } from '../coach/motion.ts'
 import type { Muscle, Role } from '../data/types.ts'
@@ -11,6 +11,7 @@ export type Side = 'left' | 'right' | 'midline'
 /** The person beside the muscles, or one layer of the body on its own. */
 export type Show = 'both' | 'body' | 'fat' | 'muscles'
 export interface AtlasView {
+  who: Who
   show: Show
   /** Muscle ids currently selected, limited to one side when side is set. */
   selected: Set<string>
@@ -49,6 +50,7 @@ export class AtlasScene {
   private skeleton: THREE.Mesh | null = null
   private figure: Figure | null = null
   private bringing: Promise<void> | null = null
+  private who: Who | null = null
   /** The person has lights of its own. */
   private room = new THREE.Scene()
   private layers: Map<string, number>
@@ -80,9 +82,11 @@ export class AtlasScene {
   constructor(o: Options) {
     this.o = o
     this.layers = new Map(o.muscles.map((m) => [m.id, m.layer]))
-    studio(this.room)
     this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    studio(this.room, this.renderer)
+    // The person stands still here, so one shadow is enough.
+    this.renderer.shadowMap.autoUpdate = false
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a94, 2.3))
     const key = new THREE.DirectionalLight(0xffffff, 2.3)
     key.position.set(-1.2, 1.6, 2.2)
@@ -146,22 +150,29 @@ export class AtlasScene {
     this.request()
   }
 
-  /** Fetches the person the first time it is shown. */
-  bring() {
-    this.bringing ??= Figure.load().then(
+  /** Fetches the person the first time it is shown, and again when the other one is chosen. */
+  bring(who: Who = this.view?.who ?? 'man') {
+    if (this.who !== who) this.bringing = null
+    this.who = who
+    this.bringing ??= Figure.load(who).then(
       (figure) => {
-        if (this.disposed) return figure.dispose()
+        if (this.disposed || this.who !== who) return figure.dispose()
+        if (this.figure) {
+          this.room.remove(this.figure.rig.root)
+          this.figure.dispose()
+        }
         this.figure = figure
         figure.rig.pose(STANDING)
         // The anatomy model is a little shorter. Both are shown at one height, so each area sits beside its muscle.
         figure.rig.root.scale.setScalar(0.93)
         this.room.add(figure.rig.root)
         this.room.updateMatrixWorld(true)
+        this.renderer.shadowMap.needsUpdate = true
         if (this.view) this.apply(this.view)
       },
       () => {
-        this.bringing = null
-        if (!this.disposed) this.o.onMissing()
+        if (this.who === who) this.bringing = null
+        if (!this.disposed && this.who === who) this.o.onMissing()
       },
     )
     return this.bringing
@@ -177,7 +188,7 @@ export class AtlasScene {
       this.resize()
     }
     this.view = view
-    if (view.show !== 'muscles' && !this.figure) void this.bring()
+    if (view.show !== 'muscles' && (!this.figure || this.who !== view.who)) void this.bring()
     if (this.figure) {
       const roles = new Map(view.roles)
       for (const id of view.selected) roles.set(id, 'primary')
@@ -297,6 +308,8 @@ export class AtlasScene {
     for (const part of this.parts()) {
       this.renderer.setViewport(part.x, 0, part.w, height)
       this.renderer.setScissor(part.x, 0, part.w, height)
+      // The muscles keep their plain colours.
+      this.renderer.toneMapping = part.of === 'person' ? THREE.NeutralToneMapping : THREE.NoToneMapping
       this.renderer.render(part.of === 'person' ? this.room : this.scene, this.camera)
     }
     this.placeLabel(this.o.labels.left, 0.44)

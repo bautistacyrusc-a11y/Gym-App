@@ -41,17 +41,22 @@ Browser tests use Chromium. On a new machine run `npx playwright install chromiu
 
 The Vigro brand: dark first, with a light theme in Settings. Shared shapes are in `src/styles/app.css`, and the brand layer in `src/styles/vigro.css` loads after it. `src/styles/glass.css` loads last and holds the translucent floating surfaces and the compact sizes. It turns solid when the device asks for less transparency. Type is Figtree and Anton, both self-hosted. The logo, the cover picture (AI-generated, never an exercise instruction) and the small mark for sizes below 24 px are in `public/vigro`. The exercise pictures in `public/art` are renders of the atlas model. `npm run atlas:art` redraws them and `npm run icons:build` redraws the app icons from `public/icon.svg`.
 
+## Weights in a plan
+
+Someone who enters a recent set of squat, bench press or deadlift gets a starting weight for each exercise in a plan. `src/lib/weights.ts` estimates a one-rep max with Epley's formula, takes a share of it for each exercise and rounds down to what can be loaded. The shares are general gym guidance, not measurements. Anyone without numbers can start from a light guess based on body weight. Once an exercise has been logged, the log decides the next weight until new weights are worked out.
+
 ## Demonstrations
 
-Every catalog exercise has a moving person, written steps, common mistakes and a still picture. `src/coach` holds the code. `moves.ts` describes each movement as hand and foot positions over time, `rig.ts` bends the skeleton to reach them, and `Stage.tsx` plays it. The code and the model load only when a demonstration or the atlas is opened, and stay available offline after that. The steps come from `data/how-to.txt`.
+Every catalog exercise is shown by a moving man or woman (the user chooses), with written steps, common mistakes and a still picture. `src/coach` holds the code. `moves.ts` describes each movement as hand and foot positions over time, `rig.ts` bends the skeleton to reach them, and `Stage.tsx` plays it. The code and the model load only when a demonstration or the atlas is opened, and stay available offline after that. The steps come from `data/how-to.txt`.
 
 ```sh
 npm run coach:text                                # after editing data/how-to.txt
 npm run coach:art                                 # redraw the still pictures after changing a movement
-COACH_ASSETS=/path/to/assets npm run coach:build  # rebuild the person
+COACH_ASSETS=/path/to/assets npm run coach:build  # rebuild both people
+npm run coach:check                               # look for floating, sinking and body parts passing through equipment
 ```
 
-The person is built from the `assets` folder of the npm package `ara3d-data` 1.4.0 (`npm pack ara3d-data@1.4.0`, then unpack it, no install needed) and from the shipped atlas model. Sources and licenses are in `public/coach/manifest.json` and under Settings, Credits. The movements and texts have not been reviewed by a coach or clinician.
+Both people are built from the `assets` folder of the npm package `ara3d-data` 1.4.0 (`npm pack ara3d-data@1.4.0`, then unpack it, no install needed) and from the shipped atlas model. Sources and licenses are in `public/coach/manifest.json` and under Settings, Credits. The movements and texts have not been reviewed by a coach or clinician.
 
 ## Body estimate
 
