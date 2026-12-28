@@ -121,7 +121,7 @@ export function SetTable({
             <th scope="col">Set</th>
             {!narrow && (
               <th scope="col" className="prev">
-                Previous
+                Last
               </th>
             )}
             {fields.map((f) => (
@@ -136,7 +136,12 @@ export function SetTable({
           {sets.map((s, i) => {
             const kind = SET_KINDS[s.kind]!
             if (s.kind !== 'warmup') working++
-            const mark = kind.short ? (s.kind === 'warmup' || s.kind === 'drop' ? kind.short : `${kind.short}${working}`) : String(working)
+            const mark =
+              kind.short && s.kind !== 'backoff'
+                ? ['warmup', 'drop'].includes(s.kind)
+                  ? kind.short
+                  : `${kind.short}${working}`
+                : String(working)
             const name = `${exercise.exercise_name}, set ${i + 1}, ${kind.label.toLowerCase()}`
             const before = previousFor(sets, i, previous)
             const now = s.id === currentId
@@ -326,7 +331,7 @@ function SetDetails({
       </Field>
       <div className="pair">
         {effort === 'rir' && (
-          <Field label="Reps in reserve" hint="How many more you could have done.">
+          <Field label="Reps left" hint="How many more you could have done.">
             <NumberInput value={s.rir} max={10} onChange={(rir) => onChange({ rir })} />
           </Field>
         )}

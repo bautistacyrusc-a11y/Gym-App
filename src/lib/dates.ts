@@ -29,6 +29,9 @@ export const formatDate = (date: string, style: 'long' | 'short' = 'short') =>
       : { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' },
   ).format(utc(date))
 
+export const dayName = (date: string) =>
+  new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', weekday: 'long' }).format(new Date(`${date}T00:00:00Z`))
+
 export function relativeDate(date: string, today: string): string {
   const d = daysBetween(today, date)
   if (d === 0) return 'Today'

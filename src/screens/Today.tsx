@@ -1,20 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { Picture, usePictures } from './Pictures.tsx'
+import { partArt, Picture, Shot, stillOf, useParts, usePictures } from './Pictures.tsx'
 import { useApp } from '../app-context.tsx'
 import { activeWorkout, extendSchedule, repeatWorkout, reschedule, startEmpty, startRoutine } from '../data/actions.ts'
 import { routineLines, workoutDetail, type RoutineLine } from '../data/queries.ts'
 import { alive, save } from '../data/repo.ts'
 import type { Routine, ScheduledSession } from '../data/types.ts'
-import { addDays, formatDate, relativeDate } from '../lib/dates.ts'
+import { addDays, formatDate, dayName, relativeDate } from '../lib/dates.ts'
 import { AIMS } from '../lib/aims.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
-import { groupLabels, isWorking, SET_METHODS, targetText } from '../lib/training.ts'
+import { isWorking, planText } from '../lib/training.ts'
 import { Page } from '../shell/Page.tsx'
 import { useLog, useStart } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { PlanPicture, Why } from './Plans.tsx'
 import { Activity, Week } from './Week.tsx'
 
 interface Planned {
@@ -22,24 +24,28 @@ interface Planned {
   routine: Routine | undefined
 }
 
+/** The exercises of a session as pictures. Each opens its demonstration. */
 export function PlanLines({ lines }: { lines: RoutineLine[] }) {
   const picture = usePictures()
-  const tags = groupLabels(lines.map((l) => l.line))
+  const grouped = (key: string | null) => (key ? lines.filter((l) => l.line.group_key === key) : [])
   return (
-    <ol className="rows">
-      {lines.map(({ line, exercise }) => (
-        <li className="row" key={line.id}>
-          <Link className="grow pictured" to={`/train/library/${exercise.id}`}>
-            <Picture of={picture(exercise)} />
-            <span>
-              {tags.get(line.id) && <span className="tag">{tags.get(line.id)}</span>}
-              {exercise.name}
-              {line.set_method !== 'straight' && <span className="muted small block">{SET_METHODS[line.set_method]?.label}</span>}
-            </span>
-          </Link>
-          <span className="num end">{targetText(line)}</span>
-        </li>
-      ))}
+    <ol className="plan">
+      {lines.map(({ line, exercise }) => {
+        const group = grouped(line.group_key)
+        const first = group.length > 1 && group[0]!.line.id === line.id
+        return (
+          <li key={line.id} className={group.length > 1 ? 'joined' : undefined}>
+            {first && <p className="join small">{group.length === 2 ? 'Do these two back to back' : 'Do these one after another'}</p>}
+            <Link className="move" to={`/train/library/${exercise.id}`}>
+              <Shot of={picture(exercise)} play={stillOf(exercise) !== null} />
+              <span className="grow">
+                <strong>{exercise.name}</strong>
+                <span className="muted block">{planText(line)}</span>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -48,6 +54,8 @@ export function Today() {
   const { db, settings, profile, today, outcome } = useApp()
   const start = useStart()
   const log = useLog()
+  const partsOf = useParts()
+  const picture = usePictures()
   const [dialog, setDialog] = useState<Planned | null>(null)
 
   // Planning ahead waits for a sync, so it never plans over sessions another device already moved.
@@ -72,6 +80,7 @@ export function Today() {
       b.started_at.localeCompare(a.started_at),
     )
     const programs = alive(await db.programs.toArray())
+    const upcoming = planned.filter((p) => p.session.scheduled_on > today && p.session.scheduled_on <= addDays(today, 7))
     return {
       active,
       activeDetail,
@@ -79,7 +88,7 @@ export function Today() {
       now,
       next,
       missed: open.filter((p) => p.session.scheduled_on < today),
-      upcoming: planned.filter((p) => p.session.scheduled_on > today && p.session.scheduled_on <= addDays(today, 7)),
+      upcoming: await Promise.all(upcoming.map(async (p) => ({ ...p, first: (await routineLines(db, p.routine!.id))[0]?.exercise }))),
       lines: now?.routine ? await routineLines(db, now.routine.id) : [],
       last: finished[0],
       week: finished.filter((w) => w.local_date > addDays(today, -7)),
@@ -101,9 +110,10 @@ export function Today() {
   const minutes = now && data.program?.id === now.routine!.program_id && data.program?.session_minutes
   const doneSets = data.activeDetail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0)
   const allSets = data.activeDetail.reduce((n, d) => n + d.sets.filter((s) => s.kind !== 'warmup').length, 0)
+  const parts = now ? partsOf(data.lines.map((l) => l.exercise.id)).slice(0, 4) : []
   const empty = (primary: boolean) => (
     <button type="button" className={`btn ${primary ? 'primary big' : ''}`} onClick={() => start(startEmpty(db, settings))}>
-      Start empty workout
+      {!primary && <Icon name="plus" size={18} />} Start empty workout
     </button>
   )
   return (
@@ -114,7 +124,7 @@ export function Today() {
           <>
             <h2 className="lead">{active.name}</h2>
             <p>
-              In progress. {doneSets} of {allSets} working sets done.
+              {doneSets} of {allSets} sets done.
             </p>
             <Link className="btn primary big" to={`/workout/${active.id}`}>
               Resume workout
@@ -125,9 +135,9 @@ export function Today() {
             <h2 className="lead">{now.routine!.name}</h2>
             <p>
               {data.lines.length} {data.lines.length === 1 ? 'exercise' : 'exercises'}
-              {minutes && ` / about ${minutes} min`}
+              {minutes && `, about ${minutes} minutes`}
             </p>
-            {now.session.is_deload && <p className="note">Deload week. Working sets are halved so you can recover. Keep the loads easy.</p>}
+            {now.session.is_deload && <p className="note">Easy week. Half the sets and light weights, so your body can recover.</p>}
             {now.routine!.notes && <p>{now.routine!.notes}</p>}
             <button
               type="button"
@@ -139,7 +149,7 @@ export function Today() {
           </>
         ) : data.isNew ? (
           <>
-            <h2 className="lead">{aim ? 'Plans that fit you' : 'Pick a first program'}</h2>
+            <h2 className="lead">{aim ? 'Plans that fit you' : 'Pick a plan'}</h2>
             {aim ? (
               <p>
                 {profile.display_name && `${profile.display_name}, these `}
@@ -167,11 +177,26 @@ export function Today() {
         <section className="section">
           {now ? (
             <>
+              {parts.length > 0 && (
+                <>
+                  <h2>You will train</h2>
+                  <ul className="parts">
+                    {parts.map((p) => (
+                      <li key={p.id}>
+                        <Link to={`/anatomy?g=${p.groups[0]}`}>
+                          <img src={partArt(p)} alt="" width="72" height="72" />
+                          <span>{p.name}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <h2>Exercises</h2>
               <PlanLines lines={data.lines} />
               <div className="btns">
                 <button type="button" className="btn" onClick={() => setDialog(now)}>
-                  Move or skip
+                  <Icon name="move" size={18} /> Move or skip
                 </button>
                 {empty(false)}
               </div>
@@ -182,13 +207,13 @@ export function Today() {
                 {ideas.map((s) => (
                   <li key={s.program.id}>
                     <Link className="row" to={`/train/programs/${s.program.id}`}>
+                      <PlanPicture program={s.program} />
                       <span className="grow">
-                        {s.program.name}
+                        <strong>{s.program.name}</strong>
                         <span className="muted small block">
-                          {s.program.days_per_week} days, about {s.program.session_minutes} minutes. {s.program.summary}
+                          {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
                         </span>
-                        {aim && s.reasons.length > 0 && <span className="small block">Why it fits: {s.reasons.join('. ')}.</span>}
-                        {aim && s.cautions.length > 0 && <span className="muted small block">Keep in mind: {s.cautions.join('. ')}.</span>}
+                        {aim && s === ideas[0] && <Why reasons={s.reasons} />}
                       </span>
                     </Link>
                   </li>
@@ -196,7 +221,7 @@ export function Today() {
               </ul>
               <div className="btns">
                 <Link className="btn" to="/train/programs">
-                  See all programs
+                  See all plans
                 </Link>
                 {empty(false)}
               </div>
@@ -243,7 +268,7 @@ export function Today() {
       {log && <Activity log={log} today={today} />}
       {data.missed.length > 0 && (
         <section className="section">
-          <h2>Missed sessions</h2>
+          <h2>Missed workouts</h2>
           <ul className="rows">
             {data.missed.map((p) => (
               <li key={p.session.id}>
@@ -258,20 +283,21 @@ export function Today() {
       )}
       {data.upcoming.length > 0 && (
         <section className="section">
-          <h2>Next seven days</h2>
+          <h2>Coming up</h2>
           <ul className="rows">
             {data.upcoming.map((p) => (
               <li key={p.session.id}>
                 <button type="button" className="row" onClick={() => setDialog(p)}>
+                  <Picture of={p.first ? picture(p.first) : null} />
                   <span className="grow">
                     {p.routine!.name}
-                    {p.session.is_deload && <span className="muted small block">Deload</span>}
+                    <span className="muted small block">
+                      {p.session.scheduled_on === addDays(today, 1) ? 'Tomorrow' : dayName(p.session.scheduled_on)}
+                      {p.session.is_deload && ', easy week'}
+                      {p.session.status !== 'planned' && `, ${p.session.status}`}
+                    </span>
                   </span>
-                  <span className="muted">
-                    {p.session.status === 'planned'
-                      ? relativeDate(p.session.scheduled_on, today)
-                      : `${formatDate(p.session.scheduled_on)}, ${p.session.status}`}
-                  </span>
+                  <Icon name="next" size={18} />
                 </button>
               </li>
             ))}
@@ -343,7 +369,7 @@ function SessionDialog({ planned: { session, routine }, busy, onClose }: { plann
           className="btn"
           onClick={() => void save(db, 'scheduled_sessions', session.id, { is_deload: !session.is_deload }).then(onClose)}
         >
-          {session.is_deload ? 'Train as normal' : 'Make it a deload'}
+          {session.is_deload ? 'Train as normal' : 'Make it an easy day'}
         </button>
         <Link className="btn" to={`/train/routines/${routine!.id}`}>
           Open plan

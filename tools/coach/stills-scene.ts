@@ -2,13 +2,20 @@
 import * as THREE from 'three'
 import { Figure, studio } from '../../src/coach/figure.ts'
 import { litOf } from '../../src/coach/lit.ts'
+import { STANDING } from '../../src/coach/motion.ts'
 import { motionFor } from '../../src/coach/moves.ts'
 import { frameOf } from '../../src/coach/player.ts'
 import { Kit } from '../../src/coach/props.ts'
 import type { Role } from '../../src/data/types.ts'
 
+type Sided = { id: string; region: string }
+/** Where to look for a part of the body: height, width of the picture in metres and the angle around it. */
+export type Look = [height: number, width: number, angle: number]
 export interface Stills {
-  stills: { shoot(name: string, roles: [string, Role][], muscles: { id: string; region: string }[]): string }
+  stills: {
+    shoot(name: string, roles: [string, Role][], muscles: Sided[]): string
+    part(ids: string[], muscles: Sided[], look: Look): string
+  }
 }
 const SIZE = 640
 const figure = await Figure.load()
@@ -34,6 +41,17 @@ const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 30)
     renderer.render(scene, camera)
     scene.remove(kit.root)
     kit.dispose()
+    return renderer.domElement.toDataURL('image/png')
+  },
+  part(ids, muscles, [height, width, angle]) {
+    const { lit, foot } = litOf(new Map(ids.map((id) => [id, 'primary'])), muscles)
+    figure.light(lit, foot)
+    figure.rig.pose(STANDING)
+    const a = (angle * Math.PI) / 180
+    const away = width / 2 / Math.tan((camera.fov * Math.PI) / 360)
+    camera.position.set(Math.sin(a) * away, height, Math.cos(a) * away)
+    camera.lookAt(0, height, 0)
+    renderer.render(scene, camera)
     return renderer.domElement.toDataURL('image/png')
   },
 }

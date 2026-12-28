@@ -1,4 +1,4 @@
-/** Renders one still picture for each catalog exercise into public/art/moves. */
+/** Renders a still picture for each catalog exercise and for each part of the body. `--parts` draws only the parts. */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
@@ -6,8 +6,38 @@ import sharp from 'sharp'
 import { createServer } from 'vite'
 import type { Role } from '../../src/data/types.ts'
 import { list, readTsv, root } from '../seed/tsv.ts'
-import type { Stills } from './stills-scene.ts'
+import { PARTS } from '../../src/lib/parts.ts'
+import type { Look, Stills } from './stills-scene.ts'
 
+const LOOKS: Record<(typeof PARTS)[number]['id'], Look> = {
+  chest: [1.3, 0.62, 0],
+  back: [1.26, 0.72, 180],
+  shoulders: [1.36, 0.68, 20],
+  biceps: [1.26, 0.7, 25],
+  triceps: [1.26, 0.7, 150],
+  forearms: [1.0, 1.0, 0],
+  abs: [1.2, 0.42, 0],
+  'lower-back': [1.1, 0.62, 180],
+  glutes: [0.95, 0.95, 205],
+  'front-thighs': [0.62, 0.78, 0],
+  'back-thighs': [0.62, 0.78, 180],
+  calves: [0.34, 0.66, 180],
+}
+/** What lights up in the pictures. Only what shows on the skin, so each one has a clear shape. */
+const LIT: Record<(typeof PARTS)[number]['id'], string[]> = {
+  chest: ['pectoralis-major'],
+  back: ['latissimus-dorsi', 'trapezius', 'rhomboids'],
+  shoulders: ['deltoid'],
+  biceps: ['biceps-brachii'],
+  triceps: ['triceps-brachii'],
+  forearms: ['forearm-flexors', 'forearm-extensors', 'brachioradialis'],
+  abs: ['rectus-abdominis', 'obliques'],
+  'lower-back': ['erector-spinae', 'quadratus-lumborum'],
+  glutes: ['gluteals'],
+  'front-thighs': ['quadriceps'],
+  'back-thighs': ['hamstrings'],
+  calves: ['triceps-surae'],
+}
 const muscles = readTsv('muscles.tsv').map((m) => ({ id: m.id!, region: m.region!, group: m.group }))
 const out = join(root, 'public/art/moves')
 const server = await createServer({ root, configFile: false, server: { port: 4198, strictPort: true }, logLevel: 'error' })
@@ -18,6 +48,21 @@ try {
   page.on('pageerror', (e) => console.error(e.message))
   await page.goto('http://localhost:4198/tools/coach/stills.html')
   await page.waitForFunction(() => 'stills' in window, null, { timeout: 60_000 })
+  const parts = join(root, 'public/art/parts')
+  mkdirSync(parts, { recursive: true })
+  for (const p of PARTS) {
+    const ids = muscles.filter((m) => LIT[p.id].includes(m.group || m.id)).map((m) => m.id)
+    const url = await page.evaluate(([i, m, l]) => (window as unknown as Stills).stills.part(i, m, l), [
+      ids,
+      muscles.map(({ id, region }) => ({ id, region })),
+      LOOKS[p.id],
+    ] as [string[], { id: string; region: string }[], Look])
+    await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'))
+      .resize(240)
+      .webp({ quality: 76, alphaQuality: 70 })
+      .toFile(join(parts, `${p.id}.webp`))
+  }
+  if (process.argv.includes('--parts')) process.exit(0)
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
   const files: Record<string, string> = {}

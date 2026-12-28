@@ -84,6 +84,19 @@ export const DISCIPLINES = {
 } as const
 export type Discipline = keyof typeof DISCIPLINES
 
+/** The same disciplines, named after what a person wants. */
+export const STYLES: Record<Discipline, string> = {
+  strength: 'Get stronger',
+  bodybuilding: 'Build muscle',
+  powerlifting: 'Powerlifting',
+  weightlifting: 'Olympic lifting',
+  strongman: 'Strongman',
+  calisthenics: 'Bodyweight',
+  functional: 'Kettlebells',
+  endurance: 'Cardio',
+  mobility: 'Stretching',
+}
+
 export const SPLITS = {
   full_body: 'Full body',
   upper_lower: 'Upper/lower',
@@ -194,13 +207,13 @@ export function formatSet(s: SetRow, tracking: string, units: { load: LoadUnit; 
     if (s.side === 'left' || s.side === 'right') parts.push(s.side)
     if (s.drops) parts.push(`${s.drops} ${s.drops === 1 ? 'drop' : 'drops'}`)
     if (s.rpe !== null) parts.push(`RPE ${s.rpe}`)
-    if (s.rir !== null) parts.push(`${s.rir} in reserve`)
+    if (s.rir !== null) parts.push(`${s.rir} more possible`)
   }
   if (s.success === false) parts.push('missed')
   return parts.join(' · ')
 }
 
-export function targetText(t: {
+export interface TargetLike {
   sets?: number
   reps_min?: number | null
   reps_max?: number | null
@@ -209,12 +222,13 @@ export function targetText(t: {
   target_rir?: number | null
   interval_seconds?: number | null
   tempo?: string
-}): string {
+}
+
+/** What to do, in plain words: 3 sets of 8 to 12 reps. */
+export function planText(t: TargetLike): string {
   const amount =
     t.reps_min != null
-      ? t.reps_max != null && t.reps_max !== t.reps_min
-        ? `${t.reps_min} to ${t.reps_max}`
-        : String(t.reps_min)
+      ? `${t.reps_max != null && t.reps_max !== t.reps_min ? `${t.reps_min} to ${t.reps_max}` : t.reps_min} ${t.reps_max === 1 || (t.reps_max == null && t.reps_min === 1) ? 'rep' : 'reps'}`
       : t.distance_m != null
         ? t.distance_m >= 1000
           ? `${formatNumber(t.distance_m / 1000)} km`
@@ -222,11 +236,19 @@ export function targetText(t: {
         : t.duration_seconds != null
           ? formatDuration(t.duration_seconds * 1000)
           : ''
-  const parts = [t.sets ? (amount ? `${t.sets} × ${amount}` : `${t.sets} ${t.sets === 1 ? 'set' : 'sets'}`) : amount]
-  if (t.target_rir != null) parts.push(`${t.target_rir} in reserve`)
-  if (t.interval_seconds) parts.push(`every ${formatDuration(t.interval_seconds * 1000)}`)
-  if (t.tempo) parts.push(`tempo ${t.tempo}`)
-  return parts.filter(Boolean).join(', ')
+  if (!t.sets) return amount
+  const sets = `${t.sets} ${t.sets === 1 ? 'set' : 'sets'}`
+  return amount ? `${sets} of ${amount}` : sets
+}
+
+/** The rest of the plan for an exercise: how hard, how often and how fast. */
+export function planHints(t: TargetLike): string[] {
+  const out: string[] = []
+  if (t.target_rir != null)
+    out.push(t.target_rir === 0 ? 'Go until you cannot do another good rep.' : `Stop when you could still do about ${t.target_rir} more.`)
+  if (t.interval_seconds) out.push(`Start a set every ${formatDuration(t.interval_seconds * 1000)}.`)
+  if (t.tempo) out.push(`Tempo ${t.tempo}: seconds down, pause, up, pause.`)
+  return out
 }
 
 /** A1, A2, B1 labels for grouped exercises. */

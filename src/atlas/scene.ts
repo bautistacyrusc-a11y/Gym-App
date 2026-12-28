@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { Figure, studio } from '../coach/figure.ts'
 import { litOf } from '../coach/lit.ts'
-import { leg, OUT, palm, pose } from '../coach/motion.ts'
+import { STANDING } from '../coach/motion.ts'
 import type { Muscle, Role } from '../data/types.ts'
 
 export type Side = 'left' | 'right' | 'midline'
@@ -39,11 +39,6 @@ interface Options {
 const CENTER = new THREE.Vector3(0, 0.86, 0)
 const HOME = 4.1
 /** Standing like the muscle model, palms to the front. */
-const STANDING = pose({
-  arms: palm([0.36, 0.84, 0.05], [0.18, -1, 0.04], OUT, [0.3, 0, -1], { curl: 0.2 }),
-  legs: leg([0.12, 0, 0]),
-})
-
 /** Camera, picking and highlighting. Draws a frame only when something changed. */
 export class AtlasScene {
   private renderer: THREE.WebGLRenderer

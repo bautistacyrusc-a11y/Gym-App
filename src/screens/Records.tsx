@@ -38,7 +38,7 @@ export function Records({ log }: { log: LoggedExercise[] }) {
   if (!records.length)
     return (
       <div className="empty">
-        <p>Records appear here after your first finished session.</p>
+        <p>Your best lifts show up here after your first workout.</p>
         <Link className="btn" to="/">
           Go to today
         </Link>
@@ -56,7 +56,7 @@ export function Records({ log }: { log: LoggedExercise[] }) {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} />
         </Field>
         <details>
-          <summary>How records are worked out</summary>
+          <summary>How this is worked out</summary>
           <p>
             A record is the best finished set among sets that are alike: same exercise, same meaning of the load (per hand, total, added or
             assisted), same implement, one side or both, and the same reps or distance. Warm-ups, skipped sets and missed attempts never
@@ -89,11 +89,14 @@ export function Records({ log }: { log: LoggedExercise[] }) {
       {!groups.length && <p className="empty">No records match.</p>}
       {shownGuesses.length > 0 && (
         <section className="recs">
-          <h2>Estimated one-rep max</h2>
-          <p className="small">
-            These are estimates, not lifts you have made. Formula (Epley): load × (1 + reps ÷ 30). It is only used for sets of 2 to 10 reps,
-            assumes the set was close to your limit, and can be off by several percent, more so for isolation work.
-          </p>
+          <h2>Your estimated max for one rep</h2>
+          <details>
+            <summary>These are guesses, not lifts you have made</summary>
+            <p>
+              Formula (Epley): load × (1 + reps ÷ 30). It is only used for sets of 2 to 10 reps, assumes the set was close to your limit,
+              and can be off by several percent, more so for isolation work.
+            </p>
+          </details>
           <ul className="rows">
             {shownGuesses.map((g) => (
               <li key={`${g.name}${g.set.load_basis}`}>

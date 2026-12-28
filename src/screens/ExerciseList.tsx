@@ -4,11 +4,13 @@ import { useApp } from '../app-context.tsx'
 import { alive } from '../data/repo.ts'
 import type { Exercise } from '../data/types.ts'
 import { NO_FILTER, searchExercises, type ExerciseFilter } from '../lib/search.ts'
-import { DISCIPLINES } from '../lib/training.ts'
+import { PARTS } from '../lib/parts.ts'
+import { STYLES } from '../lib/training.ts'
 import { useExerciseIndex } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field, Select } from '../ui/Fields.tsx'
-import { Picture, usePictures } from './Pictures.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { partArt, PartTiles, MoveCard, usePictures } from './Pictures.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -22,7 +24,8 @@ export function ExerciseSearch({
 }: {
   filter: ExerciseFilter
   onFilter: (f: ExerciseFilter) => void
-  row: (e: Exercise, picture: ReactNode) => ReactNode
+  /** Wraps the picture and the name in what a tap should do. */
+  row: (e: Exercise, card: ReactNode) => ReactNode
   recent?: string[]
 }) {
   const { profile } = useApp()
@@ -40,15 +43,17 @@ export function ExerciseSearch({
     onFilter({ ...filter, ...p })
   }
   const filtered = Boolean(filter.equipment || filter.movement || filter.discipline || filter.available)
-  const recents = !filter.q && !filtered && recent ? recent.flatMap((id) => hits.find((h) => h.id === id) ?? []) : []
+  const part = PARTS.find((p) => p.id === filter.part)
+  const recents = !filter.q && !filtered && !part && recent ? recent.flatMap((id) => hits.find((h) => h.id === id) ?? []) : []
+  const card = (e: Exercise) => <MoveCard of={picture(e)} name={e.name} note={needs(e)} />
   return (
     <>
       <div className="filters">
-        <Field label="Search by exercise, other name or muscle">
+        <Field label="Search exercises">
           <input type="search" value={filter.q} onChange={(e) => set({ q: e.target.value })} autoComplete="off" enterKeyHint="search" />
         </Field>
         <details open={filtered || undefined}>
-          <summary>Filter by equipment, movement and discipline</summary>
+          <summary>More filters</summary>
           <div className="pair">
             <Field label="Equipment">
               <Select
@@ -60,11 +65,11 @@ export function ExerciseSearch({
             <Field label="Movement">
               <Select value={filter.movement} onChange={(movement) => set({ movement })} options={[['', 'Any'], ...options.movement]} />
             </Field>
-            <Field label="Discipline">
+            <Field label="Style">
               <Select
                 value={filter.discipline}
                 onChange={(discipline) => set({ discipline })}
-                options={[['', 'Any'], ...Object.entries(DISCIPLINES)]}
+                options={[['', 'Any'], ...Object.entries(STYLES)]}
               />
             </Field>
           </div>
@@ -76,18 +81,35 @@ export function ExerciseSearch({
             />
           )}
           {filtered && (
-            <button type="button" className="btn" onClick={() => set({ ...NO_FILTER, q: filter.q })}>
+            <button type="button" className="btn" onClick={() => set({ ...NO_FILTER, q: filter.q, part: filter.part })}>
               Clear filters
             </button>
           )}
         </details>
       </div>
+      {part ? (
+        <div className="chosen">
+          <img src={partArt(part)} alt="" width="52" height="52" />
+          <h2>{part.name}</h2>
+          <button type="button" className="btn" onClick={() => set({ part: '' })}>
+            <Icon name="back" size={18} /> All
+          </button>
+        </div>
+      ) : (
+        !filter.q &&
+        !filtered && (
+          <>
+            <h2 className="listhead">What do you want to train?</h2>
+            <PartTiles onPick={(p) => set({ part: p.id })} />
+          </>
+        )
+      )}
       {recents.length > 0 && (
         <>
           <h2 className="listhead">Recent</h2>
-          <ul className="rows">
+          <ul className="grid">
             {recents.map((e) => (
-              <li key={e.id}>{row(e, <Picture of={picture(e)} />)}</li>
+              <li key={e.id}>{row(e, card(e))}</li>
             ))}
           </ul>
           <h2 className="listhead">All exercises</h2>
@@ -96,9 +118,9 @@ export function ExerciseSearch({
       <p className="muted small" role="status">
         {index ? `${hits.length} ${hits.length === 1 ? 'exercise' : 'exercises'}` : 'Loading'}
       </p>
-      <ul className="rows">
+      <ul className="grid">
         {hits.slice(0, shown).map((e) => (
-          <li key={e.id}>{row(e, <Picture of={picture(e)} />)}</li>
+          <li key={e.id}>{row(e, card(e))}</li>
         ))}
       </ul>
       {hits.length > shown && (
@@ -111,17 +133,7 @@ export function ExerciseSearch({
   )
 }
 
-export const exerciseLine = (e: Exercise) => (
-  <span className="grow">
-    {e.name}
-    <br />
-    <span className="muted small">
-      {capital(e.movement)}
-      {e.equipment.length ? `, ${e.equipment.join(', ')}` : ', no equipment'}
-      {e.user_id ? ', your own' : ''}
-    </span>
-  </span>
-)
+const needs = (e: Exercise) => `${e.equipment.length ? capital(e.equipment.join(', ')) : 'No equipment'}${e.user_id ? ', your own' : ''}`
 
 export function ExercisePicker({
   title,
@@ -135,6 +147,7 @@ export function ExercisePicker({
   suggested?: Exercise[]
 }) {
   const { db } = useApp()
+  const picture = usePictures()
   const [filter, setFilter] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
   const recent = useLiveQuery(async () => {
@@ -152,20 +165,19 @@ export function ExercisePicker({
         />
       </Dialog>
     )
-  const row = (e: Exercise, image?: ReactNode) => (
-    <button type="button" className="row" onClick={() => onPick(e)}>
-      {image}
-      {exerciseLine(e)}
+  const row = (e: Exercise, card: ReactNode) => (
+    <button type="button" className="card" onClick={() => onPick(e)}>
+      {card}
     </button>
   )
   return (
     <Dialog title={title} onClose={onClose} tall>
       {suggested && suggested.length > 0 && !filter.q && (
         <section>
-          <h3>Same movement</h3>
-          <ul className="rows">
+          <h3>Similar exercises</h3>
+          <ul className="grid">
             {suggested.slice(0, 6).map((e) => (
-              <li key={e.id}>{row(e)}</li>
+              <li key={e.id}>{row(e, <MoveCard of={picture(e)} name={e.name} note={needs(e)} />)}</li>
             ))}
           </ul>
         </section>

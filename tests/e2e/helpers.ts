@@ -26,7 +26,7 @@ export async function signIn(page: Page, user: TestUser) {
 export async function signUp(page: Page, user = newUser()): Promise<TestUser> {
   await enter(page, user)
   await page.getByRole('button', { name: 'Skip the questions' }).click()
-  await expect(page.getByRole('heading', { name: 'Pick a first program' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pick a plan' })).toBeVisible()
   return user
 }
 
@@ -60,7 +60,7 @@ export async function finish(page: Page) {
   await expect(page.getByRole('button', { name: 'Repeat today' })).toBeVisible()
 }
 
-export async function goTab(page: Page, name: 'Today' | 'Train' | 'Anatomy' | 'Progress') {
+export async function goTab(page: Page, name: 'Today' | 'Train' | 'Muscles' | 'Progress') {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 export async function synced(page: Page) {
@@ -69,3 +69,8 @@ export async function synced(page: Page) {
   await page.getByRole('button', { name: 'Back' }).click()
 }
 export const startEmpty = (page: Page) => page.getByRole('button', { name: 'Start empty workout' }).click()
+/** Opens one of the folded parts of a page. */
+export async function unfold(page: Page, name: string) {
+  const summary = page.locator('summary', { hasText: name })
+  if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await summary.click()
+}

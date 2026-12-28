@@ -27,7 +27,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
-import { RolePicture } from './Pictures.tsx'
+import { Picture, RolePicture, useMuscleArt } from './Pictures.tsx'
 import { recordValue } from './Records.tsx'
 import { SetLines } from './SetTable.tsx'
 import { ExerciseBlock } from './WorkoutExercise.tsx'
@@ -69,8 +69,19 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
   const lastDone = useRef<string | undefined>(undefined)
   const [after, setAfter] = useState<string>()
   const current = nextOpen(steps, detail, after)
-  const tags = groupLabels(detail.map((d) => d.exercise))
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
+  const openUp = (id: string) => setOpened((was) => new Set([...was, id]))
   const currentId = current?.setId ?? null
+  /** The exercise at hand, its partners, and the one just done so a slip can be undone. */
+  const near = (d: LoadedExercise) => {
+    const now = detail.find((x) => x.exercise.id === current?.exerciseId)?.exercise
+    return (
+      d.exercise.id === now?.id ||
+      (!!now?.group_key && d.exercise.group_key === now.group_key) ||
+      d.sets.some((s) => s.id === after) ||
+      opened.has(d.exercise.id)
+    )
+  }
 
   useEffect(() => {
     if (!lastDone.current) return
@@ -149,10 +160,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       {work.length > 0 && (
         <section className="section tally" aria-label="Workout progress">
           <p>
-            <span className="figure">{Math.round(share * 100)}%</span>{' '}
-            <span className="muted small">
-              {worked} of {work.length} working sets
-            </span>
+            <span className="figure">{worked}</span> <span className="muted">of {work.length} sets done</span>
           </p>
           <div className="meter" aria-hidden="true">
             <div style={{ width: `${share * 100}%` }} />
@@ -165,9 +173,10 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
           entry={d}
           workout={workout}
           list={detail}
-          tag={tags.get(d.exercise.id)}
           currentId={currentId}
           live
+          open={near(d)}
+          onOpen={() => openUp(d.exercise.id)}
           onDone={onDone}
         />
       ))}
@@ -175,7 +184,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
         <button type="button" className={`btn ${detail.length ? '' : 'primary big'}`} onClick={() => setDialog('add')}>
           <Icon name="plus" size={18} /> Add exercise
         </button>
-        <Field label="Session notes">
+        <Field label="Notes">
           <DraftText lines value={workout.notes} maxLength={4000} onChange={(notes) => void save(db, 'workouts', workout.id, { notes })} />
         </Field>
         <button type="button" className="btn quiet" onClick={() => setDialog('discard')}>
@@ -189,7 +198,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
           onPick={(e) => {
             setDialog(null)
             void addExercise(db, settings, workout.id, e.id)
-              .then((id) => setTimeout(() => document.getElementById(`ex-${id}`)?.scrollIntoView({ block: 'center' }), 150))
+              .then((id) => (openUp(id), setTimeout(() => document.getElementById(`ex-${id}`)?.scrollIntoView({ block: 'center' }), 150)))
               .catch((x: Error) => notify(x.message))
           }}
         />
@@ -207,9 +216,9 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
                 </li>
               ))}
           </ul>
-          <p>Choose what happens to them. Neither choice counts them as done.</p>
+          <p>They will not count as done. Skipping keeps them in your history as skipped.</p>
           <button type="button" className="btn primary" onClick={() => void finish('skip')}>
-            Mark as skipped and finish
+            Skip them and finish
           </button>
           <button type="button" className="btn" onClick={() => void finish('remove')}>
             Remove them and finish
@@ -297,7 +306,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
             <dd>{minutes} min</dd>
           </div>
           <div>
-            <dt>Working sets</dt>
+            <dt>Sets</dt>
             <dd>{working}</dd>
           </div>
           <div>
@@ -346,7 +355,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
       </section>
       {!edit && records.length > 0 && (
         <section className="section">
-          <h2>Personal records set here</h2>
+          <h2>New personal bests</h2>
           <ul className="rows">
             {records.map((r) => (
               <li className="row" key={r.key}>
@@ -383,9 +392,9 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
             entry={d}
             workout={workout}
             list={detail}
-            tag={tags.get(d.exercise.id)}
             currentId={null}
             live={false}
+            open
             onDone={async () => {}}
           />
         ) : (
@@ -422,7 +431,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
       )}
       {!edit && byMuscle.length > 0 && (
         <section className="section">
-          <h2>Working sets by muscle</h2>
+          <h2>Muscles you trained</h2>
           <MuscleCounts rows={byMuscle.map((x) => ({ id: x.g.id, name: x.g.common_name, direct: x.direct, indirect: x.indirect }))} />
         </section>
       )}
@@ -441,7 +450,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
               )
             }
           >
-            Save as routine
+            Save as my workout
           </button>
           <button
             type="button"
@@ -471,37 +480,55 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
   )
 }
 
+/** Muscles as pictures with a bar for the sets that trained them. */
 export function MuscleCounts({ rows }: { rows: { id: string; name: string; direct: number; indirect: number }[] }) {
+  const artOf = useMuscleArt()
+  const most = Math.max(1, ...rows.map((r) => Math.max(r.direct, r.indirect)))
   return (
     <>
-      <table className="data">
-        <thead>
-          <tr>
-            <th scope="col">Muscle</th>
-            <th scope="col" className="num">
-              Direct
-            </th>
-            <th scope="col" className="num">
-              Indirect
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <th scope="row">
-                <Link to={`/anatomy?g=${r.id}`}>{r.name}</Link>
-              </th>
-              <td className="num">{r.direct}</td>
-              <td className="num">{r.indirect}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted small">
-        Direct means the muscle is a primary mover, indirect means it assists. A set counts once per muscle, warm-ups never count, and the
-        two columns are not added up.
+      <p className="legend">
+        <span>
+          <i className="k-primary" />
+          Worked most
+        </span>
+        <span>
+          <i className="k-assisting" />
+          Helped
+        </span>
       </p>
+      <ul className="rows counts">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link className="row" to={`/anatomy?g=${r.id}`}>
+              <Picture of={artOf([{ group_id: r.id, muscle_id: null, role: 'primary' }])} />
+              <span className="grow">
+                {r.name}
+                <span className="lines">
+                  {(['direct', 'indirect'] as const).map(
+                    (k) =>
+                      r[k] > 0 && (
+                        <span key={k}>
+                          <i className={k === 'direct' ? 'k-primary' : 'k-assisting'} style={{ width: `${(r[k] / most) * 70}%` }} />
+                          <span className="num small">
+                            {r[k]} {r[k] === 1 ? 'set' : 'sets'}
+                            <span className="sr-only">{k === 'direct' ? ', worked most' : ', helped'}</span>
+                          </span>
+                        </span>
+                      ),
+                  )}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <details>
+        <summary>How sets are counted</summary>
+        <p>
+          A set counts once for each muscle. Warm-ups never count. The two bars are not added together, and neither shows how much a muscle
+          grew or recovered.
+        </p>
+      </details>
     </>
   )
 }

@@ -5,20 +5,21 @@ import { useApp } from '../app-context.tsx'
 import { alive, create } from '../data/repo.ts'
 import type { Program } from '../data/types.ts'
 import type { ExerciseFilter } from '../lib/search.ts'
-import { AIMS } from '../lib/aims.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
-import { DISCIPLINES, SPLITS, type Discipline } from '../lib/training.ts'
+import { DISCIPLINES, SPLITS, STYLES, type Discipline } from '../lib/training.ts'
 import { Page, Tabs } from '../shell/Page.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
+import { Icon } from '../ui/Icon.tsx'
 import { ExerciseForm } from './ExerciseForm.tsx'
-import { exerciseLine, ExerciseSearch } from './ExerciseList.tsx'
+import { ExerciseSearch } from './ExerciseList.tsx'
+import { PlanPicture, styleArt, Why } from './Plans.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const TABS = [
-  ['programs', 'Programs'],
-  ['library', 'Exercise library'],
-  ['routines', 'My routines'],
+  ['programs', 'Plans'],
+  ['library', 'Exercises'],
+  ['routines', 'My workouts'],
 ] as const
 
 export function Train() {
@@ -42,7 +43,6 @@ function Programs() {
   if (!programs) return null
   const own = programs.filter((p) => p.user_id).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
   const discipline = params.get('discipline') ?? ''
-  const aim = AIMS[profile.main_goal ?? '']
   const shared = suggestPrograms(
     programs.filter((p) => !p.user_id && (!discipline || p.discipline === discipline)),
     profile,
@@ -50,63 +50,69 @@ function Programs() {
   return (
     <>
       <section className="section">
-        <h2>Your programs</h2>
+        <h2>Your plans</h2>
         {own.length ? (
           <ul className="rows">
             {own.map((p) => (
               <li key={p.id}>
                 <Link className="row" to={`/train/programs/${p.id}`}>
+                  <PlanPicture program={p} />
                   <span className="grow">
-                    {p.name}
-                    <span className="muted small block">
-                      {DISCIPLINES[p.discipline as Discipline]}, {p.days_per_week} days a week
-                    </span>
+                    <strong>{p.name}</strong>
+                    <span className="muted small block">{p.days_per_week} days a week</span>
                   </span>
-                  {p.active && <strong>Current</strong>}
+                  {p.active && <span className="on">Current</span>}
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="muted">None yet. Copy a starter below, or build your own.</p>
+          <p className="muted">None yet. Pick one below, or build your own.</p>
         )}
         <button type="button" className="btn" onClick={() => setDialog('new')}>
-          New program
+          <Icon name="plus" size={18} /> New plan
         </button>
       </section>
       <section className="section">
-        <h2>Starter programs</h2>
         <div className="split">
-          <p>
-            Ordered for {aim && `your goal to ${aim.verb}, `}
-            {profile.experience} level, {profile.days_per_week} days a week, {profile.session_minutes} minutes
-            {profile.equipment.length ? ', with your equipment' : ''}.
-          </p>
+          <h2>{discipline ? STYLES[discipline as Discipline] : 'Best for you'}</h2>
           <button type="button" className="btn" onClick={() => setDialog('prefs')}>
-            Change
+            My answers
           </button>
         </div>
-        <Field label="Discipline">
-          <Select
-            value={discipline}
-            onChange={(d) => setParams(d ? { discipline: d } : {}, { replace: true })}
-            options={[['', 'All disciplines'], ...Object.entries(DISCIPLINES)]}
-          />
-        </Field>
         <ul className="rows">
-          {shared.map((s) => (
+          {(discipline ? shared : shared.slice(0, 3)).map((s, i) => (
             <li key={s.program.id}>
               <Link className="row" to={`/train/programs/${s.program.id}`}>
+                <PlanPicture program={s.program} />
                 <span className="grow">
                   <strong>{s.program.name}</strong>
-                  <span className="block">
-                    {DISCIPLINES[s.program.discipline as Discipline]}. {SPLITS[s.program.split as keyof typeof SPLITS]} split,{' '}
-                    {s.program.days_per_week} days. {level(s.program)}.
+                  <span className="muted small block">
+                    {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
                   </span>
-                  {s.reasons.length > 0 && <span className="muted small block">Why it fits: {s.reasons.join('. ')}.</span>}
-                  {s.cautions.length > 0 && <span className="muted small block">Keep in mind: {s.cautions.join('. ')}.</span>}
+                  <span className="muted small block">{level(s.program)}</span>
+                  {!discipline && i === 0 && s.reasons.length > 0 && <Why reasons={s.reasons} />}
                 </span>
               </Link>
+            </li>
+          ))}
+        </ul>
+        <h2>Or choose a style</h2>
+        <ul className="tiles wide">
+          {Object.entries(STYLES).map(([k, name]) => (
+            <li key={k}>
+              <button
+                type="button"
+                className="tile"
+                aria-pressed={discipline === k}
+                onClick={(e) => {
+                  setParams(discipline === k ? {} : { discipline: k }, { replace: true })
+                  e.currentTarget.closest('.section')?.scrollIntoView({ block: 'start' })
+                }}
+              >
+                <img src={styleArt(k)!} alt="" width="96" height="96" loading="lazy" />
+                <span>{name}</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -147,7 +153,7 @@ function NewProgram({ onClose }: { onClose: () => void }) {
     void navigate(`/train/programs/${program.id}`)
   }
   return (
-    <Dialog title="New program" onClose={onClose}>
+    <Dialog title="New plan" onClose={onClose}>
       <form
         className="form"
         onSubmit={(e) => {
@@ -164,7 +170,7 @@ function NewProgram({ onClose }: { onClose: () => void }) {
         <Field label="Weekly split" hint={`Starts with ${NAMES[split].join(', ')}. You can rename, add and remove sessions.`}>
           <Select value={split} onChange={setSplit} options={SPLITS} />
         </Field>
-        <button className="btn primary">Create program</button>
+        <button className="btn primary">Create plan</button>
       </form>
     </Dialog>
   )
@@ -180,11 +186,12 @@ function Library() {
     equipment: params.get('equipment') ?? '',
     movement: params.get('movement') ?? '',
     discipline: params.get('discipline') ?? '',
+    part: params.get('part') ?? '',
     available: params.has('mine') ? profile.equipment : null,
   }
   const onFilter = (f: ExerciseFilter) => {
     const next = new URLSearchParams()
-    for (const k of ['q', 'equipment', 'movement', 'discipline'] as const) if (f[k]) next.set(k, f[k])
+    for (const k of ['q', 'equipment', 'movement', 'discipline', 'part'] as const) if (f[k]) next.set(k, f[k])
     if (f.available) next.set('mine', '1')
     setParams(next, { replace: true })
   }
@@ -193,10 +200,9 @@ function Library() {
       <ExerciseSearch
         filter={filter}
         onFilter={onFilter}
-        row={(e, image) => (
-          <Link className="row" to={`/train/library/${e.id}`}>
-            {image}
-            {exerciseLine(e)}
+        row={(e, card) => (
+          <Link className="card" to={`/train/library/${e.id}`}>
+            {card}
           </Link>
         )}
       />
@@ -258,8 +264,8 @@ function Routines() {
   return (
     <>
       <section className="section">
-        <h2>Single routines</h2>
-        {alone.length ? list(alone) : <p className="muted">A routine is one session you can start or schedule at any time.</p>}
+        <h2>My workouts</h2>
+        {alone.length ? list(alone) : <p className="muted">Make your own workout and start it any time.</p>}
         <form
           className="form"
           onSubmit={(e) => {
@@ -270,15 +276,15 @@ function Routines() {
             )
           }}
         >
-          <Field label="New routine">
+          <Field label="New workout">
             <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} placeholder="Name" />
           </Field>
-          <button className="btn">Create routine</button>
+          <button className="btn">Create workout</button>
         </form>
       </section>
       {inProgram.length > 0 && (
         <section className="section">
-          <h2>In your programs</h2>
+          <h2>In your plans</h2>
           {list(inProgram)}
         </section>
       )}

@@ -17,14 +17,15 @@ import { Field, Select } from '../ui/Fields.tsx'
 import { ChartTable, LineChart, type ChartPoint } from './Chart.tsx'
 import { Goals } from './Goals.tsx'
 import { Measurements } from './Measurements.tsx'
+import { RolePicture } from './Pictures.tsx'
 import { Records } from './Records.tsx'
 import { MuscleCounts } from './Workout.tsx'
 
 const TABS = [
-  ['history', 'History'],
-  ['records', 'Records'],
-  ['trends', 'Trends'],
-  ['measurements', 'Measurements'],
+  ['history', 'Workouts'],
+  ['records', 'Best'],
+  ['trends', 'Charts'],
+  ['measurements', 'Body'],
   ['goals', 'Goals'],
 ] as const
 
@@ -67,7 +68,7 @@ function History({ log }: { log: LoggedExercise[] }) {
   if (!workouts.length)
     return (
       <div className="empty">
-        <p>Finished sessions are listed here, newest first.</p>
+        <p>Your finished workouts show up here.</p>
         <Link className="btn" to="/">
           Go to today
         </Link>
@@ -87,13 +88,22 @@ function History({ log }: { log: LoggedExercise[] }) {
                 <li key={w.id}>
                   <Link className="row" to={`/progress/workout/${w.id}`}>
                     <span className="grow">
-                      {w.name}
-                      <span className="muted small block">{entries.map((e) => e.exercise.exercise_name).join(', ') || 'No exercises'}</span>
-                    </span>
-                    <span className="end">
-                      {formatDate(w.local_date)}
+                      <span className="split">
+                        <strong>{w.name}</strong>
+                        <span className="muted small">{formatDate(w.local_date)}</span>
+                      </span>
+                      <span className="film" aria-hidden="true">
+                        {entries.slice(0, 5).map((e) => (
+                          <RolePicture
+                            key={e.exercise.id}
+                            name={e.exercise.exercise_name}
+                            roles={e.exercise.muscles as unknown as MuscleRole[]}
+                          />
+                        ))}
+                      </span>
                       <span className="muted small block">
-                        {sets} working {sets === 1 ? 'set' : 'sets'}
+                        {sets} {sets === 1 ? 'set' : 'sets'}
+                        {entries.length ? `. ${entries.map((e) => e.exercise.exercise_name).join(', ')}` : ', no exercises'}
                       </span>
                     </span>
                   </Link>
@@ -162,7 +172,7 @@ function Trends({ log }: { log: LoggedExercise[] }) {
   if (!exercises.length && !kinds.length)
     return (
       <div className="empty">
-        <p>Trends are drawn from finished sessions and measurements. Log one of either to start.</p>
+        <p>Charts show up here after your first workout or body measurement.</p>
       </div>
     )
   const busiest = [...exercises].sort((a, b) => b[1].count - a[1].count)[0]
@@ -323,7 +333,7 @@ function Trends({ log }: { log: LoggedExercise[] }) {
       </section>
       {rows.length > 0 && (
         <section className="section">
-          <h2>Working sets this week</h2>
+          <h2>Muscles this week</h2>
           <MuscleCounts rows={rows.sort((a, b) => b.direct - a.direct || b.indirect - a.indirect)} />
         </section>
       )}

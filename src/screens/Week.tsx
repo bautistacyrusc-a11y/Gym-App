@@ -3,6 +3,7 @@ import type { ScheduledSession, Workout } from '../data/types.ts'
 import { addDays, formatDate, startOfWeek } from '../lib/dates.ts'
 import type { LoggedExercise } from '../lib/records.ts'
 import { isWorking } from '../lib/training.ts'
+import { Icon } from '../ui/Icon.tsx'
 
 const letter = (date: string) =>
   new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', weekday: 'narrow' }).format(new Date(`${date}T00:00:00Z`))
@@ -40,7 +41,9 @@ export function Week({
             <>
               <span aria-hidden="true">{letter(d)}</span>
               <span aria-hidden="true">{Number(d.slice(8))}</span>
-              <i className={workout ? 'full' : planned ? 'open' : ''} />
+              <i className={workout ? 'full' : planned ? 'open' : ''}>
+                {workout ? <Icon name="check" size={18} /> : planned && <Icon name="train" size={18} />}
+              </i>
               <span className="sr-only">
                 {formatDate(d)}, {state}
               </span>
@@ -66,28 +69,22 @@ export function Week({
           )
         })}
       </ul>
-      <div className="split">
-        {counted.length ? (
-          <>
-            <p>
-              <span className="figure">{Math.round((done / counted.length) * 100)}%</span>
-              <span className="muted small block">
-                {done} of {counted.length} planned {counted.length === 1 ? 'session' : 'sessions'} done
-              </span>
-            </p>
-            <span className="cells" aria-hidden="true">
-              {counted.map((s, i) => (
-                <i key={s.session.id} className={i < done ? 'on' : ''} />
-              ))}
-            </span>
-          </>
-        ) : (
-          <p>
-            <span className="figure">{trained.length}</span>
-            <span className="muted small block">{trained.length === 1 ? 'session' : 'sessions'} logged</span>
-          </p>
-        )}
-      </div>
+      {counted.length ? (
+        <p className="count">
+          <span className="cells" aria-hidden="true">
+            {counted.map((s, i) => (
+              <i key={s.session.id} className={i < done ? 'on' : ''} />
+            ))}
+          </span>
+          <span>
+            <b>{done}</b> of {counted.length} {counted.length === 1 ? 'workout' : 'workouts'} done
+          </span>
+        </p>
+      ) : (
+        <p>
+          <b>{trained.length}</b> {trained.length === 1 ? 'workout' : 'workouts'} done
+        </p>
+      )}
     </section>
   )
 }
@@ -110,11 +107,11 @@ export function Activity({ log, today }: { log: LoggedExercise[]; today: string 
         </Link>
       </div>
       <p>
-        <span className="figure">{total}</span> <span className="muted">working sets</span>
+        <span className="figure">{total}</span> <span className="muted">sets</span>
       </p>
-      <div className="bars" role="img" aria-label={`Working sets per day. ${total} in four weeks, at most ${most} in a day.`}>
+      <div className="bars" role="img" aria-label={`Sets per day, without warm-ups. ${total} in four weeks, at most ${most} in a day.`}>
         {days.map((d) => (
-          <span key={d.date} title={`${formatDate(d.date)}: ${d.sets} working sets`}>
+          <span key={d.date} title={`${formatDate(d.date)}: ${d.sets} sets`}>
             <i className={d.sets ? '' : 'none'} style={{ height: `${Math.max(3, (d.sets / most) * 100)}%` }} />
           </span>
         ))}

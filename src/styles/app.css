@@ -1226,9 +1226,8 @@ legend {
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
   /* Seven 44 px targets have to fit on a 360 px screen. */
-  margin-inline: -12px;
+  gap: 3px;
 }
 .day {
   display: grid;

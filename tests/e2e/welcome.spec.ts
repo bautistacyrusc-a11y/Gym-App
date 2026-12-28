@@ -58,7 +58,7 @@ test('a new account is asked who it is before any plan, and the answers are kept
   await expect(page.getByRole('heading', { name: 'Plans that fit you' })).toBeVisible()
   await expect(page.getByText('Sam, these are ordered for your goal to lose weight')).toBeVisible()
   await expect(page.locator('main li').first()).toContainText('Dumbbell full body')
-  await expect(page.locator('main li').first()).toContainText('You have all the equipment')
+  await expect(page.locator('main li').first()).toContainText('Fits 3 days a week')
   await checkPage(page, 'plans')
   await synced(page)
 

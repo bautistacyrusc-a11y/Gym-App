@@ -8,7 +8,7 @@ import { remove } from '../data/repo.ts'
 import type { MuscleRole } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
 import { computeRecords } from '../lib/records.ts'
-import { BASIS_LABEL, DISCIPLINES, formatSet, TRACKING, type Discipline } from '../lib/training.ts'
+import { BASIS_LABEL, STYLES, formatSet, TRACKING, type Discipline } from '../lib/training.ts'
 import { Missing, Page } from '../shell/Page.tsx'
 import { useLog, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
@@ -102,10 +102,7 @@ export function ExercisePage() {
   return (
     <Page title={e.name} back="/train/library">
       <section className="section">
-        <p>
-          {DISCIPLINES[e.discipline as Discipline]}. {capital(e.movement)}.{' '}
-          {e.equipment.length ? `Needs ${e.equipment.join(', ')}.` : 'No equipment needed.'}
-        </p>
+        {demo && <Demo name={e.name} roles={roles} />}
         <div className="btns">
           <AddToToday exerciseId={e.id} name={e.name} />
           <Link className="btn" to={`/anatomy?ex=${e.id}`}>
@@ -113,42 +110,23 @@ export function ExercisePage() {
           </Link>
         </div>
       </section>
-      {demo ? (
+      {!demo && (
         <section className="section">
-          <h2>How to do it</h2>
-          <Demo name={e.name} roles={roles} />
-        </section>
-      ) : (
-        e.instructions && (
-          <section className="section">
-            <h2>How to do it</h2>
-            <p>{e.instructions}</p>
-          </section>
-        )
-      )}
-      <section className="section">
-        <h2>Muscles</h2>
-        <div>
-          <h3>Primary</h3>
+          {e.instructions && (
+            <>
+              <h2>How to do it</h2>
+              <p>{e.instructions}</p>
+            </>
+          )}
+          <h3>Works most</h3>
           <MuscleLinks roles={roles} role="primary" />
-        </div>
-        <div>
-          <h3>Assisting</h3>
+          <h3>Also helps</h3>
           <MuscleLinks roles={roles} role="assisting" />
-        </div>
-      </section>
-      <section className="section">
-        <h2>How it is logged</h2>
-        <p>
-          {TRACKING[e.tracking as keyof typeof TRACKING].label}.{' '}
-          {e.load_basis !== 'none' && `${BASIS_LABEL[e.load_basis as keyof typeof BASIS_LABEL]}. `}
-          {e.per_side && 'Each side separately.'}
-        </p>
-        {e.aliases.length > 0 && <p className="muted">Also called {e.aliases.join(', ')}.</p>}
-      </section>
+        </section>
+      )}
       {records.length > 0 && (
         <section className="section">
-          <h2>Personal records</h2>
+          <h2>Your best</h2>
           <ul className="rows">
             {records.map((r) => (
               <li key={r.key}>
@@ -165,7 +143,7 @@ export function ExercisePage() {
         </section>
       )}
       <section className="section">
-        <h2>Recent sessions</h2>
+        <h2>Your last workouts</h2>
         {entries.length ? (
           <ul className="rows">
             {entries
@@ -188,9 +166,22 @@ export function ExercisePage() {
               ))}
           </ul>
         ) : (
-          <p className="muted">Not logged yet.</p>
+          <p className="muted">Not done yet.</p>
         )}
       </section>
+      <details className="section extra">
+        <summary>Details</summary>
+        <p>
+          {STYLES[e.discipline as Discipline]}. {capital(e.movement)}.{' '}
+          {e.equipment.length ? `Needs ${e.equipment.join(', ')}.` : 'No equipment needed.'}
+        </p>
+        <p>
+          What you log: {TRACKING[e.tracking as keyof typeof TRACKING].label.toLowerCase()}.{' '}
+          {e.load_basis !== 'none' && `${BASIS_LABEL[e.load_basis as keyof typeof BASIS_LABEL]}. `}
+          {e.per_side && 'Each side separately.'}
+        </p>
+        {e.aliases.length > 0 && <p className="muted">Also called {e.aliases.join(', ')}.</p>}
+      </details>
       {e.user_id && (
         <div className="section">
           <div className="btns">

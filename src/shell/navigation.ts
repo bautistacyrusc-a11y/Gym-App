@@ -4,7 +4,7 @@ import { useLocation, useNavigationType } from 'react-router'
 export const TABS = [
   { root: '/', name: 'Today', icon: 'today' },
   { root: '/train', name: 'Train', icon: 'train' },
-  { root: '/anatomy', name: 'Anatomy', icon: 'anatomy' },
+  { root: '/anatomy', name: 'Muscles', icon: 'anatomy' },
   { root: '/progress', name: 'Progress', icon: 'progress' },
 ] as const
 export type TabRoot = (typeof TABS)[number]['root']

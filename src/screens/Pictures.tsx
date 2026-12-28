@@ -4,6 +4,7 @@ import { useApp } from '../app-context.tsx'
 import art from '../atlas/art.json'
 import stills from '../coach/stills.json'
 import type { Exercise, MuscleRole } from '../data/types.ts'
+import { PARTS, partOf, type Part } from '../lib/parts.ts'
 import { Icon } from '../ui/Icon.tsx'
 
 const drawn = new Set<string>(art)
@@ -16,7 +17,7 @@ export const stillOf = (e: { name: string; user_id?: string | null }): string | 
 }
 
 /** The picture that shows the main muscle of an exercise, when there is one. */
-function useMuscleArt() {
+export function useMuscleArt() {
   const { muscleMap } = useApp()
   return useCallback(
     (roles: Pick<MuscleRole, 'muscle_id' | 'group_id' | 'role'>[]) => {
@@ -56,3 +57,71 @@ export function RolePicture({ name, roles }: { name: string; roles: MuscleRole[]
   const artOf = useMuscleArt()
   return <Picture of={stillOf({ name }) ?? artOf(roles)} />
 }
+
+export const partArt = (p: Part) => `/art/parts/${p.id}.webp`
+
+/** The parts of the body as pictures to choose from. */
+export function PartTiles({ chosen, onPick }: { chosen?: string; onPick: (p: Part) => void }) {
+  return (
+    <ul className="tiles">
+      {PARTS.map((p) => (
+        <li key={p.id}>
+          <button type="button" className="tile" aria-pressed={chosen === p.id} onClick={() => onPick(p)}>
+            <img src={partArt(p)} alt="" width="72" height="72" loading="lazy" />
+            <span>{p.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Which parts of the body a list of exercises trains most, the most frequent first. */
+export function useParts(): (exerciseIds: string[]) => Part[] {
+  const { db, muscleMap } = useApp()
+  const links = useLiveQuery(() => db.exercise_muscles.toArray(), [db])
+  return useCallback(
+    (ids) => {
+      const count = new Map<Part, number>()
+      for (const id of ids) {
+        const parts = new Set<Part>()
+        for (const l of links ?? []) {
+          if (l.exercise_id !== id || l.deleted_at || l.role !== 'primary') continue
+          const part = partOf(l.group_id ?? muscleMap.get(l.muscle_id ?? '')?.group_id ?? l.muscle_id)
+          if (part) parts.add(part)
+        }
+        for (const p of parts) count.set(p, (count.get(p) ?? 0) + 1)
+      }
+      return [...count].sort((a, b) => b[1] - a[1]).map(([p]) => p)
+    },
+    [links, muscleMap],
+  )
+}
+
+/** A larger still. The triangle says that it moves when opened. */
+export function Shot({ of, play }: { of: string | null; play?: boolean }) {
+  return (
+    <span className="shot" aria-hidden="true">
+      {of ? <img src={of} alt="" width="160" height="160" loading="lazy" /> : <Icon name="train" size={30} />}
+      {play && (
+        <i>
+          <Icon name="play" size={14} />
+        </i>
+      )}
+    </span>
+  )
+}
+
+export function RoleShot({ name, roles, play }: { name: string; roles: MuscleRole[]; play?: boolean }) {
+  const artOf = useMuscleArt()
+  return <Shot of={stillOf({ name }) ?? artOf(roles)} play={play} />
+}
+
+/** An exercise as a picture with its name, for a grid. Goes inside a link or a button. */
+export const MoveCard = ({ of, name, note }: { of: string | null; name: string; note?: string }) => (
+  <>
+    <Shot of={of} />
+    <span className="name">{name}</span>
+    {note && <span className="muted small">{note}</span>}
+  </>
+)

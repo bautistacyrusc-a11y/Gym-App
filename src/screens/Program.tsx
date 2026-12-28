@@ -8,17 +8,21 @@ import { create, save } from '../data/repo.ts'
 import type { Program } from '../data/types.ts'
 import { formatDate, WEEKDAYS } from '../lib/dates.ts'
 import { suggestWeekdays } from '../lib/schedule.ts'
-import { substitutesFor } from '../lib/suggest.ts'
+import { substitutesFor, suggestPrograms } from '../lib/suggest.ts'
 import { DISCIPLINES, SPLITS, type Discipline } from '../lib/training.ts'
 import { Missing, Page } from '../shell/Page.tsx'
 import { useExercises } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { CheckGroup, DraftText, Field, Select } from '../ui/Fields.tsx'
+import { PlanPicture, Why } from './Plans.tsx'
 import { PlanLines } from './Today.tsx'
+
+/** Styles that progress by adding weight. */
+const PLAIN = ['strength', 'bodybuilding', 'powerlifting']
 
 export function ProgramPage() {
   const { id = '' } = useParams()
-  const { db, today, notify } = useApp()
+  const { db, today, notify, profile } = useApp()
   const navigate = useNavigate()
   const [dialog, setDialog] = useState<'use' | 'edit' | null>(null)
   const data = useLiveQuery(async () => {
@@ -31,19 +35,35 @@ export function ProgramPage() {
   }, [db, id])
   if (!data) return null
   const { program, sessions } = data
-  if (!program) return <Missing what="program" back="/train/programs" />
+  if (!program) return <Missing what="plan" back="/train/programs" />
   const own = program.user_id !== null
+  const fit = suggestPrograms([program], profile)[0]
   return (
     <Page title={program.name} back="/train/programs">
       <section className="section">
-        <p>
-          {DISCIPLINES[program.discipline as Discipline]}. {SPLITS[program.split as keyof typeof SPLITS]} split, {program.days_per_week}{' '}
-          days a week, about {program.session_minutes} minutes.
-        </p>
+        <div className="plan-head">
+          <PlanPicture program={program} />
+          <dl className="facts">
+            <div>
+              <dt>Days a week</dt>
+              <dd>{program.days_per_week}</dd>
+            </div>
+            <div>
+              <dt>Minutes</dt>
+              <dd>{program.session_minutes}</dd>
+            </div>
+            <div>
+              <dt>Level</dt>
+              <dd className="word">{program.experience.charAt(0).toUpperCase() + program.experience.slice(1)}</dd>
+            </div>
+          </dl>
+        </div>
         {program.summary && <p>{program.summary}</p>}
+        {!own && fit!.reasons.length > 0 && <Why reasons={fit!.reasons} />}
+        {!own && fit!.cautions.length > 0 && <p className="note">Keep in mind: {fit!.cautions.join('. ')}.</p>}
         {program.active && (
           <p className="note">
-            This is your current program, on{' '}
+            This is your plan now, on{' '}
             {[...program.weekdays]
               .sort()
               .map((d) => WEEKDAYS[d])
@@ -53,7 +73,7 @@ export function ProgramPage() {
         )}
         {!program.active && (
           <button type="button" className="btn primary big" onClick={() => setDialog('use')} disabled={!sessions.length}>
-            Use this program
+            Use this plan
           </button>
         )}
         {own && (
@@ -67,9 +87,9 @@ export function ProgramPage() {
               <button
                 type="button"
                 className="btn"
-                onClick={() => void stopProgram(db, id, today).then(() => notify('Program stopped. Your history is kept.'))}
+                onClick={() => void stopProgram(db, id, today).then(() => notify('Plan stopped. Your history is kept.'))}
               >
-                Stop program
+                Stop plan
               </button>
             )}
             <button type="button" className="btn" onClick={() => setDialog('edit')}>
@@ -80,7 +100,7 @@ export function ProgramPage() {
               className="btn danger"
               onClick={() =>
                 void deleteProgram(db, id).then((undo) => {
-                  notify('Program deleted. Logged sessions are kept.', undo)
+                  notify('Plan deleted. Logged sessions are kept.', undo)
                   void navigate('/train/programs', { replace: true })
                 })
               }
@@ -92,10 +112,18 @@ export function ProgramPage() {
       </section>
       {(program.progression || program.deload_every_weeks) && (
         <section className="section">
-          <h2>How to progress</h2>
-          {program.progression && <p>{program.progression}</p>}
+          <h2>How to improve</h2>
+          {program.progression && PLAIN.includes(program.discipline) && (
+            <p>When you can do all the reps in every set, use a little more weight next time.</p>
+          )}
+          {program.progression && (
+            <details>
+              <summary>The full rule for this plan</summary>
+              <p>{program.progression}</p>
+            </details>
+          )}
           {program.deload_every_weeks && (
-            <p>Every {program.deload_every_weeks} weeks is a deload: half the working sets, so you recover before building up again.</p>
+            <p>Every {program.deload_every_weeks} weeks comes an easy week with half the sets, so your body can recover.</p>
           )}
         </section>
       )}
@@ -233,11 +261,11 @@ function UseDialog({ program, exerciseIds, onClose }: { program: Program; exerci
         )}
         {shared && (
           <p className="muted small">
-            You get your own copy to edit. If another program is current, its future sessions are cleared and your history stays.
+            You get your own copy to edit. If you already follow a plan, its future workouts are cleared and your history stays.
           </p>
         )}
         <button className="btn primary" disabled={!days.length || busy}>
-          Start program
+          Start plan
         </button>
       </form>
     </Dialog>
@@ -248,7 +276,7 @@ function EditDialog({ program, onClose }: { program: Program; onClose: () => voi
   const { db } = useApp()
   const set = (patch: Partial<Program>) => void save(db, 'programs', program.id, patch)
   return (
-    <Dialog title="Edit program" onClose={onClose}>
+    <Dialog title="Edit plan" onClose={onClose}>
       <Field label="Name">
         <DraftText value={program.name} maxLength={120} onChange={(name) => name.trim() && set({ name })} />
       </Field>
@@ -264,7 +292,7 @@ function EditDialog({ program, onClose }: { program: Program; onClose: () => voi
       <Field label="Progression rules">
         <DraftText lines value={program.progression} maxLength={1000} onChange={(progression) => set({ progression })} />
       </Field>
-      <Field label="Deload" hint="A lighter week with half the working sets. Applies to sessions planned from now on.">
+      <Field label="Easy weeks" hint="A lighter week with half the sets. Applies to sessions planned from now on.">
         <Select
           value={String(program.deload_every_weeks ?? '')}
           onChange={(v) => set({ deload_every_weeks: v ? Number(v) : null })}

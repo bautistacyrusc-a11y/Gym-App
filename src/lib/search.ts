@@ -1,5 +1,7 @@
 import type { Exercise, ExerciseMuscle, Muscle, MuscleGroup } from '../data/types.ts'
+import { commonFirst } from './common.ts'
 import { groupBy } from './group.ts'
+import { partOf } from './parts.ts'
 
 export const plain = (s: string) =>
   s
@@ -14,6 +16,8 @@ export interface ExerciseFilter {
   equipment: string
   movement: string
   discipline: string
+  /** A part of the body the exercise trains most. */
+  part?: string
   /** Only exercises that can be done with this equipment. */
   available: string[] | null
 }
@@ -24,6 +28,7 @@ export interface IndexedExercise {
   name: string
   aliases: string
   muscles: string
+  parts: Set<string>
 }
 export function indexExercises(
   exercises: Exercise[],
@@ -43,6 +48,7 @@ export function indexExercises(
         .join(' ')}`,
     ]),
   )
+  const groupOf = new Map(muscles.map((m) => [m.id, m.group_id]))
   const by = groupBy(
     links.filter((l) => !l.deleted_at),
     (l) => l.exercise_id,
@@ -55,6 +61,11 @@ export function indexExercises(
       aliases: plain(exercise.aliases.join(' ')),
       muscles: plain(
         (by.get(exercise.id) ?? []).map((l) => muscleNames.get(l.muscle_id ?? '') ?? groupNames.get(l.group_id ?? '') ?? '').join(' '),
+      ),
+      parts: new Set(
+        (by.get(exercise.id) ?? [])
+          .filter((l) => l.role === 'primary')
+          .flatMap((l) => partOf(l.group_id ?? groupOf.get(l.muscle_id ?? '') ?? l.muscle_id)?.id ?? []),
       ),
     }))
 }
@@ -69,6 +80,7 @@ export function searchExercises(index: IndexedExercise[], f: ExerciseFilter): Ex
     if (f.equipment && !(f.equipment === 'none' ? x.equipment.length === 0 : x.equipment.includes(f.equipment))) continue
     if (f.movement && x.movement !== f.movement) continue
     if (f.discipline && x.discipline !== f.discipline) continue
+    if (f.part && !e.parts.has(f.part)) continue
     if (own && !x.equipment.every((q) => own.has(q))) continue
     let rank = 0
     let ok = true
@@ -82,5 +94,5 @@ export function searchExercises(index: IndexedExercise[], f: ExerciseFilter): Ex
     }
     if (ok) hits.push({ exercise: x, rank })
   }
-  return hits.sort((a, b) => a.rank - b.rank || a.exercise.name.localeCompare(b.exercise.name)).map((h) => h.exercise)
+  return hits.sort((a, b) => a.rank - b.rank || commonFirst(a.exercise, b.exercise)).map((h) => h.exercise)
 }

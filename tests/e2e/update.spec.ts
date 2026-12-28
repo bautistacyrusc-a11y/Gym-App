@@ -31,7 +31,7 @@ test('a new version loads by itself on opening, and asks first when the app is i
   })
   await new Promise<void>((ready) => site.listen(0, ready))
   const url = `http://localhost:${(site.address() as AddressInfo).port}/`
-  const program = page.getByRole('heading', { name: 'Pick a first program' })
+  const program = page.getByRole('heading', { name: 'Pick a plan' })
   const news = page.getByText('A new version is ready.')
   try {
     await page.goto(url)

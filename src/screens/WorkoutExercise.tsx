@@ -9,7 +9,7 @@ import { save } from '../data/repo.ts'
 import type { MuscleRole, SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
 import { nextLoad } from '../lib/progression.ts'
-import { formatSet, SET_METHODS, targetText } from '../lib/training.ts'
+import { formatSet, isWorking, planHints, planText, SET_METHODS } from '../lib/training.ts'
 import { substitutesFor } from '../lib/suggest.ts'
 import { enterLoad, formatDuration, formatNumber, fromKg, round } from '../lib/units.ts'
 import { primeSound } from '../shell/alerts.ts'
@@ -19,7 +19,7 @@ import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Demo } from './Demo.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
-import { stillOf } from './Pictures.tsx'
+import { RoleShot, stillOf } from './Pictures.tsx'
 import { AddSet, SetTable } from './SetTable.tsx'
 
 export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
@@ -44,17 +44,20 @@ export function ExerciseBlock({
   entry,
   workout,
   list,
-  tag,
   currentId,
   live,
+  open: shown,
+  onOpen,
   onDone,
 }: {
   entry: LoadedExercise
   workout: Workout
   list: LoadedExercise[]
-  tag?: string
   currentId: string | null
   live: boolean
+  /** The others wait as one line, so the screen shows one exercise at a time. */
+  open: boolean
+  onOpen?: () => void
   onDone: (setId: string) => Promise<void>
 }) {
   const { db, setTimer, notify } = useApp()
@@ -82,31 +85,59 @@ export function ExerciseBlock({
     suggested !== null &&
     open.some((s) => (s.load_kg ?? 0) !== suggested) &&
     open.length === sets.filter((s) => s.kind === 'working').length
-  const shown = suggested === null ? 0 : round(fromKg(suggested, units.load), 1)
+  const load = suggested === null ? 0 : round(fromKg(suggested, units.load), 1)
   // An exercise added on the spot has no plan, so there is no target to show.
   const planned = target.reps_min != null || target.duration_seconds != null || target.distance_m != null
-  const goal = planned ? targetText(target) : ''
+  const goal = planned ? planText({ ...target, sets: target.sets ?? sets.filter((x) => x.kind !== 'warmup').length }) : ''
   const method = SET_METHODS[e.set_method]
+  const partners = e.group_key ? list.filter((x) => x !== entry && x.exercise.group_key === e.group_key) : []
+  const hints = [
+    ...(planned ? planHints(target) : []),
+    ...(partners.length ? [`Take turns with ${partners.map((x) => x.exercise.exercise_name).join(' and ')}.`] : []),
+    ...(method && !['straight', 'superset', 'circuit'].includes(e.set_method) ? [method.help] : []),
+  ]
+  const roles = e.muscles as unknown as MuscleRole[]
+  const counted = sets.filter((x) => x.kind !== 'warmup')
+  const finished = sets.length > 0 && sets.every((x) => x.status !== 'planned')
+  if (!shown)
+    return (
+      <section className={`exercise shut${finished ? ' finished' : ''}`} aria-labelledby={`ex-${e.id}`}>
+        <h2 id={`ex-${e.id}`}>
+          <button type="button" className="move" aria-expanded={false} onClick={onOpen}>
+            <RoleShot name={e.exercise_name} roles={roles} />
+            <span className="grow">
+              <strong>{e.exercise_name}</strong>
+              <span className="muted block">
+                {finished || counted.some(isWorking)
+                  ? `${counted.filter(isWorking).length} of ${counted.length} sets done`
+                  : goal || `${counted.length} ${counted.length === 1 ? 'set' : 'sets'}`}
+              </span>
+            </span>
+            <Icon name={finished ? 'check' : 'down'} />
+          </button>
+        </h2>
+      </section>
+    )
   return (
     <section className={`exercise wide-fields${current ? ' current' : ''}`} aria-labelledby={`ex-${e.id}`}>
       <header>
-        <div>
-          <p className="kicker" aria-hidden="true">
-            Exercise {list.indexOf(entry) + 1} / {list.length}
-          </p>
-          <h2 id={`ex-${e.id}`}>
-            {tag && <span className="tag">{tag}</span>}
-            {e.exercise_name}
-          </h2>
-          {(goal || e.set_method !== 'straight') && (
-            <p className="muted small">{[goal, e.set_method !== 'straight' ? method?.label : ''].filter(Boolean).join('. ')}</p>
-          )}
-        </div>
-        {stillOf({ name: e.exercise_name }) && (
-          <button type="button" className="btn how" onClick={() => setHow(true)} aria-label={`How to do ${e.exercise_name}`}>
-            How to
+        {stillOf({ name: e.exercise_name }) ? (
+          <button type="button" className="how" onClick={() => setHow(true)} aria-label={`How to do ${e.exercise_name}`}>
+            <RoleShot name={e.exercise_name} roles={roles} play />
+            <span>How to</span>
           </button>
+        ) : (
+          <RoleShot name={e.exercise_name} roles={roles} />
         )}
+        <div>
+          <h2 id={`ex-${e.id}`}>{e.exercise_name}</h2>
+          {goal && <p className="goal">{goal}</p>}
+          {hints.map((h) => (
+            <p className="muted small" key={h}>
+              {h}
+            </p>
+          ))}
+        </div>
         <button type="button" className="btn icon" onClick={() => setMenu(true)} aria-label={`Options for ${e.exercise_name}`}>
           <Icon name="more" />
         </button>
@@ -126,21 +157,22 @@ export function ExerciseBlock({
       {offer && (
         <p className="hint-line">
           <span>
-            You reached the top of the range on every set. Try {formatNumber(shown)} {units.load}.
+            Strong work last time. Try {formatNumber(load)} {units.load}.
           </span>
           <button
             type="button"
             className="btn"
             onClick={() =>
-              void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(shown, units.load)))).catch((x: Error) => notify(x.message))
+              void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(load, units.load)))).catch((x: Error) => notify(x.message))
             }
           >
-            Use {formatNumber(shown)}
+            Use {formatNumber(load)}
           </button>
         </p>
       )}
       {e.event_rules && <p className="small">Rules: {e.event_rules}</p>}
       <SetTable exercise={e} sets={sets} previous={previous?.sets} currentId={currentId} live={live} onDone={onDone} />
+      {current?.kind === 'warmup' && <p className="muted small">W is a warm-up. Use a light weight.</p>}
       {e.notes && <p className="small note-line">{e.notes}</p>}
       <div className="btns after">
         <AddSet exercise={e} />

@@ -7,7 +7,7 @@ import { routineLines, type RoutineLine } from '../data/queries.ts'
 import { create, remove, save, type Fields } from '../data/repo.ts'
 import type { Exercise, RoutineExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
-import { groupLabels, SET_METHODS, targetText } from '../lib/training.ts'
+import { groupLabels, SET_METHODS, planText } from '../lib/training.ts'
 import { formatNumber, fromKg, round, toKg } from '../lib/units.ts'
 import { Missing, Page } from '../shell/Page.tsx'
 import { useStart, useUnits } from '../shell/hooks.ts'
@@ -76,7 +76,7 @@ export function RoutinePage() {
                   {exercise.name}
                   {line.set_method !== 'straight' && <span className="muted small block">{SET_METHODS[line.set_method]?.label}</span>}
                 </span>
-                <span className="num end">{targetText(line)}</span>
+                <span className="num end">{planText(line)}</span>
               </button>
             </li>
           ))}
@@ -215,7 +215,7 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
         />
       </Field>
       <div className="pair">
-        <Field label="Working sets">
+        <Field label="Sets">
           <NumberInput mode="integer" max={50} value={line.sets} onChange={(n) => n && set({ sets: n })} />
         </Field>
         <Field label="Warm-up sets">
@@ -266,7 +266,7 @@ function LineDialog({ entry: { line, exercise }, lines, onClose }: { entry: Rout
         </Field>
         {reps && (
           <>
-            <Field label="Reps in reserve">
+            <Field label="Reps to leave" hint="How many more you could still do when you stop.">
               <NumberInput max={10} value={line.target_rir} onChange={(target_rir) => set({ target_rir })} />
             </Field>
             <Field label={`Add when you reach the top, ${units.load}`}>

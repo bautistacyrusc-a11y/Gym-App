@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { checkPage } from './check.ts'
-import { addExercise, goTab, signUp, startEmpty } from './helpers.ts'
+import { addExercise, goTab, signUp, startEmpty, unfold } from './helpers.ts'
 
 const moving = (page: Page) => page.waitForFunction(() => window.__coach !== undefined, null, { timeout: 45_000 })
 const time = (page: Page) => page.evaluate(() => window.__coach!.time)
@@ -99,8 +99,9 @@ test('a demonstration seen once plays offline, and others show their steps', asy
 
 test('the body, the fat layer and the muscles, and a tap on the body', async ({ page }) => {
   await signUp(page)
-  await goTab(page, 'Anatomy')
+  await goTab(page, 'Muscles')
   await page.waitForFunction(() => window.__atlas !== undefined, null, { timeout: 45_000 })
+  await unfold(page, 'More ways to look')
   const show = page.getByRole('group', { name: 'Show', exact: true })
   await expect(show.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true')
   await checkPage(page, 'anatomy with both')

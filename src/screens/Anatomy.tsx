@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import type { AtlasScene, AtlasView, Show, Side, Snap } from '../atlas/scene.ts'
@@ -9,6 +9,8 @@ import type { Exercise, Muscle, MuscleGroup, MuscleRole, Role } from '../data/ty
 import { addDays, formatDate } from '../lib/dates.ts'
 import { groupBy } from '../lib/group.ts'
 import { countSets, expandRoles, roleFor, type MuscleKey } from '../lib/muscles.ts'
+import { commonFirst } from '../lib/common.ts'
+import { partOf } from '../lib/parts.ts'
 import { plain } from '../lib/search.ts'
 import { formatSet, isWorking } from '../lib/training.ts'
 import { Page } from '../shell/Page.tsx'
@@ -17,7 +19,7 @@ import { Catch } from '../ui/Catch.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { capital } from './ExerciseList.tsx'
-import { Picture, usePictures } from './Pictures.tsx'
+import { MoveCard, PartTiles, usePictures } from './Pictures.tsx'
 
 const load = () => import('../atlas/Viewer.tsx')
 const SHOWS: [Show, string][] = [
@@ -34,8 +36,9 @@ const kept = { show: 'both' as Show, depth: 1, hidden: new Set<string>(), isolat
 export function Anatomy() {
   const { db, muscles, muscleMap, groups, settings } = useApp()
   const [params, setParams] = useSearchParams()
-  const muscle = muscleMap.get(params.get('m') ?? '')
   const group = groups.find((g) => g.id === params.get('g'))
+  // A muscle without separate heads has no group of its own.
+  const muscle = muscleMap.get(params.get('m') ?? (group ? '' : (params.get('g') ?? '')))
   const side = (['left', 'right'].includes(params.get('side') ?? '') ? params.get('side') : null) as Side | null
   const exerciseId = params.get('ex') ?? ''
   const exercise = useLiveQuery(async () => {
@@ -84,28 +87,13 @@ export function Anatomy() {
   const turned = useCallback(() => setFacing(null), [])
   const focusable = ids.length > 0 || roles.size > 0
   return (
-    <Page title="Anatomy" wide>
+    <Page title="Muscles" wide>
       <div className="atlas">
         <div className="stage">
           <div className="faces shows" role="group" aria-label="Show">
             {SHOWS.map(([k, label]) => (
               <button type="button" key={k} aria-pressed={show === k} onClick={() => change({ show: k })}>
                 {label}
-              </button>
-            ))}
-          </div>
-          <div className="faces" role="group" aria-label="Turn the body to">
-            {(['front', 'back', 'left', 'right'] as const).map((v) => (
-              <button
-                type="button"
-                key={v}
-                aria-pressed={facing === v}
-                onClick={() => {
-                  setFacing(v)
-                  scene.current?.home(v)
-                }}
-              >
-                {capital(v)}
               </button>
             ))}
           </div>
@@ -116,72 +104,26 @@ export function Anatomy() {
             scene={scene}
             calm={calm}
             onPick={(m, s) => (m ? select({ m, side: s === 'midline' ? null : s }, false) : select({}, false))}
-          />
-          <div className="tools" role="group" aria-label="View">
-            <button type="button" className="btn" onClick={() => scene.current?.zoom(0.7)}>
-              Zoom in
-            </button>
-            <button type="button" className="btn" onClick={() => scene.current?.zoom(1.4)}>
-              Zoom out
-            </button>
-            <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(-30))}>
-              Turn left
-            </button>
-            <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(30))}>
-              Turn right
-            </button>
+          >
             <button
               type="button"
-              className="btn"
+              className="btn around"
               onClick={() => {
-                change({ depth: 1, hidden: new Set(), isolate: false })
-                setFacing('front')
-                scene.current?.home('front')
+                const next = facing === 'back' ? 'front' : 'back'
+                setFacing(next)
+                scene.current?.home(next)
               }}
             >
-              Reset
+              <Icon name="turn" /> Turn around
             </button>
-          </div>
+          </Stage>
+          <p className="muted small tip">Tap a muscle. Drag to turn the body.</p>
           {show === 'fat' && (
             <p className="muted small">
               An illustration. A layer of fat lies under the skin of every body. How thick it is differs from person to person, and it is
               not measured here.
             </p>
           )}
-          <div className="layers" hidden={show === 'body' || show === 'fat'}>
-            <Field label="Muscle layers">
-              <Select
-                value={String(depth)}
-                onChange={(v) => change({ depth: Number(v) })}
-                options={{ '1': 'All muscles', '2': 'Without the superficial layer', '3': 'Deep layer only' }}
-              />
-            </Field>
-            <div className="btns">
-              <button
-                type="button"
-                className="btn"
-                aria-pressed={isolate}
-                disabled={!focusable && !isolate}
-                onClick={() => change({ isolate: !isolate })}
-              >
-                Isolate
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={!ids.length}
-                onClick={() => {
-                  change({ hidden: new Set([...hidden, ...ids]) })
-                  select({}, false)
-                }}
-              >
-                Hide
-              </button>
-              <button type="button" className="btn" disabled={!hidden.size} onClick={() => change({ hidden: new Set() })}>
-                Restore{hidden.size ? ` ${hidden.size}` : ''}
-              </button>
-            </div>
-          </div>
         </div>
         <div>
           {exercise && <ExercisePanel exercise={exercise.e} roles={exercise.roles} onSelect={select} />}
@@ -195,12 +137,97 @@ export function Anatomy() {
               onSelect={select}
             />
           )}
-          {!exercise && !muscle && !group && (
-            <p className="section">
-              Tap the body or a muscle to see where it is and which exercises train it. You can also choose one from the index.
-            </p>
-          )}
-          <MuscleIndex selected={new Set(ids)} onSelect={(next) => select(next, true)} />
+          <section className="section">
+            <h2>What do you want to train?</h2>
+            <PartTiles
+              chosen={partOf(muscle?.group_id ?? muscle?.id ?? group?.id)?.id}
+              onPick={(p) => {
+                select({ g: p.groups[0] }, true)
+                scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+              }}
+            />
+          </section>
+          <details className="section extra">
+            <summary>More ways to look</summary>
+            <div className="faces" role="group" aria-label="Turn the body to">
+              {(['front', 'back', 'left', 'right'] as const).map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  aria-pressed={facing === v}
+                  onClick={() => {
+                    setFacing(v)
+                    scene.current?.home(v)
+                  }}
+                >
+                  {capital(v)}
+                </button>
+              ))}
+            </div>
+            <div className="tools" role="group" aria-label="View">
+              <button type="button" className="btn" onClick={() => scene.current?.zoom(0.7)}>
+                Zoom in
+              </button>
+              <button type="button" className="btn" onClick={() => scene.current?.zoom(1.4)}>
+                Zoom out
+              </button>
+              <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(-30))}>
+                Turn left
+              </button>
+              <button type="button" className="btn" onClick={() => (turned(), scene.current?.orbit(30))}>
+                Turn right
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  change({ depth: 1, hidden: new Set(), isolate: false })
+                  setFacing('front')
+                  scene.current?.home('front')
+                }}
+              >
+                Reset
+              </button>
+            </div>
+            <div className="layers" hidden={show === 'body' || show === 'fat'}>
+              <Field label="Muscle layers">
+                <Select
+                  value={String(depth)}
+                  onChange={(v) => change({ depth: Number(v) })}
+                  options={{ '1': 'All muscles', '2': 'Without the superficial layer', '3': 'Deep layer only' }}
+                />
+              </Field>
+              <div className="btns">
+                <button
+                  type="button"
+                  className="btn"
+                  aria-pressed={isolate}
+                  disabled={!focusable && !isolate}
+                  onClick={() => change({ isolate: !isolate })}
+                >
+                  Isolate
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!ids.length}
+                  onClick={() => {
+                    change({ hidden: new Set([...hidden, ...ids]) })
+                    select({}, false)
+                  }}
+                >
+                  Hide
+                </button>
+                <button type="button" className="btn" disabled={!hidden.size} onClick={() => change({ hidden: new Set() })}>
+                  Restore{hidden.size ? ` ${hidden.size}` : ''}
+                </button>
+              </div>
+            </div>
+          </details>
+          <details className="section extra">
+            <summary>All muscles by name</summary>
+            <MuscleIndex selected={new Set(ids)} onSelect={(next) => select(next, true)} />
+          </details>
         </div>
       </div>
     </Page>
@@ -221,6 +248,7 @@ function Stage({
   onPick,
   onTurn,
   onFace,
+  children,
 }: {
   view: AtlasView
   scene: React.RefObject<AtlasScene | null>
@@ -228,6 +256,7 @@ function Stage({
   onPick: (m: string | null, s: Side | null) => void
   onTurn: () => void
   onFace: (side: Snap) => void
+  children: ReactNode
 }) {
   const { muscles, settings } = useApp()
   const [failure, setFailure] = useState<string | null>(null)
@@ -301,6 +330,7 @@ function Stage({
           />
         </Suspense>
       </Catch>
+      {children}
     </div>
   )
 }
@@ -334,17 +364,16 @@ function ExercisePanel({
       <p className="legend">
         <span>
           <i className="k-primary" />
-          Primary
+          Works most
         </span>
         <span>
           <i className="k-assisting" />
-          Assisting
+          Also helps
         </span>
       </p>
-      <p className="muted small">Roles are qualitative. They do not say how strongly a muscle is activated.</p>
       {(['primary', 'assisting'] as const).map((role) => (
         <div key={role}>
-          <h3>{capital(role)}</h3>
+          <h3>{role === 'primary' ? 'Works most' : 'Also helps'}</h3>
           <ul className="inline">
             {list(role).map((r) => (
               <li key={r.key}>
@@ -357,11 +386,10 @@ function ExercisePanel({
           </ul>
         </div>
       ))}
-      <div className="btns">
-        <Link className="btn" to={`/train/library/${exercise.id}`}>
-          How to do it
-        </Link>
-      </div>
+      <Link className="btn primary" to={`/train/library/${exercise.id}`}>
+        <Icon name="play" size={18} /> How to do it
+      </Link>
+      <p className="muted small">The colours show which muscles take part. They do not say how strongly.</p>
     </section>
   )
 }
@@ -393,9 +421,7 @@ function MusclePanel({
       const role = roleFor((by.get(exercise.id) ?? []) as unknown as MuscleRole[], key, muscleMap)
       if (role) rows.push({ exercise, role })
     }
-    return rows.sort(
-      (a, b) => Number(b.role === 'primary') - Number(a.role === 'primary') || a.exercise.name.localeCompare(b.exercise.name),
-    )
+    return rows.sort((a, b) => Number(b.role === 'primary') - Number(a.role === 'primary') || commonFirst(a.exercise, b.exercise))
   }, [db, key, muscleMap])
   const involved = useMemo(
     () =>
@@ -415,118 +441,105 @@ function MusclePanel({
   )
   const paired = whole || (muscle!.sides.includes('left') && muscle!.sides.includes('right'))
   const heads = group ? muscles.filter((m) => m.group_id === group.id) : []
-  const shown = all ? related : related?.slice(0, 8)
+  const shown = all ? related : related?.slice(0, 6)
   const at = whole ? { g: group!.id } : { m: muscle!.id }
   return (
     <section className="section" aria-label="Selected muscle">
       <div className="split">
-        <div>
-          <p className="kicker">{capital(((whole ? heads[0] : muscle)?.region ?? '').replaceAll('_', ' '))}</p>
-          <h2>{side ? `${capital(side)} ${about.common_name.charAt(0).toLowerCase()}${about.common_name.slice(1)}` : about.common_name}</h2>
-          <p className="muted">
-            {about.anatomical_name}
-            {!whole && `. ${LAYERS[muscle!.layer]} layer`}
-            {!whole && muscle!.tissue === 'connective' && '. Tendinous structure, not a muscle'}
-          </p>
-        </div>
+        <h2>{side ? `${capital(side)} ${about.common_name.charAt(0).toLowerCase()}${about.common_name.slice(1)}` : about.common_name}</h2>
         <button type="button" className="btn" onClick={() => onSelect({}, false)}>
           Clear
         </button>
       </div>
       <p>{about.function}</p>
-      {related && related.length > 0 && (
-        <Link className="row next" to={`/train/library?q=${encodeURIComponent(about.common_name)}`}>
-          <span className="grow">View {related.length === 1 ? '1 exercise' : `${related.length} exercises`} in the library</span>
-          <Icon name="next" />
-        </Link>
-      )}
-      {paired && (
-        <Field label="Side" hint="Left and right are the body's own, as in anatomy.">
-          <Select
-            value={side ?? ''}
-            onChange={(s) => onSelect({ ...at, side: s || null }, true)}
-            options={{ '': 'Both sides', left: 'Left', right: 'Right' }}
-          />
-        </Field>
-      )}
-      {!whole && group && heads.length > 1 && (
-        <button type="button" className="btn" onClick={() => onSelect({ g: group.id }, true)}>
-          Show all of {group.common_name.toLowerCase()}
-        </button>
-      )}
-      {whole && heads.length > 1 && (
-        <div>
-          <h3>Parts</h3>
-          <ul className="inline">
-            {heads.map((h) => (
-              <li key={h.id}>
-                <button type="button" className="btn quiet" onClick={() => onSelect({ m: h.id }, true)}>
-                  {h.common_name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <h3>Exercises that work it</h3>
+      <h3>Exercises for it</h3>
       {related && !related.length && <p>No exercise in the library trains this directly. It is shown for reference.</p>}
-      <ul className="rows">
+      <ul className="grid">
         {shown?.map(({ exercise, role }) => (
-          <li className="row wrap" key={exercise.id}>
-            <Link className="grow pictured" to={`/train/library/${exercise.id}`}>
-              <Picture of={picture(exercise)} />
-              <span>
-                {exercise.name}
-                <span className="muted small block">{role === 'primary' ? 'Primary' : 'Assisting'}</span>
-              </span>
+          <li key={exercise.id}>
+            <Link className="card" to={`/train/library/${exercise.id}`}>
+              <MoveCard of={picture(exercise)} name={exercise.name} note={role === 'primary' ? undefined : 'Also helps'} />
             </Link>
           </li>
         ))}
       </ul>
-      {related && related.length > 8 && !all && (
+      {related && related.length > shown!.length && (
         <button type="button" className="btn" onClick={() => setAll(true)}>
           Show all {related.length}
         </button>
       )}
-      <h3>Your sets</h3>
-      <dl className="facts">
-        <div>
-          <dt>Direct, last 7 days</dt>
-          <dd>{week.direct}</dd>
-        </div>
-        <div>
-          <dt>Indirect, last 7 days</dt>
-          <dd>{week.indirect}</dd>
-        </div>
-      </dl>
-      <p className="muted small">
-        Direct sets come from exercises where this is a primary muscle, indirect sets from those where it assists. Each working set counts
-        once, warm-ups are left out, and neither number shows growth or recovery.
+      <p className="count">
+        <b className="direct">{week.direct}</b> {week.direct === 1 ? 'set' : 'sets'} for it in the last 7 days
       </p>
+      <details>
+        <summary>More about this muscle</summary>
+        <p className="muted">
+          {about.anatomical_name}
+          {!whole && `. ${LAYERS[muscle!.layer]} layer`}
+          {!whole && muscle!.tissue === 'connective' && '. Tendinous structure, not a muscle'}.{' '}
+          {capital(((whole ? heads[0] : muscle)?.region ?? '').replaceAll('_', ' '))}.
+        </p>
+        {paired && (
+          <Field label="Side" hint="Left and right are the body's own, as in anatomy.">
+            <Select
+              value={side ?? ''}
+              onChange={(s) => onSelect({ ...at, side: s || null }, true)}
+              options={{ '': 'Both sides', left: 'Left', right: 'Right' }}
+            />
+          </Field>
+        )}
+        {!whole && group && heads.length > 1 && (
+          <button type="button" className="btn" onClick={() => onSelect({ g: group.id }, true)}>
+            Show all of {group.common_name.toLowerCase()}
+          </button>
+        )}
+        {whole && heads.length > 1 && (
+          <div>
+            <h3>Parts</h3>
+            <ul className="inline">
+              {heads.map((h) => (
+                <li key={h.id}>
+                  <button type="button" className="btn quiet" onClick={() => onSelect({ m: h.id }, true)}>
+                    {h.common_name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p>
+          It also helped in {week.indirect} other {week.indirect === 1 ? 'set' : 'sets'} in the last 7 days. Warm-ups are left out, and
+          neither number shows growth or recovery.
+        </p>
+      </details>
       {involved.length > 0 && (
-        <ul className="rows">
-          {involved
-            .slice(-6)
-            .reverse()
-            .map((i) => (
-              <li key={i.exercise.id}>
-                <Link className="row" to={`/progress/workout/${i.workout.id}`}>
-                  <span className="grow">
-                    {i.exercise.exercise_name}
-                    <span className="muted small block">
-                      {formatDate(i.workout.local_date)}, {i.role === 'primary' ? 'direct' : 'indirect'}
+        <>
+          <h3>Your last sets</h3>
+          <ul className="rows">
+            {involved
+              .slice(-4)
+              .reverse()
+              .map((i) => (
+                <li key={i.exercise.id}>
+                  <Link className="row" to={`/progress/workout/${i.workout.id}`}>
+                    <span className="grow">
+                      {i.exercise.exercise_name}
+                      <span className="muted small block">
+                        {formatDate(i.workout.local_date)}
+                        {i.role === 'primary' ? '' : ', it helped'}
+                      </span>
                     </span>
-                  </span>
-                  <span className="num end small">
-                    {i.working
-                      .slice(0, 4)
-                      .map((s) => formatSet(s, i.exercise.tracking, units, true))
-                      .join(', ')}
-                  </span>
-                </Link>
-              </li>
-            ))}
-        </ul>
+                    <span className="num end small">
+                      {i.working
+                        .slice(0, 4)
+                        .map((s) => formatSet(s, i.exercise.tracking, units, true))
+                        .join(', ')}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </>
       )}
     </section>
   )
@@ -553,7 +566,6 @@ function MuscleIndex({ selected, onSelect }: { selected: Set<string>; onSelect: 
   )
   return (
     <section className="section" aria-label="Muscle index">
-      <h2>Muscle index</h2>
       <Field label="Search muscles">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
       </Field>

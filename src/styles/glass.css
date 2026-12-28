@@ -591,3 +591,320 @@ circle.fatty {
 .fat dd .num {
   font-weight: 700;
 }
+
+/* Pictures first: exercises, parts of the body and plans */
+.shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  color: #9dabae;
+  background: #0c1213;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shot i {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: #04211c;
+  background: #4ce8cf;
+}
+.shot i svg {
+  fill: currentcolor;
+}
+.move {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.move strong,
+.row strong {
+  font-weight: 650;
+}
+.plan > li + li {
+  border-top: 1px solid var(--rule);
+}
+.plan > .joined {
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+.join {
+  padding-top: 8px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.parts {
+  display: flex;
+  gap: 8px;
+}
+.parts li {
+  flex: 0 1 25%;
+}
+.parts a,
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--glass, transparent);
+  color: var(--ink);
+  font: 600 0.875rem/1.2 var(--sans);
+  text-align: center;
+  text-decoration: none;
+}
+.parts img,
+.tile img {
+  width: 100%;
+  max-width: 84px;
+  height: auto;
+  border-radius: 8px;
+  background: #0c1213;
+}
+.tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 8px;
+}
+.tiles.wide {
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+}
+.tiles.wide img {
+  max-width: 110px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 10px;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.card .shot {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.card .name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chosen h2 {
+  flex: 1;
+}
+.chosen img {
+  border-radius: 8px;
+  background: #0c1213;
+}
+.why {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.why > span {
+  display: flex;
+  gap: 6px;
+}
+.why svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.row > .on {
+  color: var(--accent);
+  font-weight: 650;
+}
+.row .shot {
+  width: 72px;
+}
+.plan-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.plan-head .facts {
+  flex: 1;
+}
+.facts .word {
+  font-size: 1rem;
+}
+.film {
+  display: flex;
+  gap: 5px;
+  margin: 5px 0;
+}
+.film .pic {
+  width: 42px;
+  height: 42px;
+}
+
+/* The workout shows one exercise at a time */
+.exercise .how {
+  display: grid;
+  gap: 3px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 0.875rem var(--sans);
+  text-align: center;
+}
+.exercise header {
+  align-items: start;
+  gap: 12px;
+}
+.goal {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.exercise.shut {
+  padding-block: 4px;
+}
+.exercise.shut h2 {
+  font: inherit;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.exercise.shut .shot {
+  width: 64px;
+}
+.exercise.finished .move > svg {
+  color: var(--accent);
+}
+
+/* This week */
+.day i,
+.day i.open,
+.day i.full,
+.day[aria-current] i.full {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: none;
+}
+.day i.full {
+  color: var(--accent);
+}
+.count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.count b {
+  font-size: 1.25rem;
+}
+.count .cells {
+  margin-right: 6px;
+}
+.count .cells i {
+  width: 20px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Muscles */
+.view .around {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  z-index: 2;
+}
+.tip {
+  text-align: center;
+}
+.extra {
+  display: block;
+}
+.extra[open] > summary {
+  margin-bottom: 10px;
+}
+.extra > * + * {
+  margin-top: 10px;
+}
+.lines {
+  display: grid;
+  gap: 2px;
+}
+.lines > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lines i {
+  height: 8px;
+  min-width: 6px;
+  border-radius: 0 4px 4px 0;
+}
+.move > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.grid,
+.section > .tiles {
+  margin-top: 8px;
+}
+.extra:not([open]) {
+  padding-block: 6px;
+}
+.recs .row {
+  color: var(--ink);
+}
+.tally p {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.grid + .listhead,
+.tiles + .muted {
+  margin-top: 18px;
+}
