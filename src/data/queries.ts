@@ -1,0 +1,82 @@
+import { groupBy } from '../lib/group.ts'
+import type { LoggedExercise } from '../lib/records.ts'
+import type { LocalDb } from './db.ts'
+import { alive, byPosition } from './repo.ts'
+import type { Exercise, MuscleRole, RoutineExercise, SetRow, WorkoutExercise } from './types.ts'
+
+export interface LoadedExercise {
+  exercise: WorkoutExercise
+  sets: SetRow[]
+}
+
+export async function workoutDetail(db: LocalDb, workoutId: string): Promise<LoadedExercise[]> {
+  const exercises = byPosition(alive(await db.workout_exercises.where('workout_id').equals(workoutId).toArray()))
+  const sets = alive(
+    await db.sets
+      .where('workout_exercise_id')
+      .anyOf(exercises.map((e) => e.id))
+      .toArray(),
+  )
+  const by = groupBy(sets, (s) => s.workout_exercise_id)
+  return exercises.map((exercise) => ({ exercise, sets: byPosition(by.get(exercise.id) ?? []) }))
+}
+
+/** All finished work, oldest first. The basis for records, trends, goals and muscle history. */
+export async function loadLog(db: LocalDb): Promise<LoggedExercise[]> {
+  const [workouts, exercises, sets] = await Promise.all([db.workouts.toArray(), db.workout_exercises.toArray(), db.sets.toArray()])
+  const finished = new Map(
+    alive(workouts)
+      .filter((w) => w.status === 'finished')
+      .map((w) => [w.id, w]),
+  )
+  const by = groupBy(alive(sets), (s) => s.workout_exercise_id)
+  return alive(exercises)
+    .filter((e) => finished.has(e.workout_id))
+    .map((exercise) => ({ workout: finished.get(exercise.workout_id)!, exercise, sets: byPosition(by.get(exercise.id) ?? []) }))
+    .sort((a, b) => a.workout.started_at.localeCompare(b.workout.started_at) || a.exercise.position - b.exercise.position)
+}
+
+/** The last finished session that contained this exercise with the same way of measuring it. */
+export async function previousPerformance(
+  db: LocalDb,
+  match: { exerciseId: string; tracking: string; basis: string; implement: string },
+  before?: { startedAt: string; workoutId: string },
+): Promise<{ date: string; sets: SetRow[]; workoutId: string } | null> {
+  const entries = alive(await db.workout_exercises.where('exercise_id').equals(match.exerciseId).toArray()).filter(
+    (e) => e.tracking === match.tracking && e.load_basis === match.basis && e.implement === match.implement,
+  )
+  const workouts = await db.workouts.bulkGet([...new Set(entries.map((e) => e.workout_id))])
+  const candidates = workouts
+    .filter((w) => w && !w.deleted_at && w.status === 'finished' && w.id !== before?.workoutId && (!before || w.started_at < before.startedAt))
+    .sort((a, b) => b!.started_at.localeCompare(a!.started_at))
+  for (const w of candidates) {
+    const ids = entries.filter((e) => e.workout_id === w!.id).map((e) => e.id)
+    const sets = byPosition(alive(await db.sets.where('workout_exercise_id').anyOf(ids).toArray()).filter((s) => s.status === 'done'))
+    if (sets.length) return { date: w!.local_date, sets, workoutId: w!.id }
+  }
+  return null
+}
+
+export async function rolesOf(db: LocalDb, exerciseId: string): Promise<MuscleRole[]> {
+  return alive(await db.exercise_muscles.where('exercise_id').equals(exerciseId).toArray()).map((r) => ({
+    muscle_id: r.muscle_id,
+    group_id: r.group_id,
+    role: r.role as MuscleRole['role'],
+  }))
+}
+
+export interface RoutineLine {
+  line: RoutineExercise
+  exercise: Exercise
+}
+export async function routineLines(db: LocalDb, routineId: string): Promise<RoutineLine[]> {
+  const lines = byPosition(alive(await db.routine_exercises.where('routine_id').equals(routineId).toArray()))
+  const exercises = await db.exercises.bulkGet(lines.map((l) => l.exercise_id))
+  return lines.flatMap((line, i) => (exercises[i] ? [{ line, exercise: exercises[i] }] : []))
+}
+
+export async function programRoutines(db: LocalDb, programId: string) {
+  return byPosition(alive(await db.routines.where('program_id').equals(programId).toArray()))
+}
+
+export const isOwn = (row: { user_id: string | null }) => row.user_id !== null

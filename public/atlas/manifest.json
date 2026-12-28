@@ -1,0 +1,73 @@
+{
+  "title": "Full-body muscle atlas",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "redistribution": "You may copy and adapt these model files, including commercially, if you keep the attribution, state your changes and share adaptations under CC BY-SA 4.0 or a compatible license. The license covers the atlas assets, not the application code.",
+  "sources": [
+    {
+      "name": "Z-Anatomy PC, FBX models",
+      "author": "Lluís Vinent Juanico, from models by Gauthier Kervyn (Z-Anatomy)",
+      "url": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version",
+      "version": "6c7f9016bd5899ac8edafd31b9900c151df42ed6",
+      "license": "CC BY-SA 4.0",
+      "files": [
+        "MuscularSystem100.fbx",
+        "SkeletalSystem100.fbx"
+      ]
+    },
+    {
+      "name": "Z-Anatomy, the libre 3D atlas of anatomy",
+      "author": "Gauthier Kervyn, Marcin Zielinski",
+      "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+      "version": "4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "name": "BodyParts3D",
+      "author": "Kousaku Okubo, The Database Center for Life Science",
+      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+      "license": "CC BY-SA 2.1 Japan"
+    },
+    {
+      "name": "Cranial Nerves and Foramina",
+      "author": "University of Dundee, CAHID",
+      "note": "Listed by Z-Anatomy as a reference or adapted model for the skull.",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "modifications": [
+    "Selected skeletal muscles, four tendinous structures and the skeleton. Left out fascia, bursae, tendon sheaths, labels, nerves, vessels and organs.",
+    "Left out the ear ossicles, because Z-Anatomy credits an inner-ear model under a non-commercial license.",
+    "Welded vertices and simplified each structure on its own at two detail levels.",
+    "Replaced materials with one neutral tone and a lighter tone for tendon.",
+    "Renamed nodes to stable ids. No structure was moved, reshaped by hand or scaled.",
+    "Quantized and compressed with meshopt."
+  ],
+  "counts": {
+    "muscle_ids": 236,
+    "selectable_meshes": 469,
+    "bones": 232
+  },
+  "levels": {
+    "lite": {
+      "file": "atlas-lite.bf4eeeb07c.glb",
+      "bytes": 1503028,
+      "sha256": "bf4eeeb07c6fae4afd23391ee40b9e000c4a403b777a96d1ce2738f7a7acf41f",
+      "muscle_triangles": 125156,
+      "skeleton_triangles": 19999
+    },
+    "full": {
+      "file": "atlas-full.16009c184b.glb",
+      "bytes": 3046676,
+      "sha256": "16009c184b3d7a7070fdbbb5d2cdae51f8fe24c8aa9ea671ec2c5d500016204d",
+      "muscle_triangles": 378333,
+      "skeleton_triangles": 59999
+    }
+  },
+  "previews": {
+    "front": "front.webp",
+    "back": "back.webp"
+  }
+}

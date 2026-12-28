@@ -1,0 +1,22 @@
+anatomical	region	note
+Semispinalis capitis	neck	Large neck extensor. No mesh in the source FBX.
+Intertransversarii cervicis and medial lumbar intertransversarii	back	No mesh in the source FBX. Lateral lumbar parts are present.
+Rotatores (individual segments)	back	Present as one grouped mesh per side, not separated by vertebral level.
+Intercostals (individual spaces)	chest	Present as one grouped mesh per layer and side, not separated by rib space.
+Interossei and lumbricals (individual digits)	hand and foot	Present as one grouped mesh per side, not separated by digit.
+Subcostales	chest	No mesh in the source FBX.
+Articularis genus	thigh	No mesh in the source FBX.
+Articularis cubiti	arm	No mesh in the source FBX.
+Puborectalis	pelvis	Not separated in the source FBX.
+Deep and superficial transverse perineal muscles	pelvis	No mesh in the source FBX.
+Bulbospongiosus and ischiocavernosus	pelvis	No mesh in the source FBX.
+External urethral sphincter	pelvis	No mesh in the source FBX.
+Cremaster	pelvis	No mesh in the source FBX.
+Styloglossus and palatoglossus	head	No mesh in the source FBX.
+Intrinsic tongue muscles	head	No mesh in the source FBX.
+Tensor and levator veli palatini, musculus uvulae	head	No mesh in the source FBX.
+Salpingopharyngeus	neck	No mesh in the source FBX.
+Vocalis	neck	No mesh in the source FBX.
+Oblique arytenoid (main part)	neck	Only the ary-epiglottic part has a mesh.
+Auricular muscles	head	No mesh in the source FBX.
+Stapedius and tensor tympani	head	Middle-ear muscles. No mesh in the muscular-system FBX.
