@@ -59,6 +59,11 @@ for (const [label, width, height] of [
       await page.setViewportSize({ width, height })
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await signUp(page)
+      // New accounts start dark. The device setting is followed once it is chosen.
+      await page.getByRole('link', { name: 'Settings' }).click()
+      await page.getByLabel('Theme').selectOption('system')
+      await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
+      await page.getByRole('button', { name: 'Back' }).click()
       await checkPage(page, 'new user')
       await startEmpty(page)
       await addExercise(page, "Farmer's walk")

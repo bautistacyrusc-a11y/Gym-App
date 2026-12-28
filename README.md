@@ -36,6 +36,10 @@ npm run build && npm run test:e2e   # browser tests on the production build, nee
 Database tests refuse to run against anything but a local stack, and every test creates its own accounts at `example.com`.
 Browser tests use Chromium. On a new machine run `npx playwright install chromium` once. Port 4173 must be free, or already serve the latest build.
 
+## Look
+
+Dark first, with a light theme in Settings. Type is Figtree, Anton for banners and Doto for large figures, all self-hosted. The banners and exercise pictures in `public/art` are renders of the atlas model. `npm run atlas:art` redraws them and `npm run icons:build` redraws the app icons.
+
 ## Atlas assets
 
 The shipped files are in `public/atlas`, with source, authors, license, attribution and modifications in `manifest.json`. The model is adapted from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy/tree/PC-Version) and BodyParts3D and stays under **CC BY-SA 4.0**, separately from the application code.
@@ -65,8 +69,8 @@ Nothing here deploys by itself.
 
 1. Create a Supabase project, link it with `npx supabase link`, then run `npx supabase db push --include-seed`.
 2. In Auth, set the site URL, allow `https://your-domain/**` as a redirect, turn on email confirmation and configure an SMTP sender.
-3. Build with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set, and host `dist` as a single-page app over HTTPS, with unknown paths falling back to `index.html`.
-4. Serve `sw.js` and `index.html` without long-lived caching.
+3. Host the app. On **Cloudflare Workers**, connect this repository with the deploy command `npx wrangler deploy`. `wrangler.jsonc` runs the build and serves `dist`. Under the Worker's build variables add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, because both are read while building. Without them the site only shows a setup notice.
+4. On any other host, run `npm run build` with the same two variables and serve `dist` over HTTPS, with unknown paths falling back to `index.html`. Do not cache `sw.js` or `index.html` for long.
 
 ## How it works
 

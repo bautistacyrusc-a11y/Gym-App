@@ -14,8 +14,8 @@ export default defineConfig({
         description: 'Training log and muscle atlas',
         display: 'standalone',
         start_url: '/',
-        background_color: '#F8F8F5',
-        theme_color: '#F8F8F5',
+        background_color: '#050809',
+        theme_color: '#050809',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -23,7 +23,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
         globIgnores: ['**/Viewer-*.js', 'atlas/**'],
         navigateFallback: '/index.html',

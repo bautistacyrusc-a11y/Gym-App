@@ -132,11 +132,11 @@ export class AtlasScene {
 
   apply(view: AtlasView) {
     this.view = view
-    this.mats.base.color.set(view.dark ? '#c9c4bb' : '#d9d3c9')
-    this.mats.bone.color.set(view.dark ? '#a7a69f' : '#f1efe6')
-    this.mats.primary.color.set(view.dark ? '#ff7d72' : '#d8372f')
-    this.mats.assisting.color.set(view.dark ? '#f0c05a' : '#e0a21b')
-    this.mats.outline.uniforms.color!.value.set(view.dark ? '#ffffff' : '#191b1c')
+    this.mats.base.color.set(view.dark ? '#aab6b8' : '#cfd6d6')
+    this.mats.bone.color.set(view.dark ? '#7f8a8c' : '#eef1f0')
+    this.mats.primary.color.set(view.dark ? '#2fc6da' : '#0b93a9')
+    this.mats.assisting.color.set(view.dark ? '#b79af0' : '#8259cf')
+    this.mats.outline.uniforms.color!.value.set(view.dark ? '#ffffff' : '#0d1416')
     const focus = view.selected.size > 0 || view.roles.size > 0
     for (const m of this.meshes) {
       const selected = view.selected.has(m.muscle) && (!view.side || m.side === view.side || m.side === 'midline')

@@ -86,6 +86,12 @@ export function LineChart({ points, label, format }: { points: ChartPoint[]; lab
           </text>
         )}
         {active !== null && <line className="cross" x1={xs[active]} x2={xs[active]} y1={top} y2={height - bottom} />}
+        {points.length > 1 && (
+          <polygon
+            className="area"
+            points={`${xs[0]},${height - bottom} ${points.map((p, i) => `${xs[i]},${y(p.value)}`).join(' ')} ${xs.at(-1)},${height - bottom}`}
+          />
+        )}
         <polyline className="line" points={points.map((p, i) => `${xs[i]},${y(p.value)}`).join(' ')} />
         {points.map((p, i) => (
           <a

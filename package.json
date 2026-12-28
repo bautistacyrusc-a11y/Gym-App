@@ -25,11 +25,14 @@
     "atlas:build": "python3 tools/atlas/build_atlas.py --source ${ATLAS_SOURCE:?set ATLAS_SOURCE to the Z-Anatomy FBX folder} --out .atlas-work",
     "atlas:compare": "python3 tools/atlas/render_compare.py --work .atlas-work",
     "atlas:optimize": "tsx tools/atlas/optimize.ts --work .atlas-work",
+    "atlas:art": "tsx tools/atlas/art.ts",
+    "icons:build": "tsx tools/icons/build.ts",
     "atlas:check": "tsx tools/atlas/check.ts"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "6.0.1",
-    "@fontsource/ibm-plex-sans": "6.0.1",
+    "@fontsource-variable/doto": "6.0.0",
+    "@fontsource-variable/figtree": "6.0.0",
+    "@fontsource/anton": "6.0.1",
     "@supabase/supabase-js": "2.121.0",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",

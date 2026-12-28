@@ -1,0 +1,12 @@
+{
+  // Hosts the built app on Cloudflare Workers. There is no server code, only static files.
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "gymapp",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    // Addresses such as /train/library are handled in the browser.
+    "not_found_handling": "single-page-application",
+  },
+}
