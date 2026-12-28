@@ -541,7 +541,7 @@ th {
   width: 50px;
 }
 .sets col.c-judge {
-  width: 94px;
+  width: 102px;
 }
 .sets th.prev,
 .sets td.prev {
@@ -1088,4 +1088,38 @@ legend {
   .tabs a {
     font-size: 0.9375rem;
   }
+}
+.banner.slim {
+  font-size: 0.875rem;
+  min-height: 0;
+  padding-block: 6px;
+}
+.data tbody a,
+.data tbody button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.data tbody th:has(a) {
+  padding-block: 0;
+}
+.data:has(tbody a) td {
+  vertical-align: middle;
+}
+.data:has(tbody a) th {
+  vertical-align: middle;
+}
+.tabs a {
+  min-width: 44px;
+  justify-content: center;
+}
+.inline a,
+.inline .btn {
+  min-width: 44px;
+}
+.row > .grow > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

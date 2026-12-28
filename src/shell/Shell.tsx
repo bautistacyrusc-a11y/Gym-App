@@ -40,6 +40,11 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+      {!online && (
+        <p className="banner slim" role="status">
+          Offline. Changes are saved on this device.
+        </p>
+      )}
       {signedOut && (
         <div className="banner" role="status">
           <span>Changes stay on this device until you sign in again.</span>
