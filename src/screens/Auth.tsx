@@ -34,7 +34,9 @@ export function AuthScreen() {
           {signInProblem}
         </p>
       )}
-      <p>Your first sign-in creates your log. Google only tells the app your email address, and nobody else can see what you record.</p>
+      <p>
+        Your first sign-in creates your log. Google only tells the app your email address, and other people who use it cannot see your log.
+      </p>
       <GoogleButton />
     </Plain>
   )
