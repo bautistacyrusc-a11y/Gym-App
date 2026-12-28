@@ -1,0 +1,534 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import type { AtlasManifest } from '../atlas/Viewer.tsx'
+import { useApp } from '../app-context.tsx'
+import { LocalDb } from '../data/db.ts'
+import { download, exportCsv, exportIcs, exportJson } from '../data/export.ts'
+import { alive } from '../data/repo.ts'
+import { countUnsynced, listProblems, type Problem } from '../data/sync.ts'
+import { deviceTimezone, WEEKDAYS } from '../lib/dates.ts'
+import { supabase } from '../lib/supabase.ts'
+import { clearNavigationMemory } from '../shell/navigation.ts'
+import { canNotify, primeSound } from '../shell/alerts.ts'
+import { Page } from '../shell/Page.tsx'
+import { Dialog } from '../ui/Dialog.tsx'
+import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
+import { authMessage, SignInDialog } from './Auth.tsx'
+import { PreferencesForm } from './Preferences.tsx'
+
+const SECTIONS = [
+  ['account', 'Account'],
+  ['training', 'Training'],
+  ['units', 'Units and dates'],
+  ['timer', 'Rest timer'],
+  ['reminders', 'Reminders'],
+  ['display', 'Display'],
+  ['sync', 'Sync'],
+  ['data', 'Your data'],
+  ['credits', 'Credits'],
+] as const
+
+export function SettingsScreen() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 100)
+  }, [hash])
+  return (
+    <Page title="Settings" back="/" noSettings>
+      <nav aria-label="Settings sections">
+        <ul className="inline">
+          {SECTIONS.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView())}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <AccountSection />
+      <TrainingSection />
+      <UnitSection />
+      <TimerSection />
+      <ReminderSection />
+      <DisplaySection />
+      <SyncSection />
+      <DataSection />
+      <Credits />
+    </Page>
+  )
+}
+
+/** Settings are saved here first and then synced. The line below the title always tells which. */
+function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <section className="section" id={id}>
+      <h2>{SECTIONS.find((s) => s[0] === id)![1]}</h2>
+      {children}
+    </section>
+  )
+}
+
+/** Clears everything this device holds about the account. */
+async function wipeLocal(db: LocalDb) {
+  db.close()
+  await db.delete()
+  clearNavigationMemory()
+}
+
+function AccountSection() {
+  const { account, db, counts, profile, updateProfile, syncNow, notify, forget, signedIn } = useApp()
+  const navigate = useNavigate()
+  const [dialog, setDialog] = useState<'out' | 'password' | 'again' | null>(null)
+  const unsynced = counts.pending + counts.error + counts.conflict
+  const signOut = async () => {
+    await supabase.auth.signOut({ scope: 'local' })
+    await navigate('/', { replace: true })
+    // Leave the log before removing its database, so no screen reads from it any more.
+    forget()
+    await wipeLocal(db)
+  }
+  return (
+    <Section id="account">
+      <p>{signedIn ? 'Signed in as' : 'Signed out. Last used by'} {account.email}</p>
+      <Field label="Name">
+        <DraftText value={profile.display_name} maxLength={80} onChange={(display_name) => void updateProfile({ display_name })} />
+      </Field>
+      <div className="btns">
+        {!signedIn && (
+          <button type="button" className="btn primary" onClick={() => setDialog('again')}>
+            Sign in
+          </button>
+        )}
+        <button type="button" className="btn" onClick={() => setDialog('password')}>
+          Change password
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            void (async () => {
+              if (unsynced) await syncNow()
+              const left = await listUnsynced(db)
+              if (left) setDialog('out')
+              else await signOut()
+            })()
+          }
+        >
+          Sign out
+        </button>
+      </div>
+      {dialog === 'again' && <SignInDialog onClose={() => setDialog(null)} />}
+      {dialog === 'password' && (
+        <PasswordDialog
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null)
+            notify('Password changed.')
+          }}
+        />
+      )}
+      {dialog === 'out' && (
+        <Dialog title="Some changes are not synced" onClose={() => setDialog(null)}>
+          <p>
+            {unsynced} {unsynced === 1 ? 'change exists' : 'changes exist'} only on this device. Signing out removes the local copy, so {unsynced === 1 ? 'it' : 'they'} would be lost. Reconnect and sync first, or save an export.
+          </p>
+          <button type="button" className="btn primary" onClick={() => setDialog(null)}>
+            Stay signed in
+          </button>
+          <button type="button" className="btn" onClick={() => void exportJson(db).then((t) => download('gym-log.json', 'application/json', t))}>
+            Save a JSON export
+          </button>
+          <button type="button" className="btn danger" onClick={() => void signOut()}>
+            Sign out and lose them
+          </button>
+        </Dialog>
+      )}
+    </Section>
+  )
+}
+const listUnsynced = async (db: LocalDb) => {
+  const c = await countUnsynced(db)
+  return c.pending + c.error + c.conflict
+}
+
+function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const { account } = useApp()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (f: FormData) => {
+    const old = await supabase.auth.signInWithPassword({ email: account.email, password: String(f.get('old')) })
+    if (old.error) return setError(authMessage(old.error))
+    const r = await supabase.auth.updateUser({ password: String(f.get('new')) })
+    if (r.error) return setError(authMessage(r.error))
+    onDone()
+  }
+  return (
+    <Dialog title="Change password" onClose={onClose}>
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          setBusy(true)
+          setError('')
+          void submit(new FormData(e.currentTarget)).finally(() => setBusy(false))
+        }}
+      >
+        <Field label="Current password">
+          <input name="old" type="password" autoComplete="current-password" required />
+        </Field>
+        <Field label="New password" hint="At least 8 characters.">
+          <input name="new" type="password" autoComplete="new-password" minLength={8} required />
+        </Field>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn primary" disabled={busy}>
+          Change password
+        </button>
+      </form>
+    </Dialog>
+  )
+}
+
+function TrainingSection() {
+  const { settings, updateSettings } = useApp()
+  return (
+    <Section id="training">
+      <PreferencesForm />
+      <Field label="Effort" hint="Reps in reserve is how many more you could have done. RPE rates the same thing from 1 to 10.">
+        <Select value={settings.effort_scale} onChange={(effort_scale) => void updateSettings({ effort_scale })} options={{ rir: 'Reps in reserve', rpe: 'RPE', off: 'Do not ask' }} />
+      </Field>
+    </Section>
+  )
+}
+
+function UnitSection() {
+  const { settings, updateSettings } = useApp()
+  const zones = [...new Set([settings.timezone, deviceTimezone(), 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
+  return (
+    <Section id="units">
+      <div className="pair">
+        <Field label="Weight">
+          <Select value={settings.load_unit} onChange={(load_unit) => void updateSettings({ load_unit })} options={{ kg: 'Kilograms', lb: 'Pounds' }} />
+        </Field>
+        <Field label="Distance">
+          <Select value={settings.distance_unit} onChange={(distance_unit) => void updateSettings({ distance_unit })} options={{ km: 'Kilometres', mi: 'Miles' }} />
+        </Field>
+        <Field label="First day of the week">
+          <Select value={String(settings.week_start)} onChange={(d) => void updateSettings({ week_start: Number(d) })} options={WEEKDAYS.map((d, i): [string, string] => [String(i), d])} />
+        </Field>
+        <Field label="Timezone">
+          <Select value={settings.timezone} onChange={(timezone) => void updateSettings({ timezone })} options={zones.map((z): [string, string] => [z, z.replaceAll('_', ' ')])} />
+        </Field>
+      </div>
+      <p className="muted small">Changing units only changes how numbers are shown. What you typed is kept, so switching back gives the same number.</p>
+    </Section>
+  )
+}
+
+function useNotificationPermission() {
+  const [permission, setPermission] = useState(() => (canNotify() ? Notification.permission : 'unsupported'))
+  const ask = async () => {
+    if (!canNotify()) return false
+    const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
+    setPermission(p)
+    return p === 'granted'
+  }
+  return { permission, ask }
+}
+const Blocked = ({ permission }: { permission: string }) =>
+  permission === 'denied' ? (
+    <p className="note alert" role="status">
+      Notifications are blocked for this site. Allow them in your browser's site settings, then turn this on again.
+    </p>
+  ) : permission === 'unsupported' ? (
+    <p className="note">This browser has no notifications here. On an iPhone, add the app to the home screen first.</p>
+  ) : null
+
+function TimerSection() {
+  const { settings, updateSettings } = useApp()
+  const { permission, ask } = useNotificationPermission()
+  return (
+    <Section id="timer">
+      <Field label="Default rest" hint="Used when an exercise has no rest of its own. Write minutes as 2:00.">
+        <NumberInput mode="time" max={1_800_000} value={settings.default_rest_seconds * 1000} onChange={(v) => v !== null && void updateSettings({ default_rest_seconds: Math.round(v / 1000) })} />
+      </Field>
+      <Check label="Start rest when a set is done" checked={settings.timer_autostart} onChange={(timer_autostart) => void updateSettings({ timer_autostart })} />
+      <Check
+        label="Play a sound"
+        checked={settings.timer_sound}
+        onChange={(timer_sound) => {
+          primeSound()
+          void updateSettings({ timer_sound })
+        }}
+      />
+      <Check label="Vibrate" hint={'vibrate' in navigator ? undefined : 'This device does not support vibration from the browser.'} checked={settings.timer_vibrate} onChange={(timer_vibrate) => void updateSettings({ timer_vibrate })} />
+      <Check
+        label="Notify when the app is in the background"
+        checked={settings.timer_notify && permission === 'granted'}
+        onChange={(on) => void (on ? ask().then((ok) => updateSettings({ timer_notify: ok })) : updateSettings({ timer_notify: false }))}
+      />
+      <Blocked permission={permission} />
+      <p className="muted small">The countdown is always right when you come back. A phone may still pause a web app while it is locked, so an alert on the lock screen cannot be promised.</p>
+    </Section>
+  )
+}
+
+function ReminderSection() {
+  const { db, settings, updateSettings, today, notify } = useApp()
+  const { permission, ask } = useNotificationPermission()
+  const calendar = async () => {
+    const sessions = alive(await db.scheduled_sessions.where('scheduled_on').aboveOrEqual(today).toArray()).filter((s) => s.status === 'planned' && s.routine_id)
+    if (!sessions.length) return notify('Nothing is scheduled yet.')
+    const routines = await db.routines.bulkGet(sessions.map((s) => s.routine_id!))
+    download('training.ics', 'text/calendar', exportIcs(sessions.map((s, i) => ({ id: s.id, date: s.scheduled_on, name: routines[i]?.name ?? 'Training' })), settings.reminder_time))
+  }
+  return (
+    <Section id="reminders">
+      <Check
+        label="Remind me on training days"
+        checked={settings.reminders_enabled && permission === 'granted'}
+        onChange={(on) => void (on ? ask().then((ok) => updateSettings({ reminders_enabled: ok })) : updateSettings({ reminders_enabled: false }))}
+      />
+      <Blocked permission={permission} />
+      <Field label="Time">
+        <input type="time" value={settings.reminder_time.slice(0, 5)} required onChange={(e) => e.target.value && void updateSettings({ reminder_time: e.target.value })} />
+      </Field>
+      <p className="muted small">Reminders only appear while the app is open or in the background. For reminders that always arrive, add your planned sessions to your calendar.</p>
+      <button type="button" className="btn" onClick={() => void calendar()}>
+        Save calendar file
+      </button>
+    </Section>
+  )
+}
+
+function DisplaySection() {
+  const { settings, updateSettings } = useApp()
+  return (
+    <Section id="display">
+      <div className="pair">
+        <Field label="Theme">
+          <Select value={settings.theme} onChange={(theme) => void updateSettings({ theme })} options={{ system: 'Same as device', light: 'Light', dark: 'Dark' }} />
+        </Field>
+        <Field label="Text size">
+          <Select value={String(settings.text_scale)} onChange={(v) => void updateSettings({ text_scale: Number(v) })} options={[['1', 'Standard'], ['1.15', 'Large'], ['1.3', 'Larger'], ['1.5', 'Largest']]} />
+        </Field>
+        <Field label="3D model detail">
+          <Select value={settings.atlas_detail} onChange={(atlas_detail) => void updateSettings({ atlas_detail })} options={{ auto: 'Choose for this device', lite: 'Lighter, 1.5 MB', full: 'Full, 3 MB' }} />
+        </Field>
+      </div>
+      <Check label="Reduce motion" hint="The device setting is always respected as well." checked={settings.reduce_motion} onChange={(reduce_motion) => void updateSettings({ reduce_motion })} />
+    </Section>
+  )
+}
+
+export function syncText(p: { online: boolean; signedIn: boolean; syncing: boolean; outcome: string | null; counts: { pending: number; error: number; conflict: number } }): string {
+  const { pending, error, conflict } = p.counts
+  if (error + conflict) return `${error + conflict} ${error + conflict === 1 ? 'change needs' : 'changes need'} your attention.`
+  const waiting = pending ? `${pending} ${pending === 1 ? 'change is' : 'changes are'} saved on this device and waiting to sync.` : ''
+  if (!p.online || p.outcome === 'offline') return `Offline. ${waiting || 'Everything was synced before the connection dropped.'}`
+  if (!p.signedIn || p.outcome === 'signed-out') return `Sign in again to sync. ${waiting}`
+  if (p.outcome === 'failed') return `The last sync failed and will be tried again. ${waiting}`
+  if (p.syncing && pending) return `Syncing ${pending} ${pending === 1 ? 'change' : 'changes'}.`
+  return waiting || 'Everything is synced.'
+}
+
+const TABLE_NAMES: Record<string, string> = {
+  profiles: 'Profile', user_settings: 'Settings', exercises: 'Exercise', exercise_muscles: 'Exercise muscle', programs: 'Program', routines: 'Routine', routine_exercises: 'Routine line',
+  workouts: 'Session', scheduled_sessions: 'Planned session', workout_exercises: 'Exercise in a session', sets: 'Set', measurements: 'Measurement', goals: 'Goal',
+}
+const HIDDEN = new Set(['id', 'user_id', 'version', 'last_mutation', 'created_at', 'updated_at'])
+const words = (k: string) => k.replaceAll('_', ' ')
+const show = (v: unknown) => (v === null || v === undefined || v === '' ? 'empty' : typeof v === 'object' ? JSON.stringify(v) : String(v))
+
+function SyncSection() {
+  const app = useApp()
+  const { db, counts, syncing, syncNow } = app
+  const last = useLiveQuery(async () => (await db.meta.get('lastSync'))?.value as number | undefined, [db])
+  const problems = useLiveQuery(() => listProblems(db), [db, counts.conflict, counts.error])
+  return (
+    <Section id="sync">
+      <p role="status">{syncText(app)}</p>
+      {last && <p className="muted small">Last sync {new Date(last).toLocaleString()}</p>}
+      <button type="button" className="btn" disabled={syncing} onClick={() => void app.engine.retryErrors().then(syncNow)}>
+        {syncing ? 'Syncing' : 'Sync now'}
+      </button>
+      {problems?.map((p) => <ProblemRow key={p.row.id} problem={p} />)}
+    </Section>
+  )
+}
+
+function ProblemRow({ problem: { table, row } }: { problem: Problem }) {
+  const { engine, syncNow } = useApp()
+  const server = row._server
+  const mine = row as unknown as Record<string, unknown>
+  const name = String(mine.name ?? mine.title ?? mine.exercise_name ?? '')
+  const differs = server ? Object.keys(server).filter((k) => !HIDDEN.has(k) && JSON.stringify(server[k]) !== JSON.stringify(mine[k])) : []
+  const keep = (side: 'mine' | 'server') => void engine.resolve(table, row.id, side).then(syncNow)
+  return (
+    <div className="note alert problem">
+      <h3>
+        {TABLE_NAMES[table]}
+        {name && `: ${name}`}
+      </h3>
+      {server ? (
+        <>
+          <p>This was changed on two devices. Choose which version to keep.</p>
+          <table className="data">
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">This device</th>
+                <th scope="col">Other device</th>
+              </tr>
+            </thead>
+            <tbody>
+              {differs.map((k) => (
+                <tr key={k}>
+                  <th scope="row">{k === 'deleted_at' ? 'deleted' : words(k)}</th>
+                  <td>{k === 'deleted_at' ? (mine[k] ? 'yes' : 'no') : show(mine[k])}</td>
+                  <td>{k === 'deleted_at' ? (server[k] ? 'yes' : 'no') : show(server[k])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="btns">
+            <button type="button" className="btn" onClick={() => keep('mine')}>
+              Keep this device
+            </button>
+            <button type="button" className="btn" onClick={() => keep('server')}>
+              Keep the other
+            </button>
+          </div>
+        </>
+      ) : (
+        <p>The server refused this change. {row._error} It is still saved on this device.</p>
+      )}
+    </div>
+  )
+}
+
+function DataSection() {
+  const { db, account, forget, notify, today } = useApp()
+  const navigate = useNavigate()
+  const [confirm, setConfirm] = useState(false)
+  const [typed, setTyped] = useState('')
+  const save = (kind: 'csv' | 'json') =>
+    void (kind === 'csv' ? exportCsv(db) : exportJson(db)).then(
+      (t) => {
+        download(`gym-log-${today}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', t)
+        notify('Export saved.')
+      },
+      () => notify('The export could not be made.'),
+    )
+  return (
+    <Section id="data">
+      <p>The CSV has one row per set. The JSON has everything you own, including plans, goals and settings.</p>
+      <div className="btns">
+        <button type="button" className="btn" onClick={() => save('csv')}>
+          Export CSV
+        </button>
+        <button type="button" className="btn" onClick={() => save('json')}>
+          Export JSON
+        </button>
+      </div>
+      <h3>Delete account</h3>
+      <p>Removes your account and everything in it from the server and this device. This cannot be undone.</p>
+      <button type="button" className="btn danger" onClick={() => setConfirm(true)}>
+        Delete account
+      </button>
+      {confirm && (
+        <SignInDialog
+          title="Delete account"
+          action="Delete everything"
+          onClose={() => {
+            setConfirm(false)
+            setTyped('')
+          }}
+          onDone={async () => {
+            if (typed.trim().toLowerCase() !== 'delete') return 'Type delete in the first box to confirm.'
+            const { error } = await supabase.rpc('delete_my_account')
+            if (error) return `The account was not deleted. ${error.message}`
+            await supabase.auth.signOut({ scope: 'local' })
+            await navigate('/', { replace: true })
+            forget()
+            await wipeLocal(db)
+            return null
+          }}
+        >
+          <p>Every session, plan, goal and measurement of {account.email} is deleted for good. Save an export first if you want to keep them.</p>
+          <Field label="Type delete to confirm">
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="none" />
+          </Field>
+        </SignInDialog>
+      )}
+    </Section>
+  )
+}
+
+function Credits() {
+  const [manifest, setManifest] = useState<AtlasManifest | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    fetch('/atlas/manifest.json')
+      .then((r) => (r.ok ? (r.json() as Promise<AtlasManifest>) : Promise.reject(new Error())))
+      .then(setManifest)
+      .catch(() => setFailed(true))
+  }, [])
+  return (
+    <Section id="credits">
+      <h3>Muscle atlas</h3>
+      {manifest ? (
+        <>
+          <p>
+            Adapted from the sources below and shared under{' '}
+            <a href={manifest.license.url} rel="noreferrer" target="_blank">
+              {manifest.license.name}
+            </a>
+            . {manifest.redistribution}
+          </p>
+          <ul className="rows">
+            {manifest.sources.map((s) => (
+              <li key={s.name}>
+                <div className="row">
+                  <span className="grow">
+                    {s.url ? (
+                      <a href={s.url} rel="noreferrer" target="_blank">
+                        {s.name}
+                      </a>
+                    ) : (
+                      s.name
+                    )}
+                    <span className="block small">{s.author}</span>
+                    <span className="muted small block">
+                      {s.license}
+                      {s.version && `, version ${s.version.slice(0, 10)}`}
+                      {s.note && `. ${s.note}`}
+                    </span>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary>What was changed</summary>
+            <ul className="bullets">
+              {manifest.modifications.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </details>
+        </>
+      ) : (
+        <p>{failed ? 'The model credits need a connection the first time. The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0.' : 'Loading credits'}</p>
+      )}
+      <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
+      <h3>Type</h3>
+      <p>IBM Plex Sans and IBM Plex Mono by IBM, under the SIL Open Font License 1.1.</p>
+    </Section>
+  )
+}

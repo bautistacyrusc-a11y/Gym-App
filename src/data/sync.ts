@@ -52,6 +52,12 @@ function payload(row: AnyRow) {
   return out
 }
 
+/** Two devices that planned the same week offline wrote the same thing, which is no conflict. */
+function sameContent(a: AnyRow, b: AnyRow): boolean {
+  const norm = (v: unknown): unknown => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? Date.parse(v) : v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).sort() : v)
+  return Object.keys(payload(a)).every((k) => k === 'last_mutation' || JSON.stringify(norm(a[k])) === JSON.stringify(norm(b[k])))
+}
+
 export class SyncEngine {
   private running: Promise<SyncOutcome> | null = null
   private again = false
@@ -211,6 +217,7 @@ export class SyncEngine {
       await this.table(t).update(row.id, { version: server.version })
       return this.updateOne(t, { ...row, version: server.version })
     }
+    if (local && sameContent(local, server)) return this.accept(t, local, server)
     await this.table(t).update(row.id, { _state: 'conflict', _server: server })
   }
 
@@ -267,6 +274,7 @@ export class SyncEngine {
     }
     // Local edits are waiting. Our own echo is fine; anything newer from elsewhere is a conflict.
     if (server.version > local.version && !(server.last_mutation && local._sent.includes(server.last_mutation))) {
+      if (sameContent(local, server)) return this.accept(t, local, server)
       await this.table(t).update(server.id, { _state: 'conflict', _server: server })
     }
   }
