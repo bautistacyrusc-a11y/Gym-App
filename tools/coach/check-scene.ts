@@ -220,6 +220,7 @@ export interface Trouble {
   depth: number
   at: number
 }
+const body = (g: Group) => !g.startsWith('arm') && !g.startsWith('hand')
 const clouds = new Map<Who, { figure: Figure; cloud: Cloud }>()
 async function check(who: Who, name: string, shots: number): Promise<Trouble[]> {
   if (!clouds.has(who)) {
@@ -236,7 +237,8 @@ async function check(who: Who, name: string, shots: number): Promise<Trouble[]> 
   const times = [...new Set([...m.stops, ...Array.from({ length: shots }, (_, i) => (i / shots) * m.seconds)])]
   const p = new THREE.Vector3()
   for (const t of times) {
-    figure.rig.pose(m.pose(t))
+    const now = m.pose(t)
+    figure.rig.pose(now)
     kit.update(figure.rig)
     cloud.update()
     const list = solids(kit)
@@ -244,6 +246,43 @@ async function check(who: Who, name: string, shots: number): Promise<Trouble[]> 
       if (miss > (m.props.some((x) => x.kind === 'barbell' || (x.kind !== 'line' && 'on' in x && x.on === 'hands')) ? 0.06 : 0.04))
         add(`${k} does not reach`, miss, t)
     const near = finder(cloud, () => true)
+    // The shin and the foot belong together: a shin that is turned around looks like a leg put on backwards.
+    for (const s of ['L', 'R'] as const) {
+      const r = figure.rig
+      const shin = r.rest
+        .get(`lowerleg01${s}`)!
+        .clone()
+        .sub(r.rest.get(`foot${s}`)!)
+        .normalize()
+      const q = r
+        .turn(`lowerleg01${s}`)
+        .clone()
+        .invert()
+        .multiply(r.turn(`foot${s}`))
+      const about = (2 * Math.atan2(shin.x * q.x + shin.y * q.y + shin.z * q.z, q.w) * 180) / Math.PI
+      const twist = Math.abs(((about + 540) % 360) - 180)
+      const bend = (2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180) / Math.PI
+      if (twist > 35) add(`foot${s} is twisted ${Math.round(twist)} degrees on the leg`, twist / 100, t)
+      else if (bend > 82) add(`ankle${s} is bent ${Math.round(bend)} degrees`, bend / 100, t)
+    }
+    for (const s of ['L', 'R'] as const) {
+      const [hold, r] = [s === 'L' ? now.handL : now.handR, figure.rig]
+      // A straight arm has to look straight on both bodies.
+      if (hold.long && !hold.between && Math.hypot(...hold.long) >= 1) {
+        const [a, b, c] = [r.at(`upperarm01${s}`), r.at(`lowerarm01${s}`), r.at(`wrist${s}`)]
+        const bent = (b.clone().sub(a).angleTo(c.clone().sub(b)) * 180) / Math.PI
+        if (bent > 22) add(`arm${s} is bent ${Math.round(bent)} degrees`, bent / 100, t)
+      }
+      // A palm that rests on the body has to touch it.
+      if (hold.on && !hold.between && hold.on !== 'spine01' && hold.fingers) {
+        const h = r.holds[s].at
+        let gap = 9
+        for (let i = 0; i < cloud.size; i++)
+          if (body(cloud.group[i]!))
+            gap = Math.min(gap, Math.hypot(cloud.at[3 * i]! - h.x, cloud.at[3 * i + 1]! - h.y, cloud.at[3 * i + 2]! - h.z))
+        if (gap > 0.035) add(`hand${s} floats beside the body`, gap, t)
+      }
+    }
     const held = (s: Solid) => ('on' in s.prop && s.prop.on !== undefined) || s.prop.kind === 'barbell' || s.label === 'line'
     for (const s of list) {
       s.object.updateWorldMatrix(true, false)

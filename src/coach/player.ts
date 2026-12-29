@@ -4,15 +4,17 @@ import { Figure, studio } from './figure.ts'
 import type { Lit } from './lit.ts'
 import type { Motion } from './motion.ts'
 import { Kit } from './props.ts'
-import type { Rig } from './rig.ts'
 
 const FOV = 26
 const around = (view: number, tilt: number) => {
   const [a, b] = [(view * Math.PI) / 180, (tilt * Math.PI) / 180]
   return new THREE.Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b))
 }
-/** A camera position from which the whole movement fits the picture. */
-export function frameOf(rig: Rig, kit: Kit, m: Motion, aspect: number, view = m.view) {
+/**
+ * A camera position from which the whole movement fits the picture. A smaller person looks smaller, because the camera
+ * stays as far away as it would be for the taller one.
+ */
+export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: number, view = m.view) {
   const points: THREE.Vector3[] = []
   for (let i = 0; i < 14; i++) {
     rig.pose(m.pose((i / 14) * m.seconds))
@@ -35,7 +37,9 @@ export function frameOf(rig: Rig, kit: Kit, m: Motion, aspect: number, view = m.
         const p = new THREE.Vector3(x, y, z).sub(target)
         far = Math.max(far, p.dot(dir) + Math.abs(p.dot(up)) / t, p.dot(dir) + Math.abs(p.dot(right)) / (t * aspect))
       }
-  return { target, position: target.clone().addScaledVector(dir, far) }
+  // Moving the camera out from the floor's centre draws the same picture as shrinking everything toward it.
+  const position = target.clone().addScaledVector(dir, far).divideScalar(size)
+  return { target: target.divideScalar(size), position }
 }
 
 /** Plays one movement in a canvas. Draws only while it plays or is turned. */
@@ -121,7 +125,7 @@ export class Player {
     this.place()
   }
   private place() {
-    const f = frameOf(this.figure.rig, this.kit, this.motion, this.camera.aspect, this.angle)
+    const f = frameOf(this.figure, this.kit, this.motion, this.camera.aspect, this.angle)
     this.controls.target.copy(f.target)
     this.camera.position.copy(f.position)
     this.controls.update()

@@ -148,15 +148,53 @@ const at = (joint: string) => {
   ]
 }
 
+const SPREAD = 24
 /* Skin weights for any mix of base vertices, reduced to four bones. */
 const target = bones.map((b) => slot.get(keptOf(b.name))!)
+/**
+ * How much each bone moves each base vertex. The source changes from pelvis to thigh within a few centimetres, which folds
+ * the seat into bulges in a squat, so the change is spread out over the hip.
+ */
+const pulls: Map<number, number>[] = Array.from({ length: base.a.wOff!.length - 1 }, (_, v) => {
+  const sum = new Map<number, number>()
+  for (let i = base.a.wOff![v]!; i < base.a.wOff![v + 1]!; i++) {
+    const b = target[base.a.wBone![i]!]!
+    sum.set(b, (sum.get(b) ?? 0) + base.a.wVal![i]!)
+  }
+  return sum
+})
+{
+  const p = metres(pos)
+  const [hip, knee] = [at('upperleg02.L____head'), at('lowerleg01.L____head')]
+  const near = new Map<number, Set<number>>()
+  const f = base.a.faceVerts!
+  for (let i = 0; i < f.length; i += 4)
+    for (let k = 0; k < 4; k++) {
+      const [a, b] = [f[i + k]!, f[i + ((k + 1) % 4)]!]
+      if (a === b) continue
+      near.set(a, (near.get(a) ?? new Set()).add(b))
+      near.set(b, (near.get(b) ?? new Set()).add(a))
+    }
+  const s = THREE.MathUtils.smoothstep
+  const soft = [...near.keys()].flatMap((v) => {
+    const [x, y] = [Math.abs(p[3 * v]!), p[3 * v + 1]!]
+    const k = x > 0.3 ? 0 : s(y, hip[1] - (hip[1] - knee[1]) * 0.6, hip[1] - 0.1) * (1 - s(y, hip[1] + 0.06, hip[1] + 0.16))
+    return k ? [[v, 0.6 * k] as const] : []
+  })
+  for (let round = 0; round < SPREAD; round++) {
+    const next = soft.map(([v, k]) => {
+      const sum = new Map<number, number>()
+      for (const [b, w] of pulls[v]!) sum.set(b, w * (1 - k))
+      const n = near.get(v)!
+      for (const o of n) for (const [b, w] of pulls[o]!) sum.set(b, (sum.get(b) ?? 0) + (w * k) / n.size)
+      return sum
+    })
+    soft.forEach(([v], i) => (pulls[v] = next[i]!))
+  }
+}
 function weigh(refs: [number, number][]): { j: number[]; w: number[] } {
   const sum = new Map<number, number>()
-  for (const [v, share] of refs)
-    for (let i = base.a.wOff![v]!; i < base.a.wOff![v + 1]!; i++) {
-      const b = target[base.a.wBone![i]!]!
-      sum.set(b, (sum.get(b) ?? 0) + base.a.wVal![i]! * share)
-    }
+  for (const [v, share] of refs) for (const [b, w] of pulls[v]!) sum.set(b, (sum.get(b) ?? 0) + w * share)
   const top = [...sum]
     .filter((x) => x[1] > 0)
     .sort((a, b) => b[1] - a[1])
@@ -326,7 +364,7 @@ const edge = new Map<number, [number, number][]>()
         .add(f[(i + 1) % f.length]!)
         .add(f[(i + f.length - 1) % f.length]!)
     })
-  const loose = (v: number) => 0.01 + 0.01 * Math.min(1, Math.max(0, (hip[1] + 0.02 - body[3 * v + 1]!) / (hip[1] - hem)))
+  const loose = (v: number) => 0.006 + 0.006 * Math.min(1, Math.max(0, (hip[1] + 0.02 - body[3 * v + 1]!) / (hip[1] - hem)))
   for (const [v, d] of n) for (let k = 0; k < 3; k++) cloth[3 * v + k] = body[3 * v + k]! + d[k]! * loose(v)
   // Cloth bridges small hollows, but never sinks into the body.
   for (let round = 0; round < 30; round++) {

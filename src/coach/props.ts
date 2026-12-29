@@ -131,8 +131,8 @@ export class Kit {
     if (on === 'hands') return { at: mid, q: along(L.at.clone().sub(R.at), UP) }
     if (on === 'feet') return { at: rig.at('footL').clone().add(rig.at('footR')).multiplyScalar(0.5), q: rig.turn('footL').clone() }
     if (on === 'tire') {
-      // The far edge stays on the ground while the hands lift the near one.
-      const a = Math.atan2(Math.max(0, mid.y - 0.14), Math.max(0.05, 1.24 - mid.z))
+      // The far edge stays on the ground while the palms lift the underside.
+      const a = Math.atan2(Math.max(0, mid.y), Math.max(0.05, 1.24 - mid.z))
       const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a)
       return {
         at: new THREE.Vector3(0, 0.15, -0.52).applyQuaternion(q).add(new THREE.Vector3(0, 0, 1.24)),

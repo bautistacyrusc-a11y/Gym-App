@@ -47,6 +47,7 @@ export const IN: V3 = [-1, 0, 0]
 export const OUT: V3 = [1, 0, 0]
 export const FWD: V3 = [0, 0, 1]
 export const UP: V3 = [0, 1, 0]
+export const DOWN: V3 = [0, -1, 0]
 export const CHEST = 'spine01'
 
 export const arm = (at: V3, thumb: V3, elbow: V3 = [0.4, -0.3, -1], extra: Partial<Hold> = {}): Arm => ({
@@ -61,6 +62,8 @@ export const leg = (at: V3, knee: V3 = [0.2, 0, 1], extra: Partial<Foot> = {}): 
   foot: { at, yaw: 10, pitch: 0, roll: 0, toes: 0, pivot: 'ankle', ...extra },
   knee,
 })
+/** The same arm, straightened by moving the hand that way. */
+export const straight = (a: Arm, way: V3): Arm => ({ ...a, hold: { ...a.hold, long: way } })
 /** A leg in the air, placed by its ankle. */
 export const fly = (at: V3, knee: V3, pitch: number, extra: Partial<Foot> = {}): Leg =>
   leg(at, knee, { pitch, yaw: 0, pivot: 'air', ...extra })
@@ -73,6 +76,7 @@ export const mirrorArm = (a: Arm): Arm => ({
     thumb: flip(a.hold.thumb),
     ...(a.hold.fingers && { fingers: flip(a.hold.fingers) }),
     ...(a.hold.spare && { spare: flip(a.hold.spare) }),
+    ...(a.hold.long && { long: flip(a.hold.long) }),
   },
   elbow: flip(a.elbow),
 })
@@ -90,12 +94,12 @@ export interface Sketch extends Partial<Omit<Pose, 'footL' | 'footR' | 'handL' |
   legL?: Leg
   legR?: Leg
 }
-export const HANG = arm([0.27, 0.85, 0.03], FWD, [0.3, 0, -1])
+export const HANG = arm([0.27, 0.85, 0.03], FWD, [0.3, 0, -1], { long: [0, -0.8, 0] })
 export function pose(s: Sketch): Pose {
   const { arms = HANG, legs = leg([0.1, 0, 0]), armL = arms, armR = arms, legL = legs, legR = legs, ...rest } = s
   const [ar, lr] = [mirrorArm(armR), mirrorLeg(legR)]
   return {
-    hip: [0, 0.9, 0],
+    hip: [0, 0.911, 0],
     turn: 0,
     roll: 0,
     lean: 0,

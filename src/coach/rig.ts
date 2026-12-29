@@ -23,6 +23,15 @@ const axis = (a: THREE.Vector3, deg: number) => new THREE.Quaternion().setFromAx
 /** Radius of a usual bar, and where its middle lies in the hand: along the fingers and out of the palm, for a hand of length 1. */
 const BAR = 0.014
 const GRIP = [0.79, 0.2] as const
+/** Share of its full length that a straight arm has. The rest keeps the elbow from looking locked. */
+const STRAIGHT = 0.991
+/** How far to go along a direction until the hand is that far from the shoulder. */
+function further(from: THREE.Vector3, hand: THREE.Vector3, way: THREE.Vector3, length: number) {
+  const d = hand.clone().sub(from)
+  const along = d.dot(way)
+  const root = along * along - d.lengthSq() + length * length
+  return THREE.MathUtils.clamp(root > 0 ? Math.sqrt(root) - along : 0, -0.06, 0.5)
+}
 
 export type Side = 'L' | 'R'
 const SIDES: Side[] = ['L', 'R']
@@ -32,9 +41,11 @@ const sign = (s: Side) => (s === 'L' ? 1 : -1)
 export class Rig {
   readonly root = new THREE.Group()
   readonly meshes = new Map<string, THREE.SkinnedMesh>()
+  /** Runs after each pose, when the bones stand in their new place. */
+  after?: () => void
   private bones = new Map<string, THREE.Bone>()
   /** Rest position of every joint. */
-  private rest = new Map<string, THREE.Vector3>()
+  readonly rest = new Map<string, THREE.Vector3>()
   private world = new Map<string, THREE.Quaternion>()
   private spots = new Map<string, THREE.Vector3>()
   /** How far each hand and foot fell short of its point, in metres. */
@@ -158,6 +169,37 @@ export class Rig {
   }
 
   pose(p: Pose) {
+    this.stand(p)
+    this.root.updateMatrixWorld(true)
+    this.after?.()
+  }
+  private stand(p: Pose) {
+    if (!p.settle || !p.settle.some(Boolean)) return this.place(p)
+    // The arms show how far the body still has to go. Feet that are off the ground go with it.
+    const way = V(p.settle)
+    const part = Math.min(1, way.length()) ** 2
+    way.normalize()
+    const move = (far: number) => {
+      const moved = (at: V3) => V(at).addScaledVector(way, far).toArray() as V3
+      const foot = (f: Pose['footL']) => (f.pivot === 'air' || f.at[1] > 0.25 ? { ...f, at: moved(f.at) } : f)
+      this.place({ ...p, hip: moved(p.hip), footL: foot(p.footL), footR: foot(p.footR) })
+    }
+    let gone = 0
+    for (let i = 0; i < 4; i++) {
+      move(gone)
+      const ends = SIDES.map((s) => {
+        const [from, wrist] = [this.at(`upperarm01${s}`), this.at(`wrist${s}`)]
+        // Seen from the hand, the shoulder moves.
+        return further(wrist, from, way, this.armLength(s) * STRAIGHT)
+      })
+      gone += Math.min(...ends)
+    }
+    move(gone * part)
+  }
+  private armLength(s: Side) {
+    return this.span(`upperarm01${s}`, `lowerarm01${s}`).length() + this.span(`lowerarm01${s}`, `wrist${s}`).length()
+  }
+  private place(p: Pose) {
     this.spots.clear()
     this.world.clear()
     // Trunk. The pelvis is placed by the hip joints, then the bend is shared along the spine.
@@ -260,21 +302,19 @@ export class Rig {
     }
     const { mid, end } = this.reach(from, target, V(hint), upper.length(), lower.length())
     this.misses[`foot${s}`] = end.distanceTo(target)
-    const forward = V(hint)
-    // At rest the knee points forward, so its hinge runs left to right.
-    const tq = turnTo(upper, Z, mid.clone().sub(from), forward)
+    // The knee is a hinge and only bends backward, so the bend itself says which way the front of the leg points.
+    const [u, l] = [mid.clone().sub(from), end.clone().sub(mid)]
+    const hinge = new THREE.Vector3().crossVectors(u, l)
+    if (hinge.lengthSq() < 1e-8) hinge.crossVectors(V(hint), u)
+    const tq = turnTo(upper, Z, u, new THREE.Vector3().crossVectors(u, hinge))
     this.set(hipB, pelvis.clone().slerp(tq, 0.35))
     this.spots.set(thigh, from)
     this.setAt(thigh, tq, from)
-    this.set(shin, turnTo(lower, Z, end.clone().sub(mid), this.kneeFront(mid.clone().sub(from), end.clone().sub(mid), forward)))
+    this.set(shin, turnTo(lower, Z, l, new THREE.Vector3().crossVectors(l, hinge)))
     this.set(ankle, fq)
     this.set(toe, tq0)
   }
   /** Direction the shin faces once the knee is bent. */
-  private kneeFront(u: THREE.Vector3, l: THREE.Vector3, forward: THREE.Vector3) {
-    const hinge = new THREE.Vector3().crossVectors(forward, u)
-    return hinge.lengthSq() < 1e-8 ? forward.clone() : new THREE.Vector3().crossVectors(l, hinge)
-  }
   /** Like set, but keeps the joint where it is although its parent has turned. */
   private setAt(name: string, q: THREE.Quaternion, spot: THREE.Vector3) {
     this.set(name, q)
@@ -297,6 +337,7 @@ export class Rig {
     const out: Hold = { ...hold, on: undefined, at: at.toArray() as V3, thumb: turned(hold.thumb) }
     if (hold.fingers) out.fingers = turned(hold.fingers)
     if (hold.spare) out.spare = turned(hold.spare)
+    if (hold.long) out.long = turned(hold.long)
     return out
   }
 
@@ -313,6 +354,10 @@ export class Rig {
     const l2 = lowerRest.length()
     const hold = this.carried(held)
     const goal = V(hold.at)
+    const long = hold.long && hold.long.some(Boolean) ? V(hold.long) : null
+    const part = long ? Math.min(1, long.length()) ** 2 : 0
+    long?.normalize()
+    let far = 0
 
     // The shoulder girdle follows the arm: it lifts as the arm rises and slides forward as it reaches.
     let lift = shrug
@@ -321,7 +366,7 @@ export class Rig {
     let mid = new THREE.Vector3()
     let end = new THREE.Vector3()
     let hand = new THREE.Quaternion()
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (long ? 12 : 4); i++) {
       q = chest
         .clone()
         .multiply(axis(Y, -k * glide))
@@ -333,6 +378,11 @@ export class Rig {
       const along = i ? end.clone().sub(mid).normalize() : goal.clone().sub(from).normalize()
       const g = this.grip(s, hold, along)
       hand = g.turn
+      if (long) {
+        // Half of each correction, because the hand turns with the arm.
+        far += (part * further(from, V(hold.at).sub(g.palm), long, (l1 + l2) * STRAIGHT) - far) * (i ? 0.5 : 1)
+        goal.copy(V(hold.at)).addScaledVector(long, far)
+      }
       ;({ mid, end } = this.reach(from, goal.clone().sub(g.palm), V(elbow), l1, l2))
       const dir = mid.clone().sub(from).normalize()
       const raise = Math.max(0, dir.dot(up) + 0.25)
@@ -415,7 +465,17 @@ export class Rig {
     const f = along.clone().addScaledVector(thumb, -along.dot(thumb))
     if (f.lengthSq() < 0.02) f.copy(V(hold.spare ?? [0, 1, 0]))
     f.addScaledVector(thumb, -f.dot(thumb)).normalize()
-    if (hold.fingers) f.lerp(V(hold.fingers).normalize(), firm).normalize()
+    if (hold.fingers) {
+      // On its way from a fist the hand turns about the thumb, over the back of the wrist when the two point opposite ways.
+      const fingers = V(hold.fingers).normalize()
+      const back = new THREE.Vector3().crossVectors(thumb, f).multiplyScalar(sign(s))
+      const round = Math.atan2(fingers.dot(back), fingers.dot(f))
+      const a = firm * (round < -1.2 ? round + 2 * Math.PI : round)
+      f.multiplyScalar(Math.cos(a))
+        .addScaledVector(back, Math.sin(a))
+        .lerp(fingers, firm ** 4)
+        .normalize()
+    }
     const turn = turnTo(r.f, r.thumb, f, thumb)
     const palm = r.palm.clone().applyQuaternion(turn)
     const size = this.handSize(s)

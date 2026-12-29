@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Cloth, weld } from './cloth.ts'
 import type { Lit } from './lit.ts'
 import person from './person.json'
 import { Rig } from './rig.ts'
@@ -7,6 +8,11 @@ import { Rig } from './rig.ts'
 type Regions = Record<'skin' | 'shorts', Record<string, string>>
 export type Cover = 'skin' | 'fat'
 export type Who = keyof typeof person
+/**
+ * Movements are written for one body and both people are posed at that size, which keeps every hand on its bar. The woman
+ * is then shown smaller, together with what she holds: about 1.69 m next to the man's 1.82 m.
+ */
+export const SIZE: Record<Who, number> = { man: 1, woman: 0.91 }
 
 const cache = new Map<string, Promise<unknown>>()
 const get = async (url: string) => {
@@ -28,6 +34,7 @@ function once<T>(url: string, read: (r: Response) => Promise<T>) {
 /** The person, with muscle areas that can light up on the skin and an optional fat layer. */
 export class Figure {
   readonly rig: Rig
+  readonly size: number
   private regions: Regions
   private uniforms = {
     lit: { value: new THREE.Color('#25e6cd') },
@@ -42,9 +49,10 @@ export class Figure {
       once(person[who].file, (r) => r.arrayBuffer()),
       once(person[who].regions, (r) => r.json() as Promise<Regions>),
     ])
-    return new Figure(await Rig.load(bytes), regions)
+    return new Figure(await Rig.load(bytes), regions, SIZE[who])
   }
-  private constructor(rig: Rig, regions: Regions) {
+  private constructor(rig: Rig, regions: Regions, size: number) {
+    this.size = size
     this.rig = rig
     this.regions = regions
     for (const name of ['skin', 'shorts'] as const) {
@@ -54,8 +62,11 @@ export class Figure {
       this.glow.set(name, glow)
       this.patch(mesh.material as THREE.MeshStandardMaterial, name)
     }
+    this.touching = weld(rig.meshes.get('shorts')!.geometry)
+    const cloth = new Cloth(rig.meshes.get('shorts')!, rig.meshes.get('skin')!)
+    rig.after = () => cloth.settle()
     // The cloth wins where it touches the skin in a deep bend.
-    Object.assign(rig.meshes.get('shorts')!.material, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -40 })
+    Object.assign(rig.meshes.get('shorts')!.material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -300 })
     for (const mesh of rig.meshes.values()) {
       const small = ['eyes', 'brows', 'lashes'].includes(mesh.name)
       mesh.castShadow = !small
@@ -144,27 +155,9 @@ export class Figure {
     this.shoes!.emissiveIntensity = 0.55
   }
   /** Vertices of the shorts that touch each other. Points at a seam are stored twice and count as one. */
-  private touching: { spot: Int32Array; edges: number[][] } | null = null
+  private touching: ReturnType<typeof weld>
   /** The cloth has few points, so the edges of an area are spread out over it instead of ending in spikes. */
   private soften(a: Uint8Array) {
-    const g = this.rig.meshes.get('shorts')!.geometry
-    if (!this.touching) {
-      const at = g.getAttribute('position')
-      const seen = new Map<string, number>()
-      const spot = new Int32Array(at.count)
-      for (let i = 0; i < at.count; i++) {
-        const key = [at.getX(i), at.getY(i), at.getZ(i)].map((v) => v.toFixed(3)).join()
-        if (!seen.has(key)) seen.set(key, seen.size)
-        spot[i] = seen.get(key)!
-      }
-      const sets = Array.from({ length: seen.size }, () => new Set<number>())
-      const index = g.index!
-      for (let i = 0; i < index.count; i += 3) {
-        const t = [0, 1, 2].map((k) => spot[index.getX(i + k)]!)
-        for (const x of t) for (const y of t) if (x !== y) sets[x]!.add(y)
-      }
-      this.touching = { spot, edges: sets.map((s) => [...s]) }
-    }
     const { spot, edges } = this.touching
     for (const c of [0, 1]) {
       let now = new Float32Array(edges.length)

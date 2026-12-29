@@ -163,8 +163,8 @@ export class AtlasScene {
         }
         this.figure = figure
         figure.rig.pose(STANDING)
-        // The anatomy model is a little shorter. Both are shown at one height, so each area sits beside its muscle.
-        figure.rig.root.scale.setScalar(0.93)
+        // The anatomy model is a little shorter than the man, who is shown at its height so each area sits beside its muscle.
+        figure.rig.root.scale.setScalar(0.93 * figure.size)
         this.room.add(figure.rig.root)
         this.room.updateMatrixWorld(true)
         this.renderer.shadowMap.needsUpdate = true

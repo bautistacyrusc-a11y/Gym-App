@@ -36,6 +36,11 @@ export interface Hold {
   round?: number
   /** Bone that carries the hand, for a bar on the back or a weight at the chest. The point is then given for the upright body. */
   on?: string
+  /**
+   * Straight arm: the way the hand and what it holds move until the elbow is straight. Bodies differ in arm length, so
+   * the point alone cannot say it. The length is how much of the way it goes.
+   */
+  long?: V3
 }
 export interface Pose {
   /** Midpoint between the hip joints. */
@@ -63,6 +68,8 @@ export interface Pose {
   elbowR: V3
   /** Thickness of a bar in the hands, which has to stay in front of the body. */
   bar?: number
+  /** Straight arms with the hands staying put: the way the body moves instead, such as down from a bar. */
+  settle?: V3
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -87,6 +94,7 @@ export function mixHold(a: Hold, b: Hold, t: number): Hold {
   if (fingers) out.fingers = fingers
   if (spare) out.spare = spare
   if (a.on) out.on = a.on
+  if (a.long || b.long) out.long = blend(a.long ?? [0, 0, 0], b.long ?? [0, 0, 0], t)
   return out
 }
 
@@ -99,7 +107,8 @@ export function blend<T>(a: T, b: T, t: number): T {
     const out: Record<string, unknown> = {}
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       const [x, y] = [(a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]]
-      out[k] = x === undefined ? y : y === undefined ? x : blend(x, y, t)
+      const none = k === 'settle' ? [0, 0, 0] : undefined
+      out[k] = x === undefined && !none ? y : y === undefined && !none ? x : blend(x ?? none, y ?? none, t)
     }
     if ('pivot' in a && 'pivot' in b) out.between = [a.pivot, b.pivot, t]
     return out as T

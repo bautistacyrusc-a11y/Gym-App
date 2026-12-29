@@ -2,6 +2,7 @@ import {
   arm,
   CHEST,
   cycle,
+  DOWN,
   fly,
   FWD,
   HANG,
@@ -10,6 +11,7 @@ import {
   OUT,
   palm,
   pose,
+  straight,
   through,
   UP,
   type Arm,
@@ -89,7 +91,7 @@ const feet = (x: number, z = 0, yaw = 12, knee: V3 = [0.35, 0, 1]) => leg([x, 0,
 
 /* ---------- Squats ---------- */
 const onBack = arm([0.36, 1.48, -0.1], IN, [0.3, -1, -0.5], { on: CHEST })
-const inFront = palm([0.27, 1.44, 0.18], [0, 1, -0.1], IN, [0.7, -1, 0.6], { on: CHEST, curl: 74 })
+const inFront = palm([0.25, 1.535, 0.125], [0, -0.15, -1], IN, [0.25, -1, 0.8], { on: CHEST, curl: 74 })
 /** Arms crossed over the bar, elbows high. */
 const crossed = palm([-0.1, 1.575, 0.185], [-0.75, 0, -0.65], [0.65, 0, -0.75], [0.3, 0.1, 1], { on: CHEST, curl: 34 })
 const goblet = arm([0.045, 1.42, 0.25], UP, [0.5, -1, 0], { on: CHEST })
@@ -100,7 +102,7 @@ const squat = (
   const legs = o.legs ?? feet(o.wide ?? 0.16, 0, 16, [0.5, 0, 1])
   return through(
     [
-      { to: pose({ arms, legs, hip: [0, 0.895, 0] }), take: 1.3, hold: 0.5, cue: o.cues[1]! },
+      { to: pose({ arms, legs, hip: [0, 0.908, 0] }), take: 1.3, hold: 0.5, cue: o.cues[1]! },
       {
         to: pose({ arms, legs, hip: o.hip ?? [0, 0.45, -0.2], lean: o.lean ?? 37, bend: 3, look: -(o.lean ?? 37) * 0.55 }),
         take: 1.8,
@@ -113,11 +115,17 @@ const squat = (
   )
 }
 
+/** Straight arms reaching forward for balance, palms facing each other. */
+const ahead = (y: number) => straight(palm([0.17, y, 0.5], FWD, UP, [0.6, -1, 0]), FWD)
+
 /* ---------- Hinges ---------- */
 const grip = (x: number, y: number, z: number, thumb: V3 = IN) => arm([x, y, z], thumb, [0.6, 0, -1])
-const deadTop = pose({ arms: grip(0.265, 0.85, 0.09), legs: feet(0.11) })
-const deadKnee = pose({ hip: [0, 0.72, -0.24], lean: 52, bend: 2, look: -22, arms: grip(0.265, 0.47, 0.09), legs: feet(0.11) })
+/** Hands on a bar that hangs from straight arms. */
+const hung = (x: number, y: number, z: number) => straight(grip(x, y, z), DOWN)
+const deadTop = pose({ arms: hung(0.265, 0.85, 0.09), legs: feet(0.11) })
+const deadKnee = pose({ hip: [0, 0.72, -0.24], lean: 52, bend: 2, look: -22, arms: hung(0.265, 0.47, 0.09), legs: feet(0.11) })
 const deadLow = pose({
+  settle: UP,
   hip: [0, 0.53, -0.29],
   lean: 57,
   bend: 3,
@@ -166,6 +174,7 @@ const hang = (x: number, thumb: V3, o: Partial<Pose> & { legs?: Leg } = {}) =>
   pose({
     hip: [0, 1.11, -0.02],
     arms: arm([x, HIGH, 0], thumb, [1, 0.2, 0.3]),
+    settle: DOWN,
     legs: fly([0.07, 0.29, -0.14], [0.1, 0, 1], 35),
     look: -6,
     ...o,
@@ -183,7 +192,7 @@ const pulled = (x: number, thumb: V3, elbow: V3, o: Partial<Pose> & { legs?: Leg
 
 /* ---------- Standing with weights ---------- */
 const steady = feet(0.13, 0, 8, [0.2, 0, 1])
-const upright = (arms: Arm, o = {}) => pose({ hip: [0, 0.905, 0], arms, legs: steady, ...o })
+const upright = (arms: Arm, o = {}) => pose({ hip: [0, 0.91, 0], arms, legs: steady, ...o })
 const pair = (a: Pose, b: Pose, cues: [string, string], props: Prop[], look = {}, slow = 1.6) =>
   through(
     [
@@ -401,37 +410,45 @@ const olympic = (x: number) => {
   const drop = x > 0.3 ? 0.06 : 0
   return {
     floor: pose({
+      settle: UP,
       hip: [0, 0.5 - drop * 1.3, -0.27],
       lean: 53 + drop * 200,
       bend: 2,
       look: -28,
-      arms: g(0.225, 0.08),
+      arms: g(0.225, 0.09),
       legs: feet(0.12, 0, 12, [0.15, 0, 1]),
     }),
-    knee: pose({ hip: [0, 0.71 - drop, -0.24], lean: 52 + drop * 60, bend: 2, look: -22, arms: g(0.47, 0.115), legs: feet(0.12, 0, 14) }),
-    power: pose({ hip: [0, 0.8, -0.06], lean: 14, arms: g(0.74 + drop * 1.6, 0.17), legs: feet(0.12, 0, 14) }),
+    knee: pose({
+      hip: [0, 0.71 - drop, -0.24],
+      lean: 52 + drop * 60,
+      bend: 2,
+      look: -22,
+      arms: straight(g(0.47, 0.115), DOWN),
+      legs: feet(0.12, 0, 14),
+    }),
+    power: pose({ hip: [0, 0.8, -0.06], lean: 14, arms: straight(g(0.74 + drop * 1.6, 0.17), DOWN), legs: feet(0.12, 0, 14) }),
     drive: pose({
       hip: [0, 0.965, 0.02],
       lean: -7,
-      shrug: 16,
-      arms: g(0.95 + drop * 1.6, 0.1),
+      shrug: 11,
+      arms: straight(g(0.95 + drop * 1.6, 0.1), DOWN),
       legs: leg([0.12, 0, 0], [0.2, 0, 1], { pitch: 32, toes: -30, pivot: 'toe', yaw: 14 }),
     }),
   }
 }
 const rackSquat = pose({ hip: [0, 0.44, -0.16], lean: 20, bend: 2, look: -10, arms: inFront, legs: feet(0.17, 0.02, 20, [0.6, 0, 1]) })
 const rackPower = pose({ hip: [0, 0.76, -0.09], lean: 12, look: -5, arms: inFront, legs: feet(0.17, 0.02, 20, [0.6, 0, 1]) })
-const rackStand = pose({ hip: [0, 0.9, 0], arms: inFront, legs: feet(0.16, 0, 16) })
-const above = (x: number, z = 0.02, y = 2.12) => arm([x, y, z], IN, [1, -0.1, 0.1])
+const rackStand = pose({ hip: [0, 0.908, 0], arms: inFront, legs: feet(0.16, 0, 16) })
+const above = (x: number, z = 0.02, y = 2.12) => straight(arm([x, y, z], IN, [1, -0.1, 0.1]), UP)
 const overSquat = pose({
   hip: [0, 0.44, -0.2],
   lean: 32,
   bend: -4,
   look: -14,
-  arms: arm([0.42, 1.52, 0.08], IN, [1, 0, 0]),
+  arms: straight(arm([0.42, 1.52, 0.08], IN, [1, 0, 0]), UP),
   legs: feet(0.17, 0.02, 20, [0.6, 0, 1]),
 })
-const overStand = pose({ arms: arm([0.42, 2.09, 0.0], IN, [1, 0, 0]), legs: feet(0.17, 0.02, 20) })
+const overStand = pose({ hip: [0, 0.906, 0], arms: straight(arm([0.42, 2.09, 0.0], IN, [1, 0, 0]), UP), legs: feet(0.17, 0.02, 20) })
 const deck: Prop = box([2.4, 0.02, 1.5], [0, -0.012, 0], 'wood')
 const lift = (stops: Stop[], props: Prop[] = [bar(), deck], look = {}) => through(stops, props, { view: 50, ...look })
 const dip = (arms: Arm) => pose({ hip: [0, 0.79, -0.02], arms, legs: feet(0.15, 0, 14) })
@@ -472,6 +489,13 @@ const allFours = (o: Parameters<typeof pose>[0]) =>
     legs: shinDown(0.1, -0.77),
     ...o,
   })
+/** The palm on the back of the head, the elbow out to the side. */
+const behindHead = (elbow: V3) => palm([0.06, 1.725, -0.05], [-1, 0.25, 0], [0, -1, 0], elbow, { on: 'head' })
+/** The palm on the front thigh, just above the knee. It stays there while the leg moves. */
+const onThigh = {
+  armL: palm([0.135, 0.655, 0.127], DOWN, IN, [0.9, -0.3, -0.5], { on: 'upperleg02L' }),
+  armR: arm([0.26, 0.85, 0.03], FWD, [0.3, 0, -1], { on: 'root', long: DOWN }),
+}
 const kneel = (o: Parameters<typeof pose>[0]) => pose({ hip: [0, 0.43, 0], legs: shinDown(0.12, -0.45), ...o })
 const halfKneel = (o: Parameters<typeof pose>[0]) =>
   pose({
@@ -533,11 +557,11 @@ const machineSeat = (back = 82): Prop[] => [...seat(back, 0.42, 0.7), box([0.09,
 const legPress = (() => {
   const at = (d: number, h: number, lean: number) =>
     pose({
-      hip: [0, 0.31, 0.02],
+      hip: [0, 0.3, 0.02],
       lean,
       look: 18,
       arms: arm([0.35, 0.33, 0.02], FWD, [0.6, 0, -1]),
-      legs: fly([0.15, h, d], [0.35, 1, 0], -42),
+      legs: fly([0.15, h, d], [0.35, 1, 0], -118),
     })
   return through(
     [
@@ -579,7 +603,7 @@ const M: Record<string, Motion> = {
   'Bodyweight squat': through(
     [
       {
-        to: pose({ legs: feet(0.16, 0, 16, [0.5, 0, 1]), arms: palm([0.22, 1.2, 0.5], FWD, UP, [0.5, -1, 0]) }),
+        to: pose({ legs: feet(0.16, 0, 16, [0.5, 0, 1]), arms: ahead(1.33) }),
         take: 1.2,
         hold: 0.3,
         cue: 'Push through the whole foot and stand up.',
@@ -591,7 +615,7 @@ const M: Record<string, Motion> = {
           bend: 3,
           look: -20,
           legs: feet(0.16, 0, 16, [0.5, 0, 1]),
-          arms: palm([0.22, 0.95, 0.58], FWD, UP, [0.5, -1, 0]),
+          arms: ahead(1.02),
         }),
         take: 1.6,
         hold: 0.15,
@@ -606,7 +630,7 @@ const M: Record<string, Motion> = {
       {
         to: pose({
           hip: [0.05, 0.9, 0],
-          arms: palm([0.2, 1.25, 0.52], FWD, UP, [0.4, -1, 0]),
+          arms: ahead(1.33),
           legL: leg([0.07, 0, 0], [0.1, 0, 1], { yaw: 5 }),
           legR: fly([0.06, 0.35, 0.46], [0, 0.2, 1], -15),
         }),
@@ -620,9 +644,9 @@ const M: Record<string, Motion> = {
           lean: 40,
           bend: 14,
           look: -28,
-          arms: palm([0.2, 0.86, 0.63], FWD, UP, [0.4, -1, 0]),
+          arms: ahead(0.86),
           legL: leg([0.07, 0, 0], [0.15, 0, 1], { yaw: 5 }),
-          legR: fly([0.06, 0.2, 0.62], [0, 0.4, 1], -10),
+          legR: fly([0.06, 0.2, 0.62], [0, 0.4, 1], -50),
         }),
         take: 2,
         hold: 0.2,
@@ -676,8 +700,8 @@ const M: Record<string, Motion> = {
           hip: [0, 0.83, -0.04],
           lean: 10,
           legL: leg([0.1, 0, 0.2], [0.1, 0, 1], { yaw: 4 }),
-          legR: leg([0.1, 0.45, -0.62], [0.05, -0.6, 1], { pitch: 88, yaw: 0 }),
-          arms: arm([0.27, 0.77, 0.05], FWD, [0.3, 0, -1]),
+          legR: fly([0.1, 0.525, -0.55], [0.05, -0.6, 1], 152),
+          arms: straight(arm([0.27, 0.77, 0.05], FWD, [0.3, 0, -1]), DOWN),
         }),
         take: 1.4,
         hold: 0.3,
@@ -689,8 +713,8 @@ const M: Record<string, Motion> = {
           lean: 20,
           look: -10,
           legL: leg([0.1, 0, 0.2], [0.1, 0, 1], { yaw: 4 }),
-          legR: leg([0.1, 0.45, -0.62], [0.05, -1, 0.7], { pitch: 88, yaw: 0 }),
-          arms: arm([0.27, 0.39, 0.12], FWD, [0.3, 0, -1]),
+          legR: fly([0.1, 0.525, -0.55], [0.05, -1, 0.7], 158),
+          arms: straight(arm([0.27, 0.39, 0.12], FWD, [0.3, 0, -1]), DOWN),
         }),
         take: 1.7,
         hold: 0.15,
@@ -706,8 +730,8 @@ const M: Record<string, Motion> = {
     { view: 65 },
   ),
   'Walking lunge': (() => {
-    const d = (y: number, z: number) => arm([0.31, y, z], FWD, [0.3, 0, -1])
-    const up = pose({ hip: [0, 0.9, 0], arms: d(0.85, 0.03) })
+    const d = (y: number, z: number) => straight(arm([0.31, y, z], FWD, [0.3, 0, -1]), DOWN)
+    const up = pose({ hip: [0, 0.911, 0], arms: d(0.85, 0.03) })
     const low = (left: boolean) => {
       const front = leg([0.1, 0, 0.36], [0.05, 0, 1], { yaw: 3 })
       const back = leg([0.1, 0, -0.62], [0, -0.6, 1], { pitch: 55, toes: -50, pivot: 'toe', yaw: 0 })
@@ -726,7 +750,7 @@ const M: Record<string, Motion> = {
   })(),
   'Leg extension': pair(
     curlSeat(fly([0.11, 0.19, 0.33], [0.05, 1, 0.6], -5)),
-    curlSeat(fly([0.11, 0.62, 0.82], [0, 1, 0.1], -35)),
+    curlSeat(fly([0.11, 0.62, 0.82], [0, 1, 0.1], -75)),
     ['Straighten the knees until the legs are level.', 'Lower slowly. Keep the thighs on the seat.'],
     [
       box([0.42, 0.09, 0.42], [0, 0.48, 0.07]),
@@ -738,7 +762,7 @@ const M: Record<string, Motion> = {
     { view: 65 },
   ),
   'Seated leg curl': pair(
-    curlSeat(fly([0.11, 0.6, 0.82], [0, 1, 0.1], -5)),
+    curlSeat(fly([0.11, 0.6, 0.82], [0, 1, 0.1], -72)),
     curlSeat(fly([0.11, 0.24, 0.17], [0.05, 1, 0.6], 10)),
     ['Pull the heels down and under the seat.', 'Let the legs rise slowly until nearly straight.'],
     [
@@ -897,7 +921,7 @@ const M: Record<string, Motion> = {
     return through(
       [
         {
-          to: pose({ hip: [0, 0.76, -0.03], arms: grip(0.1, 0.735, 0.16), legs: l() }),
+          to: pose({ hip: [0, 0.76, -0.03], arms: hung(0.1, 0.735, 0.16), legs: l() }),
           take: 1.4,
           hold: 0.5,
           cue: 'Push the knees out and stand up. Lock out tall.',
@@ -915,15 +939,15 @@ const M: Record<string, Motion> = {
   })(),
   'Romanian deadlift': pair(
     deadTop,
-    hingeLow(grip(0.265, 0.42, 0.1)),
+    hingeLow(hung(0.265, 0.42, 0.1)),
     ['Push the hips straight back. Slight bend in the knees.', 'Drive the hips forward to stand.'],
     [bar()],
     { view: 65 },
     1.9,
   ),
   'Dumbbell Romanian deadlift': pair(
-    pose({ arms: arm([0.22, 0.855, 0.14], [-1, 0, 0.3], [0.6, 0, -1]), legs: feet(0.11) }),
-    hingeLow(arm([0.22, 0.46, 0.16], [-1, 0, 0.3], [0.6, 0, -1])),
+    pose({ arms: straight(arm([0.22, 0.855, 0.14], [-1, 0, 0.3], [0.6, 0, -1]), DOWN), legs: feet(0.11) }),
+    hingeLow(straight(arm([0.22, 0.46, 0.16], [-1, 0, 0.3], [0.6, 0, -1]), DOWN)),
     ['Push the hips back. Keep the weights close to your legs.', 'Drive the hips forward to stand.'],
     dumbbells,
     { view: 60 },
@@ -932,8 +956,8 @@ const M: Record<string, Motion> = {
   'Trap-bar deadlift': (() => {
     const a = (y: number, z: number) => arm([0.33, y, z], FWD, [0.6, 0, -1])
     return pair(
-      pose({ arms: a(0.85, 0.02), legs: feet(0.12) }),
-      pose({ hip: [0, 0.5, -0.25], lean: 46, bend: 3, look: -22, arms: a(0.27, 0.05), legs: feet(0.12, 0, 12, [0.3, 0, 1]) }),
+      pose({ arms: straight(a(0.85, 0.02), DOWN), legs: feet(0.12) }),
+      pose({ hip: [0, 0.5, -0.25], lean: 46, bend: 3, look: -22, settle: UP, arms: a(0.27, 0.05), legs: feet(0.12, 0, 12, [0.3, 0, 1]) }),
       ['Sit back and down, chest up.', 'Push the floor away and stand tall.'],
       [
         // The frame goes around the legs, so nothing runs through the middle.
@@ -1011,7 +1035,7 @@ const M: Record<string, Motion> = {
         lean,
         look: 6 + (lean + 90) * -0.85,
         bend: (lean + 90) * -0.5,
-        arms: palm([0.33, 0.03, -0.06], FWD, OUT, [1, 0, 0]),
+        arms: straight(palm([0.3, 0.03, -0.06], FWD, OUT, [1, 0, 0]), FWD),
         legs: leg([0.13, 0, 0.36], [0.1, 1, 0.3]),
       })
     return pair(at(0.14, -90), at(0.35, -124), ['Push through the heels and lift the hips.', 'Lower slowly.'], [mat], {
@@ -1034,7 +1058,7 @@ const M: Record<string, Motion> = {
         cue: 'Hike it back between the legs. Hips go back.',
       },
       {
-        to: pose({ hip: [0, 0.895, 0.02], lean: -3, arms: arm([0.035, 1.3, 0.57], IN, [0.6, -0.6, 0]), legs: wideStand }),
+        to: pose({ hip: [0, 0.9, 0.02], lean: -3, arms: straight(arm([0.035, 1.3, 0.57], IN, [0.6, -0.6, 0]), FWD), legs: wideStand }),
         take: 0.65,
         hold: 0.1,
         snap: true,
@@ -1048,32 +1072,32 @@ const M: Record<string, Motion> = {
   /* Presses */
   'Bench press': press(
     arm([0.4, 0.72, -0.42], IN, [1, -1, 0.4]),
-    arm([0.4, 1.13, -0.51], IN, [1, -0.3, 0.4]),
+    straight(arm([0.4, 1.13, -0.51], IN, [1, -0.3, 0.4]), UP),
     ['Lower to the lower chest. Elbows about 45 to 70 degrees.', 'Press up and slightly back.'],
     [bar()],
   ),
   'Paused bench press': press(
     arm([0.4, 0.72, -0.42], IN, [1, -1, 0.4]),
-    arm([0.4, 1.13, -0.51], IN, [1, -0.3, 0.4]),
+    straight(arm([0.4, 1.13, -0.51], IN, [1, -0.3, 0.4]), UP),
     ['Lower and hold it still on the chest.', 'Press when it has stopped completely.'],
     [bar()],
     1.3,
   ),
   'Close-grip bench press': press(
     arm([0.2, 0.72, -0.37], IN, [0.35, -1, 0.7]),
-    arm([0.2, 1.16, -0.51], IN, [0.4, -0.3, 0.7]),
+    straight(arm([0.2, 1.16, -0.51], IN, [0.4, -0.3, 0.7]), UP),
     ['Hands shoulder width. Elbows stay near the body.', 'Press up until the arms are straight.'],
     [bar(0.17)],
   ),
   'Dumbbell bench press': press(
     arm([0.38, 0.77, -0.45], [-1, 0, -0.35], [1, -1, 0.4]),
-    arm([0.2, 1.16, -0.51], [-1, 0, -0.35], [1, -0.3, 0.4]),
+    straight(arm([0.2, 1.16, -0.51], [-1, 0, -0.35], [1, -0.3, 0.4]), UP),
     ['Lower beside the chest with the wrists over the elbows.', 'Press up and together.'],
     dumbbells,
   ),
   'Incline bench press': through(
     [
-      { to: inclined(arm([0.38, 1.45, -0.27], IN, [1, -0.4, 0.3])), take: 1.1, hold: 0.4, cue: 'Press straight up.' },
+      { to: inclined(straight(arm([0.38, 1.45, -0.27], IN, [1, -0.4, 0.3]), UP)), take: 1.1, hold: 0.4, cue: 'Press straight up.' },
       { to: inclined(arm([0.38, 1.07, -0.17], IN, [1, -1, 0.1])), take: 1.6, hold: 0.1, cue: 'Lower to the upper chest.' },
     ],
     [...seat(42), bar(0.17)],
@@ -1082,7 +1106,7 @@ const M: Record<string, Motion> = {
   'Incline dumbbell press': through(
     [
       {
-        to: inclined(arm([0.19, 1.49, -0.28], [-1, 0, -0.3], [1, -0.4, 0.3])),
+        to: inclined(straight(arm([0.19, 1.49, -0.28], [-1, 0, -0.3], [1, -0.4, 0.3]), UP)),
         take: 1.1,
         hold: 0.4,
         cue: 'Press up and together over the upper chest.',
@@ -1099,7 +1123,7 @@ const M: Record<string, Motion> = {
   ),
   'Machine chest press': pair(
     seated(arm([0.33, 1.0, 0.2], IN, [1, -0.25, -0.6])),
-    seated(arm([0.24, 1.03, 0.53], IN, [1, -0.3, 0])),
+    seated(straight(arm([0.24, 1.03, 0.53], IN, [1, -0.3, 0]), FWD)),
     ['Push the handles forward. Shoulders stay down.', 'Come back until the hands are level with the chest.'],
     [
       ...machineSeat(),
@@ -1162,7 +1186,7 @@ const M: Record<string, Motion> = {
   })(),
   'Overhead press': pair(
     upright(arm([0.27, 1.43, 0.18], IN, [0.5, -1, 0.35])),
-    upright(arm([0.27, 2.12, 0], IN, [1, -0.1, 0.3])),
+    upright(above(0.27, 0)),
     ['Press straight up. Move the head back, then through.', 'Lower to the collarbone.'],
     [bar(0.17)],
     { view: 35 },
@@ -1184,7 +1208,7 @@ const M: Record<string, Motion> = {
   ),
   'Dumbbell shoulder press': pair(
     seated(arm([0.37, 1.24, 0.05], [-1, 0, 0.25], [1, -1, 0.1]), { lean: -4 }),
-    seated(arm([0.2, 1.74, 0], [-1, 0, 0.25], [1, -0.1, 0.2]), { lean: -4 }),
+    seated(straight(arm([0.2, 1.74, 0], [-1, 0, 0.25], [1, -0.1, 0.2]), UP), { lean: -4 }),
     ['Press up until the arms are nearly straight.', 'Lower to ear height.'],
     [...seat(84), ...dumbbells],
     { view: 28 },
@@ -1209,6 +1233,7 @@ const M: Record<string, Motion> = {
   Handstand: (() => {
     const at = (s: number) =>
       pose({
+        settle: UP,
         hip: [0, 1.225, 0.0 + s * 0.012],
         lean: 180 + s,
         look: -18,
@@ -1254,7 +1279,7 @@ const M: Record<string, Motion> = {
         },
         { to: burst(neutral([0.27, 1.8, 0.16], [0.8, -0.6, 0.5])), take: 0.25, snap: true, cue: 'Drive with the legs.' },
         {
-          to: pose({ arms: neutral([0.27, 2.1, 0], [1, -0.1, 0.3]), legs: feet(0.15, 0, 14) }),
+          to: pose({ arms: straight(neutral([0.27, 2.1, 0], [1, -0.1, 0.3]), UP), legs: feet(0.15, 0, 14) }),
           take: 0.4,
           hold: 0.8,
           cue: 'Lock out and hold still for the judge.',
@@ -1267,15 +1292,15 @@ const M: Record<string, Motion> = {
 
   /* Shoulders */
   'Lateral raise': pair(
-    upright(arm([0.27, 0.86, 0.06], FWD, [0.3, 0, -1])),
-    upright(arm([0.8, 1.44, 0.1], FWD, [0.2, 0.1, -1])),
+    upright(straight(arm([0.27, 0.86, 0.06], FWD, [0.3, 0, -1]), DOWN)),
+    upright(straight(arm([0.76, 1.46, 0.1], FWD, [0.2, 0.1, -1]), OUT)),
     ['Lift out to the side to shoulder height.', 'Lower slowly.'],
     dumbbells,
     { view: 15 },
   ),
   'Cable lateral raise': pair(
-    upright(HANG, sides2(arm([0.12, 0.88, 0.21], FWD, [0.5, 0, -1]), palm([0.28, 1.0, 0.07], [-0.5, -0.8, 0.3], FWD, [1, 0, -0.6]))),
-    upright(HANG, sides2(arm([0.8, 1.44, 0.12], FWD, [0.2, 0.1, -1]), palm([0.28, 1.0, 0.07], [-0.5, -0.8, 0.3], FWD, [1, 0, -0.6]))),
+    upright(HANG, sides2(straight(arm([0.12, 0.88, 0.21], FWD, [0.5, 0, -1]), DOWN), HANG)),
+    upright(HANG, sides2(straight(arm([0.76, 1.46, 0.12], FWD, [0.2, 0.1, -1]), OUT), HANG)),
     ['Raise the arm out to shoulder height.', 'Lower slowly against the cable.'],
     [...post(-1, 0.28), line([-0.94, 0.12, 0.3], 'L'), handle()[0]!],
     { view: 15 },
@@ -1283,7 +1308,7 @@ const M: Record<string, Motion> = {
   'Rear delt fly': (() => {
     const at = (a: Arm) => pose({ hip: [0, 0.8, -0.24], lean: 74, bend: 2, look: -20, arms: a, legs: feet(0.13) })
     return pair(
-      at(arm([0.12, 0.42, 0.3], FWD, [1, 0.2, 0])),
+      at(straight(arm([0.12, 0.42, 0.3], FWD, [1, 0.2, 0]), [0, -0.8, 0])),
       at(arm([0.79, 1.0, 0.24], FWD, [0.2, 1, 0])),
       ['Open the arms wide and squeeze the upper back.', 'Lower slowly.'],
       dumbbells,
@@ -1291,22 +1316,22 @@ const M: Record<string, Motion> = {
     )
   })(),
   'Face pull': pair(
-    upright(arm([0.06, 1.55, 0.6], IN, [1, -0.1, 0])),
+    upright(straight(arm([0.06, 1.55, 0.6], IN, [1, -0.1, 0]), FWD)),
     upright(palm([0.34, 1.66, 0.12], [0, 1, 0.2], [-0.4, 0, -1], [1, 0, -0.3], { curl: 74 })),
     ['Pull toward the forehead and spread the hands.', 'Let the arms go forward slowly.'],
     [...post(0, 1.15), line([0, 1.55, 1.08], 'L'), line([0, 1.55, 1.08], 'R'), ...handle(0.1)],
     { view: 145 },
   ),
   'Cable external rotation': pair(
-    upright(HANG, sides2(arm([-0.02, 1.17, 0.29], UP, [0.2, -1, -0.3]), palm([0.28, 1.0, 0.07], [-0.5, -0.8, 0.3], FWD, [1, 0, -0.6]))),
-    upright(HANG, sides2(arm([0.52, 1.17, 0.16], UP, [0.2, -1, -0.3]), palm([0.28, 1.0, 0.07], [-0.5, -0.8, 0.3], FWD, [1, 0, -0.6]))),
+    upright(HANG, sides2(arm([-0.02, 1.17, 0.29], UP, [0.2, -1, -0.3]), HANG)),
+    upright(HANG, sides2(arm([0.52, 1.17, 0.16], UP, [0.2, -1, -0.3]), HANG)),
     ['Elbow at your side. Turn the forearm outward.', 'Return slowly.'],
     [...post(-1, 0.28), line([-0.94, 1.17, 0.28], 'L'), handle()[0]!],
     { view: 15 },
   ),
   Shrug: pair(
-    upright(grip(0.26, 0.85, 0.1)),
-    upright(grip(0.26, 0.905, 0.1), { shrug: 16 }),
+    upright(hung(0.26, 0.85, 0.1)),
+    upright(hung(0.26, 0.905, 0.1), { shrug: 11 }),
     ['Lift the shoulders straight up toward the ears.', 'Lower slowly. Do not roll them.'],
     [bar()],
     { view: 25 },
@@ -1349,7 +1374,7 @@ const M: Record<string, Motion> = {
     const at = (a: Arm, lean: number) =>
       pose({ hip: [0, 0.515, 0], lean, bend: -4, look: -4, arms: a, legs: leg([0.16, 0, 0.36], [0.2, 1, 0.8]) })
     return pair(
-      at(arm([0.36, 1.71, 0.13], IN, [1, 0.2, 0.3]), -4),
+      at(straight(arm([0.36, 1.71, 0.13], IN, [1, 0.2, 0.3]), UP), -4),
       at(arm([0.39, 1.2, 0.19], IN, [1, -1, -0.2]), -14),
       ['Pull the bar to the upper chest. Elbows go down.', 'Let it rise until the arms are straight.'],
       [
@@ -1365,8 +1390,14 @@ const M: Record<string, Motion> = {
     )
   })(),
   'Straight-arm pulldown': pair(
-    pose({ hip: [0, 0.89, -0.1], lean: 22, look: -10, arms: arm([0.2, 1.7, 0.64], IN, [1, 0.1, 0]), legs: feet(0.11) }),
-    pose({ hip: [0, 0.89, -0.1], lean: 14, arms: arm([0.2, 0.83, 0.22], IN, [1, 0, -0.4]), legs: feet(0.11) }),
+    pose({
+      hip: [0, 0.89, -0.1],
+      lean: 22,
+      look: -10,
+      arms: straight(arm([0.2, 1.7, 0.6], IN, [1, 0.1, 0]), [0, 0.5, 0.86]),
+      legs: feet(0.11),
+    }),
+    pose({ hip: [0, 0.89, -0.1], lean: 14, arms: straight(arm([0.2, 0.83, 0.22], IN, [1, 0, -0.4]), DOWN), legs: feet(0.11) }),
     ['Sweep the bar down to your thighs with straight arms.', 'Let it rise until you feel the lats stretch.'],
     [...post(0, 1.0, 2.2), line([0, 2.05, 0.92], 'hands'), tube(0.014, 0.6, [0, 0, 0], undefined, 'metal', 'hands')],
     { view: 70 },
@@ -1374,7 +1405,7 @@ const M: Record<string, Motion> = {
   'Barbell row': (() => {
     const at = (a: Arm) => pose({ hip: [0, 0.77, -0.24], lean: 62, bend: 2, look: -24, arms: a, legs: feet(0.13) })
     return pair(
-      at(grip(0.3, 0.44, 0.21)),
+      at(hung(0.3, 0.44, 0.21)),
       at(arm([0.3, 0.85, 0.09], IN, [0.6, 0.5, -1])),
       ['Pull the bar to the lower ribs. Back stays flat.', 'Lower until the arms are straight.'],
       [bar()],
@@ -1394,7 +1425,7 @@ const M: Record<string, Motion> = {
         legR: fly([0.1, 0.52, -0.52], [0, -0.7, 0.6], 85),
       })
     return pair(
-      at(arm([0.26, 0.26, 0.36], FWD, [0.4, 0, -1]), -5),
+      at(straight(arm([0.26, 0.26, 0.36], FWD, [0.4, 0, -1]), DOWN), -5),
       at(arm([0.29, 0.74, 0.09], FWD, [0.25, 1, -0.8]), 6),
       ['Pull the elbow toward your hip.', 'Lower until the arm hangs straight.'],
       [
@@ -1408,9 +1439,9 @@ const M: Record<string, Motion> = {
   })(),
   'Seated cable row': (() => {
     const at = (a: Arm, lean: number) =>
-      pose({ hip: [0, 0.39, -0.2], lean, bend: 2, arms: a, legs: leg([0.12, 0.17, 0.5], [0.2, 1, 0], { pitch: -28, yaw: 4 }) })
+      pose({ hip: [0, 0.382, -0.2], lean, bend: 2, arms: a, legs: leg([0.12, 0.17, 0.5], [0.2, 1, 0], { pitch: -28, yaw: 4 }) })
     return pair(
-      at(arm([0.05, 0.92, 0.5], UP, [0.5, -1, 0]), 14),
+      at(straight(arm([0.05, 0.92, 0.5], UP, [0.5, -1, 0]), FWD), 14),
       at(arm([0.07, 0.78, 0.08], UP, [0.3, -0.2, -1]), -4),
       ['Pull the handle to your stomach and squeeze the shoulder blades.', 'Reach forward slowly. Do not round the back.'],
       [
@@ -1434,7 +1465,7 @@ const M: Record<string, Motion> = {
         legs: leg([0.16, 0, -0.52], [0.1, -0.2, 1], { pitch: 40, toes: -36, pivot: 'toe' }),
       })
     return pair(
-      at(arm([0.26, 0.47, 0.35], [-0.3, 0, 1], [0.6, 0, -1])),
+      at(straight(arm([0.26, 0.47, 0.35], [-0.3, 0, 1], [0.6, 0, -1]), DOWN)),
       at(arm([0.3, 0.8, 0.12], [-0.3, 0, 1], [0.7, 0.4, -1])),
       ['Pull the elbows back. Chest stays on the pad.', 'Lower until the arms are straight.'],
       [
@@ -1449,8 +1480,9 @@ const M: Record<string, Motion> = {
     )
   })(),
   'Inverted row': (() => {
-    const at = (y: number, lean: number, e: V3, hy: number) =>
+    const at = (y: number, lean: number, e: V3, hy: number, settle?: V3) =>
       pose({
+        ...(settle && { settle }),
         hip: [0, hy, 0],
         lean,
         look: 8,
@@ -1458,7 +1490,7 @@ const M: Record<string, Motion> = {
         legs: leg([0.09, 0, 0.73], [0, 1, 0.2], { pitch: -42, pivot: 'heel', yaw: 4 }),
       })
     return pair(
-      at(-0.48, -72, [1, 0, 0.4], 0.37),
+      at(-0.48, -72, [1, 0, 0.4], 0.37, DOWN),
       at(-0.48, -66, [1, -0.6, 0.6], 0.62),
       ['Pull the chest to the rings. Body stays straight.', 'Lower to straight arms.'],
       [
@@ -1473,21 +1505,21 @@ const M: Record<string, Motion> = {
 
   /* Arms */
   'Barbell curl': pair(
-    upright(arm([0.24, 0.85, 0.1], OUT, [0.15, -0.3, -1])),
+    upright(straight(arm([0.24, 0.85, 0.1], OUT, [0.15, -0.3, -1]), DOWN)),
     upright(arm([0.24, 1.38, 0.25], OUT, [0.1, -1, -0.1])),
     ['Curl up. The elbows stay beside the ribs.', 'Lower all the way.'],
     [bar(0.14)],
     { view: 40 },
   ),
   'Dumbbell curl': pair(
-    upright(arm([0.27, 0.85, 0.08], [1, 0, 0.3], [0.15, -0.3, -1])),
+    upright(straight(arm([0.27, 0.85, 0.08], [1, 0, 0.3], [0.15, -0.3, -1]), DOWN)),
     upright(arm([0.27, 1.38, 0.25], [1, 0, 0.1], [0.1, -1, -0.1])),
     ['Curl up with the palms facing up.', 'Lower all the way.'],
     dumbbells,
     { view: 40 },
   ),
   'Hammer curl': pair(
-    upright(arm([0.27, 0.85, 0.05], FWD, [0.15, -0.3, -1])),
+    upright(straight(arm([0.27, 0.85, 0.05], FWD, [0.15, -0.3, -1]), DOWN)),
     upright(arm([0.27, 1.38, 0.24], [0, 1, -0.4], [0.1, -1, -0.1])),
     ['Curl up with the thumbs on top.', 'Lower all the way.'],
     dumbbells,
@@ -1497,7 +1529,7 @@ const M: Record<string, Motion> = {
     const at = (a: Arm) => pose({ hip: [0, 0.9, -0.05], lean: 10, arms: a, legs: feet(0.11) })
     return pair(
       at(arm([0.13, 1.3, 0.36], IN, [0.3, -1, -0.4])),
-      at(arm([0.15, 0.87, 0.25], IN, [0.3, -0.2, -1])),
+      at(straight(arm([0.15, 0.87, 0.25], IN, [0.3, -0.2, -1]), DOWN)),
       ['Push down until the arms are straight.', 'Let it rise until the forearms pass level. Elbows still.'],
       [...post(0, 0.85, 2.2), line([0, 2.05, 0.77], 'hands'), tube(0.014, 0.42, [0, 0, 0], undefined, 'metal', 'hands')],
       { view: 60 },
@@ -1505,14 +1537,14 @@ const M: Record<string, Motion> = {
   })(),
   'Overhead triceps extension': pair(
     upright(arm([0.05, 1.6, -0.2], [-0.3, 1, 0], [0.45, 1, 0.5])),
-    upright(arm([0.05, 2.1, -0.03], [-0.3, 0.2, 1], [0.7, 0.4, 1])),
+    upright(straight(arm([0.05, 2.1, -0.03], [-0.3, 0.2, 1], [0.7, 0.4, 1]), UP)),
     ['Straighten the elbows until the weight is overhead.', 'Lower behind the head. Elbows point up.'],
     [{ kind: 'dumbbell', on: 'hands' }],
     { view: 65 },
   ),
   'Lying triceps extension': press(
     arm([0.17, 0.87, -0.84], IN, [0.3, 1, 0.3]),
-    arm([0.17, 1.15, -0.62], IN, [0.3, 0.6, 1]),
+    straight(arm([0.17, 1.15, -0.62], IN, [0.3, 0.6, 1]), UP),
     ['Bend only the elbows. Lower toward the forehead.', 'Straighten the arms.'],
     [bar(0.11, { length: 1.3 })],
   ),
@@ -1570,7 +1602,7 @@ const M: Record<string, Motion> = {
       footR: { ...p.footR, at: [0.79, 0.06, 0], roll: 72, yaw: 0, pivot: 'air' },
       handR: { at: [-0.44, 0.045, 0.27], thumb: [0, 1, 0] },
       elbowR: [0, -1, -0.4],
-      handL: { at: [-0.46, 1.27, 0.02], thumb: [-1, 0, 0], fingers: [0, 1, 0] },
+      handL: { at: [-0.46, 1.27, 0.02], thumb: [-1, 0, 0], fingers: [0, 1, 0], long: UP },
       elbowL: [1, 0, -0.5],
     })
     return through(
@@ -1584,16 +1616,16 @@ const M: Record<string, Motion> = {
   })(),
   'Pallof press': pair(
     upright(arm([0.03, 1.24, 0.24], [-0.4, 1, 0], [1, -0.7, 0]), { legs: feet(0.18) }),
-    upright(arm([0.03, 1.28, 0.56], [-0.4, 1, 0], [1, -0.7, 0]), { legs: feet(0.18) }),
+    upright(straight(arm([0.03, 1.28, 0.56], [-0.4, 1, 0], [1, -0.7, 0]), FWD), { legs: feet(0.18) }),
     ['Press straight out. Do not let the cable turn you.', 'Bring the hands back to the chest.'],
     [...post(1.15, 0.2), line([1.08, 1.25, 0.2], 'hands')],
     { view: -25 },
   ),
   'Dead bug': (() => {
-    const up = palm([0.2, 0.73, -0.53], [0, 1, 0], [0, 0, -1], [1, 0, 0])
-    const away = palm([0.2, 0.2, -1.13], [0, 0.1, -1], IN, [1, 0.2, 0])
-    const bent = fly([0.11, 0.53, 0.44], [0, 1, 0], 0)
-    const long = fly([0.11, 0.14, 0.84], [0, 1, 0], -35)
+    const up = straight(palm([0.2, 0.73, -0.53], [0, 1, 0], [0, 0, -1], [1, 0, 0]), UP)
+    const away = straight(palm([0.2, 0.2, -1.13], [0, 0.1, -1], IN, [1, 0.2, 0]), [0, 0, -1])
+    const bent = fly([0.11, 0.53, 0.44], [0, 1, 0], -78)
+    const long = fly([0.11, 0.14, 0.84], [0, 1, 0], -66)
     const rest = onBackFloor({ arms: up, legs: bent })
     return through(
       [
@@ -1614,6 +1646,7 @@ const M: Record<string, Motion> = {
   'Front lever': (() => {
     const at = (s: number) =>
       pose({
+        settle: DOWN,
         hip: [0, 1.76 + s, 0.42],
         lean: -91,
         look: 12,
@@ -1632,6 +1665,7 @@ const M: Record<string, Motion> = {
   'Back lever': (() => {
     const at = (s: number) =>
       pose({
+        settle: DOWN,
         hip: [0, 1.49 + s, -0.42],
         lean: 90,
         look: -14,
@@ -1690,7 +1724,7 @@ const M: Record<string, Motion> = {
           cue: 'Throw the chest over the bar.',
         },
         {
-          to: pose({ hip: [0, 2.4, -0.13], lean: 8, arms: a([0.4, 0, -1]), legs: l(1.57, -0.15) }),
+          to: pose({ settle: UP, hip: [0, 2.4, -0.13], lean: 8, arms: a([0.4, 0, -1]), legs: l(1.57, -0.15) }),
           take: 0.9,
           hold: 0.5,
           cue: 'Press to straight arms.',
@@ -1802,7 +1836,7 @@ const M: Record<string, Motion> = {
   /* Carries */
   "Farmer's walk": walk(
     loaded,
-    carry(arm([0.31, 0.82, 0.03], FWD, [0.3, 0, -1])),
+    carry(straight(arm([0.31, 0.82, 0.03], FWD, [0.3, 0, -1]), DOWN)),
     ['Stand tall and grip hard.', 'Take short, quick steps.', 'Keep the handles from swinging.'],
     [
       tube(0.02, 1.2, [0, -0.02, 0], [0, 0, 0], 'metal', 'L'),
@@ -1816,7 +1850,7 @@ const M: Record<string, Motion> = {
   ),
   'Dumbbell carry': walk(
     loaded,
-    carry(arm([0.28, 0.83, 0.03], FWD, [0.3, 0, -1])),
+    carry(straight(arm([0.28, 0.83, 0.03], FWD, [0.3, 0, -1]), DOWN)),
     ['Shoulders down, ribs down.', 'Walk in a straight line.', 'Do not lean to one side.'],
     dumbbells,
   ),
@@ -1894,10 +1928,10 @@ const M: Record<string, Motion> = {
       [
         {
           to: pose({
-            hip: [0, 0.5, -0.3],
-            lean: 62,
+            hip: [0, 0.39, -0.41],
+            lean: 70,
             look: -30,
-            arms: arm([0.28, 0.2, 0.2], OUT, [0.6, 0, -1]),
+            arms: palm([0.28, 0.06, 0.22], FWD, OUT, [0.6, 0.2, -1]),
             legs: feet(0.2, -0.25, 14, [0.4, 0, 1]),
           }),
           take: 1.8,
@@ -1906,10 +1940,10 @@ const M: Record<string, Motion> = {
         },
         {
           to: pose({
-            hip: [0, 0.84, 0.12],
-            lean: 38,
+            hip: [0, 0.74, 0.06],
+            lean: 48,
             look: -20,
-            arms: arm([0.28, 0.72, 0.49], OUT, [0.6, -0.4, -1]),
+            arms: palm([0.28, 0.56, 0.46], [0, -0.5, 0.85], OUT, [0.6, -0.4, -1]),
             legL: leg([0.13, 0, 0.12], [0.2, 0, 1]),
             legR: leg([0.13, 0, -0.32], [0.1, 0, 1], { pitch: 38, toes: -34, pivot: 'toe' }),
           }),
@@ -1918,22 +1952,34 @@ const M: Record<string, Motion> = {
         },
         {
           to: pose({
-            hip: [0, 0.82, 0.48],
-            lean: 30,
+            hip: [0, 0.84, 0.36],
+            lean: 36,
+            look: -16,
+            arms: palm([0.3, 0.76, 0.7], [0, 0.3, 1], [0, 1, -0.3], [0.8, -1, 0]),
+            legL: leg([0.13, 0, 0.36], [0.2, 0, 1]),
+            legR: leg([0.13, 0, -0.1], [0.1, 0, 1], { pitch: 38, toes: -34, pivot: 'toe' }),
+          }),
+          take: 0.4,
+          cue: 'Step in and turn the hands.',
+        },
+        {
+          to: pose({
+            hip: [0, 0.82, 0.54],
+            lean: 32,
             look: -12,
-            arms: palm([0.26, 1.16, 1.0], [0, 1, 0.4], IN, [0.6, -1, 0]),
+            arms: palm([0.26, 0.92, 0.98], [0, 1, -0.25], IN, [0.6, -1, 0]),
             legL: leg([0.13, 0, 0.62], [0.2, 0, 1]),
             legR: leg([0.13, 0, 0.12], [0.1, 0, 1], { pitch: 38, toes: -34, pivot: 'toe' }),
           }),
           take: 0.8,
-          cue: 'Step in, turn the hands and push it over.',
+          cue: 'Push it over.',
         },
         {
           to: pose({
-            hip: [0, 0.86, 0.58],
-            lean: 20,
+            hip: [0, 0.86, 0.66],
+            lean: 26,
             look: -4,
-            arms: palm([0.26, 1.2, 1.15], [0, 1, 0.4], IN, [0.6, -1, 0]),
+            arms: palm([0.26, 0.95, 1.17], [0, 1, -0.1], IN, [0.6, -1, 0]),
             legL: leg([0.13, 0, 0.68], [0.2, 0, 1]),
             legR: leg([0.13, 0, 0.4], [0.1, 0, 1], { pitch: 20, toes: -20, pivot: 'toe' }),
           }),
@@ -1960,7 +2006,13 @@ const M: Record<string, Motion> = {
         cue: 'Hips forward. Guide it softly to the chest.',
       },
       {
-        to: pose({ hip: [0, 0.895, 0], side: -4, armL: arm([0.22, 2.11, 0], IN, [1, -0.3, 0.3]), armR: free, legs: wideStand }),
+        to: pose({
+          hip: [0, 0.895, 0],
+          side: -4,
+          armL: straight(arm([0.22, 2.11, 0], IN, [1, -0.3, 0.3]), UP),
+          armR: free,
+          legs: wideStand,
+        }),
         take: 1,
         hold: 0.5,
         cue: 'Press straight up.',
@@ -1982,7 +2034,7 @@ const M: Record<string, Motion> = {
         cue: 'Snap the hips and pull high.',
       },
       {
-        to: pose({ hip: [0, 0.895, 0], armL: arm([0.22, 2.11, 0], IN, [1, -0.3, 0.3]), armR: free, legs: wideStand }),
+        to: pose({ hip: [0, 0.895, 0], armL: straight(arm([0.22, 2.11, 0], IN, [1, -0.3, 0.3]), UP), armR: free, legs: wideStand }),
         take: 0.45,
         hold: 0.7,
         cue: 'Punch the hand through to a straight arm.',
@@ -1998,7 +2050,7 @@ const M: Record<string, Motion> = {
     return through(
       [
         {
-          to: pose({ arms: arm([0.22, 2.11, 0], [-0.3, 0, -1], [1, -0.2, 0.3]), legs: l }),
+          to: pose({ hip: [0, 0.908, 0], arms: straight(arm([0.22, 2.11, 0], [-0.3, 0, -1], [1, -0.2, 0.3]), UP), legs: l }),
           take: 0.55,
           hold: 0.35,
           snap: true,
@@ -2100,16 +2152,16 @@ const M: Record<string, Motion> = {
     return through(
       [
         {
-          to: pose({ legs: l, arms: palm([0.2, 1.2, 0.5], FWD, UP, [0.5, -1, 0]) }),
+          to: pose({ legs: l, arms: ahead(1.33) }),
           take: 0.8,
           cue: 'Do each exercise in turn with little rest.',
         },
         {
-          to: pose({ hip: [0, 0.46, -0.21], lean: 36, look: -20, legs: l, arms: palm([0.2, 0.95, 0.58], FWD, UP, [0.5, -1, 0]) }),
+          to: pose({ hip: [0, 0.46, -0.21], lean: 36, look: -20, legs: l, arms: ahead(1.02) }),
           take: 0.9,
           cue: 'Keep a pace you can repeat.',
         },
-        { to: pose({ legs: l, arms: palm([0.2, 1.2, 0.5], FWD, UP, [0.5, -1, 0]) }), take: 0.8 },
+        { to: pose({ legs: l, arms: ahead(1.33) }), take: 0.8 },
         {
           to: pose({
             hip: [0, 0.9, 0],
@@ -2213,7 +2265,7 @@ const M: Record<string, Motion> = {
     return through(
       [
         {
-          to: at(arm([0.2, 1.9, 0.42], IN, [0.6, -0.3, 0.6]), { hip: [0, 0.9, -0.05], lean: 5 }),
+          to: at(straight(arm([0.2, 1.9, 0.42], IN, [0.6, -0.3, 0.6]), [0, 0.5, 0.5]), { hip: [0, 0.9, -0.05], lean: 5 }),
           take: 0.9,
           cue: 'Stand up tall and reach high.',
         },
@@ -2244,15 +2296,15 @@ const M: Record<string, Motion> = {
 
   /* Mobility and neck */
   'Ankle rocks': pair(
-    halfKneel({ arms: palm([0.12, 0.62, 0.42], [-0.2, -0.2, 1], IN, [0.7, -0.5, -0.5]) }),
-    halfKneel({ hip: [0, 0.378, 0.13], lean: 10, arms: palm([0.12, 0.6, 0.55], [-0.2, -0.2, 1], IN, [0.7, -0.5, -0.5]) }),
+    halfKneel(onThigh),
+    halfKneel({ hip: [0, 0.378, 0.13], lean: 10, ...onThigh }),
     ['Push the knee past the toes. Heel stays down.', 'Rock back.'],
     [mat],
     { view: 70 },
   ),
   'Half-kneeling hip flexor stretch': pair(
-    halfKneel({ arms: palm([0.12, 0.62, 0.38], [-0.2, -0.2, 1], IN, [0.7, -0.5, -0.5]) }),
-    halfKneel({ hip: [0, 0.378, 0.13], lean: -8, arms: palm([0.12, 0.61, 0.4], [-0.2, -0.2, 1], IN, [0.7, -0.5, -0.5]) }),
+    halfKneel(onThigh),
+    halfKneel({ hip: [0, 0.378, 0.13], lean: -4, ...onThigh }),
     ['Tuck the hips under, then shift forward.', 'Ease out of the stretch.'],
     [mat],
     { view: 70 },
@@ -2262,10 +2314,10 @@ const M: Record<string, Motion> = {
     const at = (left: boolean) => {
       const bent = (s: boolean): Leg =>
         s
-          ? leg([0.18, 0, 0.5], [1, 0.25, 0.9], { yaw: 60, roll: 0, pitch: -20 })
-          : leg([0.02, 0, 0.5], [-0.75, 0.3, 0.9], { yaw: -50, pitch: -20 })
+          ? fly([0.1, 0.075, 0.45], [1, 0.05, -0.2], 0, { yaw: 49, roll: -78 })
+          : fly([0.36, 0.075, 0.36], [-1, 0.1, 0.3], 0, { yaw: -20, roll: 78 })
       return pose({
-        hip: [0, 0.094, -0.12],
+        hip: [0, 0.084, -0.12],
         lean: -27,
         legL: bent(left),
         legR: bent(!left),
@@ -2273,7 +2325,7 @@ const M: Record<string, Motion> = {
       })
     }
     const mid = pose({
-      hip: [0, 0.063, -0.12],
+      hip: [0, 0.056, -0.12],
       lean: -27,
       legs: leg([0.26, 0, 0.42], [0.35, 1, 0.5], { pitch: -10, pivot: 'heel', yaw: 15 }),
       arms: palm([0.24, 0.022, -0.27], [0.4, 0, -1], OUT, [0.6, 0.3, -1]),
@@ -2311,10 +2363,10 @@ const M: Record<string, Motion> = {
     2.2,
   ),
   'Adductor rock-back': (() => {
-    const l = shinDown(0.3, -0.77)
+    const l = fly([0.3, 0.105, -0.77], [0, -0.5, 1], 158, { yaw: -35 })
     return pair(
-      allFours({ hip: [0, 0.38, -0.32], legs: l }),
-      allFours({ hip: [0, 0.32, -0.52], lean: 88, look: -14, legs: l, arms: flatHand(0.19, 0, 0.13, [0.3, 0, -1]) }),
+      allFours({ hip: [0, 0.38, -0.32], legs: l, arms: flatHand(0.19, 0, 0.22, [0.3, 0, -1]) }),
+      allFours({ hip: [0, 0.315, -0.56], lean: 82, look: -14, legs: l, arms: flatHand(0.19, 0, 0.22, [0.3, 0, -1]) }),
       ['Knees wide. Sit the hips back toward the heels.', 'Rock forward again.'],
       [mat],
       { view: 45, tilt: 16 },
@@ -2322,8 +2374,8 @@ const M: Record<string, Motion> = {
     )
   })(),
   'Thoracic rotation': pair(
-    allFours({ armL: palm([0.12, 1.6, -0.05], [-0.6, 0.4, -0.7], [0, 0.6, 0.4], [0.5, -1, 0.2], { on: 'head' }), twist: -14, gaze: -8 }),
-    allFours({ armL: palm([0.12, 1.6, -0.05], [-0.6, 0.4, -0.7], [0, 0.6, 0.4], [1, 1, 0], { on: 'head' }), twist: 52, gaze: 26 }),
+    allFours({ lean: 80, armL: behindHead([0.8, -0.8, 0.1]), twist: -12, gaze: -4 }),
+    allFours({ lean: 75, armL: behindHead([0.7, 0.9, 0.1]), twist: 42, gaze: 10 }),
     ['Turn the chest open and follow the hand with your eyes.', 'Turn back down.'],
     [mat],
     { view: 40, tilt: 12 },
@@ -2331,7 +2383,7 @@ const M: Record<string, Motion> = {
   ),
   'Cat-cow': pair(
     allFours({ bend: -30, lean: 94, look: -34 }),
-    allFours({ bend: 48, lean: 72, look: 34 }),
+    allFours({ bend: 42, lean: 50, look: 34, arms: flatHand(0.17, 0, 0.1, [0.3, 0, -1]) }),
     ['Round the back up toward the ceiling.', 'Let the belly drop and look up.'],
     [mat],
     { view: 72, tilt: 10 },
@@ -2339,10 +2391,15 @@ const M: Record<string, Motion> = {
   ),
   'Shoulder dislocates': through(
     [
-      { to: upright(arm([0.5, 0.96, 0.22], IN, [1, 0, -0.2])), take: 1.6, cue: 'Bring it back over with straight arms.' },
-      { to: upright(arm([0.56, 2.0, 0.05], IN, [1, 0, 0])), take: 1.4, cue: 'Raise it overhead. Hands wide.' },
-      { to: upright(arm([0.56, 1.14, -0.36], IN, [1, 0.3, 0])), take: 1.4, hold: 0.2, cue: 'Lower it behind you as far as it is easy.' },
-      { to: upright(arm([0.56, 2.0, 0.05], IN, [1, 0, 0])), take: 1.4, cue: 'Up and over again.' },
+      { to: upright(straight(arm([0.56, 0.96, 0.22], IN, [1, 0, -0.2]), DOWN)), take: 1.6, cue: 'Bring it back over with straight arms.' },
+      { to: upright(straight(arm([0.56, 2.0, 0.05], IN, [1, 0, 0]), UP)), take: 1.4, cue: 'Raise it overhead. Hands wide.' },
+      {
+        to: upright(straight(arm([0.56, 1.14, -0.36], IN, [1, 0.3, 0]), [0, -0.7, -0.7])),
+        take: 1.4,
+        hold: 0.2,
+        cue: 'Lower it behind you as far as it is easy.',
+      },
+      { to: upright(straight(arm([0.56, 2.0, 0.05], IN, [1, 0, 0]), UP)), take: 1.4, cue: 'Up and over again.' },
     ],
     [tube(0.014, 1.5, [0, 0, 0], undefined, 'accent', 'hands')],
     { view: 40, still: 3 },
@@ -2492,7 +2549,7 @@ function load(kind: 'ball' | 'bag'): Motion {
   )
 }
 function getUp(): Motion {
-  const b = (at: V3): Arm => arm(at, [-0.8, 0, -0.6], [1, 0, 0.4])
+  const b = (at: V3): Arm => straight(arm(at, [-0.8, 0, -0.6], [1, 0, 0.4]), UP)
   const legL = leg([0.18, 0, 0.36], [0.1, 1, 0.4])
   const flat = fly([0.2, 0.1, 0.8], [0, 1, 0], -30)
   const stops: Stop[] = [
@@ -2598,7 +2655,7 @@ function burpee(): Motion {
       {
         to: pose({
           hip: [0, 1.09, 0.02],
-          arms: palm([0.18, 2.28, 0.03], UP, [0, 0, -1], [1, 0, 0.3]),
+          arms: straight(palm([0.18, 2.28, 0.03], UP, [0, 0, -1], [1, 0, 0.3]), UP),
           legs: leg([0.1, 0.15, 0], [0.1, 0, 1], { pitch: 50, pivot: 'toe' }),
         }),
         take: 0.5,
@@ -2613,17 +2670,21 @@ function burpee(): Motion {
 }
 function rower(): Motion {
   const at = (z: number, lean: number, bend: number, a: Arm) =>
-    pose({ hip: [0, 0.4, z], lean, bend, arms: a, legs: leg([0.09, 0.16, 0.42], [0.12, 1, 0.1], { pitch: -34, yaw: 2 }) })
+    pose({ hip: [0, 0.39, z], lean, bend, arms: a, legs: leg([0.09, 0.16, 0.42], [0.12, 1, 0.1], { pitch: -34, yaw: 2 }) })
   const h = (y: number, z: number, e: V3) => arm([0.16, y, z], IN, e)
   return through(
     [
-      { to: at(0.1, 24, 14, h(0.74, 0.86, [0.8, -0.4, 0])), take: 0.8, hold: 0.05, cue: 'Catch: shins upright, arms long.' },
-      { to: at(-0.26, 18, 8, h(0.74, 0.5, [0.8, -0.4, 0])), take: 0.5, cue: 'Push with the legs first.' },
+      { to: at(0.1, 12, 26, straight(h(0.74, 0.86, [0.8, -0.4, 0]), FWD)), take: 0.8, hold: 0.05, cue: 'Catch: shins upright, arms long.' },
+      { to: at(-0.26, 10, 16, straight(h(0.74, 0.5, [0.8, -0.4, 0]), FWD)), take: 0.5, cue: 'Push with the legs first.' },
       { to: at(-0.36, -18, 2, h(0.82, -0.18, [0.7, -0.2, -1])), take: 0.4, hold: 0.1, cue: 'Lean back and pull to the lower ribs.' },
-      { to: at(-0.36, 16, 10, h(0.74, 0.36, [0.8, -0.4, 0])), take: 0.55, cue: 'Arms away, body over, then bend the knees.' },
+      {
+        to: at(-0.36, 8, 18, straight(h(0.74, 0.36, [0.8, -0.4, 0]), FWD)),
+        take: 0.55,
+        cue: 'Arms away, body over, then bend the knees.',
+      },
     ],
     [
-      box([0.3, 0.05, 0.24], [0, 0.838, -0.02], 'pad', undefined, 'root'),
+      box([0.3, 0.05, 0.24], [0, 0.846, -0.02], 'pad', undefined, 'root'),
       box([0.09, 0.07, 2.1], [0, 0.22, 0.15], 'metal'),
       box([0.5, 0.05, 0.08], [0, 0.03, -0.85], 'metal'),
       box([0.06, 0.2, 0.06], [0, 0.1, -0.85], 'metal'),

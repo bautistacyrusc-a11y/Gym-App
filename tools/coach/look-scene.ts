@@ -30,7 +30,7 @@ async function look(
     }
     const kit = new Kit(m.props)
     scene.add(kit.root)
-    const v = frameOf(f.rig, kit, m, w / h, view === -999 ? undefined : view)
+    const v = frameOf(f, kit, m, w / h, view === -999 ? undefined : view)
     const loops = m.cues.length
     f.rig.pose(
       m.pose(p < 0 ? m.still : p > 1 ? p - 1 : (p * m.seconds) / (name.startsWith('Run') ? loops * 2 : name === 'Walk' ? loops : 1)),

@@ -38,7 +38,7 @@ export async function sheet(
     }
     const off = Object.entries(worst).filter((x) => !x[0].endsWith('handR') || !(x[0].replace('handR', 'handL') in worst))
     if (off.length) bad.push(`${name}: ${off.map(([k, v]) => `${k} ${v.toFixed(2)}`).join(' ')}`)
-    const view = frameOf(f.rig, kit, m, w / h)
+    const view = frameOf(f, kit, m, w / h)
     for (let i = 0; i < shots; i++) {
       f.rig.pose(m.pose((m.still + (i * m.seconds) / shots) % m.seconds))
       kit.update(f.rig)
