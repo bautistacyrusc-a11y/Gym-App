@@ -7,6 +7,7 @@ import { deviceTimezone } from '../lib/dates.ts'
 import { signInUrl } from '../lib/api.ts'
 import { applyUpdate, useNewVersion } from './update.ts'
 import { Icon } from '../ui/Icon.tsx'
+import { TabIcon } from '../ui/TabIcon.tsx'
 import { notifyUser } from './alerts.ts'
 import { listenForTaps, setHaptics } from './haptics.ts'
 import { connectPush, handOverRest, pushOn } from './push.ts'
@@ -40,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
               state={{ keep: true }}
               aria-current={tab === t.root ? 'page' : undefined}
             >
-              <Icon name={t.icon} />
+              <TabIcon name={t.icon} open={tab === t.root} />
               <span>{t.name}</span>
             </Link>
           ))}

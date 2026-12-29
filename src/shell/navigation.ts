@@ -5,7 +5,7 @@ export const TABS = [
   { root: '/', name: 'Today', icon: 'today' },
   { root: '/train', name: 'Train', icon: 'train' },
   { root: '/clips', name: 'Clips', icon: 'clips' },
-  { root: '/anatomy', name: 'Muscles', icon: 'anatomy' },
+  { root: '/anatomy', name: 'Muscles', icon: 'muscles' },
   { root: '/progress', name: 'Progress', icon: 'progress' },
 ] as const
 export type TabRoot = (typeof TABS)[number]['root']

@@ -301,8 +301,8 @@ dialog h2,
     background: var(--tint);
   }
   .nav svg {
-    width: 20px;
-    height: 20px;
+    width: 23px;
+    height: 23px;
   }
 }
 @media (min-width: 640px) {
@@ -335,6 +335,17 @@ dialog h2,
     margin-top: 12px;
     min-height: 340px;
     padding-bottom: 18px;
+  }
+}
+/* The icon of the tab that opens settles into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav svg[data-open] {
+    animation: open-tab 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+@keyframes open-tab {
+  from {
+    transform: scale(0.78);
   }
 }
 /* Solid surfaces for people who asked their device for less transparency. */
