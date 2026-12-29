@@ -60,7 +60,7 @@ export async function finish(page: Page) {
   await expect(page.getByRole('button', { name: 'Repeat today' })).toBeVisible()
 }
 
-export async function goTab(page: Page, name: 'Today' | 'Train' | 'Muscles' | 'Progress') {
+export async function goTab(page: Page, name: 'Today' | 'Train' | 'Clips' | 'Muscles' | 'Progress') {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 export async function synced(page: Page) {

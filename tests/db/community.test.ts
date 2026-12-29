@@ -269,7 +269,7 @@ describe('messages while the app is closed', () => {
     await ask(u, 'react', { id, kind: 'love' })
     await ask(b, 'react', { id, kind: 'love' })
     await ask(b, 'react', { id, kind: 'fire' })
-    expect(d.open((await wait(d.path)).body)).toMatchObject({ url: '/community', body: expect.stringContaining('reacted') as string })
+    expect(d.open((await wait(d.path)).body)).toMatchObject({ url: '/clips', body: expect.stringContaining('reacted') as string })
     await ask(b, 'comment', { id, text: 'Strong!' })
     expect(d.open((await wait(d.path, 2)).body).body).toContain('Strong!')
     const [s] = await own(u, 'user_settings')

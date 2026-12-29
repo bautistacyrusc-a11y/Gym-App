@@ -6,6 +6,7 @@ const ROUTES = [
   '/',
   '/food',
   '/limits',
+  '/clips',
   '/train/programs',
   '/train/library',
   '/train/routines',

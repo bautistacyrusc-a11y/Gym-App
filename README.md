@@ -80,6 +80,22 @@ FOOD_ASSETS=/path/to/that/folder npm run food:build
 
 Sources and licenses are in `public/art/food/manifest.json` and under Settings, Credits. People can add foods that are not in the list. A food they share can be found by everyone who is signed in (`worker/foods.ts`). Answers hold its name, portion and numbers, never who added it. Foods with links in the name or numbers that cannot be right are left out, the ones most people use come first, and three reports hide a food from everybody. Unsharing, deleting a food or deleting the account takes it away at once. There is no barcode scanner. It would need a product database from another company.
 
+## Community
+
+- The **Clips** tab (`/clips`) is a feed of full-screen posts with photos, short videos or a finished workout. A tap on the reaction button reacts at once; hold and slide to choose one of six.
+- People join with a name of their own. Others see that name, never the account or email. A shared workout holds its name, minutes, sets and exercises, never the weights.
+- Photos are made smaller and lose their hidden details on the phone, videos lose their place and phone name. The Worker cleans every file again (`src/lib/media.ts`) and decides its type from its bytes.
+- Files are kept in Workers KV: 24 MB for one file, 900 MB in all, 40 files and 20 posts a day for one person. They are sent only to signed-in members who may see the post.
+- A report hides a post from that person at once, and from everybody after three reports. Blocking works in both directions. To let someone remove any post, set `moderator = 1` on their row in `members`.
+- Leaving, or deleting the account, deletes the posts and files.
+
+## Messages, vibration and music
+
+- **Messages** use web push. The Worker makes its key pair on first use and keeps it in the database (`app_meta`). Each person has one Durable Object, `Clock`, that wakes at the end of a rest while the app is hidden, and at the reminder time on planned days. Messages are encrypted for the device.
+- An iPhone receives messages only when Vigro is on the Home Screen. The app icon shows a mark while today's training is open.
+- **Vibration** uses the browser on Android. iPhones have no such feature for web pages, so a hidden system switch is flipped, which taps on iOS 18 and newer.
+- **Music** is a pasted Spotify link. Vigro has no Spotify login. The player loads only after a tap.
+
 ## Atlas assets
 
 The shipped files are in `public/atlas`, with source, authors, license, attribution and modifications in `manifest.json`. The model is adapted from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy/tree/PC-Version) and BodyParts3D and stays under **CC BY-SA 4.0**, separately from the application code.
@@ -109,7 +125,7 @@ The site, server code and database run on Cloudflare. Google Cloud is used for t
 
 1. In Google Cloud, set up the **OAuth consent screen** (audience: external) and publish it. Then create an **OAuth client ID** of type _Web application_ with the redirect URI `https://your-address/api/auth/callback`.
 2. Put the client ID in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. It is public. While it is empty, the app says that sign-in is not set up.
-3. For your own copy, create a database with `npx wrangler d1 create gymapp` and put its ID in `wrangler.jsonc`.
+3. For your own copy, create a database with `npx wrangler d1 create gymapp` and put its ID in `wrangler.jsonc`. The first deploy creates the KV store for community files and the `Clock` objects by itself.
 4. Connect this repository to a Worker with the deploy command `npx wrangler deploy`, or run that yourself. It builds the app first. No build variables are needed.
 
 The Worker creates its tables on first use and loads the catalog again whenever it changed. A new address needs its own redirect URI in Google Cloud.
@@ -124,7 +140,9 @@ The Worker creates its tables on first use and loads the catalog again whenever 
 
 ## Known limits
 
-- A web app cannot promise an alert on a locked phone. The countdown is still right on return. Reminders appear only while the app is open or in the background, and Settings can export planned sessions to a calendar.
+- Messages were tested with a stand-in message service that decrypts them, not with a real iPhone or Android phone. The same goes for the vibration on an iPhone.
+- Home Screen widgets need a native app. A web app cannot offer them.
+- Videos are not converted, so a rare format may not play on every phone.
 - The atlas has not been reviewed by an anatomist or clinician. A few small muscles, and semispinalis capitis, are absent from the source.
 - Muscle roles and starter programs are general guidance, not medical or coaching advice.
 

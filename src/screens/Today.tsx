@@ -193,18 +193,6 @@ export function Today() {
       {!data.isNew && <LimitsToday />}
       {!active && (
         <section className="section">
-          <Link className="row" to="/community">
-            <img src="/art/react/strong.webp" alt="" width="48" height="48" />
-            <span className="grow">
-              <strong>Community</strong>
-              <span className="muted small block">Photos, videos and workouts from others.</span>
-            </span>
-            <Icon name="next" size={18} />
-          </Link>
-        </section>
-      )}
-      {!active && (
-        <section className="section">
           {now ? (
             <>
               {parts.length > 0 && (

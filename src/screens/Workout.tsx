@@ -445,8 +445,8 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
           <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, workout.id))}>
             Repeat today
           </button>
-          <Link className="btn" to={`/community?share=${workout.id}`}>
-            Share with the community
+          <Link className="btn" to={`/clips?share=${workout.id}`}>
+            Share to Clips
           </Link>
           <button
             type="button"

@@ -31,7 +31,7 @@ export default defineConfig({
         shortcuts: [
           { name: 'Today', url: '/', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
           { name: 'Food', url: '/food', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
-          { name: 'Community', url: '/community', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Clips', url: '/clips', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
         ],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

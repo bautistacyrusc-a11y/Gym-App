@@ -14,7 +14,7 @@ main:has(.reel) {
   padding-bottom: 0;
 }
 .reel::-webkit-scrollbar,
-.shots::-webkit-scrollbar {
+.post .shots::-webkit-scrollbar {
   display: none;
 }
 .post {
@@ -28,7 +28,7 @@ main:has(.reel) {
   background: #0a1012;
   color: #fff;
 }
-.shots {
+.post .shots {
   display: flex;
   height: 100%;
   overflow-x: auto;
@@ -36,20 +36,20 @@ main:has(.reel) {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
-.shot {
+.post .frame {
   position: relative;
   flex: 0 0 100%;
   height: 100%;
   scroll-snap-align: start;
 }
-.shot > img,
-.shot > video {
+.post .frame > img,
+.post .frame > video {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
 }
-.shot .count {
+.post .frame .place {
   position: absolute;
   top: 12px;
   left: 14px;
@@ -58,7 +58,7 @@ main:has(.reel) {
   background: rgb(0 0 0 / 0.6);
   font-size: 0.875rem;
 }
-.shot .cover {
+.post .frame .cover {
   position: absolute;
   inset: 0;
   display: grid;
@@ -68,10 +68,10 @@ main:has(.reel) {
   color: rgb(255 255 255 / 0.9);
   filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.6));
 }
-.shot .cover:focus-visible {
+.post .frame .cover:focus-visible {
   outline-offset: -4px;
 }
-.shot .mute {
+.post .frame .mute {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -118,7 +118,7 @@ main:has(.reel) {
   background: rgb(8 22 22 / 0.72);
   border: 1px solid rgb(78 241 220 / 0.4);
 }
-.acts {
+.post .acts {
   position: absolute;
   right: 8px;
   bottom: 14px;
@@ -126,7 +126,7 @@ main:has(.reel) {
   gap: 8px;
   justify-items: center;
 }
-.act {
+.post .act {
   display: grid;
   justify-items: center;
   align-content: center;
@@ -146,24 +146,24 @@ main:has(.reel) {
 .post .picker button:focus-visible {
   outline: 3px solid #4ef1dc;
 }
-.react {
+.post .react {
   position: relative;
 }
-.react .act {
+.post .react .act {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.react .act img {
+.post .react .act img {
   pointer-events: none;
   opacity: 0.85;
 }
-.react .act img.on {
+.post .react .act img.on {
   opacity: 1;
   transform: scale(1.15);
 }
-.picker {
+.post .picker {
   position: absolute;
   right: 0;
   bottom: calc(100% + 10px);
@@ -176,7 +176,7 @@ main:has(.reel) {
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
   z-index: 2;
 }
-.picker button {
+.post .picker button {
   display: grid;
   place-items: center;
   height: 60px;
@@ -185,14 +185,14 @@ main:has(.reel) {
   background: none;
   touch-action: none;
 }
-.picker button[aria-pressed='true'] {
+.post .picker button[aria-pressed='true'] {
   background: rgb(78 241 220 / 0.22);
 }
-.picker img {
+.post .picker img {
   pointer-events: none;
   transition: transform 0.12s;
 }
-.picker .over img {
+.post .picker .over img {
   transform: scale(1.4) translateY(-6px);
 }
 .comments .grow {
@@ -255,7 +255,7 @@ main:has(.reel) {
 .picks .add:focus-within {
   outline: 3px solid var(--accent);
 }
-.join .faces {
+.signup .smiles {
   display: flex;
   gap: 8px;
 }

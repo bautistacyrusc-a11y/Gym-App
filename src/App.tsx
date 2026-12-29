@@ -35,7 +35,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<Today />} />
                 <Route path="/food" element={<FoodPage />} />
-                <Route path="/community" element={<CommunityPage />} />
+                <Route path="/clips" element={<CommunityPage />} />
                 <Route path="/limits" element={<LimitsPage />} />
                 <Route path="/workout/:id" element={<WorkoutPage />} />
                 <Route path="/train" element={<Navigate to="/train/programs" replace />} />

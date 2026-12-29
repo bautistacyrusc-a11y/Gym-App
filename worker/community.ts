@@ -233,7 +233,7 @@ async function announce(env: Env, m: Member, owner: { id: string; user_id: strin
   const wants = await env.DB.prepare('select community_notify from user_settings where user_id = ?')
     .bind(owner.user_id)
     .first<number>('community_notify')
-  if (wants === 1) await tell(env, owner.user_id, { title: 'Community', body, tag, url: '/community' }, 86_400)
+  if (wants === 1) await tell(env, owner.user_id, { title: 'Clips', body, tag, url: '/clips' }, 86_400)
 }
 
 async function react(env: Env, ctx: ExecutionContext, userId: string, body: unknown) {

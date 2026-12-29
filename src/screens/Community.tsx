@@ -45,7 +45,8 @@ export function CommunityPage() {
   const [writing, setWriting] = useState(false)
   const [workout, setWorkout] = useState<SharedWorkout | null>(null)
   const loading = useRef(false)
-  const top = useRef<HTMLDivElement>(null)
+  /** A new number builds the feed again from the top. */
+  const [round, setRound] = useState(0)
 
   const load = useCallback(async () => {
     const r = await ask<Feed>(account.id, 'feed')
@@ -95,7 +96,7 @@ export function CommunityPage() {
   const close = () => {
     setWriting(false)
     setWorkout(null)
-    if (share) void navigate('/community', { replace: true })
+    if (share) void navigate('/clips', { replace: true })
   }
   const post = (
     <button type="button" className="btn" onClick={() => setWriting(true)}>
@@ -103,7 +104,7 @@ export function CommunityPage() {
     </button>
   )
   return (
-    <Page title="Community" back="/" actions={data?.me ? post : <span />} wide>
+    <Page title="Clips" actions={data?.me ? post : <span />} wide>
       {!data ? (
         <div className="empty" role="status">
           <p>{problem || 'Loading posts.'}</p>
@@ -121,7 +122,7 @@ export function CommunityPage() {
           <p>Be the first. Post a photo, a short video or a finished workout.</p>
         </div>
       ) : (
-        <div className="reel" role="feed" aria-label="Posts" tabIndex={0} ref={top}>
+        <div className="reel" role="feed" aria-label="Posts" tabIndex={0} key={round}>
           {data.posts.map((p, i) => (
             <PostView
               key={p.id}
@@ -142,7 +143,7 @@ export function CommunityPage() {
           onPosted={() => {
             close()
             notify('Posted.')
-            void load().then(() => top.current?.scrollTo(0, 0))
+            void load().then(() => setRound((n) => n + 1))
           }}
         />
       )}
@@ -156,8 +157,8 @@ function Join({ onDone }: { onDone: () => void }) {
   const [agreed, setAgreed] = useState(false)
   const [problem, setProblem] = useState('')
   return (
-    <section className="section join">
-      <div className="faces" aria-hidden="true">
+    <section className="section signup">
+      <div className="smiles" aria-hidden="true">
         {kinds.map((k) => (
           <img key={k} src={face(k)} alt="" width="44" height="44" />
         ))}
@@ -306,14 +307,14 @@ function PostView({
       {post.media.length > 0 ? (
         <div className="shots" tabIndex={post.media.length > 1 ? 0 : undefined} role="group" aria-label="Photos and videos">
           {post.media.map((m, i) => (
-            <div className="shot" key={m.id}>
+            <div className="frame" key={m.id}>
               {m.type.startsWith('video/') ? (
                 <Clip id={m.id} on={on} name={post.name} />
               ) : (
                 <Photo id={m.id} alt={`Photo${post.media.length > 1 ? ` ${i + 1} of ${post.media.length}` : ''} by ${post.name}`} />
               )}
               {post.media.length > 1 && (
-                <span className="count" aria-hidden="true">
+                <span className="place" aria-hidden="true">
                   {i + 1}/{post.media.length}
                 </span>
               )}
@@ -694,7 +695,7 @@ export function CommunitySettings() {
   if (me === undefined) return <p className="muted">Connect to the internet to change your community profile.</p>
   if (me === null)
     return (
-      <button type="button" className="btn" onClick={() => void navigate('/community')}>
+      <button type="button" className="btn" onClick={() => void navigate('/clips')}>
         Join the community
       </button>
     )
