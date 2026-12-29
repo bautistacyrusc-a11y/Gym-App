@@ -1,5 +1,4 @@
 import { call, type Reply } from '../lib/api.ts'
-import { clean, mediaType } from '../lib/media.ts'
 
 export const KINDS = { strong: 'Strong', fire: 'Fire', love: 'Love', clap: 'Well done', wow: 'Wow', laugh: 'Funny' } as const
 export type Kind = keyof typeof KINDS
@@ -20,6 +19,7 @@ export interface Post {
   mine: Kind | null
   reactions: Partial<Record<Kind, number>>
   media: { id: string; type: string }[]
+  tags: { id: string; name: string }[]
 }
 export interface Comment {
   id: string
@@ -47,7 +47,7 @@ const WHY: Record<string, string> = {
   taken: 'Someone already uses that name. Try another one.',
   name: 'Use 2 to 24 letters or numbers.',
   'slow-down': 'That is a lot for one day. Try again tomorrow.',
-  'too-large': 'That file is too big. Make the video shorter, up to about 30 seconds.',
+  'too-large': 'That file is too big. Make the video shorter.',
   file: 'That kind of file cannot be posted. Use a photo or a video.',
   full: 'There is no room for new pictures and videos at the moment. You can still post words.',
   'not-found': 'That post is no longer there.',
@@ -56,28 +56,6 @@ const WHY: Record<string, string> = {
 }
 export const why = (r: Reply<unknown>) => (r.ok ? '' : (WHY[r.code] ?? 'That did not work. Try again.'))
 
-const MAX = 24 * 1024 * 1024
-const SIDE = 1440
-/** Gets a file ready to send: photos become smaller, and the place where it was taken is removed before it leaves the phone. */
-export async function prepare(file: File): Promise<Blob> {
-  if (file.type.startsWith('video/')) {
-    if (file.size > MAX) throw new Error(WHY['too-large'])
-    const bytes = new Uint8Array(await file.arrayBuffer())
-    const type = mediaType(bytes)
-    if (!type?.startsWith('video/')) throw new Error(WHY.file)
-    return new Blob([clean(bytes, type) as Uint8Array<ArrayBuffer>], { type })
-  }
-  const picture = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
-    throw new Error(WHY.file)
-  })
-  const k = Math.min(1, SIDE / Math.max(picture.width, picture.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(picture.width * k))
-  canvas.height = Math.max(1, Math.round(picture.height * k))
-  canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height)
-  picture.close()
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error(WHY.file))), 'image/jpeg', 0.82))
-}
 export async function send(account: string, blob: Blob): Promise<string> {
   let r: Response
   try {

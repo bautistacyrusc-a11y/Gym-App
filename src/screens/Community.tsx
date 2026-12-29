@@ -1,24 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
-import {
-  ask,
-  KINDS,
-  mediaUrl,
-  prepare,
-  send,
-  why,
-  type Comment,
-  type Feed,
-  type Kind,
-  type Me,
-  type Post,
-  type SharedWorkout,
-} from '../data/community.ts'
+import { ask, KINDS, mediaUrl, why, type Comment, type Feed, type Kind, type Me, type Post, type SharedWorkout } from '../data/community.ts'
 import { workoutDetail } from '../data/queries.ts'
 import { isWorking } from '../lib/training.ts'
 import { buzz } from '../shell/haptics.ts'
 import { Page } from '../shell/Page.tsx'
+import { Compose } from './Compose.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -35,7 +23,12 @@ function ago(time: string) {
   return `${d} ${d === 1 ? 'day' : 'days'}`
 }
 
+/** The feed, or only the posts of one person. */
 export function CommunityPage() {
+  const by = useSearchParams()[0].get('by')
+  return <Clips key={by} by={by} />
+}
+function Clips({ by }: { by: string | null }) {
   const { account, db, online, notify } = useApp()
   const navigate = useNavigate()
   const [search] = useSearchParams()
@@ -46,28 +39,36 @@ export function CommunityPage() {
   const [workout, setWorkout] = useState<SharedWorkout | null>(null)
   const loading = useRef(false)
   /** A new number builds the feed again from the top. */
+  const [sound, setSound] = useState(false)
   const [round, setRound] = useState(0)
 
   const load = useCallback(async () => {
-    const r = await ask<Feed>(account.id, 'feed')
+    const r = await ask<Feed>(account.id, 'feed', { by })
     setProblem(why(r))
     if (r.ok) setData(r.data)
-  }, [account.id])
+  }, [account.id, by])
   useEffect(() => {
     let live = true
-    void ask<Feed>(account.id, 'feed').then((r) => {
+    void ask<Feed>(account.id, 'feed', { by }).then((r) => {
       if (!live) return
       setProblem(why(r))
       if (r.ok) setData(r.data)
     })
     return () => void (live = false)
-  }, [account.id, online])
+  }, [account.id, online, by])
+
+  // A post chosen from someone's page is shown first.
+  const first = search.get('at')
+  const ready = Boolean(data)
+  useEffect(() => {
+    if (ready && first) document.querySelector(`[data-post="${CSS.escape(first)}"]`)?.scrollIntoView({ behavior: 'instant' })
+  }, [ready, first])
 
   const more = async () => {
     const last = data?.posts.at(-1)
     if (!last || !data?.more || loading.current) return
     loading.current = true
-    const r = await ask<Feed>(account.id, 'feed', { before: [last.created_at, last.id] })
+    const r = await ask<Feed>(account.id, 'feed', { by, before: [last.created_at, last.id] })
     loading.current = false
     if (r.ok)
       setData(
@@ -104,7 +105,12 @@ export function CommunityPage() {
     </button>
   )
   return (
-    <Page title="Clips" actions={data?.me ? post : <span />} wide>
+    <Page
+      title={by ? (data?.posts[0]?.name ?? 'Clips') : 'Clips'}
+      back={by ? '/clips' : undefined}
+      actions={data?.me ? post : <span />}
+      wide
+    >
       {!data ? (
         <div className="empty" role="status">
           <p>{problem || 'Loading posts.'}</p>
@@ -132,12 +138,15 @@ export function CommunityPage() {
               onNear={i >= data.posts.length - 3 ? () => void more() : undefined}
               change={(f) => change(p.id, f)}
               reload={() => void load()}
+              sound={sound}
+              onSound={setSound}
             />
           ))}
         </div>
       )}
-      {writing && (
+      {writing && data?.me && (
         <Compose
+          me={data.me}
           workout={workout}
           onClose={close}
           onPosted={() => {
@@ -222,24 +231,72 @@ function useRetry(id: string) {
 }
 const Photo = ({ id, alt }: { id: string; alt: string }) => <img {...useRetry(id)} alt={alt} loading="lazy" draggable={false} />
 
-function Clip({ id, on, name }: { id: string; on: boolean; name: string }) {
+/** One tap does one thing, two quick taps give a heart. */
+function useTaps(single: () => void, twice: (x: number, y: number) => void) {
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(wait.current), [])
+  return (e: React.MouseEvent) => {
+    // A keyboard or screen reader has no double tap to wait for.
+    if (e.detail === 0) return single()
+    if (wait.current) {
+      clearTimeout(wait.current)
+      wait.current = undefined
+      return twice(e.clientX, e.clientY)
+    }
+    wait.current = setTimeout(() => {
+      wait.current = undefined
+      single()
+    }, 260)
+  }
+}
+
+function Clip({
+  id,
+  on,
+  name,
+  sound,
+  onSound,
+  onHeart,
+}: {
+  id: string
+  on: boolean
+  name: string
+  sound: boolean
+  onSound: (on: boolean) => void
+  onHeart: (x: number, y: number) => void
+}) {
   const { settings } = useApp()
   const file = useRetry(id)
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(true)
   const calm = settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches
+  const play = useCallback(() => {
+    const v = ref.current!
+    v.play().catch(() => {
+      // A phone may refuse to start with sound. Then it starts without.
+      if (v.muted) return
+      onSound(false)
+      v.muted = true
+      v.play().catch(() => {})
+    })
+  }, [onSound])
   useEffect(() => {
     const v = ref.current!
-    if (on && !calm) void v.play().catch(() => {})
-    else v.pause()
-  }, [on, calm, file.src])
+    // Safari only starts a video by itself when this is written in the page.
+    v.setAttribute('muted', '')
+    if (on && !calm) play()
+    else {
+      v.pause()
+      if (!on && v.currentTime) v.currentTime = 0
+    }
+  }, [on, calm, file.src, play])
+  const tap = useTaps(() => (ref.current!.paused ? play() : ref.current!.pause()), onHeart)
   return (
     <>
       <video
         ref={ref}
         {...file}
-        muted={muted}
+        muted={!sound}
         loop
         playsInline
         preload={on ? 'auto' : 'metadata'}
@@ -247,18 +304,48 @@ function Clip({ id, on, name }: { id: string; on: boolean; name: string }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <button
-        type="button"
-        className="cover"
-        aria-label={playing ? 'Pause video' : 'Play video'}
-        onClick={() => (playing ? ref.current!.pause() : void ref.current!.play().catch(() => {}))}
-      >
+      <button type="button" className="cover" aria-label={playing ? 'Pause video' : 'Play video'} onClick={tap}>
         {!playing && <Icon name="play" size={64} />}
       </button>
-      <button type="button" className="btn icon mute" aria-label="Sound" aria-pressed={!muted} onClick={() => setMuted(!muted)}>
-        <Icon name={muted ? 'silent' : 'sound'} />
+      <button type="button" className="btn icon mute" aria-label="Sound" aria-pressed={sound} onClick={() => onSound(!sound)}>
+        <Icon name={sound ? 'sound' : 'silent'} />
       </button>
     </>
+  )
+}
+
+/** What someone posted, as small pictures. */
+function Person({ person, onClose }: { person: { id: string; name: string }; onClose: () => void }) {
+  const { account } = useApp()
+  const [posts, setPosts] = useState<Post[] | null>(null)
+  const [problem, setProblem] = useState('')
+  useEffect(() => {
+    void ask<Feed>(account.id, 'feed', { by: person.id }).then((r) => (r.ok ? setPosts(r.data.posts) : setProblem(why(r))))
+  }, [account.id, person.id])
+  return (
+    <Dialog title={person.name} onClose={onClose}>
+      {problem && <p role="alert">{problem}</p>}
+      {posts?.length === 0 && <p className="muted">No posts yet.</p>}
+      <div className="wall">
+        {posts?.map((p, i) => {
+          const m = p.media[0]
+          return (
+            <Link key={p.id} to={`/clips?by=${person.id}&at=${p.id}`} aria-label={`Post ${i + 1} by ${person.name}`} onClick={onClose}>
+              {!m ? (
+                <span className="small">{p.caption || p.workout?.name}</span>
+              ) : m.type.startsWith('video/') ? (
+                <>
+                  <video src={`${mediaUrl(m.id)}#t=0.1`} muted playsInline preload="metadata" />
+                  <Icon name="play" />
+                </>
+              ) : (
+                <img src={mediaUrl(m.id)} alt="" loading="lazy" />
+              )}
+            </Link>
+          )
+        })}
+      </div>
+    </Dialog>
   )
 }
 
@@ -269,6 +356,8 @@ function PostView({
   onNear,
   change,
   reload,
+  sound,
+  onSound,
 }: {
   post: Post
   me: Me
@@ -276,6 +365,8 @@ function PostView({
   onNear?: () => void
   change: (f: (p: Post) => Post | null) => void
   reload: () => void
+  sound: boolean
+  onSound: (on: boolean) => void
 }) {
   const { account, notify } = useApp()
   const [ref, on] = useOnScreen(onNear)
@@ -301,15 +392,25 @@ function PostView({
       else change(() => null)
     })
   const mine = post.author === me.id
+  const [person, setPerson] = useState<{ id: string; name: string } | null>(null)
+  const [hearts, setHearts] = useState<{ id: number; x: number; y: number }[]>([])
+  const heart = (x: number, y: number) => {
+    const box = ref.current!.getBoundingClientRect()
+    setHearts((h) => [...h, { id: performance.now(), x: x - box.left, y: y - box.top }])
+    buzz('done')
+    // Two taps never take a heart back.
+    if (post.mine !== 'love') react('love')
+  }
+  const tap = useTaps(() => {}, heart)
   const w = post.workout
   return (
     <article className="post" ref={ref} aria-label={`Post by ${post.name}`} aria-posinset={place} aria-setsize={-1} data-post={post.id}>
       {post.media.length > 0 ? (
         <div className="shots" tabIndex={post.media.length > 1 ? 0 : undefined} role="group" aria-label="Photos and videos">
           {post.media.map((m, i) => (
-            <div className="frame" key={m.id}>
+            <div className="frame" key={m.id} onClick={m.type.startsWith('video/') ? undefined : tap}>
               {m.type.startsWith('video/') ? (
-                <Clip id={m.id} on={on} name={post.name} />
+                <Clip id={m.id} on={on} name={post.name} sound={sound} onSound={onSound} onHeart={heart} />
               ) : (
                 <Photo id={m.id} alt={`Photo${post.media.length > 1 ? ` ${i + 1} of ${post.media.length}` : ''} by ${post.name}`} />
               )}
@@ -322,12 +423,27 @@ function PostView({
           ))}
         </div>
       ) : (
-        <div className="words">{!w && <p>{post.caption}</p>}</div>
+        <div className="words" onClick={tap}>
+          {!w && <p>{post.caption}</p>}
+        </div>
       )}
       <div className="about">
         <p>
-          <strong>{post.name}</strong> <span className="small">{ago(post.created_at)}</span>
+          <button type="button" className="who" onClick={() => setPerson({ id: post.author, name: post.name })}>
+            {post.name}
+          </button>{' '}
+          <span className="small">{ago(post.created_at)}</span>
         </p>
+        {post.tags.length > 0 && (
+          <p className="with">
+            with{' '}
+            {post.tags.map((t) => (
+              <button key={t.id} type="button" className="who" onClick={() => setPerson(t)}>
+                {t.name}
+              </button>
+            ))}
+          </p>
+        )}
         {post.caption && (post.media.length > 0 || w) && <p className="caption">{post.caption}</p>}
         {w && (
           <div className="shared">
@@ -349,13 +465,39 @@ function PostView({
           <Icon name="more" size={28} />
         </button>
       </div>
+      {hearts.map((h) => (
+        <img
+          key={h.id}
+          className="heart"
+          src={face('love')}
+          alt=""
+          style={{ left: h.x, top: h.y }}
+          onAnimationEnd={() => setHearts((all) => all.filter((x) => x.id !== h.id))}
+        />
+      ))}
+      {person && <Person person={person} onClose={() => setPerson(null)} />}
       {open === 'comments' && <Comments post={post} me={me} change={change} onClose={() => setOpen(null)} />}
       {open === 'more' && (
         <Dialog title={mine ? 'Your post' : post.name} onClose={() => setOpen(null)}>
-          <div className="btns stack">
+          <div className="btns stacked">
             {(mine || me.moderator) && (
               <button type="button" className="btn danger" onClick={() => act('delete', 'Post deleted.')}>
                 Delete post
+              </button>
+            )}
+            {post.tags.some((t) => t.id === me.id) && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() =>
+                  void ask(account.id, 'untag', { id: post.id }).then((r) => {
+                    setOpen(null)
+                    if (r.ok) change((p) => ({ ...p, tags: p.tags.filter((t) => t.id !== me.id) }))
+                    notify(r.ok ? 'Your tag was removed.' : why(r))
+                  })
+                }
+              >
+                Remove my tag
               </button>
             )}
             {!mine && (
@@ -566,112 +708,6 @@ function Comments({ post, me, change, onClose }: { post: Post; me: Me; change: (
           Send
         </button>
       </form>
-    </Dialog>
-  )
-}
-
-interface Pick {
-  file: File
-  url: string
-}
-function Compose({ workout, onClose, onPosted }: { workout: SharedWorkout | null; onClose: () => void; onPosted: () => void }) {
-  const { account } = useApp()
-  const [picks, setPicks] = useState<Pick[]>([])
-  const [caption, setCaption] = useState('')
-  const [withWorkout, setWithWorkout] = useState(true)
-  const [problem, setProblem] = useState('')
-  const [step, setStep] = useState('')
-  // Stays the same when sending is tried again, so nothing is posted twice.
-  const [id] = useState(() => crypto.randomUUID())
-  const sent = useRef(new Map<File, string>())
-  const shown = useRef<Pick[]>([])
-  useEffect(() => void (shown.current = picks), [picks])
-  useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.url)), [])
-  const card = withWorkout ? workout : null
-
-  const go = async () => {
-    setProblem('')
-    try {
-      for (const [i, p] of picks.entries()) {
-        if (sent.current.has(p.file)) continue
-        setStep(`Sending ${i + 1} of ${picks.length}`)
-        sent.current.set(p.file, await send(account.id, await prepare(p.file)))
-      }
-      setStep('Posting')
-      const r = await ask(account.id, 'post', { id, caption, workout: card, media: picks.map((p) => sent.current.get(p.file)!) })
-      if (!r.ok) throw new Error(why(r))
-      onPosted()
-    } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'That did not work. Try again.')
-      setStep('')
-    }
-  }
-  return (
-    <Dialog title="New post" onClose={onClose} tall>
-      <div className="picks">
-        {picks.map((p) => (
-          <div key={p.url}>
-            {p.file.type.startsWith('video/') ? <video src={p.url} muted playsInline preload="metadata" /> : <img src={p.url} alt="" />}
-            <button
-              type="button"
-              className="btn icon"
-              aria-label={`Remove ${p.file.name}`}
-              disabled={!!step}
-              onClick={() => {
-                URL.revokeObjectURL(p.url)
-                setPicks(picks.filter((x) => x !== p))
-              }}
-            >
-              <Icon name="cross" size={18} />
-            </button>
-          </div>
-        ))}
-        {picks.length < 4 && (
-          <label className="add">
-            <Icon name="camera" size={32} />
-            <span>{picks.length ? 'Add more' : 'Photo or video'}</span>
-            <input
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              disabled={!!step}
-              onChange={(e) => {
-                const files = [...(e.target.files ?? [])].filter((f) => /^(image|video)\//.test(f.type))
-                setPicks([...picks, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))].slice(0, 4))
-                e.target.value = ''
-              }}
-            />
-          </label>
-        )}
-      </div>
-      {workout && (
-        <Check
-          label={`Show my workout: ${workout.name}`}
-          hint="Its name, time, sets and exercises. Your weights stay private."
-          checked={withWorkout}
-          onChange={setWithWorkout}
-        />
-      )}
-      <Field label="Write something">
-        <textarea rows={3} maxLength={500} value={caption} onChange={(e) => setCaption(e.target.value)} />
-      </Field>
-      {problem && (
-        <p className="note alert" role="alert">
-          {problem}
-        </p>
-      )}
-      <button
-        type="button"
-        className="btn primary big"
-        disabled={!!step || (!picks.length && !caption.trim() && !card)}
-        onClick={() => void go()}
-      >
-        {step || 'Post'}
-      </button>
-      <p className="muted small">
-        Everyone in the Vigro community can see this. The place where a photo or video was taken is removed first. Videos can be about 30
-        seconds long.
-      </p>
     </Dialog>
   )
 }

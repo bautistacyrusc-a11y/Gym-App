@@ -81,17 +81,19 @@ async function feed(env: Env, userId: string, body: unknown) {
   if (!m) return { me: null, posts: [], more: false }
   const before = field(body, 'before')
   const [time, id] = Array.isArray(before) && before.every((x) => typeof x === 'string') ? (before as string[]) : ['9', '']
+  const by = field(body, 'by') ?? ''
   const { results } = await env.DB.prepare(
     `select p.id, p.caption, p.workout, p.created_at, a.id as author, a.name,
        (select count(*) from comments c where c.post_id = p.id and ${seen('c')}) as comments,
        (select kind from reactions r where r.post_id = p.id and r.member_id = ?1) as mine,
        (select json_group_object(kind, n) from (select kind, count(*) as n from reactions r where r.post_id = p.id group by kind)) as reactions,
-       (select json_group_array(json_object('id', id, 'type', type)) from (select id, type from post_media f where f.post_id = p.id order by position)) as media
+       (select json_group_array(json_object('id', id, 'type', type)) from (select id, type from post_media f where f.post_id = p.id order by position)) as media,
+       (select json_group_array(json_object('id', x.id, 'name', x.name)) from post_tags g join members x on x.id = g.member_id where g.post_id = p.id) as tags
      from posts p join members a on a.id = p.member_id
-     where (p.created_at < ?2 or (p.created_at = ?2 and p.id < ?3)) and ${seen('p')}
+     where (p.created_at < ?2 or (p.created_at = ?2 and p.id < ?3)) and (?4 = '' or p.member_id = ?4) and ${seen('p')}
      order by p.created_at desc, p.id desc limit ${PAGE + 1}`,
   )
-    .bind(m.id, time, id ?? '')
+    .bind(m.id, time, id ?? '', typeof by === 'string' ? by : '')
     .all<Record<string, string | null>>()
   return {
     me: { id: m.id, name: m.name, moderator: m.moderator === 1 },
@@ -99,6 +101,7 @@ async function feed(env: Env, userId: string, body: unknown) {
       ...p,
       reactions: JSON.parse(p.reactions!) as object,
       media: JSON.parse(p.media!) as object[],
+      tags: JSON.parse(p.tags!) as object[],
       workout: p.workout ? (JSON.parse(p.workout) as object) : null,
     })),
     more: results.length > PAGE,
@@ -179,7 +182,26 @@ function workoutOf(v: unknown) {
     exercises: w.exercises.slice(0, 12).map((e) => words(e, 100)),
   })
 }
-async function post(env: Env, userId: string, body: unknown) {
+/** People to tag, found by the start of any word in their name. */
+async function people(env: Env, userId: string, body: unknown) {
+  const m = await need(env.DB, userId)
+  const q = words(field(body, 'q'), 24)
+  if (!q) return { people: [] }
+  const { results } = await env.DB.prepare(
+    `select id, name from members a where id <> ?1 and instr(' ' || lower(name), ' ' || lower(?2)) > 0
+     and not exists (select 1 from blocks b where (b.member_id = ?1 and b.blocked_id = a.id) or (b.member_id = a.id and b.blocked_id = ?1))
+     order by name limit 6`,
+  )
+    .bind(m.id, q)
+    .all()
+  return { people: results }
+}
+async function untag(env: Env, userId: string, body: unknown) {
+  const m = await need(env.DB, userId)
+  await env.DB.prepare('delete from post_tags where post_id = ? and member_id = ?').bind(idIn(body), m.id).run()
+  return {}
+}
+async function post(env: Env, ctx: ExecutionContext, userId: string, body: unknown) {
   const m = await need(env.DB, userId)
   const id = idIn(body)
   if (!/^[0-9a-f-]{36}$/.test(id)) throw new HttpError(400, 'bad-request')
@@ -188,6 +210,8 @@ async function post(env: Env, userId: string, body: unknown) {
   const files = field(body, 'media') ?? []
   if (!Array.isArray(files) || files.length > 4 || !files.every((f) => typeof f === 'string') || new Set(files).size !== files.length)
     throw new HttpError(400, 'bad-request')
+  const tags = field(body, 'tags') ?? []
+  if (!Array.isArray(tags) || tags.length > 10 || !tags.every((t) => typeof t === 'string')) throw new HttpError(400, 'bad-request')
   if (!caption && !workout && !files.length) throw new HttpError(400, 'empty')
   // The same post sent again, after an answer was lost, is not posted twice.
   if (await env.DB.prepare('select 1 from posts where id = ? and member_id = ?').bind(id, m.id).first()) return {}
@@ -215,7 +239,20 @@ async function post(env: Env, userId: string, body: unknown) {
         m.id,
       ),
     ),
+    env.DB.prepare(
+      `insert into post_tags (post_id, member_id) select ?1, a.id from members a
+       where a.id in (select value from json_each(?2)) and a.id <> ?3
+       and not exists (select 1 from blocks b where (b.member_id = ?3 and b.blocked_id = a.id) or (b.member_id = a.id and b.blocked_id = ?3))`,
+    ).bind(id, JSON.stringify(tags), m.id),
   ])
+  if (tags.length) {
+    const { results } = await env.DB.prepare(
+      'select a.id, a.user_id from post_tags g join members a on a.id = g.member_id where g.post_id = ?',
+    )
+      .bind(id)
+      .all<{ id: string; user_id: string }>()
+    ctx.waitUntil(Promise.all(results.map((p) => announce(env, m, p, `${m.name} tagged you in a post.`, `tag-${id}`))))
+  }
   return {}
 }
 
@@ -360,7 +397,11 @@ export async function community(req: Request, env: Env, ctx: ExecutionContext, u
     case 'feed':
       return feed(env, userId, b)
     case 'post':
-      return post(env, userId, b)
+      return post(env, ctx, userId, b)
+    case 'people':
+      return people(env, userId, b)
+    case 'untag':
+      return untag(env, userId, b)
     case 'react':
       return react(env, ctx, userId, b)
     case 'comments':

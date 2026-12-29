@@ -82,8 +82,9 @@ Sources and licenses are in `public/art/food/manifest.json` and under Settings, 
 
 ## Community
 
-- The **Clips** tab (`/clips`) is a feed of full-screen posts with photos, short videos or a finished workout. A tap on the reaction button reacts at once; hold and slide to choose one of six.
+- The **Clips** tab (`/clips`) is a feed of full-screen posts with photos, short videos or a finished workout. A tap on the reaction button reacts at once; hold and slide to choose one of six. Videos play by themselves, one tap pauses, two quick taps give a heart. Tapping a name shows that person's posts.
 - People join with a name of their own. Others see that name, never the account or email. A shared workout holds its name, minutes, sets and exercises, never the weights.
+- Before posting, a photo or video can be turned, cropped to the screen and written on; a video can also be cut to any part of up to 90 seconds and made silent (`src/data/edit.ts`, with Mediabunny in the browser). The preview and the finished file are drawn by the same code. People can be tagged, are told about it and can remove the tag.
 - Photos are made smaller and lose their hidden details on the phone, videos lose their place and phone name. The Worker cleans every file again (`src/lib/media.ts`) and decides its type from its bytes.
 - Files are kept in Workers KV: 24 MB for one file, 900 MB in all, 40 files and 20 posts a day for one person. They are sent only to signed-in members who may see the post.
 - A report hides a post from that person at once, and from everybody after three reports. Blocking works in both directions. To let someone remove any post, set `moderator = 1` on their row in `members`.

@@ -14,6 +14,7 @@ type Post = Row & {
   mine: string | null
   comments: number
   media: { id: string }[]
+  tags: { id: string; name: string }[]
 }
 const feed = async (u: User) => (await ask(u, 'feed')).body as unknown as { me: Row | null; posts: Post[]; more: boolean }
 const find = async (u: User, id: string) => (await feed(u)).posts.find((p) => p.id === id)
@@ -124,6 +125,38 @@ describe('community', () => {
     expect((await outsider.fetcher(url)).status).toBe(403)
     await ask(a, 'delete', { id })
     expect((await a.fetcher(url)).status).toBe(404)
+  })
+
+  it('tags people who are found by name, and lets them take the tag away', async () => {
+    const c = await newUser()
+    const called = `Zed ${randomUUID().slice(0, 8)}`
+    await join(c, called)
+    const people = async (u: User, q: string) => (await ask(u, 'people', { q })).body.people as { id: string; name: string }[]
+    const [found] = await people(a, called.slice(4).toUpperCase())
+    expect(found).toEqual({ id: (await feed(c)).me!.id, name: called })
+    expect(await people(c, called)).toEqual([])
+    expect(await people(a, '%')).toEqual([])
+    const me = (await feed(a)).me!.id as string
+    const id = await write(a, { tags: [found!.id, me, randomUUID()] })
+    expect((await find(b, id))!.tags).toEqual([found])
+    // Only the person who is tagged can remove it.
+    await ask(b, 'untag', { id })
+    expect((await find(b, id))!.tags).toHaveLength(1)
+    await ask(c, 'untag', { id })
+    expect((await find(b, id))!.tags).toEqual([])
+    await ask(c, 'block', { id: me })
+    expect(await people(a, called)).toEqual([])
+    expect((await find(b, await write(a, { tags: [found!.id] })))!.tags).toEqual([])
+    expect((await ask(a, 'post', { id: randomUUID(), caption: 'x', tags: 'all' })).status).toBe(400)
+  })
+
+  it('shows the posts of one person', async () => {
+    const id = await write(a)
+    await write(b)
+    const by = (await feed(a)).me!.id
+    const posts = (await ask(b, 'feed', { by })).body.posts as Post[]
+    expect(posts.map((p) => p.id)).toContain(id)
+    expect(new Set(posts.map((p) => p.author))).toEqual(new Set([by]))
   })
 
   it('refuses files that are not pictures or videos', async () => {

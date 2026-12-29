@@ -719,6 +719,7 @@ function Credits() {
       />
       <h4>Reactions</h4>
       <p>The reaction pictures are Microsoft Fluent Emoji under the MIT License.</p>
+      <p>Videos are edited with Mediabunny under the Mozilla Public License 2.0. Its sound encoder is built from FFmpeg.</p>
       <h4>Type</h4>
       <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
       <h4>Pictures</h4>
