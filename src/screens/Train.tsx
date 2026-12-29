@@ -7,6 +7,7 @@ import type { Program } from '../data/types.ts'
 import type { ExerciseFilter } from '../lib/search.ts'
 import { suggestPrograms } from '../lib/suggest.ts'
 import { DISCIPLINES, SPLITS, STYLES, type Discipline } from '../lib/training.ts'
+import { useNewRoutine } from '../shell/hooks.ts'
 import { Page, Tabs } from '../shell/Page.tsx'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
@@ -223,8 +224,8 @@ function Library() {
 }
 
 function Routines() {
-  const { db, notify } = useApp()
-  const navigate = useNavigate()
+  const { db } = useApp()
+  const add = useNewRoutine()
   const data = useLiveQuery(async () => {
     const routines = alive(await db.routines.toArray()).filter((r) => r.user_id)
     const lines = alive(await db.routine_exercises.toArray())
@@ -272,10 +273,7 @@ function Routines() {
           className="form"
           onSubmit={(e) => {
             e.preventDefault()
-            void create(db, 'routines', { name: name.trim() }).then(
-              (r) => navigate(`/train/routines/${r.id}`),
-              (x: Error) => notify(x.message),
-            )
+            void add(() => create(db, 'routines', { name: name.trim() }))
           }}
         >
           <Field label="New workout">

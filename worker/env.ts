@@ -11,6 +11,8 @@ export interface Env {
   GOOGLE_CLIENT_ID: string
   /** Public client id of a Spotify app. Without it, music is a pasted link. */
   SPOTIFY_CLIENT_ID?: string
+  /** "on" offers Vigro Plus. Anything else keeps every feature free. */
+  PLUS?: string
   /** Only set for local work and tests, where a stand-in takes Google's place. */
   GOOGLE_AUTH_URL?: string
   GOOGLE_CERTS_URL?: string

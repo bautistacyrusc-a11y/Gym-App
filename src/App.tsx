@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppProvider, useApp, useAuth } from './app-context.tsx'
 import { Anatomy } from './screens/Anatomy.tsx'
+import { PlusPage, WorkloadPage } from './screens/Plus.tsx'
 import { SpotifyReturn } from './screens/Music.tsx'
 import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
 import { CommunityPage } from './screens/Community.tsx'
@@ -38,6 +39,8 @@ export function App() {
                 <Route path="/food" element={<FoodPage />} />
                 <Route path="/clips" element={<CommunityPage />} />
                 <Route path="/spotify" element={<SpotifyReturn />} />
+                <Route path="/plus/:page?" element={<PlusPage />} />
+                <Route path="/workload" element={<WorkloadPage />} />
                 <Route path="/limits" element={<LimitsPage />} />
                 <Route path="/workout/:id" element={<WorkoutPage />} />
                 <Route path="/train" element={<Navigate to="/train/programs" replace />} />

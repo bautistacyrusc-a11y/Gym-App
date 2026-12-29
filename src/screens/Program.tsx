@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { activateProgram, adoptProgram, deleteProgram, setPlanWeights, stopProgram } from '../data/actions.ts'
 import { programRoutines, routineLines } from '../data/queries.ts'
@@ -15,6 +15,7 @@ import { useExercises } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { CheckGroup, DraftText, Field, Select } from '../ui/Fields.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
+import { PlusRow } from './Plus.tsx'
 import { PlanLines } from './Today.tsx'
 import { LiftFields, liftsOf, maxesOf, maxFields, problemOf, useAnswers, WeightsDialog } from './Weights.tsx'
 
@@ -23,7 +24,7 @@ const PLAIN = ['strength', 'bodybuilding', 'powerlifting']
 
 export function ProgramPage() {
   const { id = '' } = useParams()
-  const { db, today, notify, profile } = useApp()
+  const { db, today, notify, profile, plus } = useApp()
   const navigate = useNavigate()
   const [dialog, setDialog] = useState<'use' | 'edit' | 'weights' | null>(null)
   const data = useLiveQuery(async () => {
@@ -173,7 +174,8 @@ export function ProgramPage() {
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === 'weights' && <WeightsDialog programId={id} names={names} onClose={() => setDialog(null)} />}
+      {dialog === 'weights' && !plus.has && <Navigate to="/plus/plans" />}
+      {dialog === 'weights' && plus.has && <WeightsDialog programId={id} names={names} onClose={() => setDialog(null)} />}
       {dialog === 'edit' && <EditDialog program={program} onClose={() => setDialog(null)} />}
     </Page>
   )
@@ -190,7 +192,7 @@ function UseDialog({
   exerciseIds: string[]
   onClose: () => void
 }) {
-  const { db, profile, settings, today, notify, updateProfile } = useApp()
+  const { db, profile, settings, today, notify, updateProfile, plus } = useApp()
   const navigate = useNavigate()
   const unit = settings.load_unit as 'kg' | 'lb'
   const all = useExercises()
@@ -213,7 +215,8 @@ function UseDialog({
       return e && e.equipment.some((q) => !own.has(q)) ? [{ exercise: e, options: substitutesFor(e, all, profile.equipment) }] : []
     })
   }, [shared, all, profile.equipment, exerciseIds])
-  const lifts = shared ? liftsOf(names) : []
+  const known = shared ? liftsOf(names) : []
+  const lifts = plus.has ? known : []
   const [answers, setAnswers] = useAnswers()
   const submit = async () => {
     const wrong = answers && lifts.length ? problemOf(answers) : ''
@@ -263,6 +266,7 @@ function UseDialog({
           The first session falls on the first training day from your start date. Sessions then rotate in order, so any number of days
           works.
         </p>
+        {!plus.has && known.length > 0 && <PlusRow feature="plans">Let Vigro set your weights</PlusRow>}
         {answers && lifts.length > 0 && <LiftFields lifts={lifts} value={answers} onChange={setAnswers} />}
         {missing.length > 0 && (
           <fieldset className="form">

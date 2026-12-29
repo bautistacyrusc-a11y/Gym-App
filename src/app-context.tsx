@@ -5,6 +5,7 @@ import { save, setWriteListener } from './data/repo.ts'
 import { countUnsynced, SyncEngine, type SyncCounts, type SyncOutcome } from './data/sync.ts'
 import type { Muscle, MuscleGroup, Profile, Settings } from './data/types.ts'
 import { deviceTimezone, localDate } from './lib/dates.ts'
+import { readPlus, type Plus, type PlusAnswer } from './lib/plus.ts'
 import { call, signInProblem } from './lib/api.ts'
 
 const ACCOUNT_KEY = 'gymlog.account'
@@ -82,6 +83,9 @@ interface AppValue {
   timer: RestTimer | null
   setTimer: (t: RestTimer | null) => Promise<void>
   forget: () => void
+  plus: Plus
+  /** Gives what went wrong, or nothing. */
+  startTrial: () => Promise<string | null>
 }
 const Ctx = createContext<AppValue | null>(null)
 export function useApp(): AppValue {
@@ -165,6 +169,25 @@ export function AppProvider({
   const counts = useLiveQuery(() => countUnsynced(db), [db])
   const timer = useLiveQuery(async () => ((await db.meta.get('timer'))?.value as RestTimer | undefined) ?? null, [db])
 
+  const paid = useLiveQuery(async () => ((await db.meta.get('plus'))?.value as PlusAnswer | undefined) ?? null, [db])
+  const hour = Math.floor(now / 3_600_000)
+  useEffect(() => {
+    if (!online) return
+    void call<PlusAnswer>('GET', '/plus', { account: account.id }).then(async (r) => {
+      if (r.ok) await db.meta.put({ key: 'plus', value: r.data })
+    })
+  }, [db, account.id, online, hour])
+  const startTrial = async () => {
+    const r = await call<PlusAnswer>('POST', '/plus/trial', { account: account.id, body: {} })
+    if (r.ok) await db.meta.put({ key: 'plus', value: r.data })
+    if (r.ok) return null
+    return r.code === 'trial-used'
+      ? 'You have already used your free trial.'
+      : r.status === 0
+        ? 'Starting the trial needs a connection.'
+        : 'The trial could not be started. Try again.'
+  }
+
   // Nothing is shown until one full download has finished, so a new device never looks like an empty log.
   const loaded = useLiveQuery(async () => (await db.meta.get('lastSync')) !== undefined, [db])
 
@@ -230,6 +253,8 @@ export function AppProvider({
     timer: timer ?? null,
     setTimer: async (t) => void (t ? await db.meta.put({ key: 'timer', value: t }) : await db.meta.delete('timer')),
     forget: auth.forget,
+    plus: readPlus(paid, now),
+    startTrial,
   }
   return <Ctx.Provider value={value}>{children('ready', () => {})}</Ctx.Provider>
 }

@@ -22,6 +22,7 @@ import { Plates } from '../ui/Plates.tsx'
 import { Demo } from './Demo.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
 import { RoleShot, stillOf } from './Pictures.tsx'
+import { PlusRow } from './Plus.tsx'
 import { AddSet, SetTable } from './SetTable.tsx'
 
 export const targetOf = (e: WorkoutExercise) => e.target as unknown as Target
@@ -62,7 +63,7 @@ export function ExerciseBlock({
   onOpen?: () => void
   onDone: (setId: string) => Promise<void>
 }) {
-  const { db, today, setTimer, notify } = useApp()
+  const { db, today, setTimer, notify, plus } = useApp()
   const units = useUnits()
   const [menu, setMenu] = useState(false)
   const [how, setHow] = useState(false)
@@ -83,7 +84,8 @@ export function ExerciseBlock({
   const next = current ?? sets.find((s) => s.status === 'planned')
   const clock = live ? clockFor(e, sets, next) : null
   const growing = live && !(workout.plan as { deload?: boolean }).deload
-  const suggested = growing ? nextLoad(target, previous?.sets) : null
+  const ready = growing ? nextLoad(target, previous?.sets) : null
+  const suggested = plus.has ? ready : null
   const open = sets.filter((s) => s.status === 'planned' && s.kind === 'working')
   const offer =
     suggested !== null &&
@@ -92,7 +94,9 @@ export function ExerciseBlock({
   const fresh = sets.filter((s) => s.kind !== 'warmup')
   const holds = (s: SetRow, v: Partial<SetRow>) => Object.entries(v).every(([k, x]) => s[k as keyof SetRow] === x)
   const steps =
-    growing && fresh.every((s) => s.status === 'planned') ? nextSteps(e.tracking, e.set_method, previous?.sets, units.distance) : []
+    growing && plus.has && fresh.every((s) => s.status === 'planned')
+      ? nextSteps(e.tracking, e.set_method, previous?.sets, units.distance)
+      : []
   const chosen = steps.some((x) => fresh.every((s) => holds(s, x.values)))
   const push = live ? allOutSet(target, sets) : undefined
   const best = useLiveQuery(
@@ -168,6 +172,9 @@ export function ExerciseBlock({
               .join(', ') || 'warm-ups only'}
           </span>
         </p>
+      )}
+      {!plus.has && ready !== null && fresh.every((s) => s.status === 'planned') && (
+        <PlusRow feature="progression">You are ready for more weight</PlusRow>
       )}
       {offer && (
         <p className="hint-line">

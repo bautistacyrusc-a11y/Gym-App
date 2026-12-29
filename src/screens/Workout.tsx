@@ -26,7 +26,7 @@ import { groupLabels, isWorking } from '../lib/training.ts'
 import { trainedMs } from '../lib/elapsed.ts'
 import { formatElapsed } from '../lib/units.ts'
 import { Missing, Page } from '../shell/Page.tsx'
-import { useLog, useStart } from '../shell/hooks.ts'
+import { useLog, useStart, useNewRoutine } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -288,6 +288,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
 function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercise[] }) {
   const { db, settings, muscleMap, groups, today, notify } = useApp()
   const navigate = useNavigate()
+  const keep = useNewRoutine()
   const start = useStart()
   const { pathname } = useLocation()
   const [edit, setEdit] = useState(false)
@@ -478,16 +479,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
           <Link className="btn" to={`/clips?share=${workout.id}`}>
             Share to Clips
           </Link>
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              void saveRoutineFromWorkout(db, workout.id, workout.name).then(
-                (r) => navigate(`/train/routines/${r.id}`),
-                (e: Error) => notify(e.message),
-              )
-            }
-          >
+          <button type="button" className="btn" onClick={() => void keep(() => saveRoutineFromWorkout(db, workout.id, workout.name))}>
             Save as my workout
           </button>
           <button

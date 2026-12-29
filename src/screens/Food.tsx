@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { create, alive, remove, save } from '../data/repo.ts'
 import type { FoodEntry, Measurement, Profile } from '../data/types.ts'
@@ -48,7 +48,7 @@ function weighIns(all: Measurement[]) {
 }
 
 export function FoodPage() {
-  const { db, profile, today, notify, updateProfile } = useApp()
+  const { db, profile, today, notify, updateProfile, plus } = useApp()
   const unit = useUnits().load
   const [params, setParams] = useSearchParams()
   const asked = params.get('d')
@@ -122,7 +122,7 @@ export function FoodPage() {
           </button>
         )}
       </section>
-      {date === today && advice && (
+      {plus.has && date === today && advice && (
         <section className="section" aria-labelledby="advice">
           <h2 id="advice">How it is going</h2>
           <p>{advice.text}</p>
@@ -215,7 +215,8 @@ export function FoodPage() {
         </Dialog>
       )}
       {open?.kind === 'save' && <SaveMeal meal={open.meal} list={day.filter((e) => e.meal === open.meal)} onClose={() => setOpen(null)} />}
-      {open?.kind === 'target' && <TargetDialog weight={last?.kg ?? null} onClose={() => setOpen(null)} />}
+      {open?.kind === 'target' &&
+        (plus.has ? <TargetDialog weight={last?.kg ?? null} onClose={() => setOpen(null)} /> : <Navigate to="/plus/nutrition" />)}
       {open?.kind === 'weight' && <WeightDialog onClose={() => setOpen(null)} />}
     </Page>
   )

@@ -10,7 +10,7 @@ import { formatDate } from '../lib/dates.ts'
 import { groupLabels, loadLabel, SET_METHODS, planText } from '../lib/training.ts'
 import { formatNumber, fromKg, round, toKg } from '../lib/units.ts'
 import { Missing, Page } from '../shell/Page.tsx'
-import { useStart, useUnits } from '../shell/hooks.ts'
+import { useStart, useUnits, useNewRoutine } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -30,6 +30,7 @@ export function RoutinePage() {
   const { id = '' } = useParams()
   const { db, settings, today, notify } = useApp()
   const navigate = useNavigate()
+  const another = useNewRoutine()
   const start = useStart()
   const picture = usePictures()
   const [add, setAdd] = useState(false)
@@ -111,11 +112,7 @@ export function RoutinePage() {
               <DraftText lines value={routine.notes} maxLength={2000} onChange={(notes) => void save(db, 'routines', id, { notes })} />
             </Field>
             <div className="btns">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => void duplicateRoutine(db, id).then((r) => navigate(`/train/routines/${r.id}`))}
-              >
+              <button type="button" className="btn" onClick={() => void another(() => duplicateRoutine(db, id))}>
                 Duplicate
               </button>
               <button

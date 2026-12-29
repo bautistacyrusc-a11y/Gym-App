@@ -18,6 +18,7 @@ import { useLog, useUnits } from '../shell/hooks.ts'
 import { Catch } from '../ui/Catch.tsx'
 import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { PlusRow } from './Plus.tsx'
 import { capital } from './ExerciseList.tsx'
 import { MoveCard, PartTiles, usePictures, useWho, WhoSwitch } from './Pictures.tsx'
 
@@ -34,7 +35,7 @@ const LAYERS = ['', 'Superficial', 'Intermediate', 'Deep']
 const kept = { show: 'both' as Show, depth: 1, hidden: new Set<string>(), isolate: false }
 
 export function Anatomy() {
-  const { db, muscles, muscleMap, groups, settings } = useApp()
+  const { db, muscles, muscleMap, groups, settings, plus } = useApp()
   const [params, setParams] = useSearchParams()
   const group = groups.find((g) => g.id === params.get('g'))
   // A muscle without separate heads has no group of its own.
@@ -75,8 +76,16 @@ export function Anatomy() {
   const dark = useDark(settings.theme)
   const who = useWho()
   const view = useMemo<AtlasView>(
-    () => ({ who, show, selected: new Set(ids), side, roles, depth, hidden, isolate, dark }),
-    [who, show, ids, side, roles, depth, hidden, isolate, dark],
+    () => ({
+      who,
+      show,
+      selected: new Set(ids),
+      side,
+      roles,
+      dark,
+      ...(plus.has ? { depth, hidden, isolate } : { depth: 1, hidden: new Set<string>(), isolate: false }),
+    }),
+    [who, show, ids, side, roles, depth, hidden, isolate, dark, plus.has],
   )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)
@@ -191,7 +200,8 @@ export function Anatomy() {
                 Reset
               </button>
             </div>
-            <div className="layers" hidden={show === 'body' || show === 'fat'}>
+            {!plus.has && <PlusRow feature="atlas">See the deep layers</PlusRow>}
+            <div className="layers" hidden={!plus.has || show === 'body' || show === 'fat'}>
               <Field label="Muscle layers">
                 <Select
                   value={String(depth)}

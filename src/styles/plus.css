@@ -1,0 +1,132 @@
+/* The pages of Vigro Plus. */
+.upsell {
+  display: grid;
+  gap: 18px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+.plushero {
+  position: relative;
+  height: min(74vw, 340px);
+  margin-inline: calc(var(--pad) * -1);
+  overflow: hidden;
+  background: #050809;
+}
+.plushero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+.plushero::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #050809 88%);
+}
+.pluslogo {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #4ef1dc;
+}
+.pluslogo strong {
+  font: italic 400 2.1rem/30px var(--loud);
+  text-transform: uppercase;
+}
+.over {
+  color: var(--accent);
+}
+.upsell .shot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  object-position: 50% 35%;
+  border-radius: 14px;
+}
+.upsell .lead {
+  font-size: 1.1875rem;
+}
+.offer {
+  display: grid;
+  gap: 12px;
+}
+.cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.cost strong {
+  font-size: 2rem;
+}
+.plans {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plans th,
+.plans td {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+  font-weight: 400;
+}
+.plans th:first-child {
+  text-align: left;
+}
+.plans thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.plans th:last-child,
+.plans td:last-child {
+  color: var(--accent);
+  font-weight: 700;
+}
+.plusrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  text-decoration: none;
+}
+.plusrow span {
+  flex: 1;
+}
+.plusrow strong {
+  color: var(--accent);
+}
+.loads {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gauge {
+  position: relative;
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  background: var(--shade);
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.gauge b {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--ink);
+}

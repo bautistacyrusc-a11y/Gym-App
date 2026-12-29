@@ -1,7 +1,7 @@
 import { stop } from '../data/spotify.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { AtlasManifest } from '../atlas/Viewer.tsx'
 import { useApp } from '../app-context.tsx'
 import { LocalDb } from '../data/db.ts'
@@ -23,6 +23,7 @@ import { useWho } from './Pictures.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
 const SECTIONS = [
+  ['plus', 'Your plan'],
   ['app', 'App version'],
   ['training', 'Plan and effort'],
   ['units', 'Units and dates'],
@@ -53,6 +54,7 @@ export function SettingsScreen() {
         ))}
       </nav>
       <div className="settings-list">
+        <PlusSection />
         <AppSection />
         <h2 id="group-Training">Training</h2>
         <TrainingSection />
@@ -475,6 +477,22 @@ const UPDATE_TEXT: Record<UpdateState, string> = {
   newest: 'You have the newest version.',
   updated: 'Updated. You have the newest version.',
   failed: 'The check did not work. Connect to the internet and try again.',
+}
+
+function PlusSection() {
+  const { plus } = useApp()
+  if (!plus.on) return null
+  return (
+    <Section id="plus">
+      <p>
+        <strong>{plus.has ? 'Vigro Plus, free trial' : 'Vigro Free'}</strong>
+        {plus.has && plus.until && <span className="muted small block">Until {new Date(plus.until).toLocaleDateString()}</span>}
+      </p>
+      <Link className="btn" to="/plus">
+        See Vigro Plus
+      </Link>
+    </Section>
+  )
 }
 
 function AppSection() {

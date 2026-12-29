@@ -18,6 +18,8 @@ import { ChartTable, LineChart, type ChartPoint } from './Chart.tsx'
 import { Goals } from './Goals.tsx'
 import { LimitsToday } from './Limits.tsx'
 import { Measurements } from './Measurements.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { PlusRow } from './Plus.tsx'
 import { RolePicture } from './Pictures.tsx'
 import { Records } from './Records.tsx'
 import { MuscleCounts } from './Workout.tsx'
@@ -46,13 +48,28 @@ export function Progress() {
             <Records log={log} />
           </>
         ) : tab === 'trends' ? (
-          <Trends log={log} />
+          <>
+            <WorkloadLink />
+            <Trends log={log} />
+          </>
         ) : tab === 'measurements' ? (
           <Measurements />
         ) : (
           <Goals log={log} />
         ))}
     </Page>
+  )
+}
+
+function WorkloadLink() {
+  const { plus } = useApp()
+  if (!plus.has) return <PlusRow feature="workload">Muscle workload trends</PlusRow>
+  return (
+    <Link className="plusrow" to="/workload">
+      <Icon name="chart" />
+      <span>Muscle workload trends</span>
+      <Icon name="next" size={18} />
+    </Link>
   )
 }
 

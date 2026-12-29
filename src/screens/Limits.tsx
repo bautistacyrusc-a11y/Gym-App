@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { startMaxTest } from '../data/actions.ts'
 import { limits, programRoutines, routineLines, type Limit } from '../data/queries.ts'
@@ -68,7 +68,7 @@ export function LimitsToday() {
 }
 
 export function LimitsPage() {
-  const { db, notify, updateProfile } = useApp()
+  const { db, notify, updateProfile, plus } = useApp()
   const { load: unit } = useUnits()
   const data = useLimits()
   const [dialog, setDialog] = useState<Lift | 'numbers' | 'test' | 'plan' | null>(null)
@@ -165,7 +165,13 @@ export function LimitsPage() {
           {form}
         </Dialog>
       )}
-      {dialog === 'plan' && plan && <WeightsDialog programId={plan.id} names={plan.names} onClose={() => setDialog(null)} />}
+      {dialog === 'plan' &&
+        plan &&
+        (plus.has ? (
+          <WeightsDialog programId={plan.id} names={plan.names} onClose={() => setDialog(null)} />
+        ) : (
+          <Navigate to="/plus/plans" />
+        ))}
       {dialog === 'test' && <TestDialog now={data.now} show={show} onClose={() => setDialog(null)} />}
       {(dialog === 'squat' || dialog === 'bench' || dialog === 'deadlift') && (
         <GoalDialog lift={dialog} now={data.now[dialog]!} goal={data.goals[dialog]} onClose={() => setDialog(null)} />
