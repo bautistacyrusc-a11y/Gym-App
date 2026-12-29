@@ -136,11 +136,50 @@ export class Figure {
           a[i] = Math.max(a[i]!, w)
         })
       }
+      if (name === 'shorts') this.soften(a)
       glow.needsUpdate = true
     }
     // Muscles of the foot are inside the shoes, so the shoes light up for them.
     this.shoes!.emissive.copy(foot === 'primary' ? this.uniforms.lit.value : foot ? this.uniforms.also.value : new THREE.Color(0))
     this.shoes!.emissiveIntensity = 0.55
+  }
+  /** Vertices of the shorts that touch each other. Points at a seam are stored twice and count as one. */
+  private touching: { spot: Int32Array; edges: number[][] } | null = null
+  /** The cloth has few points, so the edges of an area are spread out over it instead of ending in spikes. */
+  private soften(a: Uint8Array) {
+    const g = this.rig.meshes.get('shorts')!.geometry
+    if (!this.touching) {
+      const at = g.getAttribute('position')
+      const seen = new Map<string, number>()
+      const spot = new Int32Array(at.count)
+      for (let i = 0; i < at.count; i++) {
+        const key = [at.getX(i), at.getY(i), at.getZ(i)].map((v) => v.toFixed(3)).join()
+        if (!seen.has(key)) seen.set(key, seen.size)
+        spot[i] = seen.get(key)!
+      }
+      const sets = Array.from({ length: seen.size }, () => new Set<number>())
+      const index = g.index!
+      for (let i = 0; i < index.count; i += 3) {
+        const t = [0, 1, 2].map((k) => spot[index.getX(i + k)]!)
+        for (const x of t) for (const y of t) if (x !== y) sets[x]!.add(y)
+      }
+      this.touching = { spot, edges: sets.map((s) => [...s]) }
+    }
+    const { spot, edges } = this.touching
+    for (const c of [0, 1]) {
+      let now = new Float32Array(edges.length)
+      for (let i = 0; i < spot.length; i++) now[spot[i]!] = Math.max(now[spot[i]!]!, a[2 * i + c]!)
+      for (let round = 0; round < 6; round++) {
+        const next = new Float32Array(now.length)
+        edges.forEach((list, i) => {
+          let sum = 0
+          for (const n of list) sum += now[n]!
+          next[i] = list.length ? 0.45 * now[i]! + (0.55 * sum) / list.length : now[i]!
+        })
+        now = next
+      }
+      for (let i = 0; i < spot.length; i++) a[2 * i + c] = now[spot[i]!]!
+    }
   }
   private each(area: string, visit: (vertex: number, weight: number) => void) {
     const raw = Uint8Array.from(atob(area), (c) => c.charCodeAt(0))

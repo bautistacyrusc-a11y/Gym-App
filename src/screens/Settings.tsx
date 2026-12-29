@@ -15,6 +15,8 @@ import { Page } from '../shell/Page.tsx'
 import { updateNow, useNewVersion, useUpdateState, type UpdateState } from '../shell/update.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
+import { connectPush, disconnectPush } from '../shell/push.ts'
+import { CommunitySettings } from './Community.tsx'
 import { GoogleButton } from './Auth.tsx'
 import { useWho } from './Pictures.tsx'
 import { PreferencesForm } from './Preferences.tsx'
@@ -24,7 +26,8 @@ const SECTIONS = [
   ['training', 'Plan and effort'],
   ['units', 'Units and dates'],
   ['timer', 'Rest timer'],
-  ['reminders', 'Reminders'],
+  ['reminders', 'Reminders and messages'],
+  ['community', 'Community'],
   ['display', 'Theme and text'],
   ['account', 'Profile and sign-in'],
   ['sync', 'Sync'],
@@ -55,6 +58,9 @@ export function SettingsScreen() {
         <UnitSection />
         <TimerSection />
         <ReminderSection />
+        <Section id="community">
+          <CommunitySettings />
+        </Section>
         <h2 id="group-Display">Display</h2>
         <DisplaySection />
         <h2 id="group-Account">Account</h2>
@@ -91,10 +97,12 @@ function AccountSection() {
   const [dialog, setDialog] = useState(false)
   const unsynced = counts.pending + counts.error + counts.conflict
   const signOut = async () => {
+    await disconnectPush(account.id)
     const r = await call('POST', '/auth/sign-out', { account: account.id })
     // Offline, the sign-in would survive and open the log again later, so say so instead.
     if (!r.ok && r.status !== 401) {
       setDialog(false)
+      void connectPush(account.id)
       return notify('Signing out needs a connection. Try again when you are online.')
     }
     void navigate('/', { replace: true })
@@ -221,11 +229,13 @@ function UnitSection() {
 function useNotificationPermission() {
   const [permission, setPermission] = useState(() => (canNotify() ? Notification.permission : 'unsupported'))
   const [tried, setTried] = useState(false)
+  const { account } = useApp()
   const ask = async () => {
     setTried(true)
     if (!canNotify()) return false
     const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
     setPermission(p)
+    if (p === 'granted') void connectPush(account.id)
     return p === 'granted'
   }
   return { permission, ask, tried }
@@ -284,8 +294,8 @@ function TimerSection() {
       />
       <Blocked permission={permission} show={tried || settings.timer_notify} />
       <p className="muted small">
-        The countdown is always right when you come back. A phone may still pause a web app while it is locked, so an alert on the lock
-        screen cannot be promised.
+        With notifications allowed, the alert also reaches a locked phone. It needs a connection. On an iPhone, first add Vigro to the Home
+        Screen: tap Share, then Add to Home Screen.
       </p>
     </Section>
   )
@@ -328,9 +338,17 @@ function ReminderSection() {
         />
       </Field>
       <p className="muted small">
-        Reminders only appear while the app is open or in the background. For reminders that always arrive, add your planned sessions to
-        your calendar.
+        The reminder arrives at this time on days with a planned workout, also when the app is closed. You can add your plan to your
+        calendar as well.
       </p>
+      <Check
+        label="Tell me about reactions and comments"
+        hint="For your posts in the community."
+        checked={settings.community_notify && permission === 'granted'}
+        onChange={(on) =>
+          void (on ? ask().then((ok) => updateSettings({ community_notify: ok })) : updateSettings({ community_notify: false }))
+        }
+      />
       <button type="button" className="btn" onClick={() => void calendar()}>
         Save calendar file
       </button>
@@ -374,6 +392,12 @@ function DisplaySection() {
           />
         </Field>
       </div>
+      <Check
+        label="Feel taps"
+        hint="A small vibration when you tap. On an iPhone it needs iOS 18 or newer."
+        checked={settings.haptics}
+        onChange={(haptics) => void updateSettings({ haptics })}
+      />
       <Check
         label="Reduce motion"
         hint="The device setting is always respected as well."
@@ -693,6 +717,8 @@ function Credits() {
         url="/art/food/manifest.json"
         summary="Food values come from the USDA through TempoLife under CC BY 4.0. The food pictures are Microsoft Fluent Emoji under the MIT License."
       />
+      <h4>Reactions</h4>
+      <p>The reaction pictures are Microsoft Fluent Emoji under the MIT License.</p>
       <h4>Type</h4>
       <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
       <h4>Pictures</h4>

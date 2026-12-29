@@ -14,6 +14,11 @@
     "run_worker_first": ["/api/*"],
   },
   "d1_databases": [{ "binding": "DB", "database_name": "gymapp", "database_id": "d2f11966-e4aa-4377-9f56-08a0c818a805" }],
+  // Pictures and videos of the community. Cloudflare creates the store at the first deploy.
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  // One small clock for each person, for rest timers and reminders.
+  "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }],
   // The client ID is public. There is no secret.
   "vars": { "GOOGLE_CLIENT_ID": "53029497659-b0p2hso329kau94f0e07r2pq5dqoa8k3.apps.googleusercontent.com" },
   "observability": { "enabled": true },
@@ -22,10 +27,13 @@
     "local": {
       "build": { "command": "" },
       "d1_databases": [{ "binding": "DB", "database_name": "gymapp-local", "database_id": "local" }],
+      "kv_namespaces": [{ "binding": "MEDIA", "id": "local" }],
+      "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
       "vars": {
         "GOOGLE_CLIENT_ID": "local-client",
         "GOOGLE_AUTH_URL": "http://127.0.0.1:4174/auth",
         "GOOGLE_CERTS_URL": "http://127.0.0.1:4174/certs",
+        "PUSH_TEST_ORIGIN": "http://127.0.0.1:4175",
       },
     },
   },

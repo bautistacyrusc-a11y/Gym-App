@@ -28,6 +28,11 @@ export default defineConfig({
         start_url: '/',
         background_color: '#050809',
         theme_color: '#050809',
+        shortcuts: [
+          { name: 'Today', url: '/', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Food', url: '/food', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Community', url: '/community', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+        ],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -39,7 +44,8 @@ export default defineConfig({
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp', 'vigro/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
-        globIgnores: ['assets/3d/**', 'atlas/**', 'coach/**'],
+        importScripts: ['push-sw.js'],
+        globIgnores: ['push-sw.js', 'assets/3d/**', 'atlas/**', 'coach/**'],
         navigateFallback: '/index.html',
         // Signing in leaves the app through these addresses, so the server has to answer them.
         navigateFallbackDenylist: [/^\/api\//],

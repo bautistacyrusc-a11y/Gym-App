@@ -74,6 +74,9 @@ export interface Rows {
     deleted_at: string | null
     coach: string | null
     all_out: boolean
+    haptics: boolean
+    music_url: string | null
+    community_notify: boolean
   }
   exercises: {
     id: string

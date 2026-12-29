@@ -20,6 +20,10 @@ function turnTo(a1: THREE.Vector3, b1: THREE.Vector3, a2: THREE.Vector3, b2: THR
 }
 const axis = (a: THREE.Vector3, deg: number) => new THREE.Quaternion().setFromAxisAngle(a, deg * RAD)
 
+/** Radius of a usual bar, and where its middle lies in the hand: along the fingers and out of the palm, for a hand of length 1. */
+const BAR = 0.014
+const GRIP = [0.79, 0.2] as const
+
 export type Side = 'L' | 'R'
 const SIDES: Side[] = ['L', 'R']
 const sign = (s: Side) => (s === 'L' ? 1 : -1)
@@ -414,36 +418,80 @@ export class Rig {
     if (hold.fingers) f.lerp(V(hold.fingers).normalize(), firm).normalize()
     const turn = turnTo(r.f, r.thumb, f, thumb)
     const palm = r.palm.clone().applyQuaternion(turn)
+    const size = this.handSize(s)
+    // A closed hand holds the bar at the base of the fingers, an open one touches with the middle of the palm.
+    const open = firm * (1 - THREE.MathUtils.clamp(((hold.curl ?? 6) - 6) / 68, 0, 1))
     return {
       turn,
       palm: f
         .clone()
-        .multiplyScalar(THREE.MathUtils.lerp(0.082, 0.07, firm))
-        .addScaledVector(palm, THREE.MathUtils.lerp(0.034, 0.022, firm)),
+        .multiplyScalar(THREE.MathUtils.lerp(size * GRIP[0], 0.07, open))
+        .addScaledVector(palm, THREE.MathUtils.lerp(size * GRIP[1] + BAR, 0.022, open)),
     }
   }
+  /** Closes every finger around the bar: each bone lies against it, seen along the bar. The thumb closes over the fingers from the other side. */
   private fingers(s: Side, hold: Hold) {
     const q = this.turn(`wrist${s}`)
     const r = this.handRest(s)
-    const bend = r.thumb.clone().multiplyScalar(-sign(s))
+    const wrist = this.rest.get(`wrist${s}`)!
     const curl = hold.curl ?? (hold.fingers ? 6 : 74)
-    // The thumb closes together with the fingers.
     const fist = THREE.MathUtils.clamp((curl - 6) / 68, 0, 1)
+    const size = this.handSize(s)
+    const round = hold.round ?? BAR
+    const [cf, cp] = [size * GRIP[0], size * GRIP[1] + BAR]
+    const dir = (deg: number, side = 0) =>
+      r.f
+        .clone()
+        .multiplyScalar(Math.cos(deg * RAD))
+        .addScaledVector(r.palm, Math.sin(deg * RAD))
+        .addScaledVector(r.thumb, side)
+        .normalize()
+    const place = (bone: string, d0: THREE.Vector3, deg: number, open: THREE.Quaternion) => {
+      const n0 = r.palm.clone().addScaledVector(d0, -r.palm.dot(d0))
+      const closed = q.clone().multiply(turnTo(d0, n0, dir(deg), dir(deg + 90)))
+      this.set(bone, open.clone().slerp(closed, fist))
+    }
+    const bend = r.thumb.clone().multiplyScalar(-sign(s))
     for (const d of [2, 3, 4, 5]) {
-      let t = q
+      const joint = (j: number) => `finger${d}-${j}${s}`
+      const at = this.rest.get(joint(1))!.clone().sub(wrist)
+      let [f, p] = [at.dot(r.f), at.dot(r.palm)]
+      // From the bone to the skin that touches the bar.
+      const away = round + size * (d === 5 ? 0.125 : d === 4 ? 0.145 : 0.16)
+      let open = q
+      let last = 0
       for (const j of [1, 2, 3]) {
-        t = t.clone().multiply(axis(bend, curl * (j === 1 ? 0.8 : j === 2 ? 1.2 : 0.8)))
-        this.set(`finger${d}-${j}${s}`, t)
+        const bone = j < 3 ? this.span(joint(j), joint(j + 1)) : this.span(joint(2), joint(3))
+        const far = Math.hypot(cf - f, cp - p)
+        const toward = Math.atan2(cp - p, cf - f) / RAD
+        let deg = (toward < 0 ? toward + 360 : toward) - Math.asin(Math.min(1, away / far)) / RAD
+        // A knuckle never bends backward or further than a hand allows.
+        deg = THREE.MathUtils.clamp(deg, last + (j === 1 ? 38 : 25), last + (j === 1 ? 88 : j === 2 ? 105 : 75))
+        const l = bone.length()
+        f += l * Math.cos(deg * RAD)
+        p += l * Math.sin(deg * RAD)
+        last = deg
+        open = open.clone().multiply(axis(bend, 6 * (j === 2 ? 1.2 : 0.8)))
+        place(joint(j), bone.normalize(), deg, open)
       }
     }
-    let t = q
+    const ways: V3[] = [
+      [0.12, 0.3, 0.95],
+      [0.5, -0.08, 0.86],
+      [0.72, -0.62, 0.22],
+    ]
     for (const j of [1, 2, 3]) {
-      t = t
-        .clone()
-        .multiply(axis(r.f, fist * sign(s) * (j === 1 ? 32 : 0)))
-        .multiply(axis(bend, fist * (j === 1 ? -8 : -34)))
-      this.set(`finger1-${j}${s}`, t)
+      const [a, b] = j < 3 ? [j, j + 1] : [2, 3]
+      const d0 = this.span(`finger1-${a}${s}`, `finger1-${b}${s}`).normalize()
+      const [f, t, p] = ways[j - 1]!
+      const d1 = r.f.clone().multiplyScalar(f).addScaledVector(r.thumb, t).addScaledVector(r.palm, p).normalize()
+      const closed = q.clone().multiply(new THREE.Quaternion().setFromUnitVectors(d0, d1))
+      this.set(`finger1-${j}${s}`, q.clone().slerp(closed, fist))
     }
+  }
+  /** From the wrist to the knuckles. */
+  private handSize(s: Side) {
+    return this.span(`wrist${s}`, `finger3-1${s}`).length()
   }
   dispose() {
     for (const m of this.meshes.values()) {

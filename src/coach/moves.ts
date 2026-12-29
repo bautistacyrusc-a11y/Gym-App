@@ -200,14 +200,13 @@ interface Gait {
   lift: number
   hip: number
   bob: number
-  run?: boolean
   lean?: number
   wide?: number
 }
 const gait =
   (g: Gait, arms: (phase: number) => { armL: Arm; armR: Arm }, more = {}) =>
   (phase: number) => {
-    const ground = g.run ? 0.36 : 0.6
+    const ground = 0.6
     const step = (p: number, side: number): Leg => {
       const q = (((p + side) % 1) + 1) % 1
       const x = g.wide ?? 0.08
@@ -217,7 +216,7 @@ const gait =
         return leg(
           [x, 0, z],
           [0.1, 0, 1],
-          t < 0.18 && !g.run
+          t < 0.18
             ? { pitch: -16 * (1 - t / 0.18), pivot: 'heel', yaw: 6 }
             : { pitch: 32 * Math.max(0, (t - 0.62) / 0.38) ** 1.4, toes: -28 * Math.max(0, (t - 0.62) / 0.38), pivot: 'toe', yaw: 6 },
         )
@@ -226,7 +225,7 @@ const gait =
       const s = t * t * (3 - 2 * t)
       const up = Math.sin(Math.PI * Math.min(1, t * 1.08) ** 0.75)
       return leg([x, g.lift * up, g.stride * (-1 + 2 * s)], [0.1, 0, 1], {
-        pitch: (1 - t) * (32 + (g.run ? 45 : 14) * up) - (g.run ? 0 : 16) * t ** 3,
+        pitch: (1 - t) * (32 + 14 * up) - 16 * t ** 3,
         pivot: 'toe',
         yaw: 6,
         toes: -28 * (1 - t) ** 3,
@@ -234,27 +233,150 @@ const gait =
     }
     const w = phase * Math.PI * 4
     return pose({
-      hip: [0, g.hip + g.bob * Math.cos(w + (g.run ? Math.PI * 0.72 : Math.PI * 1.2)), 0],
+      hip: [0, g.hip + g.bob * Math.cos(w + Math.PI * 1.2), 0],
       lean: g.lean ?? 3,
-      turn: 5 * Math.cos(phase * Math.PI * 2) * (g.run ? -1 : -0.7),
-      twist: 11 * Math.cos(phase * Math.PI * 2) * (g.run ? 1 : 0.6),
+      turn: 5 * Math.cos(phase * Math.PI * 2) * -0.7,
+      twist: 11 * Math.cos(phase * Math.PI * 2) * 0.6,
       legL: step(phase, 0),
       legR: step(phase, 0.5),
       ...arms(phase),
       ...more,
     })
   }
-const swing = (bent: number, amount: number) => (phase: number) => {
+/** Passes smoothly through values given around a cycle, from 0 to 1. */
+const around = (keys: [number, number][]) => (phase: number) => {
+  const n = keys.length
+  const p = ((phase % 1) + 1) % 1
+  let i = keys.findIndex(([at], k) => p >= at && (k === n - 1 || p < keys[k + 1]![0]))
+  if (i < 0) i = n - 1
+  const key = (k: number): [number, number] => {
+    const turn = Math.floor(k / n)
+    const [at, v] = keys[k - turn * n]!
+    return [at + turn, v]
+  }
+  const q = p < keys[0]![0] ? p + 1 : p
+  const [a, b, c, d] = [key(i - 1), key(i), key(i + 1), key(i + 2)]
+  const l = c[0] - b[0]
+  const t = (q - b[0]) / l
+  const [m1, m2] = [((c[1] - a[1]) / (c[0] - a[0])) * l, ((d[1] - b[1]) / (d[0] - b[0])) * l]
+  return (2 * t ** 3 - 3 * t * t + 1) * b[1] + (t ** 3 - 2 * t * t + t) * m1 + (3 * t * t - 2 * t ** 3) * c[1] + (t ** 3 - t * t) * m2
+}
+interface Stride {
+  /** Where the foot lands in front of the hips and where it leaves the ground behind them. */
+  land: number
+  leave: number
+  hip: number
+  bob: number
+  lean: number
+  /** Thigh forward from hanging, and knee bend, in the air. */
+  thigh: [number, number][]
+  knee: [number, number][]
+  arms: number
+}
+const [THIGH, SHIN, ANKLE, BALL] = [0.372, 0.456, 0.092, [0.041, 0.146]] as const
+/** Part of the cycle in which a foot is on the ground. The rest of it swings through, and twice nobody touches the ground. */
+const STANCE = 0.36
+/**
+ * Running as it looks from the side: the foot lands almost under the body on a bent knee, pushes off behind, the heel
+ * comes up toward the seat, the knee drives forward and the lower leg swings out just before landing.
+ */
+const running = (g: Stride) => {
+  const height = (p: number) => g.hip + g.bob * Math.cos((p - 0.43) * Math.PI * 4)
+  const tilt = around([
+    [0.03, -2],
+    [0.09, 0],
+    [0.17, 2],
+    [0.26, 16],
+    [STANCE, 46],
+    [0.46, 74],
+    [0.57, 84],
+    [0.68, 56],
+    [0.79, 24],
+    [0.9, 0],
+    [0.97, -7],
+  ])
+  /** Ankle of the standing foot, which rolls over its ball. */
+  const stand = (p: number): [number, number] => {
+    const a = Math.max(0, tilt(p)) * D
+    const [y, z] = [ANKLE - BALL[0], -BALL[1]]
+    const foot = g.land + (g.leave - g.land) * (p / STANCE)
+    return [foot + BALL[1] + z * Math.cos(a) + y * Math.sin(a), BALL[0] + y * Math.cos(a) - z * Math.sin(a) - 0]
+  }
+  const air = (p: number): [number, number] => {
+    const k = around(g.knee)(p)
+    const t = around(g.thigh)(p)
+    return [THIGH * Math.sin(t * D) + SHIN * Math.sin((t - k) * D), height(p) - THIGH * Math.cos(t * D) - SHIN * Math.cos((t - k) * D)]
+  }
+  const times = [0, 0.06, 0.12, 0.18, 0.24, 0.3, STANCE, 0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.96]
+  const spots = times.map((p) => [p, ...(p <= STANCE ? stand(p) : air(p))] as [number, number, number])
+  const [forward, up] = [around(spots.map((x) => [x[0], x[1]])), around(spots.map((x) => [x[0], x[2]]))]
+  const step = (p: number): Leg => {
+    const q = ((p % 1) + 1) % 1
+    const [z, y] = q <= STANCE ? stand(q) : [forward(q), up(q)]
+    const lifted = Math.max(0, tilt(q))
+    return leg([0.075, y, z], [0.12, 0, 1], {
+      pitch: tilt(q),
+      pivot: 'air',
+      yaw: 5,
+      toes: q <= STANCE ? -lifted * 0.85 : -Math.max(0, 40 - (q - STANCE) * 400),
+    })
+  }
+  const upper = [0.27, 0.36]
+  /** The arm swings from the shoulder with a bent elbow: the hand goes from beside the hip to in front of the chest. */
+  const armAt = (k: number): Arm => {
+    const w = (k + 1) / 2
+    const swing = -14 + g.arms * 34 * k
+    const bent = 92 + 14 * w
+    const [a, b] = [swing * D, (swing + bent) * D]
+    const [ey, ez] = [-upper[0]! * Math.cos(a), upper[0]! * Math.sin(a)]
+    const out = 0.27 - 0.15 * w
+    return {
+      hold: {
+        on: CHEST,
+        at: [out, 1.43 + ey - upper[1]! * Math.cos(b), 0.0 + ez + upper[1]! * Math.sin(b)],
+        thumb: [-0.25 * w, Math.sin(b), Math.cos(b)],
+        round: 0.004,
+        curl: 70,
+      },
+      elbow: [0.35, ey * 3, ez * 3 - 0.35],
+    }
+  }
+  return (phase: number) => {
+    const c = Math.cos(phase * Math.PI * 2)
+    return pose({
+      hip: [0, height(phase), 0],
+      lean: g.lean,
+      bend: 2,
+      look: -g.lean * 0.7,
+      turn: -7 * c,
+      twist: 17 * c,
+      gaze: -9 * c,
+      // The side in the air drops a little.
+      roll: 3 * Math.sin((phase + 0.03) * Math.PI * 2),
+      legL: step(phase),
+      legR: step(phase + 0.5),
+      armL: armAt(-c),
+      armR: armAt(c),
+    })
+  }
+}
+const run = (g: Stride, seconds: number, cues: string[]) =>
+  cycle(
+    seconds * 2 * cues.length,
+    (p) => running(g)((p * cues.length * 2) % 1),
+    cues.map((text, i) => ({ at: i * seconds * 2, text })),
+    [],
+    { view: 80, still: seconds * 0.4 },
+  )
+const swing = (amount: number) => (phase: number) => {
   const one = (s: number): Arm => {
     const k = Math.cos(phase * Math.PI * 2) * s * amount
-    return bent
-      ? arm([0.21 - 0.05 * Math.max(0, k), 1.12 + 0.05 * Math.abs(k) + 0.12 * k, 0.12 + 0.23 * k], [0, 1, 0.25], [0.35, -0.35, -1])
-      : arm([0.26, 0.835 + 0.05 * Math.abs(k), 0.05 + 0.26 * k], [0, 0.2, 1], [0.3, 0, -1])
+    return arm([0.26, 0.835 + 0.05 * Math.abs(k), 0.05 + 0.26 * k], [0, 0.2, 1], [0.3, 0, -1])
   }
   return { armL: one(-1), armR: one(1) }
 }
 const carry = (a: Arm) => () => ({ armL: a, armR: a })
-const loaded: Gait = { stride: 0.17, lift: 0.07, hip: 0.875, bob: 0.008, lean: 5, wide: 0.1 }
+const loaded: Gait = { stride: 0.17, lift: 0.07, hip: 0.886, bob: 0.008, lean: 5, wide: 0.1 }
 /** Several steps for one pass through the words. */
 const walk = (
   g: Gait,
@@ -1871,7 +1993,7 @@ const M: Record<string, Motion> = {
   ),
   'Turkish get-up': getUp(),
   Thruster: (() => {
-    const s = palm([0.25, 1.49, 0.2], [0, 1, 0], [-0.3, 0, -1], [0.35, -1, 0.6], { on: CHEST, curl: 74 })
+    const s = palm([0.255, 1.495, 0.212], [0, 1, 0], [-0.3, 0, -1], [0.35, -1, 0.6], { on: CHEST, curl: 74 })
     const l = feet(0.17, 0, 16, [0.5, 0, 1])
     return through(
       [
@@ -1931,7 +2053,7 @@ const M: Record<string, Motion> = {
           hip: [0, 1.02, 0.02],
           lean: 36,
           look: -18,
-          arms: arm([0.24, 1.25, 0.5], UP, [0.5, -1, 0]),
+          arms: arm([0.24, 1.25, 0.57], UP, [0.5, -1, 0]),
           legs: leg([0.14, 0.5, 0.16], [0.3, 0.2, 1], { yaw: 10 }),
         }),
         take: 0.32,
@@ -1963,7 +2085,7 @@ const M: Record<string, Motion> = {
         to: pose({
           hip: [0, 0.93, -0.48],
           lean: 10,
-          arms: arm([0.27, 0.84, -0.42], FWD, [0.3, 0, -1]),
+          arms: arm([0.31, 0.84, -0.44], FWD, [0.3, 0, -1]),
           legL: leg([0.13, 0.54, -0.33], [0.1, 0.2, 1]),
           legR: leg([0.13, 0, -0.5]),
         }),
@@ -2016,23 +2138,69 @@ const M: Record<string, Motion> = {
   })(),
 
   /* Endurance */
-  Run: walk(
-    { stride: 0.36, lift: 0.36, hip: 0.875, bob: 0.03, run: true, lean: 7 },
-    swing(1, 1),
+  Run: run(
+    {
+      land: 0.17,
+      leave: -0.5,
+      hip: 0.872,
+      bob: 0.022,
+      lean: 7,
+      arms: 1,
+      thigh: [
+        [0.45, -12],
+        [0.54, 6],
+        [0.63, 27],
+        [0.72, 43],
+        [0.81, 47],
+        [0.9, 38],
+        [0.96, 29],
+      ],
+      knee: [
+        [0.45, 58],
+        [0.54, 92],
+        [0.63, 101],
+        [0.72, 88],
+        [0.81, 60],
+        [0.9, 30],
+        [0.96, 19],
+      ],
+    },
+    0.7,
     ['Stand tall and lean slightly forward.', 'Land under your body, not in front.', 'Relax the shoulders and hands.'],
-    [],
-    { step: 0.72, view: 70 },
   ),
-  'Run intervals': walk(
-    { stride: 0.46, lift: 0.46, hip: 0.835, bob: 0.03, run: true, lean: 10 },
-    swing(1, 0.95),
+  'Run intervals': run(
+    {
+      land: 0.17,
+      leave: -0.6,
+      hip: 0.862,
+      bob: 0.026,
+      lean: 10,
+      arms: 1.25,
+      thigh: [
+        [0.45, -16],
+        [0.54, 8],
+        [0.63, 38],
+        [0.72, 60],
+        [0.81, 63],
+        [0.9, 46],
+        [0.96, 32],
+      ],
+      knee: [
+        [0.45, 66],
+        [0.54, 108],
+        [0.63, 116],
+        [0.72, 104],
+        [0.81, 74],
+        [0.9, 36],
+        [0.96, 21],
+      ],
+    },
+    0.58,
     ['Run the fast part at a hard, even effort.', 'Drive the knees and arms.', 'Jog or walk the easy part.'],
-    [],
-    { step: 0.6, view: 70 },
   ),
   Walk: walk(
-    { stride: 0.3, lift: 0.09, hip: 0.862, bob: 0.014 },
-    swing(0, 0.8),
+    { stride: 0.27, lift: 0.08, hip: 0.89, bob: 0.012 },
+    swing(0.8),
     ['Stand tall and look ahead.', 'Land on the heel, push off the toes.', 'Let the arms swing.'],
     [],
     { step: 1.05, view: 65 },
@@ -2416,8 +2584,8 @@ function burpee(): Motion {
     lean: 82,
     bend: 14,
     look: -20,
-    arms: flatHand(0.24, 0, 0.37),
-    legs: leg([0.15, 0, -0.06], [0.3, 0.2, 1], { pitch: 28, toes: -26, pivot: 'toe' }),
+    arms: flatHand(0.27, 0, 0.37),
+    legs: leg([0.14, 0, -0.08], [0.3, 0.2, 1], { pitch: 28, toes: -26, pivot: 'toe' }),
   })
   return through(
     [

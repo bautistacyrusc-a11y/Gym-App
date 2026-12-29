@@ -13,5 +13,6 @@ export default ts.config(
     languageOptions: { parserOptions: { projectService: true } },
     rules: { '@typescript-eslint/no-floating-promises': 'error', '@typescript-eslint/no-misused-promises': 'error' },
   },
+  { files: ['public/push-sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['tools/**', 'tests/**', '*.config.*'], languageOptions: { globals: globals.node } },
 )

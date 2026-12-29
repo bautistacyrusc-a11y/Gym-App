@@ -27,6 +27,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
+import { MusicBar } from './Music.tsx'
 import { Picture, RolePicture, useMuscleArt } from './Pictures.tsx'
 import { recordValue } from './Records.tsx'
 import { SetLines } from './SetTable.tsx'
@@ -170,6 +171,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
           </div>
         </section>
       )}
+      <MusicBar />
       {detail.map((d) => (
         <ExerciseBlock
           key={d.exercise.id}
@@ -443,6 +445,9 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
           <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, workout.id))}>
             Repeat today
           </button>
+          <Link className="btn" to={`/community?share=${workout.id}`}>
+            Share with the community
+          </Link>
           <button
             type="button"
             className="btn"

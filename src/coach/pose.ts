@@ -32,6 +32,8 @@ export interface Hold {
   /** Fist whose bar runs along the forearm: which way the knuckles face. */
   spare?: V3
   curl?: number
+  /** Radius of what the fist is closed around. A plain bar unless given. */
+  round?: number
   /** Bone that carries the hand, for a bar on the back or a weight at the chest. The point is then given for the upright body. */
   on?: string
 }
@@ -79,6 +81,8 @@ export function mixHold(a: Hold, b: Hold, t: number): Hold {
     curl: mix(curlOf(a), curlOf(b), t),
     firm: mix(firmOf(a), firmOf(b), t),
   }
+  const round = both(a.round, b.round)
+  if (round !== undefined) out.round = round
   const [fingers, spare] = [both(a.fingers, b.fingers), both(a.spare, b.spare)]
   if (fingers) out.fingers = fingers
   if (spare) out.spare = spare

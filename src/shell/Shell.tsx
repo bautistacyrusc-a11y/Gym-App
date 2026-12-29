@@ -1,5 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { alive } from '../data/repo.ts'
 import { deviceTimezone } from '../lib/dates.ts'
@@ -7,6 +8,8 @@ import { signInUrl } from '../lib/api.ts'
 import { applyUpdate, useNewVersion } from './update.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { notifyUser } from './alerts.ts'
+import { listenForTaps, setHaptics } from './haptics.ts'
+import { connectPush, handOverRest, pushOn } from './push.ts'
 import { lastIn, tabOf, TABS, useKeyboardSpace, useNavigationMemory } from './navigation.ts'
 import { TimerBar } from './TimerBar.tsx'
 import type { ReactNode } from 'react'
@@ -15,6 +18,8 @@ export function Shell({ children }: { children: ReactNode }) {
   useNavigationMemory()
   useKeyboardSpace()
   useReminder()
+  useMessages()
+  useBadge()
   const { account, toast, dismissToast, notify, counts, signedIn, online, outcome } = useApp()
   const update = useNewVersion()
   const { pathname, search } = useLocation()
@@ -100,13 +105,61 @@ export function Shell({ children }: { children: ReactNode }) {
   )
 }
 
-/** A web app cannot wake itself up, so this only fires while the app is open or in the background. */
+/** Taps that can be felt, and messages from the server while the app is closed. */
+function useMessages() {
+  const { account, settings, signedIn, online, timer } = useApp()
+  const navigate = useNavigate()
+  useEffect(() => setHaptics(settings.haptics), [settings.haptics])
+  useEffect(() => listenForTaps(), [])
+  const wanted = settings.timer_notify || settings.reminders_enabled || settings.community_notify
+  useEffect(() => {
+    if (wanted && signedIn && online) void connectPush(account.id)
+  }, [wanted, signedIn, online, account.id])
+  useEffect(() => {
+    const go = (e: MessageEvent) => {
+      const to = (e.data as { go?: unknown } | null)?.go
+      if (typeof to === 'string' && /^\/(?!\/)/.test(to)) void navigate(to)
+    }
+    navigator.serviceWorker?.addEventListener('message', go)
+    return () => navigator.serviceWorker?.removeEventListener('message', go)
+  }, [navigate])
+  // The page is put to sleep behind a locked screen, so the server watches the clock until it is back.
+  useEffect(() => {
+    const seen = () => {
+      const away = document.visibilityState === 'hidden'
+      const wants = away && timer && !timer.muted && settings.timer_notify && timer.endsAt > Date.now()
+      handOverRest(account.id, wants ? timer.endsAt : null, wants ? `/workout/${timer.workoutId}` : '/')
+    }
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [timer, settings.timer_notify, account.id])
+}
+
+/** A mark on the app icon while today's training is still to be done. */
+function useBadge() {
+  const { db, today } = useApp()
+  const open = useLiveQuery(
+    async () =>
+      alive(await db.scheduled_sessions.where('scheduled_on').equals(today).toArray()).filter(
+        (s) => s.status === 'planned' && !s.workout_id,
+      ).length,
+    [db, today],
+  )
+  useEffect(() => {
+    if (open === undefined || !('setAppBadge' in navigator)) return
+    void (open ? navigator.setAppBadge(open) : navigator.clearAppBadge()).catch(() => {})
+  }, [open])
+}
+
+/** Used when no message service reaches this device. It only fires while the app is open or in the background. */
 function useReminder() {
   const { db, settings, today } = useApp()
   const sent = useRef('')
   useEffect(() => {
     if (!settings.reminders_enabled) return
     const check = async () => {
+      // The server sends it when this device can receive messages.
+      if (pushOn()) return
       const time = new Intl.DateTimeFormat('en-GB', {
         timeZone: settings.timezone || deviceTimezone(),
         hour: '2-digit',

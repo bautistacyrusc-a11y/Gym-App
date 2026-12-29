@@ -6,6 +6,7 @@ import { keepUpdated } from './shell/update.ts'
 import './styles/app.css'
 import './styles/vigro.css'
 import './styles/glass.css'
+import './styles/community.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

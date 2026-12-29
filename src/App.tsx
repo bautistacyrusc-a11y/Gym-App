@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppProvider, useApp, useAuth } from './app-context.tsx'
 import { Anatomy } from './screens/Anatomy.tsx'
 import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
+import { CommunityPage } from './screens/Community.tsx'
 import { ExercisePage } from './screens/Exercise.tsx'
 import { Progress } from './screens/Progress.tsx'
 import { FoodPage } from './screens/Food.tsx'
@@ -34,6 +35,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<Today />} />
                 <Route path="/food" element={<FoodPage />} />
+                <Route path="/community" element={<CommunityPage />} />
                 <Route path="/limits" element={<LimitsPage />} />
                 <Route path="/workout/:id" element={<WorkoutPage />} />
                 <Route path="/train" element={<Navigate to="/train/programs" replace />} />

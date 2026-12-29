@@ -65,8 +65,21 @@ export const TABLES: Record<string, Table> = {
       'deleted_at',
       'coach',
       'all_out',
+      'haptics',
+      'music_url',
+      'community_notify',
     ],
-    bools: ['reduce_motion', 'timer_autostart', 'timer_sound', 'timer_vibrate', 'timer_notify', 'reminders_enabled', 'all_out'],
+    bools: [
+      'reduce_motion',
+      'timer_autostart',
+      'timer_sound',
+      'timer_vibrate',
+      'timer_notify',
+      'reminders_enabled',
+      'all_out',
+      'haptics',
+      'community_notify',
+    ],
   },
   exercises: {
     columns: [
