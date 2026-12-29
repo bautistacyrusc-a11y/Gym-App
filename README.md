@@ -37,6 +37,14 @@ npm run test:e2e          # browser tests on the production build
 The last two start the local app if it is not running. They only ever talk to this computer, and every test creates its own accounts at `example.com`.
 Browser tests use Chromium. On a new machine run `npx playwright install chromium` once.
 
+## Website
+
+Visitors who are not signed in get the public website at `/`. Someone who is signed in finds it at `/about`. Once the app is installed, `/` goes straight to the sign-in page. `/privacy` and `/credits` are open to everybody. The code is in `src/site` and is a download of its own.
+
+Everything on it works: the demonstrations use the app's own person, the set log has a real rest clock, the food search uses the full list, and the plan finder uses the same matching as the app. Nothing typed there is saved or sent. `src/site/site.json` holds the part of the catalog that it needs. Run `npm run site:build` after changing the catalog; a unit test notices when it is out of date. `public/share.jpg` is the picture that chat apps show for a link.
+
+From 1200 px wide the app has a labelled menu at the side and pages with two columns (`src/styles/desk.css`).
+
 ## Look
 
 The Vigro brand: dark first, with a light theme in Settings. Shared shapes are in `src/styles/app.css`, and the brand layer in `src/styles/vigro.css` loads after it. `src/styles/glass.css` loads last and holds the translucent floating surfaces and the compact sizes. It turns solid when the device asks for less transparency. Type is Figtree and Anton, both self-hosted. The logo, the cover picture (AI-generated, never an exercise instruction) and the small mark for sizes below 24 px are in `public/vigro`. The exercise pictures in `public/art` are renders of the atlas model. `npm run atlas:art` redraws them and `npm run icons:build` redraws the app icons from `public/icon.svg`.
@@ -111,6 +119,7 @@ Not built yet: taking payments. That needs a payment provider, a privacy policy 
 - **Messages** use web push. The Worker makes its key pair on first use and keeps it in the database (`app_meta`). Each person has one Durable Object, `Clock`, that wakes at the end of a rest while the app is hidden, and at the reminder time on planned days. Messages are encrypted for the device.
 - An iPhone receives messages only when Vigro is on the Home Screen. The app icon shows a mark while today's training is open.
 - **Vibration** uses the browser on Android. iPhones have no such feature for web pages, so a hidden system switch is flipped, which taps on iOS 18 and newer.
+- **The Spotify logo** in `public/spotify` is the unchanged file from Spotify's design guidelines. Those require it next to songs from Spotify, and forbid altering it, pairing it with another brand's logo or suggesting a partnership.
 - **Music** is chosen, played and paused in the workout once a person connects Spotify (`src/data/spotify.ts`). The sign-in uses PKCE and stays in the local database of that device. Vigro searches and controls through the Web API, and the sound comes from that person's Spotify app. This needs Premium. Vigro does not stream itself, because Spotify forbids that in apps that cost money. Without a connection, a pasted link still works.
 
 To turn the connection on, create an app at <https://developer.spotify.com/dashboard> with the Web API, add `https://<your address>/spotify` as redirect URI, and put its client ID in `SPOTIFY_CLIENT_ID` in `wrangler.jsonc`. It is public. Spotify allows five named people on a personal app, added under User Management, and only for non-commercial use. Before Vigro costs money, empty the ID or get Business access from Spotify, and never put this feature behind a payment. While the ID is empty, the button is not shown.

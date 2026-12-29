@@ -13,7 +13,7 @@ import { suggestPrograms } from '../lib/suggest.ts'
 import { isWorking, loadLabel, planText } from '../lib/training.ts'
 import { formatNumber, fromKg } from '../lib/units.ts'
 import { Page } from '../shell/Page.tsx'
-import { useLog, useStart, useUnits } from '../shell/hooks.ts'
+import { useLog, useStart, useUnits, useWide } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -68,6 +68,7 @@ export function PlanLines({ lines }: { lines: RoutineLine[] }) {
 export function Today() {
   const { db, settings, profile, today, outcome } = useApp()
   const start = useStart()
+  const wide = useWide()
   const log = useLog()
   const partsOf = useParts()
   const who = useWho()
@@ -132,149 +133,150 @@ export function Today() {
       {!primary && <Icon name="plus" size={18} />} Start empty workout
     </button>
   )
-  return (
-    <Page title="Today" home>
-      <section className="hero">
-        <p className="kicker">{formatDate(today, 'long')}</p>
-        {active ? (
-          <>
-            <h2 className="lead">{active.name}</h2>
+  const hero = (
+    <section className="hero">
+      <p className="kicker">{formatDate(today, 'long')}</p>
+      {active ? (
+        <>
+          <h2 className="lead">{active.name}</h2>
+          <p>
+            {doneSets} of {allSets} sets done.
+          </p>
+          <Link className="btn primary big" to={`/workout/${active.id}`}>
+            Resume workout
+          </Link>
+        </>
+      ) : now ? (
+        <>
+          <h2 className="lead">{now.routine!.name}</h2>
+          <p>
+            {data.lines.length} {data.lines.length === 1 ? 'exercise' : 'exercises'}
+            {minutes && `, about ${minutes} minutes`}
+          </p>
+          {now.session.is_deload && <p className="note">Easy week. Half the sets and light weights, so your body can recover.</p>}
+          {now.routine!.notes && <p>{now.routine!.notes}</p>}
+          <button
+            type="button"
+            className="btn primary big"
+            onClick={() => start(startRoutine(db, settings, now.routine!.id, now.session.id))}
+          >
+            Start workout
+          </button>
+        </>
+      ) : data.isNew ? (
+        <>
+          <h2 className="lead">{aim ? 'Plans that fit you' : 'Pick a plan'}</h2>
+          {aim ? (
             <p>
-              {doneSets} of {allSets} sets done.
+              {profile.display_name && `${profile.display_name}, these `}
+              {!profile.display_name && 'These '}
+              are ordered for your goal to {aim.verb}, {profile.days_per_week} {profile.days_per_week === 1 ? 'day' : 'days'} a week and{' '}
+              {profile.session_minutes} minutes a session.
             </p>
-            <Link className="btn primary big" to={`/workout/${active.id}`}>
-              Resume workout
-            </Link>
-          </>
-        ) : now ? (
-          <>
-            <h2 className="lead">{now.routine!.name}</h2>
+          ) : (
+            <p>Each one plans your sessions, sets and rest. You can change everything later, or just log as you go.</p>
+          )}
+        </>
+      ) : (
+        <>
+          <h2 className="lead">{data.doneToday.length ? 'Done for today' : 'Nothing planned today'}</h2>
+          {next && (
             <p>
-              {data.lines.length} {data.lines.length === 1 ? 'exercise' : 'exercises'}
-              {minutes && `, about ${minutes} minutes`}
+              Next is {next.routine!.name}, {relativeDate(next.session.scheduled_on, today)}.
             </p>
-            {now.session.is_deload && <p className="note">Easy week. Half the sets and light weights, so your body can recover.</p>}
-            {now.routine!.notes && <p>{now.routine!.notes}</p>}
-            <button
-              type="button"
-              className="btn primary big"
-              onClick={() => start(startRoutine(db, settings, now.routine!.id, now.session.id))}
-            >
-              Start workout
-            </button>
-          </>
-        ) : data.isNew ? (
-          <>
-            <h2 className="lead">{aim ? 'Plans that fit you' : 'Pick a plan'}</h2>
-            {aim ? (
-              <p>
-                {profile.display_name && `${profile.display_name}, these `}
-                {!profile.display_name && 'These '}
-                are ordered for your goal to {aim.verb}, {profile.days_per_week} {profile.days_per_week === 1 ? 'day' : 'days'} a week and{' '}
-                {profile.session_minutes} minutes a session.
-              </p>
-            ) : (
-              <p>Each one plans your sessions, sets and rest. You can change everything later, or just log as you go.</p>
-            )}
-          </>
-        ) : (
-          <>
-            <h2 className="lead">{data.doneToday.length ? 'Done for today' : 'Nothing planned today'}</h2>
-            {next && (
-              <p>
-                Next is {next.routine!.name}, {relativeDate(next.session.scheduled_on, today)}.
-              </p>
-            )}
-            {!data.doneToday.length && empty(true)}
-          </>
-        )}
-      </section>
-      {!data.isNew && <FoodToday />}
-      {!data.isNew && <LimitsToday />}
-      {!active && (
-        <section className="section">
-          {now ? (
+          )}
+          {!data.doneToday.length && empty(true)}
+        </>
+      )}
+    </section>
+  )
+  const food = <FoodToday />
+  const limits = !data.isNew && <LimitsToday />
+  const exercises = !active && (
+    <section className="section">
+      {now ? (
+        <>
+          {parts.length > 0 && (
             <>
-              {parts.length > 0 && (
-                <>
-                  <h2>You will train</h2>
-                  <ul className="parts">
-                    {parts.map((p) => (
-                      <li key={p.id}>
-                        <Link to={`/anatomy?g=${p.groups[0]}`}>
-                          <img src={partArt(p, who)} alt="" width="72" height="72" />
-                          <span>{p.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              <h2>Exercises</h2>
-              <PlanLines lines={data.lines} />
-              <div className="btns">
-                <button type="button" className="btn" onClick={() => setDialog(now)}>
-                  <Icon name="move" size={18} /> Move or skip
-                </button>
-                {empty(false)}
-              </div>
-            </>
-          ) : data.isNew ? (
-            <>
-              <ul className="rows">
-                {ideas.map((s) => (
-                  <li key={s.program.id}>
-                    <Link className="row" to={`/train/programs/${s.program.id}`}>
-                      <PlanPicture program={s.program} />
-                      <span className="grow">
-                        <strong>{s.program.name}</strong>
-                        <span className="muted small block">
-                          {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
-                        </span>
-                        {aim && s === ideas[0] && <Why reasons={s.reasons} />}
-                      </span>
+              <h2>You will train</h2>
+              <ul className="parts">
+                {parts.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/anatomy?g=${p.groups[0]}`}>
+                      <img src={partArt(p, who)} alt="" width="72" height="72" />
+                      <span>{p.name}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-              <div className="btns">
-                <Link className="btn" to="/train/programs">
-                  See all plans
-                </Link>
-                {empty(false)}
-              </div>
-            </>
-          ) : (
-            <>
-              {data.doneToday.map((w) => (
-                <Link className="row" key={w.id} to={`/progress/workout/${w.id}`}>
-                  <span className="grow">{w.name}</span>
-                  <span className="muted">Open summary</span>
-                </Link>
-              ))}
-              <div className="btns">
-                {data.doneToday.length > 0 && empty(false)}
-                {last && (
-                  <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, last.id))}>
-                    Repeat {last.name}
-                  </button>
-                )}
-                {next && (
-                  <button type="button" className="btn" onClick={() => setDialog(next)}>
-                    Reschedule {next.routine!.name}
-                  </button>
-                )}
-                {!data.program && (
-                  <Link className="btn" to="/train/programs">
-                    Choose a plan
-                  </Link>
-                )}
-              </div>
             </>
           )}
-        </section>
+          <h2>Exercises</h2>
+          <PlanLines lines={data.lines} />
+          <div className="btns">
+            <button type="button" className="btn" onClick={() => setDialog(now)}>
+              <Icon name="move" size={18} /> Move or skip
+            </button>
+            {empty(false)}
+          </div>
+        </>
+      ) : data.isNew ? (
+        <>
+          <ul className="rows">
+            {ideas.map((s) => (
+              <li key={s.program.id}>
+                <Link className="row" to={`/train/programs/${s.program.id}`}>
+                  <PlanPicture program={s.program} />
+                  <span className="grow">
+                    <strong>{s.program.name}</strong>
+                    <span className="muted small block">
+                      {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
+                    </span>
+                    {aim && s === ideas[0] && <Why reasons={s.reasons} />}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="btns">
+            <Link className="btn" to="/train/programs">
+              See all plans
+            </Link>
+            {empty(false)}
+          </div>
+        </>
+      ) : (
+        <>
+          {data.doneToday.map((w) => (
+            <Link className="row" key={w.id} to={`/progress/workout/${w.id}`}>
+              <span className="grow">{w.name}</span>
+              <span className="muted">Open summary</span>
+            </Link>
+          ))}
+          <div className="btns">
+            {data.doneToday.length > 0 && empty(false)}
+            {last && (
+              <button type="button" className="btn" onClick={() => start(repeatWorkout(db, settings, last.id))}>
+                Repeat {last.name}
+              </button>
+            )}
+            {next && (
+              <button type="button" className="btn" onClick={() => setDialog(next)}>
+                Reschedule {next.routine!.name}
+              </button>
+            )}
+            {!data.program && (
+              <Link className="btn" to="/train/programs">
+                Choose a plan
+              </Link>
+            )}
+          </div>
+        </>
       )}
-      {data.isNew && !active && <FoodToday />}
+    </section>
+  )
+  const week = (
+    <>
       {!data.isNew && (
         <Week
           today={today}
@@ -285,43 +287,73 @@ export function Today() {
         />
       )}
       {log && <Activity log={log} today={today} />}
-      {data.missed.length > 0 && (
-        <section className="section">
-          <h2>Missed workouts</h2>
-          <ul className="rows">
-            {data.missed.map((p) => (
-              <li key={p.session.id}>
-                <button type="button" className="row" onClick={() => setDialog(p)}>
-                  <span className="grow">{p.routine!.name}</span>
-                  <span className="muted">{formatDate(p.session.scheduled_on)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {data.upcoming.length > 0 && (
-        <section className="section">
-          <h2>Coming up</h2>
-          <ul className="rows">
-            {data.upcoming.map((p) => (
-              <li key={p.session.id}>
-                <button type="button" className="row" onClick={() => setDialog(p)}>
-                  <Picture of={p.first ? picture(p.first) : null} />
-                  <span className="grow">
-                    {p.routine!.name}
-                    <span className="muted small block">
-                      {p.session.scheduled_on === addDays(today, 1) ? 'Tomorrow' : dayName(p.session.scheduled_on)}
-                      {p.session.is_deload && ', easy week'}
-                      {p.session.status !== 'planned' && `, ${p.session.status}`}
-                    </span>
-                  </span>
-                  <Icon name="next" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+    </>
+  )
+  const missed = data.missed.length > 0 && (
+    <section className="section">
+      <h2>Missed workouts</h2>
+      <ul className="rows">
+        {data.missed.map((p) => (
+          <li key={p.session.id}>
+            <button type="button" className="row" onClick={() => setDialog(p)}>
+              <span className="grow">{p.routine!.name}</span>
+              <span className="muted">{formatDate(p.session.scheduled_on)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+  const upcoming = data.upcoming.length > 0 && (
+    <section className="section">
+      <h2>Coming up</h2>
+      <ul className="rows">
+        {data.upcoming.map((p) => (
+          <li key={p.session.id}>
+            <button type="button" className="row" onClick={() => setDialog(p)}>
+              <Picture of={p.first ? picture(p.first) : null} />
+              <span className="grow">
+                {p.routine!.name}
+                <span className="muted small block">
+                  {p.session.scheduled_on === addDays(today, 1) ? 'Tomorrow' : dayName(p.session.scheduled_on)}
+                  {p.session.is_deload && ', easy week'}
+                  {p.session.status !== 'planned' && `, ${p.session.status}`}
+                </span>
+              </span>
+              <Icon name="next" size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+  return (
+    <Page title="Today" home desk="two">
+      {wide ? (
+        <>
+          <div>
+            {hero}
+            {exercises}
+            {missed}
+          </div>
+          <div>
+            {food}
+            {limits}
+            {week}
+            {upcoming}
+          </div>
+        </>
+      ) : (
+        <>
+          {hero}
+          {!data.isNew && food}
+          {limits}
+          {exercises}
+          {data.isNew && !active && food}
+          {week}
+          {missed}
+          {upcoming}
+        </>
       )}
       {dialog && <SessionDialog planned={dialog} busy={Boolean(active)} onClose={() => setDialog(null)} />}
     </Page>

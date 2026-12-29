@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppProvider, useApp, useAuth } from './app-context.tsx'
 import { Anatomy } from './screens/Anatomy.tsx'
 import { PlusPage, WorkloadPage } from './screens/Plus.tsx'
@@ -16,8 +17,29 @@ import { Today } from './screens/Today.tsx'
 import { Train } from './screens/Train.tsx'
 import { Welcome } from './screens/Welcome.tsx'
 import { WorkoutPage } from './screens/Workout.tsx'
+import { installed } from './shell/install.ts'
 import { Shell } from './shell/Shell.tsx'
-import type { ReactNode } from 'react'
+import { Catch } from './ui/Catch.tsx'
+
+const Site = lazy(() => import('./site/Site.tsx').then((m) => ({ default: m.Site })))
+const PrivacyPage = lazy(() => import('./site/Papers.tsx').then((m) => ({ default: m.PrivacyPage })))
+const CreditsPage = lazy(() => import('./site/Papers.tsx').then((m) => ({ default: m.CreditsPage })))
+
+/** The public website. It is a separate download, and the plain sign-in page takes over when that fails. */
+function Website({ known }: { known: boolean }) {
+  const { pathname } = useLocation()
+  const [failed, setFailed] = useState(false)
+  if (failed) return known ? <Navigate to="/" replace /> : <AuthScreen />
+  const Show = pathname === '/privacy' ? PrivacyPage : pathname === '/credits' ? CreditsPage : Site
+  return (
+    <Catch onError={() => setFailed(true)}>
+      <Suspense fallback={null}>
+        <Show known={known} />
+      </Suspense>
+    </Catch>
+  )
+}
+const PUBLIC = ['/about', '/privacy', '/credits']
 
 /** A new account answers a few questions first. Nothing else is suggested before that. */
 function AskFirst({ children }: { children: ReactNode }) {
@@ -26,7 +48,11 @@ function AskFirst({ children }: { children: ReactNode }) {
 
 export function App() {
   const auth = useAuth()
+  const { pathname } = useLocation()
   if (auth.account === undefined) return null
+  // Someone who installed the app has seen the website, so the app only asks them to sign in.
+  if (PUBLIC.includes(pathname) || (auth.account === null && pathname === '/' && !installed()))
+    return <Website known={auth.account !== null} />
   if (auth.account === null) return <AuthScreen />
   return (
     <AppProvider key={auth.account.id} auth={auth} account={auth.account}>

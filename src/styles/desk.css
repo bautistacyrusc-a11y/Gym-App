@@ -1,0 +1,147 @@
+/* Computers. Loads last: a labelled menu at the side, and pages that use the whole width. */
+@media (min-width: 1200px) {
+  .shell {
+    padding-left: 232px;
+  }
+  .foot {
+    width: 232px;
+    padding: 0 14px;
+    align-items: stretch;
+  }
+  .foot::before {
+    content: '';
+    width: 128px;
+    height: 26px;
+    margin: 22px 10px 26px;
+    background: url('/vigro/vigro-dark.svg') left center / contain no-repeat;
+  }
+  :root[data-theme='light'] .foot::before {
+    background-image: url('/vigro/vigro-light.svg');
+  }
+  .nav {
+    width: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .nav a {
+    flex-direction: row;
+    justify-content: start;
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .nav a[aria-current] {
+    font-weight: 700;
+  }
+  .nav a:not([aria-current]):hover {
+    background: var(--fillet);
+  }
+  .head {
+    margin-inline: 0;
+    padding-inline: 36px;
+    min-height: 64px;
+  }
+  .head:not(:has(.back))::before {
+    display: none;
+  }
+  .head:not(:has(.back)) h1 {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dock {
+    left: 232px;
+  }
+  main {
+    padding-inline: 36px;
+  }
+  main.wide,
+  main.desk {
+    max-width: 1320px;
+  }
+
+  main.desk-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 0 44px;
+  }
+  main.desk-flip {
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.5fr);
+  }
+  main.desk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    align-items: start;
+    gap: 0 44px;
+  }
+  main.desk-grid > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    max-width: 760px;
+  }
+  /* The person stays in view while the page next to it scrolls. */
+  main.desk-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0 44px;
+  }
+  main.desk-split > * {
+    grid-column: 2;
+  }
+  main.desk-split > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+  }
+  main.desk-split .demo-stage {
+    height: min(58vh, 560px);
+  }
+
+  main.desk-full .section > .rows:not(.counts),
+  main.desk-full > section > .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    column-gap: 40px;
+  }
+  main.desk-full .rows:not(.counts) > li,
+  main.desk-full .rows:not(.counts) > li + li {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  main.desk-full .section > .btn {
+    justify-self: start;
+  }
+  main.desk-full .tiles.wide {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+  main.desk-full .tiles.wide img {
+    max-width: 150px;
+  }
+  main.desk-full > .section .grid {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+  main.desk-full .form {
+    max-width: 640px;
+  }
+  main.desk-full .settings-list {
+    columns: 2;
+    column-gap: 56px;
+  }
+  .settings-list > h2 {
+    column-span: all;
+  }
+  .settings-list > .section:not(#credits, #training) {
+    break-inside: avoid;
+  }
+  main.desk-full .settings-list .rows {
+    display: block;
+  }
+  main.desk-full .settings-list .form {
+    max-width: none;
+  }
+}

@@ -28,7 +28,7 @@ export function Train() {
   const { tab } = useParams()
   if (!TABS.some(([k]) => k === tab)) return <Navigate to="/train/programs" replace />
   return (
-    <Page title="Train">
+    <Page title="Train" desk="full">
       <Tabs label="Train sections" root="/train" tabs={TABS} current={tab} />
       {tab === 'programs' ? <Programs /> : tab === 'library' ? <Library /> : <Routines />}
     </Page>

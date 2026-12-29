@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { loadLog } from '../data/queries.ts'
@@ -8,6 +8,14 @@ import type { Workout } from '../data/types.ts'
 import { FREE_ROUTINES } from '../lib/plus.ts'
 import { indexExercises } from '../lib/search.ts'
 import type { LoadUnit } from '../lib/units.ts'
+
+const roomy = matchMedia('(min-width: 1200px)')
+/** Room for two columns. Phones and tablets get one, in the order that matters while training. */
+export const useWide = () =>
+  useSyncExternalStore(
+    (l) => (roomy.addEventListener('change', l), () => roomy.removeEventListener('change', l)),
+    () => roomy.matches,
+  )
 
 export function useUnits() {
   const { settings } = useApp()

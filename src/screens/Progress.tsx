@@ -37,7 +37,7 @@ export function Progress() {
   const log = useLog()
   if (!TABS.some(([k]) => k === tab)) return <Navigate to="/progress/history" replace />
   return (
-    <Page title="Progress">
+    <Page title="Progress" desk="full">
       <Tabs label="Progress sections" root="/progress" tabs={TABS} current={tab} />
       {log &&
         (tab === 'history' ? (

@@ -2,7 +2,6 @@ import { stop } from '../data/spotify.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import type { AtlasManifest } from '../atlas/Viewer.tsx'
 import { useApp } from '../app-context.tsx'
 import { LocalDb } from '../data/db.ts'
 import { download, exportCsv, exportIcs, exportJson } from '../data/export.ts'
@@ -19,6 +18,7 @@ import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { connectPush, disconnectPush } from '../shell/push.ts'
 import { CommunitySettings } from './Community.tsx'
 import { GoogleButton } from './Auth.tsx'
+import { Credits } from './Credits.tsx'
 import { useWho } from './Pictures.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
@@ -45,7 +45,7 @@ export function SettingsScreen() {
     if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 100)
   }, [hash])
   return (
-    <Page title="Settings" back="/" noSettings>
+    <Page title="Settings" back="/" noSettings desk="full">
       <nav aria-label="Settings groups" className="tabs">
         {GROUPS.map((g) => (
           <a key={g} href={`#group-${g}`} onClick={(e) => (e.preventDefault(), document.getElementById(`group-${g}`)?.scrollIntoView())}>
@@ -70,7 +70,9 @@ export function SettingsScreen() {
         <AccountSection />
         <SyncSection />
         <DataSection />
-        <Credits />
+        <Section id="credits">
+          <Credits />
+        </Section>
       </div>
       <div className="lockup" />
     </Page>
@@ -654,111 +656,5 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
         </form>
       )}
     </Dialog>
-  )
-}
-
-type Manifest = Pick<AtlasManifest, 'license' | 'redistribution' | 'sources' | 'modifications'>
-function ModelCredits({ title, url, summary }: { title: string; url: string; summary: string }) {
-  const [manifest, setManifest] = useState<Manifest | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    fetch(url)
-      .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : Promise.reject(new Error())))
-      .then(setManifest)
-      .catch(() => setFailed(true))
-  }, [url])
-  return (
-    <>
-      <h4>{title}</h4>
-      {manifest ? (
-        <>
-          <p>
-            Made from the sources below and shared under{' '}
-            <a href={manifest.license.url} rel="noreferrer" target="_blank">
-              {manifest.license.name}
-            </a>
-            . {manifest.redistribution}
-          </p>
-          <ul className="rows">
-            {manifest.sources.map((s) => (
-              <li key={s.name}>
-                <div className="row">
-                  <span className="grow">
-                    {s.url ? (
-                      <a href={s.url} rel="noreferrer" target="_blank">
-                        {s.name}
-                      </a>
-                    ) : (
-                      s.name
-                    )}
-                    <span className="block small">{s.author}</span>
-                    <span className="muted small block">
-                      {s.license}
-                      {s.version && `, version ${s.version.slice(0, 10)}`}
-                      {s.note && `. ${s.note}`}
-                    </span>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <details>
-            <summary>What was changed</summary>
-            <ul className="bullets">
-              {manifest.modifications.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-          </details>
-        </>
-      ) : (
-        <p>{failed ? `These credits need a connection the first time. ${summary}` : 'Loading credits'}</p>
-      )}
-    </>
-  )
-}
-
-function Credits() {
-  return (
-    <Section id="credits">
-      <ModelCredits
-        title="Muscle atlas"
-        url="/atlas/manifest.json"
-        summary="The model is adapted from Z-Anatomy and BodyParts3D under CC BY-SA 4.0."
-      />
-      <p className="muted small">The atlas is for learning and is not medical advice. It has not been reviewed by a clinician.</p>
-      <ModelCredits
-        title="Person and demonstrations"
-        url="/coach/manifest.json"
-        summary="The person is made from MakeHuman data under CC0, with muscle relief adapted from Z-Anatomy under CC BY-SA 4.0."
-      />
-      <ModelCredits
-        title="Food"
-        url="/art/food/manifest.json"
-        summary="Food values come from the USDA through TempoLife under CC BY 4.0. The food pictures are Microsoft Fluent Emoji under the MIT License."
-      />
-      <p>
-        Packaged foods come from{' '}
-        <a href="https://openfoodfacts.org" target="_blank" rel="noreferrer">
-          Open Food Facts
-        </a>
-        , made by its contributors, under the{' '}
-        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">
-          Open Database License
-        </a>
-        . Our copy is at <a href="/food/more.json">/food/more.json</a> under the same license. Home cooking is worked out from usual
-        recipes, so it is an estimate.
-      </p>
-      <h4>Reactions</h4>
-      <p>The reaction pictures are Microsoft Fluent Emoji under the MIT License.</p>
-      <p>Videos are edited with Mediabunny under the Mozilla Public License 2.0. Its sound encoder is built from FFmpeg.</p>
-      <h4>Type</h4>
-      <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
-      <h4>Pictures</h4>
-      <p>
-        The exercise and muscle pictures are renders of the two models above and share their CC BY-SA 4.0 license. The lifter on the cover
-        is an AI-generated picture. It does not show how to do an exercise.
-      </p>
-    </Section>
   )
 }

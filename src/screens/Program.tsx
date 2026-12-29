@@ -42,7 +42,7 @@ export function ProgramPage() {
   const names = sessions.flatMap((s) => s.lines.map((l) => l.exercise.name))
   const fit = suggestPrograms([program], profile)[0]
   return (
-    <Page title={program.name} back="/train/programs">
+    <Page title={program.name} back="/train/programs" desk="grid">
       <section className="section">
         <div className="plan-head">
           <PlanPicture program={program} />

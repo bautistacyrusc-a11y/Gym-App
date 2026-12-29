@@ -26,6 +26,7 @@ export function Page({
   heading,
   back,
   wide,
+  desk,
   actions,
   noSettings,
   home,
@@ -36,6 +37,8 @@ export function Page({
   /** Where "back" leads when there is no earlier page. */
   back?: string
   wide?: boolean
+  /** How a computer uses the room next to the first column. */
+  desk?: 'two' | 'two flip' | 'grid' | 'split' | 'full'
   actions?: ReactNode
   noSettings?: boolean
   /** Today and Food have their own main button. */
@@ -59,7 +62,7 @@ export function Page({
         {!noSettings && !actions && !home && <Go />}
         {!noSettings && <SettingsLink />}
       </header>
-      <main id="main" tabIndex={-1} className={wide ? 'wide' : undefined}>
+      <main id="main" tabIndex={-1} className={wide ? 'wide' : desk ? `desk ${desk.replace(/\b(?=\w)/g, 'desk-')}` : undefined}>
         {children}
       </main>
     </>

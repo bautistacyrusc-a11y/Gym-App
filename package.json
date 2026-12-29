@@ -1,7 +1,7 @@
 {
   "name": "gym-log",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.7.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -27,6 +27,7 @@
     "coach:check": "tsx tools/coach/check.ts",
     "coach:art": "tsx tools/coach/stills.ts",
     "coach:text": "tsx tools/coach/how-to.ts",
+    "site:build": "tsx tools/site/build.ts",
     "icons:build": "tsx tools/icons/build.ts",
     "atlas:check": "tsx tools/atlas/check.ts"
   },

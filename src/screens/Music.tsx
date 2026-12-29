@@ -71,6 +71,7 @@ export function MusicCard() {
 
   return (
     <section className="tunes" aria-label="Music">
+      <img className="spotify-logo" src="/spotify/logo-white.svg" alt="Spotify" />
       {on ? (
         <>
           <div className="playing">
@@ -275,6 +276,7 @@ function Chooser({ onClose }: { onClose: () => void }) {
   const pasted = settings.music_url ? readSpotify(settings.music_url)?.open.match(/\/(playlist|album|track)\/(\w+)$/) : null
   return (
     <Dialog title="Choose music" onClose={onClose} tall>
+      <img className="spotify-logo themed" src="/spotify/logo-white.svg" alt="Spotify" />
       <Field label="Search Spotify">
         <input
           type="search"

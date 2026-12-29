@@ -13,8 +13,9 @@ export async function google(page: Page, user: TestUser) {
   await page.getByLabel('Test email').fill(user.email)
   await page.getByRole('button', { name: 'Continue' }).click()
 }
+/** Through the plain sign-in page, as in the installed app. The website in front of it has its own tests. */
 export async function enter(page: Page, user: TestUser) {
-  await page.goto('/')
+  await page.goto('/sign-in')
   await page.getByRole('link', { name: 'Continue with Google' }).click()
   await google(page, user)
 }

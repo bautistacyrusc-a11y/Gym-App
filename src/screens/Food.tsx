@@ -27,7 +27,7 @@ import {
 import { toCanonical } from '../lib/measure.ts'
 import { formatNumber, fromKg } from '../lib/units.ts'
 import { Page } from '../shell/Page.tsx'
-import { useUnits } from '../shell/hooks.ts'
+import { useUnits, useWide } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -48,6 +48,7 @@ function weighIns(all: Measurement[]) {
 }
 
 export function FoodPage() {
+  const wide = useWide()
   const { db, profile, today, notify, updateProfile, plus } = useApp()
   const unit = useUnits().load
   const [params, setParams] = useSearchParams()
@@ -97,8 +98,8 @@ export function FoodPage() {
     notify(`${e.name} removed.`, undo)
     setOpen(null)
   }
-  return (
-    <Page title="Food" back="/" home>
+  const top = (
+    <>
       <div className="days">
         <button type="button" className="btn icon" aria-label="Day before" onClick={() => go(addDays(date, -1))}>
           <Icon name="back" />
@@ -142,64 +143,85 @@ export function FoodPage() {
           )}
         </section>
       )}
-      {MEALS.map(([meal, name, picture]) => {
-        const list = day.filter((e) => e.meal === meal)
-        return (
-          <section className="section eaten" key={meal} aria-labelledby={meal}>
-            <header>
-              <FoodPicture of={picture} size={40} />
-              <h2 id={meal}>{name}</h2>
-              {list.length > 0 && <span className="muted">{calories(sum(list).kcal)} calories</span>}
-              <button
-                type="button"
-                className="btn icon"
-                aria-label={`Add to ${name.toLowerCase()}`}
-                onClick={() => setOpen({ kind: 'add', meal })}
-              >
-                <Icon name="plus" />
-              </button>
-            </header>
-            {list.length > 0 && (
-              <>
-                <ul className="rows">
-                  {list.map((e) => (
-                    <li key={e.id}>
-                      <button type="button" className="row" onClick={() => setOpen({ kind: 'edit', entry: e })}>
-                        <FoodPicture of={e.picture} size={36} />
-                        <span className="grow">
-                          <strong>{e.name}</strong>
-                          <span className="muted small block">{amountText(e)}</span>
-                        </span>
-                        <span className="num">{calories(e.kcal)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="btn quiet" onClick={() => setOpen({ kind: 'save', meal })}>
-                  Save as a meal to use again
-                </button>
-              </>
-            )}
-          </section>
-        )
-      })}
-      <section className="section">
-        <div className="btns">
-          <button type="button" className="btn" onClick={() => setOpen({ kind: 'weight' })}>
-            <Icon name="plus" size={18} /> Log my weight
+    </>
+  )
+  const meals = MEALS.map(([meal, name, picture]) => {
+    const list = day.filter((e) => e.meal === meal)
+    return (
+      <section className="section eaten" key={meal} aria-labelledby={meal}>
+        <header>
+          <FoodPicture of={picture} size={40} />
+          <h2 id={meal}>{name}</h2>
+          {list.length > 0 && <span className="muted">{calories(sum(list).kcal)} calories</span>}
+          <button
+            type="button"
+            className="btn icon"
+            aria-label={`Add to ${name.toLowerCase()}`}
+            onClick={() => setOpen({ kind: 'add', meal })}
+          >
+            <Icon name="plus" />
           </button>
-          {profile.kcal_target && (
-            <button type="button" className="btn" onClick={() => setOpen({ kind: 'target' })}>
-              Change my target
+        </header>
+        {list.length > 0 && (
+          <>
+            <ul className="rows">
+              {list.map((e) => (
+                <li key={e.id}>
+                  <button type="button" className="row" onClick={() => setOpen({ kind: 'edit', entry: e })}>
+                    <FoodPicture of={e.picture} size={36} />
+                    <span className="grow">
+                      <strong>{e.name}</strong>
+                      <span className="muted small block">{amountText(e)}</span>
+                    </span>
+                    <span className="num">{calories(e.kcal)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn quiet" onClick={() => setOpen({ kind: 'save', meal })}>
+              Save as a meal to use again
             </button>
-          )}
-        </div>
-        <p className="muted small">
-          {last && `${relativeDate(last.date, today)} you weighed ${formatNumber(fromKg(last.kg, unit), 1)} ${unit}. `}
-          Weigh yourself about twice a week. After two weeks the app checks if your target works for you.
-        </p>
-        <p className="muted small">Food values and portions are averages, so your real numbers can differ.</p>
+          </>
+        )}
       </section>
+    )
+  })
+  const weight = (
+    <section className="section">
+      <div className="btns">
+        <button type="button" className="btn" onClick={() => setOpen({ kind: 'weight' })}>
+          <Icon name="plus" size={18} /> Log my weight
+        </button>
+        {profile.kcal_target && (
+          <button type="button" className="btn" onClick={() => setOpen({ kind: 'target' })}>
+            Change my target
+          </button>
+        )}
+      </div>
+      <p className="muted small">
+        {last && `${relativeDate(last.date, today)} you weighed ${formatNumber(fromKg(last.kg, unit), 1)} ${unit}. `}
+        Weigh yourself about twice a week. After two weeks the app checks if your target works for you.
+      </p>
+      <p className="muted small">Food values and portions are averages, so your real numbers can differ.</p>
+    </section>
+  )
+  return (
+    <Page title="Food" back="/" home desk="two flip">
+      {wide ? (
+        <>
+          <div>
+            {top}
+            {weight}
+          </div>
+          <div>{meals}</div>
+        </>
+      ) : (
+        <>
+          {top}
+          {meals}
+          {weight}
+        </>
+      )}
       {open?.kind === 'add' && <AddFood meal={open.meal} date={date} entries={entries} own={own} onClose={() => setOpen(null)} />}
       {open?.kind === 'edit' && (
         <Dialog title={open.entry.name} onClose={() => setOpen(null)} tall>

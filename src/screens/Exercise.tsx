@@ -100,7 +100,7 @@ export function ExercisePage() {
   if (!e || e.deleted_at) return <Missing what="exercise" back="/train/library" />
   const demo = stillOf(e, 'man') !== null
   return (
-    <Page title={e.name} back="/train/library">
+    <Page title={e.name} back="/train/library" desk="split">
       <section className="section">
         {demo && <Demo name={e.name} roles={roles} />}
         <div className="btns">

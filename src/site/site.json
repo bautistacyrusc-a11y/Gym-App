@@ -1,0 +1,2801 @@
+{
+  "exercises": 125,
+  "muscles": 236,
+  "moves": {
+    "chest": [
+      {
+        "name": "Bench press",
+        "file": "bench-press",
+        "steps": [
+          "Lie with your eyes under the bar, your feet flat and your shoulder blades pulled together.",
+          "Hold the bar a bit wider than your shoulders and lift it over your chest.",
+          "Lower it to your lower chest with your elbows about halfway out.",
+          "Press up and slightly back. Use safety arms or ask someone to spot you."
+        ],
+        "primary": ["Chest"],
+        "assisting": ["Triceps", "Front delt"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "pectoralis-major-sternocostal|left",
+            "pectoralis-major-sternocostal|right",
+            "pectoralis-major-sternocostal|midline",
+            "pectoralis-major-abdominal|left",
+            "pectoralis-major-abdominal|right",
+            "pectoralis-major-abdominal|midline"
+          ],
+          "assisting": [
+            "deltoid-clavicular|left",
+            "deltoid-clavicular|right",
+            "deltoid-clavicular|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ]
+        }
+      },
+      {
+        "name": "Push-up",
+        "file": "push-up",
+        "steps": [
+          "Put your hands a little wider than your shoulders.",
+          "Make one straight line from head to heels.",
+          "Lower until your chest is just above the floor.",
+          "Push the floor away. Start with your hands on a bench if this is too hard."
+        ],
+        "primary": ["Chest", "Triceps"],
+        "assisting": ["Front delt", "Serratus", "Abs"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "pectoralis-major-sternocostal|left",
+            "pectoralis-major-sternocostal|right",
+            "pectoralis-major-sternocostal|midline",
+            "pectoralis-major-abdominal|left",
+            "pectoralis-major-abdominal|right",
+            "pectoralis-major-abdominal|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": [
+            "serratus-anterior|left",
+            "serratus-anterior|right",
+            "serratus-anterior|midline",
+            "deltoid-clavicular|left",
+            "deltoid-clavicular|right",
+            "deltoid-clavicular|midline",
+            "rectus-abdominis|left",
+            "rectus-abdominis|right",
+            "rectus-abdominis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Incline dumbbell press",
+        "file": "incline-dumbbell-press",
+        "steps": [
+          "Set the bench to about 30 to 45 degrees.",
+          "Start with the weights beside your upper chest.",
+          "Press up and slightly together.",
+          "Lower until you feel a stretch."
+        ],
+        "primary": ["Upper chest", "Front delt"],
+        "assisting": ["Triceps"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "deltoid-clavicular|left",
+            "deltoid-clavicular|right",
+            "deltoid-clavicular|midline"
+          ],
+          "assisting": [
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ]
+        }
+      },
+      {
+        "name": "Cable fly",
+        "file": "cable-fly",
+        "steps": [
+          "Set both pulleys above your shoulders and take a handle in each hand.",
+          "Step forward into a small stagger.",
+          "With slightly bent elbows, sweep your hands together in front of you.",
+          "Open slowly."
+        ],
+        "primary": ["Chest"],
+        "assisting": ["Front delt"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "pectoralis-major-sternocostal|left",
+            "pectoralis-major-sternocostal|right",
+            "pectoralis-major-sternocostal|midline",
+            "pectoralis-major-abdominal|left",
+            "pectoralis-major-abdominal|right",
+            "pectoralis-major-abdominal|midline"
+          ],
+          "assisting": ["deltoid-clavicular|left", "deltoid-clavicular|right", "deltoid-clavicular|midline"]
+        }
+      }
+    ],
+    "back": [
+      {
+        "name": "Lat pulldown",
+        "file": "lat-pulldown",
+        "steps": [
+          "Fix your thighs under the pad and hold the bar wider than your shoulders.",
+          "Lean back very slightly and lift your chest.",
+          "Pull the bar to your upper chest by driving your elbows down.",
+          "Let it rise until your arms are straight."
+        ],
+        "primary": ["Lats"],
+        "assisting": ["Biceps", "Brachialis", "Teres major", "Rhomboids", "Lower traps"],
+        "lit": {
+          "primary": ["latissimus-dorsi|left", "latissimus-dorsi|right", "latissimus-dorsi|midline"],
+          "assisting": [
+            "teres-major|left",
+            "teres-major|right",
+            "teres-major|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline",
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline",
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Pull-up",
+        "file": "pull-up",
+        "steps": [
+          "Hang with your palms facing away, hands a bit wider than your shoulders.",
+          "Pull your shoulders down first.",
+          "Drive your elbows down until your chin is over the bar.",
+          "Lower all the way. Use a band or the assisted machine to start."
+        ],
+        "primary": ["Lats"],
+        "assisting": ["Biceps", "Brachialis", "Teres major", "Rhomboids", "Lower traps"],
+        "lit": {
+          "primary": ["latissimus-dorsi|left", "latissimus-dorsi|right", "latissimus-dorsi|midline"],
+          "assisting": [
+            "teres-major|left",
+            "teres-major|right",
+            "teres-major|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline",
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline",
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Barbell row",
+        "file": "barbell-row",
+        "steps": [
+          "Hold the bar and push your hips back until your trunk leans well forward.",
+          "Keep your back flat and still.",
+          "Pull the bar to your lower ribs.",
+          "Lower until your arms are straight."
+        ],
+        "primary": ["Lats", "Rhomboids", "Mid traps"],
+        "assisting": ["Biceps", "Brachialis", "Rear delt", "Spinal erectors"],
+        "lit": {
+          "primary": [
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "latissimus-dorsi|left",
+            "latissimus-dorsi|right",
+            "latissimus-dorsi|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline"
+          ],
+          "assisting": [
+            "deltoid-spinal|left",
+            "deltoid-spinal|right",
+            "deltoid-spinal|midline",
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline",
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Seated cable row",
+        "file": "seated-cable-row",
+        "steps": [
+          "Sit with your feet on the plate and your knees slightly bent.",
+          "Sit tall and hold the handle with straight arms.",
+          "Pull it to your stomach and squeeze your shoulder blades together.",
+          "Reach forward slowly."
+        ],
+        "primary": ["Lats", "Rhomboids", "Mid traps"],
+        "assisting": ["Biceps", "Brachialis", "Rear delt"],
+        "lit": {
+          "primary": [
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "latissimus-dorsi|left",
+            "latissimus-dorsi|right",
+            "latissimus-dorsi|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline"
+          ],
+          "assisting": [
+            "deltoid-spinal|left",
+            "deltoid-spinal|right",
+            "deltoid-spinal|midline",
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline",
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline"
+          ]
+        }
+      }
+    ],
+    "shoulders": [
+      {
+        "name": "Overhead press",
+        "file": "overhead-press",
+        "steps": [
+          "Hold the bar at your collarbone, hands just outside your shoulders.",
+          "Squeeze your glutes and brace your belly.",
+          "Press straight up and move your head back out of the way.",
+          "Finish with the bar over the middle of your feet, then lower."
+        ],
+        "primary": ["Front delt", "Side delt", "Triceps"],
+        "assisting": ["Upper chest", "Traps", "Serratus"],
+        "lit": {
+          "primary": [
+            "deltoid-clavicular|left",
+            "deltoid-clavicular|right",
+            "deltoid-clavicular|midline",
+            "deltoid-acromial|left",
+            "deltoid-acromial|right",
+            "deltoid-acromial|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "serratus-anterior|left",
+            "serratus-anterior|right",
+            "serratus-anterior|midline",
+            "trapezius-descending|left",
+            "trapezius-descending|right",
+            "trapezius-descending|midline",
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline"
+          ]
+        }
+      },
+      {
+        "name": "Lateral raise",
+        "file": "lateral-raise",
+        "steps": [
+          "Stand with a light dumbbell in each hand.",
+          "Bend your elbows slightly.",
+          "Raise your arms out to the side to shoulder height.",
+          "Lower slowly."
+        ],
+        "primary": ["Side delt"],
+        "assisting": ["Supraspinatus", "Upper traps"],
+        "lit": {
+          "primary": ["deltoid-acromial|left", "deltoid-acromial|right", "deltoid-acromial|midline"],
+          "assisting": [
+            "supraspinatus|left",
+            "supraspinatus|right",
+            "supraspinatus|midline",
+            "trapezius-descending|left",
+            "trapezius-descending|right",
+            "trapezius-descending|midline"
+          ]
+        }
+      },
+      {
+        "name": "Dumbbell shoulder press",
+        "file": "dumbbell-shoulder-press",
+        "steps": [
+          "Sit against an upright bench with the weights at ear height.",
+          "Brace your belly.",
+          "Press up until your arms are almost straight.",
+          "Lower slowly."
+        ],
+        "primary": ["Front delt", "Side delt"],
+        "assisting": ["Triceps", "Traps"],
+        "lit": {
+          "primary": [
+            "deltoid-clavicular|left",
+            "deltoid-clavicular|right",
+            "deltoid-clavicular|midline",
+            "deltoid-acromial|left",
+            "deltoid-acromial|right",
+            "deltoid-acromial|midline"
+          ],
+          "assisting": [
+            "trapezius-descending|left",
+            "trapezius-descending|right",
+            "trapezius-descending|midline",
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ]
+        }
+      },
+      {
+        "name": "Rear delt fly",
+        "file": "rear-delt-fly",
+        "steps": [
+          "Push your hips back until your trunk is almost level.",
+          "Let light dumbbells hang under your shoulders.",
+          "Open your arms wide with slightly bent elbows.",
+          "Lower slowly."
+        ],
+        "primary": ["Rear delt"],
+        "assisting": ["Mid traps", "Rhomboids", "Infraspinatus"],
+        "lit": {
+          "primary": ["deltoid-spinal|left", "deltoid-spinal|right", "deltoid-spinal|midline"],
+          "assisting": [
+            "infraspinatus|left",
+            "infraspinatus|right",
+            "infraspinatus|midline",
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline"
+          ]
+        }
+      }
+    ],
+    "biceps": [
+      {
+        "name": "Barbell curl",
+        "file": "barbell-curl",
+        "steps": [
+          "Stand tall with your palms facing forward.",
+          "Keep your elbows beside your ribs.",
+          "Curl the bar up.",
+          "Lower it all the way."
+        ],
+        "primary": ["Biceps"],
+        "assisting": ["Brachialis", "Brachioradialis"],
+        "lit": {
+          "primary": [
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline"
+          ],
+          "assisting": [
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline",
+            "brachioradialis|left",
+            "brachioradialis|right",
+            "brachioradialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Dumbbell curl",
+        "file": "dumbbell-curl",
+        "steps": [
+          "Stand with a dumbbell in each hand and your palms facing forward.",
+          "Keep your elbows still.",
+          "Curl up.",
+          "Lower slowly until your arms are straight."
+        ],
+        "primary": ["Biceps"],
+        "assisting": ["Brachialis", "Brachioradialis"],
+        "lit": {
+          "primary": [
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline"
+          ],
+          "assisting": [
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline",
+            "brachioradialis|left",
+            "brachioradialis|right",
+            "brachioradialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Chin-up",
+        "file": "chin-up",
+        "steps": [
+          "Hang with your palms facing you, hands about shoulder width.",
+          "Pull your shoulders down.",
+          "Pull until your chin is over the bar.",
+          "Lower to straight arms."
+        ],
+        "primary": ["Lats", "Biceps"],
+        "assisting": ["Brachialis", "Teres major", "Rhomboids"],
+        "lit": {
+          "primary": [
+            "latissimus-dorsi|left",
+            "latissimus-dorsi|right",
+            "latissimus-dorsi|midline",
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline"
+          ],
+          "assisting": [
+            "teres-major|left",
+            "teres-major|right",
+            "teres-major|midline",
+            "rhomboid-major|left",
+            "rhomboid-major|right",
+            "rhomboid-major|midline",
+            "rhomboid-minor|left",
+            "rhomboid-minor|right",
+            "rhomboid-minor|midline",
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline"
+          ]
+        }
+      },
+      {
+        "name": "Hammer curl",
+        "file": "hammer-curl",
+        "steps": [
+          "Hold the dumbbells with your palms facing each other.",
+          "Keep your elbows beside your ribs.",
+          "Curl up with your thumbs on top.",
+          "Lower slowly."
+        ],
+        "primary": ["Brachialis", "Brachioradialis"],
+        "assisting": ["Biceps"],
+        "lit": {
+          "primary": [
+            "brachialis|left",
+            "brachialis|right",
+            "brachialis|midline",
+            "brachioradialis|left",
+            "brachioradialis|right",
+            "brachioradialis|midline"
+          ],
+          "assisting": [
+            "biceps-brachii-long|left",
+            "biceps-brachii-long|right",
+            "biceps-brachii-long|midline",
+            "biceps-brachii-short|left",
+            "biceps-brachii-short|right",
+            "biceps-brachii-short|midline"
+          ]
+        }
+      }
+    ],
+    "triceps": [
+      {
+        "name": "Triceps pushdown",
+        "file": "triceps-pushdown",
+        "steps": [
+          "Stand close to a high pulley and hold the bar at chest height.",
+          "Pin your elbows to your sides.",
+          "Push down until your arms are straight.",
+          "Let the bar rise slowly to chest height."
+        ],
+        "primary": ["Triceps"],
+        "assisting": ["Anconeus"],
+        "lit": {
+          "primary": [
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": ["anconeus|left", "anconeus|right", "anconeus|midline"]
+        }
+      },
+      {
+        "name": "Dip",
+        "file": "dip",
+        "steps": [
+          "Hold the bars and support yourself on straight arms.",
+          "Lean forward a little.",
+          "Lower until your shoulders are about level with your elbows.",
+          "Push back up. Use an assisted machine or band while you learn."
+        ],
+        "primary": ["Chest", "Triceps"],
+        "assisting": ["Front delt"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "pectoralis-major-sternocostal|left",
+            "pectoralis-major-sternocostal|right",
+            "pectoralis-major-sternocostal|midline",
+            "pectoralis-major-abdominal|left",
+            "pectoralis-major-abdominal|right",
+            "pectoralis-major-abdominal|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": ["deltoid-clavicular|left", "deltoid-clavicular|right", "deltoid-clavicular|midline"]
+        }
+      },
+      {
+        "name": "Lying triceps extension",
+        "file": "lying-triceps-extension",
+        "steps": [
+          "Lie on a bench and hold the bar over your chest with straight arms.",
+          "Keep your upper arms still.",
+          "Bend your elbows and lower the bar toward your forehead.",
+          "Straighten your arms."
+        ],
+        "primary": ["Triceps"],
+        "assisting": ["Anconeus"],
+        "lit": {
+          "primary": [
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": ["anconeus|left", "anconeus|right", "anconeus|midline"]
+        }
+      },
+      {
+        "name": "Close-grip bench press",
+        "file": "close-grip-bench-press",
+        "steps": [
+          "Lie on the bench with your hands about shoulder width on the bar.",
+          "Lower it to your lower chest and keep your elbows near your body.",
+          "Press up until your arms are straight."
+        ],
+        "primary": ["Triceps", "Chest"],
+        "assisting": ["Front delt"],
+        "lit": {
+          "primary": [
+            "pectoralis-major-clavicular|left",
+            "pectoralis-major-clavicular|right",
+            "pectoralis-major-clavicular|midline",
+            "pectoralis-major-sternocostal|left",
+            "pectoralis-major-sternocostal|right",
+            "pectoralis-major-sternocostal|midline",
+            "pectoralis-major-abdominal|left",
+            "pectoralis-major-abdominal|right",
+            "pectoralis-major-abdominal|midline",
+            "triceps-brachii-long|left",
+            "triceps-brachii-long|right",
+            "triceps-brachii-long|midline",
+            "triceps-brachii-lateral|left",
+            "triceps-brachii-lateral|right",
+            "triceps-brachii-lateral|midline",
+            "triceps-brachii-medial|left",
+            "triceps-brachii-medial|right",
+            "triceps-brachii-medial|midline"
+          ],
+          "assisting": ["deltoid-clavicular|left", "deltoid-clavicular|right", "deltoid-clavicular|midline"]
+        }
+      }
+    ],
+    "forearms": [
+      {
+        "name": "Wrist curl",
+        "file": "wrist-curl",
+        "steps": [
+          "Sit and rest your forearms on your thighs with your palms up.",
+          "Let your hands hang over your knees.",
+          "Curl your wrists up.",
+          "Lower slowly."
+        ],
+        "primary": ["Forearm flexors"],
+        "assisting": [],
+        "lit": {
+          "primary": [
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline"
+          ],
+          "assisting": []
+        }
+      },
+      {
+        "name": "Farmer's walk",
+        "file": "farmer-s-walk",
+        "steps": [
+          "Stand between the handles and lift them like a deadlift.",
+          "Stand tall with your shoulders down.",
+          "Walk with short, quick steps.",
+          "Set the handles down with a flat back."
+        ],
+        "primary": ["Forearm flexors", "Traps"],
+        "assisting": ["Glutes", "Quads", "Spinal erectors", "Obliques", "Calves"],
+        "lit": {
+          "primary": [
+            "trapezius-descending|left",
+            "trapezius-descending|right",
+            "trapezius-descending|midline",
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline"
+          ],
+          "assisting": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "external-oblique|left",
+            "external-oblique|right",
+            "external-oblique|midline",
+            "internal-oblique|left",
+            "internal-oblique|right",
+            "internal-oblique|midline",
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "gluteus-medius|left",
+            "gluteus-medius|right",
+            "gluteus-medius|midline",
+            "gluteus-minimus|left",
+            "gluteus-minimus|right",
+            "gluteus-minimus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline",
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline",
+            "soleus|left",
+            "soleus|right",
+            "soleus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Dead hang",
+        "file": "dead-hang",
+        "steps": [
+          "Hold a bar with your hands about shoulder width.",
+          "Step off and hang with straight arms.",
+          "Breathe slowly and relax your neck.",
+          "Step down before your grip slips."
+        ],
+        "primary": ["Forearm flexors"],
+        "assisting": ["Lats", "Lower traps"],
+        "lit": {
+          "primary": [
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline"
+          ],
+          "assisting": [
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "latissimus-dorsi|left",
+            "latissimus-dorsi|right",
+            "latissimus-dorsi|midline"
+          ]
+        }
+      },
+      {
+        "name": "Reverse wrist curl",
+        "file": "reverse-wrist-curl",
+        "steps": [
+          "Sit and rest your forearms on your thighs with your palms down.",
+          "Let your hands hang over your knees.",
+          "Lift the back of your hands.",
+          "Lower slowly."
+        ],
+        "primary": ["Forearm extensors"],
+        "assisting": [],
+        "lit": {
+          "primary": [
+            "extensor-carpi-radialis-longus|left",
+            "extensor-carpi-radialis-longus|right",
+            "extensor-carpi-radialis-longus|midline",
+            "extensor-carpi-radialis-brevis|left",
+            "extensor-carpi-radialis-brevis|right",
+            "extensor-carpi-radialis-brevis|midline",
+            "extensor-digitorum|left",
+            "extensor-digitorum|right",
+            "extensor-digitorum|midline",
+            "extensor-digiti-minimi|left",
+            "extensor-digiti-minimi|right",
+            "extensor-digiti-minimi|midline",
+            "extensor-carpi-ulnaris-humeral|left",
+            "extensor-carpi-ulnaris-humeral|right",
+            "extensor-carpi-ulnaris-humeral|midline",
+            "extensor-carpi-ulnaris-ulnar|left",
+            "extensor-carpi-ulnaris-ulnar|right",
+            "extensor-carpi-ulnaris-ulnar|midline",
+            "supinator|left",
+            "supinator|right",
+            "supinator|midline",
+            "abductor-pollicis-longus|left",
+            "abductor-pollicis-longus|right",
+            "abductor-pollicis-longus|midline",
+            "extensor-pollicis-brevis|left",
+            "extensor-pollicis-brevis|right",
+            "extensor-pollicis-brevis|midline",
+            "extensor-pollicis-longus|left",
+            "extensor-pollicis-longus|right",
+            "extensor-pollicis-longus|midline",
+            "extensor-indicis|left",
+            "extensor-indicis|right",
+            "extensor-indicis|midline"
+          ],
+          "assisting": []
+        }
+      }
+    ],
+    "abs": [
+      {
+        "name": "Hanging leg raise",
+        "file": "hanging-leg-raise",
+        "steps": [
+          "Hang from a bar with straight arms.",
+          "Tighten your belly.",
+          "Raise your legs in front of you and tuck your hips under.",
+          "Lower slowly. Bend your knees to make it easier."
+        ],
+        "primary": ["Abs", "Hip flexors"],
+        "assisting": ["Obliques", "Front quad", "Forearm flexors"],
+        "lit": {
+          "primary": [
+            "rectus-abdominis|left",
+            "rectus-abdominis|right",
+            "rectus-abdominis|midline",
+            "psoas-major|left",
+            "psoas-major|right",
+            "psoas-major|midline",
+            "iliacus|left",
+            "iliacus|right",
+            "iliacus|midline"
+          ],
+          "assisting": [
+            "external-oblique|left",
+            "external-oblique|right",
+            "external-oblique|midline",
+            "internal-oblique|left",
+            "internal-oblique|right",
+            "internal-oblique|midline",
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline"
+          ]
+        }
+      },
+      {
+        "name": "Cable crunch",
+        "file": "cable-crunch",
+        "steps": [
+          "Kneel below a high pulley and hold the rope beside your head.",
+          "Keep your hips still.",
+          "Curl your ribs toward your hips.",
+          "Uncurl slowly."
+        ],
+        "primary": ["Abs"],
+        "assisting": ["Obliques"],
+        "lit": {
+          "primary": ["rectus-abdominis|left", "rectus-abdominis|right", "rectus-abdominis|midline"],
+          "assisting": [
+            "external-oblique|left",
+            "external-oblique|right",
+            "external-oblique|midline",
+            "internal-oblique|left",
+            "internal-oblique|right",
+            "internal-oblique|midline"
+          ]
+        }
+      },
+      {
+        "name": "Plank",
+        "file": "plank",
+        "steps": [
+          "Put your elbows on the floor under your shoulders.",
+          "Step your feet back and make one straight line.",
+          "Squeeze your glutes and tighten your belly.",
+          "Keep breathing and stop when your hips drop."
+        ],
+        "primary": ["Abs", "Deep abs"],
+        "assisting": ["Obliques", "Serratus", "Glute max"],
+        "lit": {
+          "primary": [
+            "rectus-abdominis|left",
+            "rectus-abdominis|right",
+            "rectus-abdominis|midline",
+            "transversus-abdominis|left",
+            "transversus-abdominis|right",
+            "transversus-abdominis|midline"
+          ],
+          "assisting": [
+            "serratus-anterior|left",
+            "serratus-anterior|right",
+            "serratus-anterior|midline",
+            "external-oblique|left",
+            "external-oblique|right",
+            "external-oblique|midline",
+            "internal-oblique|left",
+            "internal-oblique|right",
+            "internal-oblique|midline",
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Side plank",
+        "file": "side-plank",
+        "steps": [
+          "Lie on your side with your elbow under your shoulder.",
+          "Stack your feet or put one in front of the other.",
+          "Lift your hips until your body is straight.",
+          "Hold and breathe. Change sides."
+        ],
+        "primary": ["Obliques", "QL"],
+        "assisting": ["Glute med", "Deep abs"],
+        "lit": {
+          "primary": [
+            "quadratus-lumborum|left",
+            "quadratus-lumborum|right",
+            "quadratus-lumborum|midline",
+            "external-oblique|left",
+            "external-oblique|right",
+            "external-oblique|midline",
+            "internal-oblique|left",
+            "internal-oblique|right",
+            "internal-oblique|midline"
+          ],
+          "assisting": [
+            "transversus-abdominis|left",
+            "transversus-abdominis|right",
+            "transversus-abdominis|midline",
+            "gluteus-medius|left",
+            "gluteus-medius|right",
+            "gluteus-medius|midline"
+          ]
+        }
+      }
+    ],
+    "lower-back": [
+      {
+        "name": "Back extension",
+        "file": "back-extension",
+        "steps": [
+          "Set the pad just below the top of your hips so you can bend freely.",
+          "Hook your ankles under the rollers and cross your arms.",
+          "Lower your trunk by bending at the hips.",
+          "Rise until your body is one straight line."
+        ],
+        "primary": ["Spinal erectors", "Glute max"],
+        "assisting": ["Hamstrings"],
+        "lit": {
+          "primary": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline"
+          ],
+          "assisting": [
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Conventional deadlift",
+        "file": "conventional-deadlift",
+        "steps": [
+          "Stand with the bar over the middle of your feet, feet about hip width.",
+          "Bend down and take the bar just outside your legs.",
+          "Lift your chest until your back is flat and your arms are long.",
+          "Push the floor away and stand up tall with the bar close to you.",
+          "Push your hips back to lower it."
+        ],
+        "primary": ["Glute max", "Hamstrings", "Spinal erectors"],
+        "assisting": ["Quads", "Traps", "Lats", "Forearm flexors", "Big adductor"],
+        "lit": {
+          "primary": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "trapezius-descending|left",
+            "trapezius-descending|right",
+            "trapezius-descending|midline",
+            "trapezius-transverse|left",
+            "trapezius-transverse|right",
+            "trapezius-transverse|midline",
+            "trapezius-ascending|left",
+            "trapezius-ascending|right",
+            "trapezius-ascending|midline",
+            "latissimus-dorsi|left",
+            "latissimus-dorsi|right",
+            "latissimus-dorsi|midline",
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Good morning",
+        "file": "good-morning",
+        "steps": [
+          "Set a light bar on your upper back.",
+          "Unlock your knees.",
+          "Push your hips back and bow forward with a flat back.",
+          "Stop when you feel a stretch behind your thighs, then drive your hips forward."
+        ],
+        "primary": ["Hamstrings", "Spinal erectors"],
+        "assisting": ["Glute max", "Big adductor"],
+        "lit": {
+          "primary": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Cat-cow",
+        "file": "cat-cow",
+        "steps": [
+          "Start on your hands and knees.",
+          "Breathe out and round your back up.",
+          "Breathe in, let your belly drop and look up.",
+          "Move slowly with your breath."
+        ],
+        "primary": ["Spinal erectors", "Abs"],
+        "assisting": ["Deep spinal muscles"],
+        "lit": {
+          "primary": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "rectus-abdominis|left",
+            "rectus-abdominis|right",
+            "rectus-abdominis|midline"
+          ],
+          "assisting": [
+            "levatores-costarum-breves|left",
+            "levatores-costarum-breves|right",
+            "levatores-costarum-breves|midline",
+            "levatores-costarum-longi|left",
+            "levatores-costarum-longi|right",
+            "levatores-costarum-longi|midline",
+            "semispinalis-thoracis|left",
+            "semispinalis-thoracis|right",
+            "semispinalis-thoracis|midline",
+            "semispinalis-colli|left",
+            "semispinalis-colli|right",
+            "semispinalis-colli|midline",
+            "multifidus-lumborum|left",
+            "multifidus-lumborum|right",
+            "multifidus-lumborum|midline",
+            "multifidus-thoracis|left",
+            "multifidus-thoracis|right",
+            "multifidus-thoracis|midline",
+            "multifidus-colli|left",
+            "multifidus-colli|right",
+            "multifidus-colli|midline",
+            "rotatores|left",
+            "rotatores|right",
+            "rotatores|midline",
+            "interspinales-lumborum|left",
+            "interspinales-lumborum|right",
+            "interspinales-lumborum|midline",
+            "interspinales-thoracis|left",
+            "interspinales-thoracis|right",
+            "interspinales-thoracis|midline",
+            "interspinales-colli|left",
+            "interspinales-colli|right",
+            "interspinales-colli|midline",
+            "intertransversarii-lumborum-dorsal|left",
+            "intertransversarii-lumborum-dorsal|right",
+            "intertransversarii-lumborum-dorsal|midline",
+            "intertransversarii-lumborum-ventral|left",
+            "intertransversarii-lumborum-ventral|right",
+            "intertransversarii-lumborum-ventral|midline"
+          ]
+        }
+      }
+    ],
+    "glutes": [
+      {
+        "name": "Hip thrust",
+        "file": "hip-thrust",
+        "steps": [
+          "Sit with your shoulder blades against a bench and a padded bar over your hips.",
+          "Put your feet flat, about shoulder width.",
+          "Push through your heels until your hips are level with your knees.",
+          "Squeeze your glutes for a moment, then lower."
+        ],
+        "primary": ["Glute max"],
+        "assisting": ["Hamstrings", "Quads"],
+        "lit": {
+          "primary": ["gluteus-maximus|left", "gluteus-maximus|right", "gluteus-maximus|midline"],
+          "assisting": [
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Bulgarian split squat",
+        "file": "bulgarian-split-squat",
+        "steps": [
+          "Stand about two feet in front of a bench and put the top of one foot on it.",
+          "Hold a dumbbell in each hand.",
+          "Lower straight down until the back knee is just above the floor.",
+          "Push through the front heel to stand. Do all repetitions, then change legs."
+        ],
+        "primary": ["Quads", "Glute max"],
+        "assisting": ["Adductors", "Glute med"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline"
+          ],
+          "assisting": [
+            "gluteus-medius|left",
+            "gluteus-medius|right",
+            "gluteus-medius|midline",
+            "gracilis|left",
+            "gracilis|right",
+            "gracilis|midline",
+            "pectineus|left",
+            "pectineus|right",
+            "pectineus|midline",
+            "adductor-longus|left",
+            "adductor-longus|right",
+            "adductor-longus|midline",
+            "adductor-brevis|left",
+            "adductor-brevis|right",
+            "adductor-brevis|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline",
+            "adductor-minimus|left",
+            "adductor-minimus|right",
+            "adductor-minimus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Glute bridge",
+        "file": "glute-bridge",
+        "steps": [
+          "Lie on your back with bent knees and your feet flat near your hips.",
+          "Tuck your hips under a little.",
+          "Push through your heels and lift until knees, hips and shoulders are in line.",
+          "Pause, then lower slowly."
+        ],
+        "primary": ["Glute max"],
+        "assisting": ["Hamstrings"],
+        "lit": {
+          "primary": ["gluteus-maximus|left", "gluteus-maximus|right", "gluteus-maximus|midline"],
+          "assisting": [
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Kettlebell swing",
+        "file": "kettlebell-swing",
+        "steps": [
+          "Stand with the bell about a foot in front of you and your feet wider than your hips.",
+          "Push your hips back and hike the bell between your legs.",
+          "Snap your hips forward and stand tall. The bell floats up to chest height.",
+          "Let it fall back and push your hips back again."
+        ],
+        "primary": ["Glute max", "Hamstrings"],
+        "assisting": ["Spinal erectors", "Forearm flexors"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline"
+          ]
+        }
+      }
+    ],
+    "front-thighs": [
+      {
+        "name": "Back squat",
+        "file": "back-squat",
+        "steps": [
+          "Set the bar on your upper back, below the neck, and hold it firmly.",
+          "Stand with your feet about shoulder width and your toes turned out a little.",
+          "Breathe in, brace your belly and sit down between your hips.",
+          "Go down until your thighs are about level, then push the floor away and stand up."
+        ],
+        "primary": ["Quads", "Glute max"],
+        "assisting": ["Adductors", "Spinal erectors", "Hamstrings", "Soleus"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline"
+          ],
+          "assisting": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "gracilis|left",
+            "gracilis|right",
+            "gracilis|midline",
+            "pectineus|left",
+            "pectineus|right",
+            "pectineus|midline",
+            "adductor-longus|left",
+            "adductor-longus|right",
+            "adductor-longus|midline",
+            "adductor-brevis|left",
+            "adductor-brevis|right",
+            "adductor-brevis|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline",
+            "adductor-minimus|left",
+            "adductor-minimus|right",
+            "adductor-minimus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline",
+            "soleus|left",
+            "soleus|right",
+            "soleus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Leg press",
+        "file": "leg-press",
+        "steps": [
+          "Sit with your back and hips flat on the pad and your feet shoulder width on the plate.",
+          "Push the plate up and release the safety handles.",
+          "Lower until your knees are bent to about 90 degrees.",
+          "Press back up and keep a slight bend in the knees."
+        ],
+        "primary": ["Quads", "Glute max"],
+        "assisting": ["Adductors", "Hamstrings"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline"
+          ],
+          "assisting": [
+            "gracilis|left",
+            "gracilis|right",
+            "gracilis|midline",
+            "pectineus|left",
+            "pectineus|right",
+            "pectineus|midline",
+            "adductor-longus|left",
+            "adductor-longus|right",
+            "adductor-longus|midline",
+            "adductor-brevis|left",
+            "adductor-brevis|right",
+            "adductor-brevis|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline",
+            "adductor-minimus|left",
+            "adductor-minimus|right",
+            "adductor-minimus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Leg extension",
+        "file": "leg-extension",
+        "steps": [
+          "Adjust the seat so your knees line up with the pivot of the machine.",
+          "Put the pad just above your ankles.",
+          "Straighten your knees and pause for a moment.",
+          "Lower slowly."
+        ],
+        "primary": ["Quads"],
+        "assisting": [],
+        "lit": {
+          "primary": [
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline"
+          ],
+          "assisting": []
+        }
+      },
+      {
+        "name": "Walking lunge",
+        "file": "walking-lunge",
+        "steps": [
+          "Stand tall with a dumbbell in each hand.",
+          "Take a long step forward.",
+          "Lower until the back knee is just above the floor.",
+          "Push off the front foot and step straight into the next one."
+        ],
+        "primary": ["Quads", "Glute max"],
+        "assisting": ["Adductors", "Hamstrings"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "rectus-femoris|left",
+            "rectus-femoris|right",
+            "rectus-femoris|midline",
+            "vastus-lateralis|left",
+            "vastus-lateralis|right",
+            "vastus-lateralis|midline",
+            "vastus-medialis|left",
+            "vastus-medialis|right",
+            "vastus-medialis|midline",
+            "vastus-intermedius|left",
+            "vastus-intermedius|right",
+            "vastus-intermedius|midline"
+          ],
+          "assisting": [
+            "gracilis|left",
+            "gracilis|right",
+            "gracilis|midline",
+            "pectineus|left",
+            "pectineus|right",
+            "pectineus|midline",
+            "adductor-longus|left",
+            "adductor-longus|right",
+            "adductor-longus|midline",
+            "adductor-brevis|left",
+            "adductor-brevis|right",
+            "adductor-brevis|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline",
+            "adductor-minimus|left",
+            "adductor-minimus|right",
+            "adductor-minimus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ]
+        }
+      }
+    ],
+    "back-thighs": [
+      {
+        "name": "Romanian deadlift",
+        "file": "romanian-deadlift",
+        "steps": [
+          "Stand tall and hold the bar against your thighs.",
+          "Unlock your knees and keep that bend.",
+          "Push your hips straight back and slide the bar down your legs.",
+          "Stop when you feel a stretch behind your thighs, then drive your hips forward."
+        ],
+        "primary": ["Hamstrings", "Glute max"],
+        "assisting": ["Spinal erectors", "Big adductor", "Forearm flexors"],
+        "lit": {
+          "primary": [
+            "gluteus-maximus|left",
+            "gluteus-maximus|right",
+            "gluteus-maximus|midline",
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "iliocostalis-lumborum|left",
+            "iliocostalis-lumborum|right",
+            "iliocostalis-lumborum|midline",
+            "iliocostalis-thoracis|left",
+            "iliocostalis-thoracis|right",
+            "iliocostalis-thoracis|midline",
+            "iliocostalis-colli|left",
+            "iliocostalis-colli|right",
+            "iliocostalis-colli|midline",
+            "longissimus-thoracis|left",
+            "longissimus-thoracis|right",
+            "longissimus-thoracis|midline",
+            "longissimus-colli|left",
+            "longissimus-colli|right",
+            "longissimus-colli|midline",
+            "longissimus-capitis|left",
+            "longissimus-capitis|right",
+            "longissimus-capitis|midline",
+            "spinalis-thoracis|left",
+            "spinalis-thoracis|right",
+            "spinalis-thoracis|midline",
+            "spinalis-colli|left",
+            "spinalis-colli|right",
+            "spinalis-colli|midline",
+            "spinalis-capitis|left",
+            "spinalis-capitis|right",
+            "spinalis-capitis|midline",
+            "pronator-teres-superficial|left",
+            "pronator-teres-superficial|right",
+            "pronator-teres-superficial|midline",
+            "pronator-teres-deep|left",
+            "pronator-teres-deep|right",
+            "pronator-teres-deep|midline",
+            "flexor-carpi-radialis|left",
+            "flexor-carpi-radialis|right",
+            "flexor-carpi-radialis|midline",
+            "palmaris-longus|left",
+            "palmaris-longus|right",
+            "palmaris-longus|midline",
+            "flexor-carpi-ulnaris-humeral|left",
+            "flexor-carpi-ulnaris-humeral|right",
+            "flexor-carpi-ulnaris-humeral|midline",
+            "flexor-carpi-ulnaris-ulnar|left",
+            "flexor-carpi-ulnaris-ulnar|right",
+            "flexor-carpi-ulnaris-ulnar|midline",
+            "flexor-digitorum-superficialis-humeroulnar|left",
+            "flexor-digitorum-superficialis-humeroulnar|right",
+            "flexor-digitorum-superficialis-humeroulnar|midline",
+            "flexor-digitorum-superficialis-radial|left",
+            "flexor-digitorum-superficialis-radial|right",
+            "flexor-digitorum-superficialis-radial|midline",
+            "flexor-digitorum-profundus|left",
+            "flexor-digitorum-profundus|right",
+            "flexor-digitorum-profundus|midline",
+            "flexor-pollicis-longus|left",
+            "flexor-pollicis-longus|right",
+            "flexor-pollicis-longus|midline",
+            "pronator-quadratus|left",
+            "pronator-quadratus|right",
+            "pronator-quadratus|midline",
+            "adductor-magnus|left",
+            "adductor-magnus|right",
+            "adductor-magnus|midline"
+          ]
+        }
+      },
+      {
+        "name": "Lying leg curl",
+        "file": "lying-leg-curl",
+        "steps": [
+          "Lie face down with your knees just past the edge of the pad.",
+          "Put the roller just above your heels.",
+          "Curl your heels toward your glutes.",
+          "Lower slowly until your legs are almost straight."
+        ],
+        "primary": ["Hamstrings"],
+        "assisting": ["Inner calf", "Outer calf"],
+        "lit": {
+          "primary": [
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline"
+          ]
+        }
+      },
+      {
+        "name": "Seated leg curl",
+        "file": "seated-leg-curl",
+        "steps": [
+          "Adjust the seat so your knees line up with the pivot.",
+          "Put the pad behind your lower legs and hold the handles.",
+          "Pull your heels down and back under the seat.",
+          "Let the pad rise slowly."
+        ],
+        "primary": ["Hamstrings"],
+        "assisting": ["Inner calf", "Outer calf"],
+        "lit": {
+          "primary": [
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline"
+          ]
+        }
+      },
+      {
+        "name": "Nordic curl",
+        "file": "nordic-curl",
+        "steps": [
+          "Kneel on something soft and have your ankles held down firmly.",
+          "Make one straight line from knees to shoulders.",
+          "Lower forward as slowly as you can.",
+          "Catch yourself with your hands, push off a little and pull back up."
+        ],
+        "primary": ["Hamstrings"],
+        "assisting": ["Inner calf", "Outer calf"],
+        "lit": {
+          "primary": [
+            "biceps-femoris-long|left",
+            "biceps-femoris-long|right",
+            "biceps-femoris-long|midline",
+            "biceps-femoris-short|left",
+            "biceps-femoris-short|right",
+            "biceps-femoris-short|midline",
+            "semitendinosus|left",
+            "semitendinosus|right",
+            "semitendinosus|midline",
+            "semimembranosus|left",
+            "semimembranosus|right",
+            "semimembranosus|midline"
+          ],
+          "assisting": [
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline"
+          ]
+        }
+      }
+    ],
+    "calves": [
+      {
+        "name": "Standing calf raise",
+        "file": "standing-calf-raise",
+        "steps": [
+          "Stand with the balls of your feet on the step and the pads on your shoulders.",
+          "Let your heels sink below the step.",
+          "Rise as high as you can.",
+          "Pause for a moment, then lower slowly."
+        ],
+        "primary": ["Inner calf", "Outer calf", "Soleus"],
+        "assisting": ["Long peroneal"],
+        "lit": {
+          "primary": [
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline",
+            "soleus|left",
+            "soleus|right",
+            "soleus|midline"
+          ],
+          "assisting": ["fibularis-longus|left", "fibularis-longus|right", "fibularis-longus|midline"]
+        }
+      },
+      {
+        "name": "Seated calf raise",
+        "file": "seated-calf-raise",
+        "steps": [
+          "Sit with the balls of your feet on the step and the pad on your lower thighs.",
+          "Release the safety and lower your heels.",
+          "Push up onto the balls of your feet.",
+          "Pause at the top, then lower slowly."
+        ],
+        "primary": ["Soleus"],
+        "assisting": ["Inner calf", "Outer calf"],
+        "lit": {
+          "primary": ["soleus|left", "soleus|right", "soleus|midline"],
+          "assisting": [
+            "gastrocnemius-medial|left",
+            "gastrocnemius-medial|right",
+            "gastrocnemius-medial|midline",
+            "gastrocnemius-lateral|left",
+            "gastrocnemius-lateral|right",
+            "gastrocnemius-lateral|midline"
+          ]
+        }
+      },
+      {
+        "name": "Tibialis raise",
+        "file": "tibialis-raise",
+        "steps": [
+          "Lean your back and hips against a wall.",
+          "Put your feet about a foot in front of it with straight legs.",
+          "Pull your toes up toward your shins.",
+          "Lower them slowly."
+        ],
+        "primary": ["Shin"],
+        "assisting": ["Long toe extensor"],
+        "lit": {
+          "primary": ["tibialis-anterior|left", "tibialis-anterior|right", "tibialis-anterior|midline"],
+          "assisting": ["extensor-digitorum-longus|left", "extensor-digitorum-longus|right", "extensor-digitorum-longus|midline"]
+        }
+      },
+      {
+        "name": "Ankle rocks",
+        "file": "ankle-rocks",
+        "steps": [
+          "Kneel with one foot in front of you.",
+          "Keep the front heel on the floor.",
+          "Push your knee forward over your toes.",
+          "Rock back and repeat. Change sides."
+        ],
+        "primary": ["Soleus"],
+        "assisting": ["Shin"],
+        "lit": {
+          "primary": ["soleus|left", "soleus|right", "soleus|midline"],
+          "assisting": ["tibialis-anterior|left", "tibialis-anterior|right", "tibialis-anterior|midline"]
+        }
+      }
+    ]
+  },
+  "programs": [
+    {
+      "id": "b1d98e7f-86d4-5e3b-a116-2cfae7ac209a",
+      "name": "Full-body base",
+      "discipline": "strength",
+      "experience": "beginner",
+      "days_per_week": 3,
+      "session_minutes": 60,
+      "equipment": ["barbell", "rack", "bench", "cable machine", "dumbbells"],
+      "summary": "Two alternating full-body sessions built on five basic lifts.",
+      "days": [
+        {
+          "name": "Full body A",
+          "lines": [
+            ["Back squat", "3 sets of 5 to 8 reps"],
+            ["Bench press", "3 sets of 5 to 8 reps"],
+            ["Barbell row", "3 sets of 6 to 10 reps"],
+            ["Plank", "3 sets of 30 s"]
+          ]
+        },
+        {
+          "name": "Full body B",
+          "lines": [
+            ["Romanian deadlift", "3 sets of 6 to 10 reps"],
+            ["Overhead press", "3 sets of 5 to 8 reps"],
+            ["Lat pulldown", "3 sets of 8 to 12 reps"],
+            ["Walking lunge", "2 sets of 8 to 12 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22bd9d70-9df3-50cc-84c4-6ea8e616fd4a",
+      "name": "Dumbbell full body",
+      "discipline": "strength",
+      "experience": "beginner",
+      "days_per_week": 3,
+      "session_minutes": 45,
+      "equipment": ["dumbbells", "bench"],
+      "summary": "Three short home sessions with dumbbells and a bench.",
+      "days": [
+        {
+          "name": "Home day A",
+          "lines": [
+            ["Bulgarian split squat", "3 sets of 8 to 12 reps"],
+            ["Dumbbell bench press", "3 sets of 8 to 12 reps"],
+            ["Dumbbell row", "3 sets of 8 to 12 reps"],
+            ["Lateral raise", "2 sets of 12 to 20 reps"]
+          ]
+        },
+        {
+          "name": "Home day B",
+          "lines": [
+            ["Dumbbell Romanian deadlift", "3 sets of 8 to 12 reps"],
+            ["Dumbbell shoulder press", "3 sets of 8 to 12 reps"],
+            ["Dumbbell curl", "3 sets of 10 to 15 reps"],
+            ["Side plank", "2 sets of 30 s"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "773038bc-72be-5da1-bb00-b254f53de53e",
+      "name": "Power and muscle",
+      "discipline": "powerlifting",
+      "experience": "intermediate",
+      "days_per_week": 6,
+      "session_minutes": 75,
+      "equipment": ["barbell", "rack", "bench", "cable machine", "dumbbells", "machines", "pull-up bar"],
+      "summary": "Squat, bench and deadlift heavy, then basic bodybuilding for every muscle. Five days a week works as well: the days simply take turns.",
+      "days": [
+        {
+          "name": "Squat and legs",
+          "lines": [
+            ["Back squat", "4 sets of 3 to 5 reps"],
+            ["Leg press", "3 sets of 8 to 12 reps"],
+            ["Leg extension", "3 sets of 10 to 15 reps"],
+            ["Seated calf raise", "3 sets of 10 to 15 reps"],
+            ["Cable crunch", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Bench and chest",
+          "lines": [
+            ["Bench press", "5 sets of 3 to 5 reps"],
+            ["Incline dumbbell press", "3 sets of 8 to 12 reps"],
+            ["Cable fly", "3 sets of 12 to 15 reps"],
+            ["Lateral raise", "3 sets of 12 to 20 reps"],
+            ["Triceps pushdown", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Back and biceps",
+          "lines": [
+            ["Barbell row", "4 sets of 6 to 8 reps"],
+            ["Lat pulldown", "3 sets of 8 to 12 reps"],
+            ["Seated cable row", "3 sets of 10 to 12 reps"],
+            ["Face pull", "3 sets of 12 to 20 reps"],
+            ["Barbell curl", "3 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Deadlift and back of legs",
+          "lines": [
+            ["Conventional deadlift", "3 sets of 2 to 4 reps"],
+            ["Romanian deadlift", "3 sets of 8 to 10 reps"],
+            ["Lying leg curl", "3 sets of 8 to 12 reps"],
+            ["Standing calf raise", "3 sets of 8 to 12 reps"],
+            ["Hanging leg raise", "3 sets of 8 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Shoulders and light bench",
+          "lines": [
+            ["Overhead press", "4 sets of 5 to 8 reps"],
+            ["Paused bench press", "3 sets of 5 to 6 reps"],
+            ["Lateral raise", "4 sets of 12 to 20 reps"],
+            ["Rear delt fly", "4 sets of 12 to 20 reps"],
+            ["Overhead triceps extension", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Light squat and arms",
+          "lines": [
+            ["Paused squat", "3 sets of 4 to 6 reps"],
+            ["Bulgarian split squat", "2 sets of 8 to 12 reps"],
+            ["Pull-up", "3 sets of 5 to 10 reps"],
+            ["Dumbbell curl", "3 sets of 8 to 12 reps"],
+            ["Lying triceps extension", "3 sets of 8 to 12 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af0c9716-dcd3-52d2-a569-8c7e7e9f1b9c",
+      "name": "Upper/lower powerbuilding",
+      "discipline": "strength",
+      "experience": "intermediate",
+      "days_per_week": 4,
+      "session_minutes": 75,
+      "equipment": ["barbell", "rack", "bench", "cable machine", "dumbbells", "machines", "pull-up bar"],
+      "summary": "A heavy top set with back-off sets on the main lifts, then accessories for size.",
+      "days": [
+        {
+          "name": "Upper strength",
+          "lines": [
+            ["Bench press", "4 sets of 4 to 6 reps"],
+            ["Barbell row", "4 sets of 6 to 8 reps"],
+            ["Overhead press", "3 sets of 6 to 8 reps"],
+            ["Lat pulldown", "3 sets of 8 to 12 reps"],
+            ["Lateral raise", "3 sets of 12 to 20 reps"]
+          ]
+        },
+        {
+          "name": "Lower strength",
+          "lines": [
+            ["Back squat", "4 sets of 4 to 6 reps"],
+            ["Romanian deadlift", "3 sets of 6 to 10 reps"],
+            ["Leg press", "3 sets of 10 to 15 reps"],
+            ["Standing calf raise", "4 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Upper size",
+          "lines": [
+            ["Incline dumbbell press", "4 sets of 8 to 12 reps"],
+            ["Pull-up", "4 sets of 5 to 10 reps"],
+            ["Cable fly", "3 sets of 12 to 15 reps"],
+            ["Barbell curl", "3 sets of 8 to 12 reps"],
+            ["Triceps pushdown", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Lower size",
+          "lines": [
+            ["Conventional deadlift", "3 sets of 3 to 5 reps"],
+            ["Bulgarian split squat", "3 sets of 8 to 12 reps"],
+            ["Lying leg curl", "4 sets of 8 to 12 reps"],
+            ["Hanging leg raise", "3 sets of 8 to 15 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a4aa4e77-ed44-5de2-aace-a84bd1c5b226",
+      "name": "Push, pull, legs",
+      "discipline": "bodybuilding",
+      "experience": "intermediate",
+      "days_per_week": 6,
+      "session_minutes": 70,
+      "equipment": ["barbell", "rack", "bench", "cable machine", "dumbbells", "machines"],
+      "summary": "Three sessions run twice a week, with moderate loads and controlled tempo.",
+      "days": [
+        {
+          "name": "Push",
+          "lines": [
+            ["Incline bench press", "4 sets of 6 to 12 reps"],
+            ["Machine chest press", "3 sets of 8 to 12 reps"],
+            ["Lateral raise", "4 sets of 12 to 20 reps"],
+            ["Triceps pushdown", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Pull",
+          "lines": [
+            ["Lat pulldown", "4 sets of 8 to 12 reps"],
+            ["Chest-supported row", "4 sets of 8 to 12 reps"],
+            ["Face pull", "3 sets of 12 to 20 reps"],
+            ["Dumbbell curl", "3 sets of 8 to 12 reps"],
+            ["Hammer curl", "3 sets of 10 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Legs",
+          "lines": [
+            ["Hack squat", "4 sets of 8 to 12 reps"],
+            ["Lying leg curl", "4 sets of 8 to 12 reps"],
+            ["Leg extension", "3 sets of 12 to 15 reps"],
+            ["Hip thrust", "3 sets of 8 to 12 reps"],
+            ["Seated calf raise", "4 sets of 10 to 15 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d5922df6-e480-5dac-9965-e43626945dc8",
+      "name": "Body-part split",
+      "discipline": "bodybuilding",
+      "experience": "advanced",
+      "days_per_week": 5,
+      "session_minutes": 70,
+      "equipment": ["barbell", "rack", "bench", "cable machine", "dumbbells", "machines", "pull-up bar", "dip bars"],
+      "summary": "One main area per session with more sets for each.",
+      "days": [
+        {
+          "name": "Chest",
+          "lines": [
+            ["Bench press", "4 sets of 6 to 12 reps"],
+            ["Incline dumbbell press", "4 sets of 8 to 12 reps"],
+            ["Dip", "3 sets of 8 to 12 reps"],
+            ["Cable fly", "3 sets of 12 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Back",
+          "lines": [
+            ["Pull-up", "4 sets of 6 to 10 reps"],
+            ["Barbell row", "4 sets of 6 to 10 reps"],
+            ["Seated cable row", "3 sets of 10 to 12 reps"],
+            ["Straight-arm pulldown", "3 sets of 12 to 15 reps"]
+          ]
+        },
+        {
+          "name": "Shoulders",
+          "lines": [
+            ["Dumbbell shoulder press", "4 sets of 6 to 10 reps"],
+            ["Lateral raise", "4 sets of 12 to 20 reps"],
+            ["Rear delt fly", "4 sets of 12 to 20 reps"],
+            ["Shrug", "3 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Legs",
+          "lines": [
+            ["Back squat", "4 sets of 6 to 10 reps"],
+            ["Leg press", "3 sets of 10 to 15 reps"],
+            ["Romanian deadlift", "3 sets of 8 to 10 reps"],
+            ["Seated leg curl", "3 sets of 10 to 15 reps"],
+            ["Standing calf raise", "4 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Arms",
+          "lines": [
+            ["Barbell curl", "4 sets of 8 to 12 reps"],
+            ["Lying triceps extension", "4 sets of 8 to 12 reps"],
+            ["Hammer curl", "3 sets of 10 to 15 reps"],
+            ["Overhead triceps extension", "3 sets of 10 to 15 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5a47bcec-b651-550d-be0b-350cf1dad47e",
+      "name": "Strongman event base",
+      "discipline": "strongman",
+      "experience": "intermediate",
+      "days_per_week": 3,
+      "session_minutes": 80,
+      "equipment": ["barbell", "rack", "log", "farmer handles", "yoke", "sandbag", "atlas stone", "sled"],
+      "summary": "Overhead and pulling strength in the week, moving events on the third day.",
+      "days": [
+        {
+          "name": "Overhead day",
+          "lines": [
+            ["Log press", "4 sets of 3 to 5 reps"],
+            ["Front squat", "4 sets of 4 to 6 reps"],
+            ["Close-grip bench press", "3 sets of 6 to 8 reps"],
+            ["Sandbag carry", "3 sets of 20 m"]
+          ]
+        },
+        {
+          "name": "Pull day",
+          "lines": [
+            ["Conventional deadlift", "4 sets of 3 to 5 reps"],
+            ["Barbell row", "4 sets of 6 to 8 reps"],
+            ["Atlas stone load", "5 sets of 1 to 2 reps"],
+            ["Sled drag", "4 sets of 30 m"]
+          ]
+        },
+        {
+          "name": "Event day",
+          "lines": [
+            ["Farmer's walk", "4 sets of 20 m"],
+            ["Yoke walk", "4 sets of 20 m"],
+            ["Medley", "2 sets of 40 m"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8f7e651c-77a5-5180-a926-3b387e6d15bb",
+      "name": "Powerlifting base",
+      "discipline": "powerlifting",
+      "experience": "intermediate",
+      "days_per_week": 4,
+      "session_minutes": 80,
+      "equipment": ["barbell", "rack", "bench", "cable machine"],
+      "summary": "Squat, bench press and deadlift practice with variations and a mock-meet session.",
+      "days": [
+        {
+          "name": "Squat day",
+          "lines": [
+            ["Back squat", "5 sets of 3 to 5 reps"],
+            ["Paused squat", "3 sets of 3 to 4 reps"],
+            ["Romanian deadlift", "3 sets of 6 to 8 reps"]
+          ]
+        },
+        {
+          "name": "Bench day",
+          "lines": [
+            ["Bench press", "5 sets of 3 to 5 reps"],
+            ["Close-grip bench press", "3 sets of 6 to 8 reps"],
+            ["Barbell row", "4 sets of 8 to 10 reps"]
+          ]
+        },
+        {
+          "name": "Deadlift day",
+          "lines": [
+            ["Conventional deadlift", "4 sets of 2 to 4 reps"],
+            ["Front squat", "3 sets of 5 to 6 reps"],
+            ["Lat pulldown", "4 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Mock meet or paused bench",
+          "lines": [
+            ["Back squat", "3 sets of 1 rep"],
+            ["Bench press", "3 sets of 1 rep"],
+            ["Conventional deadlift", "3 sets of 1 rep"],
+            ["Paused bench press", "4 sets of 3 to 4 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a870afea-587d-5704-93b7-d20da96449d8",
+      "name": "Olympic lifting base",
+      "discipline": "weightlifting",
+      "experience": "intermediate",
+      "days_per_week": 3,
+      "session_minutes": 75,
+      "equipment": ["barbell", "platform", "rack"],
+      "summary": "Snatch and clean and jerk practice first, then pulls and squats.",
+      "days": [
+        {
+          "name": "Snatch focus",
+          "lines": [
+            ["Snatch", "6 sets of 1 to 2 reps"],
+            ["Snatch pull", "4 sets of 3 reps"],
+            ["Back squat", "4 sets of 3 to 5 reps"]
+          ]
+        },
+        {
+          "name": "Clean and jerk focus",
+          "lines": [
+            ["Clean and jerk", "6 sets of 1 rep"],
+            ["Clean pull", "4 sets of 3 reps"],
+            ["Push press", "4 sets of 3 to 5 reps"]
+          ]
+        },
+        {
+          "name": "Complexes and strength",
+          "lines": [
+            ["Clean complex", "5 sets of 1 rep"],
+            ["Overhead squat", "3 sets of 3 reps"],
+            ["Front squat", "4 sets of 3 to 5 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c6e7a288-3fd8-595a-8f65-04cd131a6781",
+      "name": "Calisthenics skills and strength",
+      "discipline": "calisthenics",
+      "experience": "intermediate",
+      "days_per_week": 3,
+      "session_minutes": 60,
+      "equipment": ["pull-up bar", "dip bars"],
+      "summary": "A skill hold while fresh, then pulling, pushing and legs.",
+      "days": [
+        {
+          "name": "Pull focus",
+          "lines": [
+            ["Front lever", "4 sets of 10 s"],
+            ["Pull-up", "4 sets of 5 to 8 reps"],
+            ["Pistol squat", "3 sets of 5 to 8 reps"],
+            ["Hanging leg raise", "3 sets of 8 to 12 reps"]
+          ]
+        },
+        {
+          "name": "Push focus",
+          "lines": [
+            ["Handstand", "4 sets of 20 s"],
+            ["Dip", "4 sets of 6 to 10 reps"],
+            ["Pike push-up", "3 sets of 6 to 10 reps"],
+            ["Nordic curl", "3 sets of 4 to 6 reps"]
+          ]
+        },
+        {
+          "name": "Mixed volume",
+          "lines": [
+            ["Chin-up", "4 sets of 6 to 10 reps"],
+            ["Push-up", "4 sets of 12 to 20 reps"],
+            ["L-sit", "4 sets of 15 s"],
+            ["Bodyweight squat", "1 set of 5:00"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7d19273d-ffb8-5078-83e2-3afb18722969",
+      "name": "Kettlebell circuits",
+      "discipline": "functional",
+      "experience": "beginner",
+      "days_per_week": 3,
+      "session_minutes": 40,
+      "equipment": ["kettlebell"],
+      "summary": "Short sessions with one or two kettlebells, on the minute or as circuits.",
+      "days": [
+        {
+          "name": "Swings and get-ups",
+          "lines": [
+            ["Kettlebell swing", "10 sets of 10 to 15 reps"],
+            ["Turkish get-up", "5 sets of 1 rep"],
+            ["Plank", "3 sets of 40 s"]
+          ]
+        },
+        {
+          "name": "Three-move circuit",
+          "lines": [
+            ["Goblet squat", "4 sets of 8 to 12 reps"],
+            ["Kettlebell clean and press", "4 sets of 6 to 8 reps"],
+            ["Kettlebell swing", "4 sets of 15 to 20 reps"]
+          ]
+        },
+        {
+          "name": "Rounds for time",
+          "lines": [
+            ["Circuit rounds", "1 set of 15:00"],
+            ["Dead bug", "3 sets of 8 to 10 reps"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e28bb3f9-dde6-5917-8a66-fcfe36604cb5",
+      "name": "Aerobic base",
+      "discipline": "endurance",
+      "experience": "beginner",
+      "days_per_week": 3,
+      "session_minutes": 45,
+      "equipment": [],
+      "summary": "One easy run, one interval session and one longer run each week.",
+      "days": [
+        { "name": "Easy run", "lines": [["Run", "1 set of 5 km"]] },
+        {
+          "name": "Intervals",
+          "lines": [
+            ["Walk", "1 set of 1 km"],
+            ["Run intervals", "6 sets of 400 m"]
+          ]
+        },
+        { "name": "Longer run", "lines": [["Run", "1 set of 8 km"]] }
+      ]
+    },
+    {
+      "id": "503393fe-cb13-57ee-a9c3-f1927e161e45",
+      "name": "Daily mobility",
+      "discipline": "mobility",
+      "experience": "beginner",
+      "days_per_week": 5,
+      "session_minutes": 15,
+      "equipment": [],
+      "summary": "Two short routines for ankles, hips, spine and shoulders.",
+      "days": [
+        {
+          "name": "Ankles and hips",
+          "lines": [
+            ["Ankle rocks", "2 sets of 10 to 15 reps"],
+            ["Hip 90/90 rotation", "2 sets of 8 to 10 reps"],
+            ["Half-kneeling hip flexor stretch", "2 sets of 40 s"],
+            ["Hamstring stretch", "2 sets of 40 s"]
+          ]
+        },
+        {
+          "name": "Spine and shoulders",
+          "lines": [
+            ["Cat-cow", "2 sets of 8 to 10 reps"],
+            ["Thoracic rotation", "2 sets of 8 to 10 reps"],
+            ["Doorway pec stretch", "2 sets of 40 s"],
+            ["Adductor rock-back", "2 sets of 10 to 12 reps"]
+          ]
+        }
+      ]
+    }
+  ]
+}
