@@ -8,7 +8,7 @@ import { DISCIPLINES } from '../lib/training.ts'
 import { formatNumber } from '../lib/units.ts'
 import { useExercises } from '../shell/hooks.ts'
 import { CheckGroup, Field, NumberInput, Select } from '../ui/Fields.tsx'
-import { BodyFields, bodyProblem, NO_BODY, saveBody, type Load } from './BodyCheck.tsx'
+import { BodyFields, bodyProblem, bodyProfile, NO_BODY, saveBody, type Load } from './BodyCheck.tsx'
 import { capital } from './ExerciseList.tsx'
 
 const GYM = [
@@ -147,6 +147,7 @@ export function Welcome() {
       await updateProfile({
         display_name: name.trim(),
         main_goal: goal,
+        ...bodyProfile(body, unit),
         ...(goal === 'sport' && { disciplines: [sport] }),
         experience,
         days_per_week: Number(days),
@@ -221,8 +222,8 @@ export function Welcome() {
             <p>Optional. With a tape measure you get your BMI and an estimate of your body fat.</p>
             <BodyFields value={body} weight={weight} unit={unit} onChange={setBody} onWeight={setWeight} />
             <p className="muted small">
-              Your measurements and the estimate are saved under Progress. Height and sex are not stored. Your answer only chooses whether a
-              man or a woman shows the exercises, which you can change in Settings.
+              Your measurements and the estimate are saved under Progress. Height and sex are kept to work out how much to eat, if you want
+              that later. Your answer also chooses whether a man or a woman shows the exercises, which you can change in Settings.
             </p>
           </>
         )}

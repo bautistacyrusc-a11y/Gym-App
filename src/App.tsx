@@ -4,6 +4,8 @@ import { Anatomy } from './screens/Anatomy.tsx'
 import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
 import { ExercisePage } from './screens/Exercise.tsx'
 import { Progress } from './screens/Progress.tsx'
+import { FoodPage } from './screens/Food.tsx'
+import { LimitsPage } from './screens/Limits.tsx'
 import { ProgramPage } from './screens/Program.tsx'
 import { RoutinePage } from './screens/Routine.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
@@ -31,6 +33,8 @@ export function App() {
             <Shell>
               <Routes>
                 <Route path="/" element={<Today />} />
+                <Route path="/food" element={<FoodPage />} />
+                <Route path="/limits" element={<LimitsPage />} />
                 <Route path="/workout/:id" element={<WorkoutPage />} />
                 <Route path="/train" element={<Navigate to="/train/programs" replace />} />
                 <Route path="/train/programs/:id" element={<ProgramPage />} />

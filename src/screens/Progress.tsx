@@ -16,6 +16,7 @@ import { useLog, useUnits } from '../shell/hooks.ts'
 import { Field, Select } from '../ui/Fields.tsx'
 import { ChartTable, LineChart, type ChartPoint } from './Chart.tsx'
 import { Goals } from './Goals.tsx'
+import { LimitsToday } from './Limits.tsx'
 import { Measurements } from './Measurements.tsx'
 import { RolePicture } from './Pictures.tsx'
 import { Records } from './Records.tsx'
@@ -40,7 +41,10 @@ export function Progress() {
         (tab === 'history' ? (
           <History log={log} />
         ) : tab === 'records' ? (
-          <Records log={log} />
+          <>
+            <LimitsToday />
+            <Records log={log} />
+          </>
         ) : tab === 'trends' ? (
           <Trends log={log} />
         ) : tab === 'measurements' ? (

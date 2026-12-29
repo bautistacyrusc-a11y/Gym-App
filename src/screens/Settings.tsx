@@ -253,6 +253,12 @@ function TimerSection() {
         />
       </Field>
       <Check
+        label="Take the last set all out"
+        hint="The app asks for as many good reps as you can. With a barbell it asks you to stop one rep earlier, because a failed rep can trap you."
+        checked={settings.all_out}
+        onChange={(all_out) => void updateSettings({ all_out })}
+      />
+      <Check
         label="Start rest when a set is done"
         checked={settings.timer_autostart}
         onChange={(timer_autostart) => void updateSettings({ timer_autostart })}
@@ -409,6 +415,9 @@ const TABLE_NAMES: Record<string, string> = {
   sets: 'Set',
   measurements: 'Measurement',
   goals: 'Goal',
+  foods: 'Your food',
+  food_entries: 'Food in a meal',
+  saved_meals: 'Saved meal',
 }
 const HIDDEN = new Set(['id', 'user_id', 'version', 'last_mutation', 'created_at', 'updated_at'])
 const words = (k: string) => k.replaceAll('_', ' ')
@@ -528,7 +537,7 @@ function DataSection() {
     )
   return (
     <Section id="data">
-      <p>The CSV has one row per set. The JSON has everything you own, including plans, goals and settings.</p>
+      <p>The CSV has one row per set. The JSON has everything you own, including plans, food, goals and settings.</p>
       <div className="btns">
         <button type="button" className="btn" onClick={() => save('csv')}>
           Export CSV
@@ -620,7 +629,7 @@ function ModelCredits({ title, url, summary }: { title: string; url: string; sum
       {manifest ? (
         <>
           <p>
-            Adapted from the sources below and shared under{' '}
+            Made from the sources below and shared under{' '}
             <a href={manifest.license.url} rel="noreferrer" target="_blank">
               {manifest.license.name}
             </a>
@@ -679,12 +688,17 @@ function Credits() {
         url="/coach/manifest.json"
         summary="The person is made from MakeHuman data under CC0, with muscle relief adapted from Z-Anatomy under CC BY-SA 4.0."
       />
+      <ModelCredits
+        title="Food"
+        url="/art/food/manifest.json"
+        summary="Food values come from the USDA through TempoLife under CC BY 4.0. The food pictures are Microsoft Fluent Emoji under the MIT License."
+      />
       <h4>Type</h4>
       <p>Figtree by Erik Kennedy and Anton by Vernon Adams, under the SIL Open Font License 1.1.</p>
       <h4>Pictures</h4>
       <p>
-        The exercise and muscle pictures are renders of these two models and share their CC BY-SA 4.0 license. The lifter on the cover is an
-        AI-generated picture. It does not show how to do an exercise.
+        The exercise and muscle pictures are renders of the two models above and share their CC BY-SA 4.0 license. The lifter on the cover
+        is an AI-generated picture. It does not show how to do an exercise.
       </p>
     </Section>
   )

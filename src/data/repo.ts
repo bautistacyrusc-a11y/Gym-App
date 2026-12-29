@@ -111,6 +111,9 @@ const DEFAULTS: Defaults = {
     due_on: null,
     archived: false,
   },
+  foods: { portion: 'portion', protein_g: 0, carbs_g: 0, fat_g: 0, shared: false },
+  food_entries: { picture: '', grams: null, protein_g: 0, carbs_g: 0, fat_g: 0 },
+  saved_meals: { items: [] },
 }
 
 export const newId = () => crypto.randomUUID()

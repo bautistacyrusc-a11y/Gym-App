@@ -4,14 +4,15 @@ import { Link } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { duplicateExercise, groupPatches, moveExercise, removeExercise, substituteExercise } from '../data/actions.ts'
 import type { RestTimer } from '../data/db.ts'
-import { previousPerformance, type LoadedExercise } from '../data/queries.ts'
+import { limits, previousPerformance, type LoadedExercise } from '../data/queries.ts'
 import { save } from '../data/repo.ts'
 import type { MuscleRole, SetRow, Target, Workout, WorkoutExercise } from '../data/types.ts'
 import { formatDate } from '../lib/dates.ts'
-import { nextLoad } from '../lib/progression.ts'
+import { allOutSet, nextLoad, nextSteps } from '../lib/progression.ts'
 import { formatSet, isWorking, planHints, planText, SET_METHODS } from '../lib/training.ts'
 import { substitutesFor } from '../lib/suggest.ts'
-import { enterLoad, formatDuration, formatNumber, fromKg, round } from '../lib/units.ts'
+import { loadable } from '../lib/weights.ts'
+import { enterDistance, enterLoad, formatDuration, formatNumber, fromKg, fromMetres, round, type LoadUnit } from '../lib/units.ts'
 import { primeSound } from '../shell/alerts.ts'
 import { useExercises, useUnits } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
@@ -61,7 +62,7 @@ export function ExerciseBlock({
   onOpen?: () => void
   onDone: (setId: string) => Promise<void>
 }) {
-  const { db, setTimer, notify } = useApp()
+  const { db, today, setTimer, notify } = useApp()
   const units = useUnits()
   const [menu, setMenu] = useState(false)
   const [how, setHow] = useState(false)
@@ -72,21 +73,33 @@ export function ExerciseBlock({
       e.exercise_id
         ? previousPerformance(
             db,
-            { exerciseId: e.exercise_id, tracking: e.tracking, basis: e.load_basis, implement: e.implement },
+            { exerciseId: e.exercise_id, tracking: e.tracking, basis: e.load_basis, implement: e.implement, distance: target.distance_m },
             { startedAt: workout.started_at, workoutId: workout.id },
           )
         : null,
-    [db, e.exercise_id, e.tracking, e.load_basis, e.implement, workout.id, workout.started_at],
+    [db, e.exercise_id, e.tracking, e.load_basis, e.implement, target.distance_m, workout.id, workout.started_at],
   )
   const current = sets.find((s) => s.id === currentId)
   const next = current ?? sets.find((s) => s.status === 'planned')
   const clock = live ? clockFor(e, sets, next) : null
-  const suggested = live && !(workout.plan as { deload?: boolean }).deload ? nextLoad(target, previous?.sets) : null
+  const growing = live && !(workout.plan as { deload?: boolean }).deload
+  const suggested = growing ? nextLoad(target, previous?.sets) : null
   const open = sets.filter((s) => s.status === 'planned' && s.kind === 'working')
   const offer =
     suggested !== null &&
     open.some((s) => (s.load_kg ?? 0) !== suggested) &&
     open.length === sets.filter((s) => s.kind === 'working').length
+  const fresh = sets.filter((s) => s.kind !== 'warmup')
+  const holds = (s: SetRow, v: Partial<SetRow>) => Object.entries(v).every(([k, x]) => s[k as keyof SetRow] === x)
+  const steps =
+    growing && fresh.every((s) => s.status === 'planned') ? nextSteps(e.tracking, e.set_method, previous?.sets, units.distance) : []
+  const chosen = steps.some((x) => fresh.every((s) => holds(s, x.values)))
+  const push = live ? allOutSet(target, sets) : undefined
+  const best = useLiveQuery(
+    async () => (live && ['squat', 'bench', 'deadlift'].includes(e.competition_lift ?? '') ? await limits(db, today) : null),
+    [db, live, e.competition_lift, today],
+  )?.[e.competition_lift as 'squat']
+  const share = best && next?.load_kg ? Math.round((next.load_kg / best.kg) * 100) : 0
   const load = suggested === null ? 0 : round(fromKg(suggested, units.load), 1)
   // An exercise added on the spot has no plan, so there is no target to show.
   const planned = target.reps_min != null || target.duration_seconds != null || target.distance_m != null
@@ -165,16 +178,63 @@ export function ExerciseBlock({
             type="button"
             className="btn"
             onClick={() =>
-              void Promise.all(open.map((s) => save(db, 'sets', s.id, enterLoad(load, units.load)))).catch((x: Error) => notify(x.message))
+              void Promise.all(
+                sets
+                  .filter((s) => s.status === 'planned' && (s.kind === 'working' || s.kind === 'backoff'))
+                  .map((s) => {
+                    const kg = s.kind === 'backoff' ? loadable(suggested * 0.9, e.implement, units.load as LoadUnit) : suggested
+                    return save(db, 'sets', s.id, enterLoad(round(fromKg(kg, units.load), 1), units.load))
+                  }),
+              ).catch((x: Error) => notify(x.message))
             }
           >
             Use {formatNumber(load)}
           </button>
         </p>
       )}
+      {steps.length > 0 && !chosen && (
+        <div className="hint-line steps" role="group" aria-label="A little more than last time">
+          <span>A little more than last time:</span>
+          {steps.map((x) => (
+            <button
+              type="button"
+              className="btn"
+              key={x.label}
+              onClick={() =>
+                void Promise.all(
+                  fresh.map((s) =>
+                    save(db, 'sets', s.id, {
+                      ...x.values,
+                      ...(x.values.distance_m && enterDistance(round(fromMetres(x.values.distance_m, units.distance), 4), units.distance)),
+                    }),
+                  ),
+                ).catch((err: Error) => notify(err.message))
+              }
+            >
+              <span>
+                <strong>{x.label}</strong>
+                <span className="muted small block num">{x.text}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {share > 0 && (
+        <p className="small">
+          This is about <b className="num">{share}%</b> of your best {e.competition_lift === 'bench' ? 'bench press' : e.competition_lift}.
+        </p>
+      )}
       {e.event_rules && <p className="small">Rules: {e.event_rules}</p>}
-      {live && e.implement === 'barbell' && next?.load_kg ? <Plates kg={next.load_kg} unit={units.load} /> : null}
-      <SetTable exercise={e} sets={sets} previous={previous?.sets} currentId={currentId} live={live} onDone={onDone} />
+      {live && e.implement === 'barbell' && next ? <Plates kg={next.load_kg} unit={units.load} /> : null}
+      <SetTable
+        exercise={e}
+        sets={sets}
+        previous={previous?.sets}
+        currentId={currentId}
+        live={live}
+        allOut={push && target.all_out ? { id: push.id, how: target.all_out } : undefined}
+        onDone={onDone}
+      />
       {current?.kind === 'warmup' && <p className="muted small">W is a warm-up. Use a light weight.</p>}
       {e.notes && <p className="small note-line">{e.notes}</p>}
       <div className="btns after">

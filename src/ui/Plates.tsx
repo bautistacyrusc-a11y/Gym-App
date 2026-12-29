@@ -8,13 +8,15 @@ export function platesText(kg: number, unit: LoadUnit): string {
   return plates.length ? `${plates.map((p) => formatNumber(p)).join(' + ')} on each side` : 'Only the bar'
 }
 
-/** The bar as it should look when it is loaded. */
-export function Plates({ kg, unit }: { kg: number; unit: LoadUnit }) {
-  const plates = platesFor(kg, unit)
-  if (!plates) return null
+/**
+ * The bar as it should look when it is loaded. Without a weight that fits it is an empty bar of the same height,
+ * so typing a weight never moves the row under someone's finger.
+ */
+export function Plates({ kg, unit }: { kg: number | null; unit: LoadUnit }) {
+  const plates = kg === null ? null : platesFor(kg, unit)
   const side = (mirror: boolean) => (
     <span className="side-plates">
-      {(mirror ? [...plates].reverse() : plates).map((p, i) => (
+      {(mirror ? [...(plates ?? [])].reverse() : (plates ?? [])).map((p, i) => (
         <i key={i} style={{ height: `${26 + 38 * Math.sqrt(p / (unit === 'kg' ? 25 : 45))}px` }}>
           {formatNumber(p)}
         </i>
@@ -29,7 +31,7 @@ export function Plates({ kg, unit }: { kg: number; unit: LoadUnit }) {
         {side(false)}
       </div>
       <figcaption>
-        <strong>{platesText(kg, unit)}</strong>
+        <strong>{plates ? platesText(kg!, unit) : kg === null ? 'Type the weight' : 'No plates fit'}</strong>
         <span className="muted small">
           {' '}
           with a {BAR[unit]} {unit} bar

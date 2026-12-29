@@ -3,6 +3,8 @@ import { fromKg, round, toKg, type LoadUnit } from './units.ts'
 
 export const LIFTS = { squat: 'Squat', bench: 'Bench press', deadlift: 'Deadlift' } as const
 export type Lift = keyof typeof LIFTS
+/** The exercise that stands for each lift in goals and tests. */
+export const MAIN: Record<Lift, string> = { squat: 'Back squat', bench: 'Bench press', deadlift: 'Conventional deadlift' }
 /** The most a person could lift once, in kg. Estimated, unless a single was entered. */
 export type Maxes = Partial<Record<Lift, number>>
 
@@ -85,6 +87,19 @@ export function startingLoad(exercise: { name: string; implement: string }, line
   const reps = line.reps_max ?? line.reps_min
   if (!share || !max || !reps) return null
   return loadable(forReps(max * share[1], reps + (line.target_rir ?? 2)), exercise.implement, unit)
+}
+
+/** Three singles for a test: a safe one, one just under the limit and one just above it. Each is a real step up. */
+export function attempts(maxKg: number, unit: LoadUnit): [number, number, number] {
+  const step = toKg(OTHER[unit], unit)
+  const first = loadable(maxKg * 0.9, 'barbell', unit)
+  const second = Math.max(first + step, loadable(maxKg * 0.97, 'barbell', unit))
+  return [first, second, Math.max(second + step, toKg(Math.ceil((fromKg(maxKg, unit) * 1.01) / OTHER[unit]) * OTHER[unit], unit))]
+}
+/** A goal that is close enough to reach in one block of training: a twentieth more, rounded up. */
+export function nextGoal(maxKg: number, unit: LoadUnit): number {
+  const step = OTHER[unit]
+  return toKg(Math.ceil((fromKg(maxKg, unit) * 1.05) / step) * step, unit)
 }
 
 /** Warm-ups climb toward the working weight while the reps go down. */

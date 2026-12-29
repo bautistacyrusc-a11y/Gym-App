@@ -18,6 +18,8 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { platesText } from '../ui/Plates.tsx'
+import { FoodToday } from './FoodParts.tsx'
+import { LimitsToday } from './Limits.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
 import { Activity, Week } from './Week.tsx'
 
@@ -187,6 +189,8 @@ export function Today() {
           </>
         )}
       </section>
+      {!data.isNew && <FoodToday />}
+      {!data.isNew && <LimitsToday />}
       {!active && (
         <section className="section">
           {now ? (
@@ -270,6 +274,7 @@ export function Today() {
           )}
         </section>
       )}
+      {data.isNew && !active && <FoodToday />}
       {!data.isNew && (
         <Week
           today={today}

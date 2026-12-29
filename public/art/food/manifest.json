@@ -1,0 +1,33 @@
+{
+  "title": "Food values and pictures",
+  "license": { "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+  "redistribution": "Food nutrition data from TempoLife (tempolife.app), CC-BY-4.0. The numbers themselves are from the USDA and in the public domain. The pictures keep their own MIT License.",
+  "sources": [
+    {
+      "name": "USDA National Nutrient Database for Standard Reference, Legacy release",
+      "author": "U.S. Department of Agriculture, Agricultural Research Service",
+      "url": "https://fdc.nal.usda.gov/",
+      "license": "Public domain",
+      "note": "Calories, protein, carbohydrates and fat for 100 g"
+    },
+    {
+      "name": "tempo-food-db 1.0.0",
+      "author": "TempoLife",
+      "url": "https://www.npmjs.com/package/tempo-food-db",
+      "license": "CC BY 4.0",
+      "note": "The package the USDA rows were taken from. No other rows were used."
+    },
+    {
+      "name": "Fluent Emoji 3D",
+      "author": "Microsoft Corporation",
+      "url": "https://github.com/microsoft/fluentui-emoji",
+      "license": "MIT",
+      "note": "Taken from the npm package @lobehub/fluent-emoji-3d 1.1.0. License text in LICENSE-pictures.txt."
+    }
+  ],
+  "modifications": [
+    "Chose common foods, gave them short names and added everyday words to search with.",
+    "Portion weights are usual household sizes chosen for this app. Yours can be larger or smaller.",
+    "The pictures were made smaller. They stand for a kind of food and do not show the exact food or portion."
+  ]
+}

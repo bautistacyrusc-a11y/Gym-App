@@ -1,3 +1,4 @@
+import { addDays } from '../lib/dates.ts'
 import { groupBy } from '../lib/group.ts'
 import { countsForRecords, type LoggedExercise } from '../lib/records.ts'
 import { maxOf, type Lift } from '../lib/weights.ts'
@@ -40,7 +41,14 @@ export async function loadLog(db: LocalDb): Promise<LoggedExercise[]> {
 /** The last finished session that contained this exercise with the same way of measuring it. */
 export async function previousPerformance(
   db: LocalDb,
-  match: { exerciseId: string; tracking: string; basis: string; implement: string },
+  match: {
+    exerciseId: string
+    tracking: string
+    basis: string
+    implement: string
+    /** Sessions over a similar distance come first, so an easy run does not start from the long one. */
+    distance?: number | null
+  },
   before?: { startedAt: string; workoutId: string },
 ): Promise<{ date: string; startedAt: string; sets: SetRow[]; workoutId: string } | null> {
   const entries = alive(await db.workout_exercises.where('exercise_id').equals(match.exerciseId).toArray()).filter(
@@ -52,12 +60,17 @@ export async function previousPerformance(
       (w) => w && !w.deleted_at && w.status === 'finished' && w.id !== before?.workoutId && (!before || w.started_at < before.startedAt),
     )
     .sort((a, b) => b!.started_at.localeCompare(a!.started_at))
+  const near = (m: number | null) => m !== null && m > match.distance! / 1.5 && m < match.distance! * 1.5
+  let other = null
   for (const w of candidates) {
     const ids = entries.filter((e) => e.workout_id === w!.id).map((e) => e.id)
     const sets = byPosition(alive(await db.sets.where('workout_exercise_id').anyOf(ids).toArray()).filter((s) => s.status === 'done'))
-    if (sets.length) return { date: w!.local_date, startedAt: w!.started_at, sets, workoutId: w!.id }
+    if (!sets.length) continue
+    const found = { date: w!.local_date, startedAt: w!.started_at, sets, workoutId: w!.id }
+    if (!match.distance || match.tracking !== 'distance_time' || sets.some((s) => near(s.distance_m))) return found
+    other ??= found
   }
-  return null
+  return other
 }
 
 export async function rolesOf(db: LocalDb, exerciseId: string): Promise<MuscleRole[]> {
@@ -107,6 +120,41 @@ export async function bestLifts(db: LocalDb): Promise<Partial<Record<Lift, { kg:
       if (!best || maxOf(s.load_kg, s.reps) > maxOf(best.kg, best.reps)) out[lift] = { kg: s.load_kg, reps: s.reps }
     }
   }
+  return out
+}
+
+/** Older sets say little about today. */
+const RECENT_DAYS = 90
+export interface Limit {
+  kg: number
+  /** The logged set it is worked out from. Missing when the person entered the number. */
+  from?: { kg: number; reps: number; date: string; workoutId: string; exercise: string }
+  /** The heaviest single rep or set that was really lifted, at any time. */
+  lifted?: number
+}
+/** What each main lift can do now: the best recent set, or the entered number while that is higher. */
+export async function limits(db: LocalDb, today: string): Promise<Partial<Record<Lift, Limit>>> {
+  const out: Partial<Record<Lift, Limit>> = {}
+  const profile = alive(await db.profiles.toArray())[0]
+  const typed = { squat: profile?.max_squat_kg, bench: profile?.max_bench_kg, deadlift: profile?.max_deadlift_kg }
+  for (const lift of Object.keys(typed) as Lift[]) if (typed[lift]) out[lift] = { kg: typed[lift] }
+  const since = addDays(today, -RECENT_DAYS)
+  const lifted: Partial<Record<Lift, number>> = {}
+  for (const { workout, exercise, sets } of await loadLog(db)) {
+    const lift = exercise.competition_lift as Lift | null
+    if (lift !== 'squat' && lift !== 'bench' && lift !== 'deadlift') continue
+    for (const s of sets) {
+      if (!countsForRecords(s) || !s.load_kg || !s.reps) continue
+      lifted[lift] = Math.max(lifted[lift] ?? 0, s.load_kg)
+      const kg = maxOf(s.load_kg, s.reps)
+      if (s.reps <= 10 && workout.local_date >= since && kg >= (out[lift]?.kg ?? 0))
+        out[lift] = {
+          kg,
+          from: { kg: s.load_kg, reps: s.reps, date: workout.local_date, workoutId: workout.id, exercise: exercise.exercise_name },
+        }
+    }
+  }
+  for (const lift of Object.keys(out) as Lift[]) out[lift]!.lifted = lifted[lift]
   return out
 }
 

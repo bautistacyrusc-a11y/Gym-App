@@ -75,6 +75,21 @@ const ROWS: [string, (id: Record<string, string>) => Row][] = [
       starts_on: '2026-05-04',
     }),
   ],
+  ['foods', () => ({ name: 'Private shake', portion: 'glass', kcal: 300, protein_g: 30 })],
+  [
+    'food_entries',
+    (id) => ({
+      local_date: '2026-05-04',
+      meal: 'lunch',
+      food_key: id.foods,
+      name: 'Private shake',
+      amount: 1,
+      portion: 'glass',
+      kcal: 300,
+      protein_g: 30,
+    }),
+  ],
+  ['saved_meals', () => ({ name: 'Private meal', items: [{ name: 'Private shake' }] })],
 ]
 async function fill(user: User, ids: Record<string, string>) {
   ids.profiles = ids.user_settings = user.id
@@ -122,7 +137,7 @@ it("refuses children under someone else's parent", async () => {
     ['workouts', { routine_id: id.routines, name: 'x', started_at: now, local_date: '2026-05-04' }],
     ['exercise_muscles', { exercise_id: id.exercises, group_id: 'deltoid', role: 'primary' }],
     ['programs', { source_program_id: id.programs, name: 'x', discipline: 'strength' }],
-    ['goals', { ...ROWS.at(-1)![1](id) }],
+    ['goals', { ...ROWS.find(([t]) => t === 'goals')![1](id) }],
   ]
   for (const [table, row] of tries) {
     const r = await push(b, table, { id: randomUUID(), ...row })
@@ -242,4 +257,93 @@ it('deletes an account with everything in it, on every device and only for the c
   expect(back.id).not.toBe(victim.id)
   for (const t of SYNC_TABLES) expect(await own(back, t), t).toHaveLength(t === 'profiles' || t === 'user_settings' ? 1 : 0)
   expect((await own(a, 'workouts')).map((w) => w.id)).toContain(id.workouts)
+})
+
+describe('shared foods', () => {
+  const add = async (user: User, name: string, more: Row = {}) => {
+    const food = randomUUID()
+    const r = await push(user, 'foods', {
+      id: food,
+      name,
+      portion: 'piece',
+      kcal: 300,
+      protein_g: 10,
+      carbs_g: 30,
+      fat_g: 12,
+      shared: true,
+      ...more,
+    })
+    expect(r.body.stored).toHaveLength(1)
+    return food
+  }
+  const find = async (user: User, q: string) =>
+    ((await send(user, 'POST', '/foods/search', { q })).body as unknown as { foods: Row[] }).foods
+
+  it('are found by others without a word about who added them', async () => {
+    const tag = randomUUID().slice(0, 8)
+    const food = await add(a, `Burger steak ${tag}`)
+    const hidden = await add(a, `Secret steak ${tag}`, { shared: false })
+    const found = await find(b, `STEAK ${tag}`)
+    expect(found.map((f) => f.id)).toEqual([food])
+    expect(found.map((f) => f.id)).not.toContain(hidden)
+    expect(Object.keys(found[0]!).sort()).toEqual(['carbs_g', 'fat_g', 'id', 'kcal', 'name', 'people', 'portion', 'protein_g'])
+    expect(JSON.stringify(found)).not.toContain(a.id)
+    // Their own foods are in the app already.
+    expect(await find(a, tag)).toEqual([])
+    // Finding is not owning.
+    const r = await push(b, 'foods', { id: food, name: 'Changed', portion: 'piece', kcal: 1, version: 1 })
+    expect(r.body.stored ?? []).toEqual([])
+    expect((await find(b, tag))[0]!.name).toBe(`Burger steak ${tag}`)
+    // A word search takes signs as they are.
+    expect(await find(b, `% ${tag}`)).toEqual([])
+  })
+
+  it('come with the most used first', async () => {
+    const tag = randomUUID().slice(0, 8)
+    const [one, two] = [await add(a, `Rice one ${tag}`), await add(a, `Rice two ${tag}`)]
+    await push(b, 'food_entries', {
+      id: randomUUID(),
+      local_date: '2026-05-04',
+      meal: 'lunch',
+      food_key: one,
+      name: 'x',
+      amount: 1,
+      portion: 'piece',
+      kcal: 300,
+    })
+    expect((await find(b, tag)).map((f) => [f.id, f.people])).toEqual([
+      [one, 1],
+      [two, 0],
+    ])
+  })
+
+  it('disappear when they are wrong, reported, no longer shared or their account is gone', async () => {
+    const tag = randomUUID().slice(0, 8)
+    await add(a, `Impossible ${tag}`, { kcal: 10, fat_g: 90 })
+    await add(a, `See www.example.com ${tag}`)
+    expect(await find(b, tag)).toEqual([])
+    const [c, d, e] = await Promise.all([newUser(), newUser(), newUser()])
+    const food = await add(a, `Fake shake ${tag}`)
+    const report = (user: User) => send(user, 'POST', '/foods/report', { id: food })
+    await report(a)
+    await report(b)
+    await report(b)
+    expect(await find(b, tag)).toEqual([])
+    expect(await find(e, tag)).toHaveLength(1)
+    await report(c)
+    await report(d)
+    expect(await find(e, tag)).toEqual([])
+
+    const pie = randomUUID().slice(0, 8)
+    const theirs = await add(c, `Leaving pie ${pie}`)
+    expect((await find(e, pie)).map((f) => f.id)).toEqual([theirs])
+    await send(c, 'DELETE', '/account')
+    expect(await find(e, pie)).toEqual([])
+  })
+
+  it('need a sign-in and a sensible question', async () => {
+    const r = await fetch(`${APP}/api/foods/search`, { method: 'POST', headers: { origin: APP }, body: '{"q":"rice"}' })
+    expect(r.status).toBe(401)
+    for (const q of [undefined, 5, 'x'.repeat(81)]) expect((await send(b, 'POST', '/foods/search', { q })).status).toBe(400)
+  })
 })

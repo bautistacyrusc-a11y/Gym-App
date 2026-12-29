@@ -15,6 +15,9 @@ export const SYNC_TABLES = [
   'sets',
   'measurements',
   'goals',
+  'foods',
+  'food_entries',
+  'saved_meals',
 ] as const
 export type SyncTable = (typeof SYNC_TABLES)[number]
 export type ServerRow<T extends SyncTable> = Rows[T]
@@ -42,6 +45,9 @@ export type WorkoutExercise = Local<'workout_exercises'>
 export type SetRow = Local<'sets'>
 export type Measurement = Local<'measurements'>
 export type Goal = Local<'goals'>
+export type OwnFood = Local<'foods'>
+export type FoodEntry = Local<'food_entries'>
+export type SavedMeal = Local<'saved_meals'>
 export type Settings = Local<'user_settings'>
 export type Profile = Local<'profiles'>
 
@@ -64,6 +70,8 @@ export interface Target {
   interval_seconds?: number | null
   target_rir?: number | null
   tempo?: string
+  /** The last set goes on until no good rep is left, or until one is left where failing is dangerous. */
+  all_out?: 'full' | 'safe' | null
   increment_kg?: number | null
   notes?: string
 }

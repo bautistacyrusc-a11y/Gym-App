@@ -17,7 +17,7 @@ export const AIMS: Record<string, Aim> = {
   lose: {
     label: 'Lose weight',
     verb: 'lose weight',
-    note: 'The app tracks your weight and training. It does not plan your food.',
+    note: 'Food on the Today screen works out how much to eat.',
     suits: ['strength', 'functional', 'endurance'],
   },
   gain: { label: 'Gain weight', verb: 'gain weight', suits: ['bodybuilding', 'strength'] },

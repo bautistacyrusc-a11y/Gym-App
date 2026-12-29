@@ -127,6 +127,13 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     setDialog(null)
     scrollTo(0, 0)
   }
+  /** Reads what is stored, because a set may have been ticked a moment ago. */
+  const wrapUp = async () => {
+    const now = (await workoutDetail(db, workout.id)).flatMap((d) => d.sets)
+    if (!now.some((s) => s.status === 'done')) setDialog('discard')
+    else if (now.some((s) => s.status === 'planned')) setDialog('finish')
+    else await finish('skip')
+  }
   const discard = async () => {
     const undo = await deleteWorkout(db, workout.id)
     notify('Session discarded.', undo)
@@ -143,11 +150,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       }
       back="/"
       actions={
-        <button
-          type="button"
-          className="btn"
-          onClick={() => (done && !open.length ? void finish('skip') : setDialog(done ? 'finish' : 'discard'))}
-        >
+        <button type="button" className="btn" onClick={() => void wrapUp()}>
           Finish
         </button>
       }

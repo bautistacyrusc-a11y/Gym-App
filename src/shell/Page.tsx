@@ -38,7 +38,7 @@ export function Page({
   wide?: boolean
   actions?: ReactNode
   noSettings?: boolean
-  /** Today has its own start button. */
+  /** Today and Food have their own main button. */
   home?: boolean
   children: ReactNode
 }) {

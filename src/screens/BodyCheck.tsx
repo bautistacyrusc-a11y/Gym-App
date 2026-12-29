@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../app-context.tsx'
 import type { LocalDb } from '../data/db.ts'
 import { create } from '../data/repo.ts'
+import type { Profile } from '../data/types.ts'
 import { BMI_CLASSES, estimateBody, type BodyInput, type BodyResult, type Sex } from '../lib/body.ts'
 import { canonicalUnit, toCanonical } from '../lib/measure.ts'
 import { formatNumber, round } from '../lib/units.ts'
@@ -22,7 +23,7 @@ export interface BodyAnswers {
 export const NO_BODY: BodyAnswers = { sex: '', height: null, inches: null, waist: null, neck: null, hips: null }
 const lengthUnit = (unit: Load) => (unit === 'lb' ? 'in' : 'cm')
 
-function toInput(a: BodyAnswers, weight: number | null, unit: Load): BodyInput {
+export function toInput(a: BodyAnswers, weight: number | null, unit: Load): BodyInput {
   const cm = (v: number | null) => (v === null ? null : toCanonical(v, lengthUnit(unit)))
   return {
     sex: a.sex,
@@ -47,7 +48,21 @@ export function bodyProblem(a: BodyAnswers, weight: number | null, unit: Load): 
   return ''
 }
 
-/** Stores the tape measurements and the estimate. Height and sex are only used to calculate. */
+/** Height and sex from an earlier answer, in the units the person uses. */
+export function knownBody(p: Profile, unit: Load): BodyAnswers {
+  const known = { ...NO_BODY, sex: (p.sex ?? '') as Sex | '' }
+  if (!p.height_cm) return known
+  if (unit === 'kg') return { ...known, height: round(p.height_cm, 1) }
+  const inches = Math.round(p.height_cm / 2.54)
+  return { ...known, height: Math.floor(inches / 12), inches: inches % 12 }
+}
+/** What the profile keeps, so nobody has to answer twice. */
+export const bodyProfile = (a: BodyAnswers, unit: Load) => {
+  const { sex, height } = toInput(a, null, unit)
+  return { ...(sex && { sex }), ...(height && { height_cm: round(height, 1) }) }
+}
+
+/** Stores the tape measurements and the estimate. */
 export async function saveBody(db: LocalDb, a: BodyAnswers, weight: number | null, unit: Load, today: string) {
   const at = { measured_at: new Date().toISOString(), local_date: today }
   const add = (kind: string, value: number | null, input_unit: string, note = '') =>
@@ -67,6 +82,40 @@ export async function saveBody(db: LocalDb, a: BodyAnswers, weight: number | nul
   await add('neck', a.neck, lengthUnit(unit))
   if (a.sex === 'female') await add('hips', a.hips, lengthUnit(unit))
   await add('body_fat', estimateBody(toInput(a, weight, unit))?.fat ?? null, '%', 'Estimated from your tape measurements')
+}
+
+export function SexField({ value, onChange }: { value: Sex | ''; onChange: (v: Sex) => void }) {
+  return (
+    <fieldset>
+      <legend>Sex</legend>
+      <div className="pair">
+        {(['male', 'female'] as const).map((s) => (
+          <label className="check choice" key={s}>
+            <input type="radio" name="sex" checked={value === s} onChange={() => onChange(s)} />
+            <span>{s === 'male' ? 'Male' : 'Female'}</span>
+          </label>
+        ))}
+      </div>
+      <p className="muted small">The formula differs for male and female bodies.</p>
+    </fieldset>
+  )
+}
+
+export function HeightField({ value, unit, onChange }: { value: BodyAnswers; unit: Load; onChange: (v: Partial<BodyAnswers>) => void }) {
+  return unit === 'kg' ? (
+    <Field label="Height, cm">
+      <NumberInput value={value.height} max={1000} onChange={(height) => onChange({ height })} />
+    </Field>
+  ) : (
+    <div className="pair tight">
+      <Field label="Height, ft">
+        <NumberInput value={value.height} max={1000} onChange={(height) => onChange({ height })} />
+      </Field>
+      <Field label="Height, in">
+        <NumberInput value={value.inches} max={1000} onChange={(inches) => onChange({ inches })} />
+      </Field>
+    </div>
+  )
 }
 
 export function BodyFields({
@@ -89,33 +138,9 @@ export function BodyFields({
   const measured = Boolean(input.sex && input.waist && input.neck && (input.sex === 'male' || input.hips))
   return (
     <>
-      <fieldset>
-        <legend>Sex</legend>
-        <div className="pair">
-          {(['male', 'female'] as const).map((s) => (
-            <label className="check choice" key={s}>
-              <input type="radio" name="sex" checked={value.sex === s} onChange={() => set({ sex: s })} />
-              <span>{s === 'male' ? 'Male' : 'Female'}</span>
-            </label>
-          ))}
-        </div>
-        <p className="muted small">The formula differs for male and female bodies.</p>
-      </fieldset>
+      <SexField value={value.sex} onChange={(sex) => set({ sex })} />
       <div className="pair">
-        {unit === 'kg' ? (
-          <Field label="Height, cm">
-            <NumberInput value={value.height} max={1000} onChange={(height) => set({ height })} />
-          </Field>
-        ) : (
-          <div className="pair tight">
-            <Field label="Height, ft">
-              <NumberInput value={value.height} max={1000} onChange={(height) => set({ height })} />
-            </Field>
-            <Field label="Height, in">
-              <NumberInput value={value.inches} max={1000} onChange={(inches) => set({ inches })} />
-            </Field>
-          </div>
-        )}
+        <HeightField value={value} unit={unit} onChange={set} />
         <Field label={`Weight, ${unit}`}>
           <NumberInput value={weight} max={2000} onChange={onWeight} />
         </Field>
@@ -245,9 +270,9 @@ function Result({ result: r, unit, measured }: { result: BodyResult; unit: Load;
 
 /** The same estimator, reached from the measurements. */
 export function BodyDialog({ onClose }: { onClose: () => void }) {
-  const { db, today, notify } = useApp()
+  const { db, today, notify, profile, updateProfile } = useApp()
   const unit = useUnits().load
-  const [answers, setAnswers] = useState(NO_BODY)
+  const [answers, setAnswers] = useState(() => knownBody(profile, unit))
   const [weight, setWeight] = useState<number | null>(null)
   const [problem, setProblem] = useState('')
   return (
@@ -263,7 +288,11 @@ export function BodyDialog({ onClose }: { onClose: () => void }) {
           setProblem(wrong)
           if (wrong) return
           void db
-            .transaction('rw', db.measurements, () => saveBody(db, answers, weight, unit, today))
+            .transaction('rw', db.measurements, db.profiles, async () => {
+              await saveBody(db, answers, weight, unit, today)
+              const known = bodyProfile(answers, unit)
+              if (Object.keys(known).length) await updateProfile(known)
+            })
             .then(() => {
               notify('Measurements saved.')
               onClose()
@@ -272,7 +301,7 @@ export function BodyDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <BodyFields value={answers} weight={weight} unit={unit} onChange={setAnswers} onWeight={setWeight} />
-        <p className="muted small">Saving keeps the weight, tape measurements and estimate. Height and sex are not stored.</p>
+        <p className="muted small">Saving keeps your answers and the estimate, so you do not have to fill in height and sex again.</p>
         {problem && (
           <p className="note alert" role="alert">
             {problem}

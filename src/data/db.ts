@@ -28,6 +28,9 @@ export class LocalDb extends Dexie {
   sets!: Table<Local<'sets'>, string>
   measurements!: Table<Local<'measurements'>, string>
   goals!: Table<Local<'goals'>, string>
+  foods!: Table<Local<'foods'>, string>
+  food_entries!: Table<Local<'food_entries'>, string>
+  saved_meals!: Table<Local<'saved_meals'>, string>
   muscles!: Table<Muscle, string>
   muscle_groups!: Table<MuscleGroup, string>
   meta!: Table<{ key: string; value: unknown }, string>
@@ -53,6 +56,11 @@ export class LocalDb extends Dexie {
       muscles: 'id',
       muscle_groups: 'id',
       meta: 'key',
+    })
+    this.version(2).stores({
+      foods: 'id, _state',
+      food_entries: 'id, local_date, _state',
+      saved_meals: 'id, _state',
     })
   }
   static nameFor(userId: string) {

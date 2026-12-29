@@ -1,0 +1,4456 @@
+[
+  {
+    "id": "white-rice-cooked",
+    "name": "White rice, cooked",
+    "source": "Rice, white, long-grain, cooked without salt",
+    "picture": "1f35a",
+    "group": "grains",
+    "per100": [130, 2.7, 28.2, 0.3],
+    "portions": [
+      ["cup", 158],
+      ["bowl", 240],
+      ["half cup", 79]
+    ],
+    "words": "kanin steamed plain jasmine"
+  },
+  {
+    "id": "brown-rice-cooked",
+    "name": "Brown rice, cooked",
+    "source": "Rice, brown, long-grain, cooked",
+    "picture": "1f35a",
+    "group": "grains",
+    "per100": [123, 2.7, 25.6, 1],
+    "portions": [
+      ["cup", 195],
+      ["half cup", 98]
+    ],
+    "words": "whole grain"
+  },
+  {
+    "id": "fried-rice",
+    "name": "Fried rice",
+    "source": "Restaurant, Chinese, fried rice, without meat",
+    "picture": "1f35b",
+    "group": "meals",
+    "per100": [174, 4.1, 32.8, 3],
+    "portions": [
+      ["cup", 137],
+      ["plate", 275]
+    ],
+    "words": "sinangag garlic rice"
+  },
+  {
+    "id": "bread-white",
+    "name": "Bread, white",
+    "source": "Bread, white",
+    "picture": "1f35e",
+    "group": "grains",
+    "per100": [266, 8.9, 49.4, 3.3],
+    "portions": [["slice", 28]],
+    "words": "toast loaf"
+  },
+  {
+    "id": "bread-whole-wheat",
+    "name": "Bread, whole wheat",
+    "source": "Bread, whole-wheat",
+    "picture": "1f35e",
+    "group": "grains",
+    "per100": [252, 12.5, 42.7, 3.5],
+    "portions": [["slice", 32]],
+    "words": "brown toast loaf"
+  },
+  {
+    "id": "bread-roll",
+    "name": "Bread roll",
+    "source": "Rolls, hamburger or hotdog, plain",
+    "picture": "1f35e",
+    "group": "grains",
+    "per100": [279, 9.8, 50.1, 3.9],
+    "portions": [["roll", 44]],
+    "words": "bun pandesal"
+  },
+  {
+    "id": "bagel",
+    "name": "Bagel",
+    "source": "Bagels, wheat",
+    "picture": "1f96f",
+    "group": "grains",
+    "per100": [250, 10.2, 48.9, 1.5],
+    "portions": [["bagel", 98]],
+    "words": ""
+  },
+  {
+    "id": "croissant",
+    "name": "Croissant",
+    "source": "Croissants, butter",
+    "picture": "1f950",
+    "group": "grains",
+    "per100": [406, 8.2, 45.8, 21],
+    "portions": [["croissant", 57]],
+    "words": "pastry"
+  },
+  {
+    "id": "pita-bread",
+    "name": "Pita bread",
+    "source": "Bread, pita, white",
+    "picture": "1fad3",
+    "group": "grains",
+    "per100": [275, 9.1, 55.7, 1.2],
+    "portions": [["pita", 60]],
+    "words": "flatbread"
+  },
+  {
+    "id": "naan",
+    "name": "Naan",
+    "source": "Bread, naan, plain, refrigerated",
+    "picture": "1fad3",
+    "group": "grains",
+    "per100": [291, 9.6, 50.4, 5.7],
+    "portions": [["piece", 90]],
+    "words": "flatbread indian"
+  },
+  {
+    "id": "corn-tortilla",
+    "name": "Corn tortilla",
+    "source": "Tortillas, ready-to-bake or -fry, corn",
+    "picture": "1fad3",
+    "group": "grains",
+    "per100": [218, 5.7, 44.6, 2.9],
+    "portions": [["tortilla", 26]],
+    "words": "wrap"
+  },
+  {
+    "id": "pasta-cooked",
+    "name": "Pasta, cooked",
+    "source": "Pasta, cooked, with added salt",
+    "picture": "1f35d",
+    "group": "grains",
+    "per100": [157, 5.8, 30.6, 0.9],
+    "portions": [
+      ["cup", 124],
+      ["plate", 250]
+    ],
+    "words": "spaghetti macaroni noodles"
+  },
+  {
+    "id": "pasta-with-tomato-sauce",
+    "name": "Pasta with tomato sauce",
+    "source": "Pasta with tomato sauce, no meat, canned",
+    "picture": "1f35d",
+    "group": "meals",
+    "per100": [71, 2.2, 13.9, 0.7],
+    "portions": [["cup", 252]],
+    "words": "spaghetti"
+  },
+  {
+    "id": "egg-noodles-cooked",
+    "name": "Egg noodles, cooked",
+    "source": "Noodles, egg, cooked",
+    "picture": "1f35c",
+    "group": "grains",
+    "per100": [138, 4.5, 25.2, 2.1],
+    "portions": [["cup", 160]],
+    "words": "pancit mami"
+  },
+  {
+    "id": "rice-noodles-cooked",
+    "name": "Rice noodles, cooked",
+    "source": "Rice noodles, cooked",
+    "picture": "1f35c",
+    "group": "grains",
+    "per100": [108, 1.8, 24, 0.2],
+    "portions": [["cup", 176]],
+    "words": "bihon pho pad thai"
+  },
+  {
+    "id": "instant-noodles-dry",
+    "name": "Instant noodles, dry",
+    "source": "Soup, ramen noodle, any flavor, dry",
+    "picture": "1f35c",
+    "group": "meals",
+    "per100": [440, 10.2, 60.3, 17.6],
+    "portions": [["pack", 85]],
+    "words": "ramen cup noodles"
+  },
+  {
+    "id": "oatmeal-cooked",
+    "name": "Oatmeal, cooked",
+    "source": "Cereals, oats, regular and quick, cooked with water, without salt",
+    "picture": "1f963",
+    "group": "grains",
+    "per100": [71, 2.5, 12, 1.5],
+    "portions": [
+      ["cup", 234],
+      ["bowl", 350]
+    ],
+    "words": "porridge oats"
+  },
+  {
+    "id": "oats-dry",
+    "name": "Oats, dry",
+    "source": "Cereals, oats, regular and quick, not fortified, dry",
+    "picture": "1f963",
+    "group": "grains",
+    "per100": [379, 13.2, 67.7, 6.5],
+    "portions": [
+      ["half cup", 40],
+      ["cup", 80]
+    ],
+    "words": "porridge rolled"
+  },
+  {
+    "id": "corn-flakes",
+    "name": "Corn flakes",
+    "source": "Cereals ready-to-eat, RALSTON Corn Flakes",
+    "picture": "1f963",
+    "group": "grains",
+    "per100": [384, 5.9, 88, 0.9],
+    "portions": [
+      ["cup", 28],
+      ["bowl", 45]
+    ],
+    "words": "cereal breakfast"
+  },
+  {
+    "id": "granola",
+    "name": "Granola",
+    "source": "Cereals ready-to-eat, granola, homemade",
+    "picture": "1f963",
+    "group": "grains",
+    "per100": [489, 13.7, 53.9, 24.3],
+    "portions": [["half cup", 61]],
+    "words": "muesli cereal"
+  },
+  {
+    "id": "couscous-cooked",
+    "name": "Couscous, cooked",
+    "source": "Couscous, cooked",
+    "picture": "1f35a",
+    "group": "grains",
+    "per100": [112, 3.8, 23.2, 0.2],
+    "portions": [["cup", 157]],
+    "words": ""
+  },
+  {
+    "id": "quinoa-cooked",
+    "name": "Quinoa, cooked",
+    "source": "Quinoa, cooked",
+    "picture": "1f35a",
+    "group": "grains",
+    "per100": [120, 4.4, 21.3, 1.9],
+    "portions": [["cup", 185]],
+    "words": ""
+  },
+  {
+    "id": "pancake",
+    "name": "Pancake",
+    "source": "Pancakes, plain",
+    "picture": "1f95e",
+    "group": "grains",
+    "per100": [227, 6.4, 28.3, 9.7],
+    "portions": [
+      ["pancake", 38],
+      ["stack of three", 114]
+    ],
+    "words": "hotcake breakfast"
+  },
+  {
+    "id": "waffle",
+    "name": "Waffle",
+    "source": "Waffles, plain",
+    "picture": "1f9c7",
+    "group": "grains",
+    "per100": [291, 7.9, 32.9, 14.1],
+    "portions": [["waffle", 75]],
+    "words": "breakfast"
+  },
+  {
+    "id": "crackers",
+    "name": "Crackers",
+    "source": "Crackers, saltines",
+    "picture": "1f358",
+    "group": "snacks",
+    "per100": [418, 9.5, 74.1, 8.6],
+    "portions": [
+      ["cracker", 3],
+      ["pack of ten", 30]
+    ],
+    "words": "biscuit skyflakes"
+  },
+  {
+    "id": "chicken-breast-cooked",
+    "name": "Chicken breast, cooked",
+    "source": "Chicken, breast, meat only, cooked, roasted",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [165, 31, 0, 3.6],
+    "portions": [
+      ["piece", 140],
+      ["palm-size", 100]
+    ],
+    "words": "grilled roasted manok"
+  },
+  {
+    "id": "chicken-breast-with-skin",
+    "name": "Chicken breast with skin",
+    "source": "Chicken, breast, meat and skin, cooked, roasted",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [197, 29.8, 0, 7.8],
+    "portions": [["piece", 150]],
+    "words": "roasted manok"
+  },
+  {
+    "id": "chicken-thigh-cooked",
+    "name": "Chicken thigh, cooked",
+    "source": "Chicken, thigh, meat only, cooked, roasted",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [179, 24.8, 0, 8.2],
+    "portions": [
+      ["thigh", 52],
+      ["palm-size", 100]
+    ],
+    "words": "roasted manok"
+  },
+  {
+    "id": "chicken-thigh-with-skin",
+    "name": "Chicken thigh with skin",
+    "source": "Chicken, thigh, meat and skin, cooked, roasted",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [232, 23.3, 0, 14.7],
+    "portions": [["thigh", 62]],
+    "words": "roasted manok"
+  },
+  {
+    "id": "chicken-drumstick-with-skin",
+    "name": "Chicken drumstick with skin",
+    "source": "Chicken, drumstick, meat and skin, cooked, roasted",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [191, 23.4, 0, 10.2],
+    "portions": [["drumstick", 52]],
+    "words": "leg roasted manok"
+  },
+  {
+    "id": "fried-chicken-wing",
+    "name": "Fried chicken wing",
+    "source": "Chicken, wing, meat and skin, cooked, fried",
+    "picture": "1f357",
+    "group": "protein",
+    "per100": [324, 19.9, 10.9, 21.8],
+    "portions": [["wing", 49]],
+    "words": "buffalo manok"
+  },
+  {
+    "id": "mcdonald-s-chicken-mcnuggets",
+    "name": "McDonald's Chicken McNuggets",
+    "source": "McDONALD'S, Chicken McNUGGETS",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [302, 15.8, 15.1, 19.8],
+    "portions": [
+      ["nugget", 16],
+      ["box of six", 96]
+    ],
+    "words": "fast food mcdonalds chicken nuggets mcdo"
+  },
+  {
+    "id": "turkey-breast-sliced",
+    "name": "Turkey breast, sliced",
+    "source": "Turkey breast, sliced, prepackaged",
+    "picture": "1f983",
+    "group": "protein",
+    "per100": [106, 14.8, 2.2, 3.8],
+    "portions": [["slice", 28]],
+    "words": "deli ham lunch meat"
+  },
+  {
+    "id": "minced-beef-lean-cooked",
+    "name": "Minced beef, lean, cooked",
+    "source": "Beef, ground, 90% lean meat / 10% fat, patty, cooked",
+    "picture": "1f969",
+    "group": "protein",
+    "per100": [217, 26.1, 0, 11.8],
+    "portions": [
+      ["palm-size", 100],
+      ["patty", 85]
+    ],
+    "words": "ground giniling hamburger"
+  },
+  {
+    "id": "minced-beef-regular-cooked",
+    "name": "Minced beef, regular, cooked",
+    "source": "Beef, ground, 80% lean meat / 20% fat, patty, cooked",
+    "picture": "1f969",
+    "group": "protein",
+    "per100": [270, 25.8, 0, 17.8],
+    "portions": [
+      ["palm-size", 100],
+      ["patty", 85]
+    ],
+    "words": "ground giniling hamburger"
+  },
+  {
+    "id": "beef-steak-cooked",
+    "name": "Beef steak, cooked",
+    "source": "Beef, top sirloin, steak, cooked, broiled",
+    "picture": "1f969",
+    "group": "protein",
+    "per100": [230, 27.1, 0, 12.7],
+    "portions": [
+      ["small", 100],
+      ["medium", 170],
+      ["large", 230]
+    ],
+    "words": "sirloin baka"
+  },
+  {
+    "id": "corned-beef-canned",
+    "name": "Corned beef, canned",
+    "source": "Beef, cured, corned beef, canned",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [250, 27.1, 0, 14.9],
+    "portions": [
+      ["quarter cup", 50],
+      ["half cup", 100]
+    ],
+    "words": ""
+  },
+  {
+    "id": "meatballs",
+    "name": "Meatballs",
+    "source": "Meatballs, frozen, Italian style",
+    "picture": "1f356",
+    "group": "protein",
+    "per100": [286, 14.4, 8.1, 22.2],
+    "portions": [
+      ["meatball", 28],
+      ["three meatballs", 85]
+    ],
+    "words": "bola"
+  },
+  {
+    "id": "pork-chop-cooked",
+    "name": "Pork chop, cooked",
+    "source": "Pork, fresh, loin, top loin (chops), boneless",
+    "picture": "1f356",
+    "group": "protein",
+    "per100": [200, 29.2, 0, 8.3],
+    "portions": [["chop", 120]],
+    "words": "baboy loin"
+  },
+  {
+    "id": "pork-shoulder-cooked",
+    "name": "Pork shoulder, cooked",
+    "source": "Pork, fresh, shoulder, whole, cooked",
+    "picture": "1f356",
+    "group": "protein",
+    "per100": [292, 23.3, 0, 21.4],
+    "portions": [
+      ["palm-size", 100],
+      ["cup", 135]
+    ],
+    "words": "baboy pulled roast"
+  },
+  {
+    "id": "pork-tenderloin-cooked",
+    "name": "Pork tenderloin, cooked",
+    "source": "Pork, fresh, loin, tenderloin, cooked",
+    "picture": "1f356",
+    "group": "protein",
+    "per100": [143, 26.2, 0, 3.5],
+    "portions": [["palm-size", 100]],
+    "words": "baboy lean"
+  },
+  {
+    "id": "pork-belly-raw-weight",
+    "name": "Pork belly, raw weight",
+    "source": "Pork, fresh, belly, raw",
+    "picture": "1f953",
+    "group": "protein",
+    "per100": [518, 9.3, 0, 53],
+    "portions": [
+      ["palm-size", 100],
+      ["slice", 45]
+    ],
+    "words": "liempo samgyupsal baboy"
+  },
+  {
+    "id": "minced-pork-cooked",
+    "name": "Minced pork, cooked",
+    "source": "Pork, fresh, ground, cooked",
+    "picture": "1f356",
+    "group": "protein",
+    "per100": [297, 25.7, 0, 20.8],
+    "portions": [["palm-size", 100]],
+    "words": "ground giniling baboy"
+  },
+  {
+    "id": "bacon-cooked",
+    "name": "Bacon, cooked",
+    "source": "Pork, cured, bacon, cooked, broiled",
+    "picture": "1f953",
+    "group": "protein",
+    "per100": [541, 37, 1.4, 41.8],
+    "portions": [
+      ["slice", 8],
+      ["three slices", 24]
+    ],
+    "words": "breakfast"
+  },
+  {
+    "id": "ham-sliced",
+    "name": "Ham, sliced",
+    "source": "Ham, sliced, regular (approximately 11% fat)",
+    "picture": "1f953",
+    "group": "protein",
+    "per100": [164, 16.6, 3.6, 8.8],
+    "portions": [["slice", 28]],
+    "words": "deli"
+  },
+  {
+    "id": "hot-dog-sausage",
+    "name": "Hot dog sausage",
+    "source": "Frankfurter, meat",
+    "picture": "1f32d",
+    "group": "protein",
+    "per100": [290, 10.3, 4.2, 25.8],
+    "portions": [["sausage", 52]],
+    "words": "frankfurter"
+  },
+  {
+    "id": "pork-sausage-cooked",
+    "name": "Pork sausage, cooked",
+    "source": "Pork sausage, link/patty, cooked, pan-fried",
+    "picture": "1f32d",
+    "group": "protein",
+    "per100": [325, 18.5, 1.4, 27.3],
+    "portions": [
+      ["link", 23],
+      ["patty", 27]
+    ],
+    "words": "longganisa breakfast"
+  },
+  {
+    "id": "luncheon-meat-canned",
+    "name": "Luncheon meat, canned",
+    "source": "Luncheon meat, pork, canned",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [334, 12.5, 2.1, 30.3],
+    "portions": [
+      ["slice", 28],
+      ["two slices", 56]
+    ],
+    "words": "spam"
+  },
+  {
+    "id": "salmon-cooked",
+    "name": "Salmon, cooked",
+    "source": "Fish, salmon, Atlantic, farmed, cooked",
+    "picture": "1f41f",
+    "group": "protein",
+    "per100": [206, 22.1, 0, 12.4],
+    "portions": [
+      ["fillet", 154],
+      ["palm-size", 100]
+    ],
+    "words": "fish"
+  },
+  {
+    "id": "tuna-canned-in-water",
+    "name": "Tuna, canned in water",
+    "source": "Fish, tuna, light, canned in water, drained solids",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [86, 19.4, 0, 1],
+    "portions": [
+      ["can", 165],
+      ["half can", 83]
+    ],
+    "words": "fish"
+  },
+  {
+    "id": "tuna-canned-in-oil",
+    "name": "Tuna, canned in oil",
+    "source": "Fish, tuna, light, canned in oil, drained solids",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [198, 29.1, 0, 8.2],
+    "portions": [
+      ["can", 171],
+      ["half can", 85]
+    ],
+    "words": "fish"
+  },
+  {
+    "id": "tilapia-cooked",
+    "name": "Tilapia, cooked",
+    "source": "Fish, tilapia, cooked, dry heat",
+    "picture": "1f41f",
+    "group": "protein",
+    "per100": [128, 26.2, 0, 2.7],
+    "portions": [["fillet", 87]],
+    "words": "fish isda"
+  },
+  {
+    "id": "milkfish-cooked",
+    "name": "Milkfish, cooked",
+    "source": "Fish, milkfish, cooked, dry heat",
+    "picture": "1f41f",
+    "group": "protein",
+    "per100": [190, 26.3, 0, 8.6],
+    "portions": [["palm-size", 100]],
+    "words": "bangus fish isda"
+  },
+  {
+    "id": "mackerel-cooked",
+    "name": "Mackerel, cooked",
+    "source": "Fish, mackerel, Atlantic, cooked, dry heat",
+    "picture": "1f41f",
+    "group": "protein",
+    "per100": [262, 23.9, 0, 17.8],
+    "portions": [["fillet", 88]],
+    "words": "fish isda"
+  },
+  {
+    "id": "cod-cooked",
+    "name": "Cod, cooked",
+    "source": "Fish, cod, Atlantic, cooked, dry heat",
+    "picture": "1f41f",
+    "group": "protein",
+    "per100": [105, 22.8, 0, 0.9],
+    "portions": [
+      ["fillet", 180],
+      ["palm-size", 100]
+    ],
+    "words": "white fish"
+  },
+  {
+    "id": "sardines-in-tomato-sauce",
+    "name": "Sardines in tomato sauce",
+    "source": "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [185, 20.9, 0.5, 10.5],
+    "portions": [
+      ["sardine", 38],
+      ["half cup", 45]
+    ],
+    "words": "fish"
+  },
+  {
+    "id": "sardines-in-oil",
+    "name": "Sardines in oil",
+    "source": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
+    "picture": "1f96b",
+    "group": "protein",
+    "per100": [208, 24.6, 0, 11.5],
+    "portions": [["can", 92]],
+    "words": "fish"
+  },
+  {
+    "id": "fried-fish-fillet",
+    "name": "Fried fish fillet",
+    "source": "Restaurant, family style, fish fillet, battered or breaded, fried",
+    "picture": "1f41f",
+    "group": "meals",
+    "per100": [219, 13.5, 16.9, 10.8],
+    "portions": [["fillet", 226]],
+    "words": "battered"
+  },
+  {
+    "id": "shrimp-cooked",
+    "name": "Shrimp, cooked",
+    "source": "Crustaceans, shrimp, cooked",
+    "picture": "1f364",
+    "group": "protein",
+    "per100": [99, 24, 0.2, 0.3],
+    "portions": [
+      ["large shrimp", 7],
+      ["cup", 145]
+    ],
+    "words": "prawns hipon"
+  },
+  {
+    "id": "breaded-shrimp-fried",
+    "name": "Breaded shrimp, fried",
+    "source": "Crustaceans, shrimp, mixed species, cooked, breaded and fried",
+    "picture": "1f364",
+    "group": "protein",
+    "per100": [242, 21.4, 11.5, 12.3],
+    "portions": [
+      ["large shrimp", 7],
+      ["six shrimps", 45]
+    ],
+    "words": "tempura prawns"
+  },
+  {
+    "id": "squid-fried",
+    "name": "Squid, fried",
+    "source": "Mollusks, squid, mixed species, cooked, fried",
+    "picture": "1f991",
+    "group": "protein",
+    "per100": [175, 17.9, 7.8, 7.5],
+    "portions": [["palm-size", 100]],
+    "words": "calamari pusit"
+  },
+  {
+    "id": "mussels-cooked",
+    "name": "Mussels, cooked",
+    "source": "Mollusks, mussel, blue, cooked, moist heat",
+    "picture": "1f9aa",
+    "group": "protein",
+    "per100": [172, 23.8, 7.4, 4.5],
+    "portions": [["palm-size", 85]],
+    "words": "tahong shellfish"
+  },
+  {
+    "id": "tofu-firm",
+    "name": "Tofu, firm",
+    "source": "HOUSE FOODS Premium Firm Tofu",
+    "picture": "1f9c8",
+    "group": "protein",
+    "per100": [85, 10.9, 1, 4.2],
+    "portions": [
+      ["half block", 175],
+      ["palm-size", 100]
+    ],
+    "words": "tokwa soy"
+  },
+  {
+    "id": "tofu-fried",
+    "name": "Tofu, fried",
+    "source": "Tofu, fried",
+    "picture": "1f9c8",
+    "group": "protein",
+    "per100": [270, 18.8, 8.9, 20.2],
+    "portions": [
+      ["piece", 13],
+      ["palm-size", 100]
+    ],
+    "words": "tokwa soy"
+  },
+  {
+    "id": "tempeh",
+    "name": "Tempeh",
+    "source": "Tempeh",
+    "picture": "1fad8",
+    "group": "protein",
+    "per100": [192, 20.3, 7.6, 10.8],
+    "portions": [["palm-size", 100]],
+    "words": "soy"
+  },
+  {
+    "id": "whey-protein-powder",
+    "name": "Whey protein powder",
+    "source": "Beverages, Protein powder whey based",
+    "picture": "1f964",
+    "group": "protein",
+    "per100": [352, 78.1, 6.3, 1.6],
+    "portions": [["scoop", 30]],
+    "words": "shake supplement"
+  },
+  {
+    "id": "egg-boiled",
+    "name": "Egg, boiled",
+    "source": "Egg, whole, cooked, hard-boiled",
+    "picture": "1f95a",
+    "group": "dairy",
+    "per100": [155, 12.6, 1.1, 10.6],
+    "portions": [["egg", 50]],
+    "words": "itlog hard"
+  },
+  {
+    "id": "egg-fried",
+    "name": "Egg, fried",
+    "source": "Egg, whole, cooked, fried",
+    "picture": "1f373",
+    "group": "dairy",
+    "per100": [196, 13.6, 0.8, 14.8],
+    "portions": [["egg", 46]],
+    "words": "itlog sunny"
+  },
+  {
+    "id": "egg-scrambled",
+    "name": "Egg, scrambled",
+    "source": "Egg, whole, cooked, scrambled",
+    "picture": "1f373",
+    "group": "dairy",
+    "per100": [149, 10, 1.6, 11],
+    "portions": [
+      ["egg", 61],
+      ["cup", 220]
+    ],
+    "words": "itlog"
+  },
+  {
+    "id": "egg-white",
+    "name": "Egg white",
+    "source": "Egg, white, raw, fresh",
+    "picture": "1f95a",
+    "group": "dairy",
+    "per100": [52, 10.9, 0.7, 0.2],
+    "portions": [["egg white", 33]],
+    "words": "itlog"
+  },
+  {
+    "id": "milk-whole",
+    "name": "Milk, whole",
+    "source": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "picture": "1f95b",
+    "group": "dairy",
+    "per100": [61, 3.2, 4.8, 3.3],
+    "portions": [["glass", 244]],
+    "words": "full fat gatas"
+  },
+  {
+    "id": "milk-low-fat",
+    "name": "Milk, low fat",
+    "source": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+    "picture": "1f95b",
+    "group": "dairy",
+    "per100": [50, 3.3, 4.8, 2],
+    "portions": [["glass", 244]],
+    "words": "semi skimmed"
+  },
+  {
+    "id": "milk-skimmed",
+    "name": "Milk, skimmed",
+    "source": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+    "picture": "1f95b",
+    "group": "dairy",
+    "per100": [34, 3.4, 5, 0.1],
+    "portions": [["glass", 245]],
+    "words": "skim fat free"
+  },
+  {
+    "id": "chocolate-milk",
+    "name": "Chocolate milk",
+    "source": "Milk, chocolate, fluid, commercial, reduced fat",
+    "picture": "1f95b",
+    "group": "drinks",
+    "per100": [76, 3, 12.1, 1.9],
+    "portions": [["glass", 250]],
+    "words": "choco"
+  },
+  {
+    "id": "soy-milk",
+    "name": "Soy milk",
+    "source": "Soymilk, original and vanilla, unfortified",
+    "picture": "1f95b",
+    "group": "dairy",
+    "per100": [54, 3.3, 6.3, 1.8],
+    "portions": [["glass", 243]],
+    "words": "plant"
+  },
+  {
+    "id": "almond-milk-unsweetened",
+    "name": "Almond milk, unsweetened",
+    "source": "Beverages, almond milk, unsweetened, shelf stable",
+    "picture": "1f95b",
+    "group": "dairy",
+    "per100": [15, 0.4, 1.3, 1],
+    "portions": [["glass", 262]],
+    "words": "plant"
+  },
+  {
+    "id": "greek-yogurt-plain",
+    "name": "Greek yogurt, plain",
+    "source": "Yogurt, Greek, plain, whole milk",
+    "picture": "1f368",
+    "group": "dairy",
+    "per100": [97, 9, 4, 5],
+    "portions": [
+      ["pot", 170],
+      ["cup", 245]
+    ],
+    "words": ""
+  },
+  {
+    "id": "greek-yogurt-fat-free",
+    "name": "Greek yogurt, fat free",
+    "source": "Yogurt, Greek, plain, nonfat",
+    "picture": "1f368",
+    "group": "dairy",
+    "per100": [59, 10.2, 3.6, 0.4],
+    "portions": [
+      ["pot", 170],
+      ["cup", 245]
+    ],
+    "words": ""
+  },
+  {
+    "id": "yogurt-plain",
+    "name": "Yogurt, plain",
+    "source": "Yogurt, plain, whole milk",
+    "picture": "1f368",
+    "group": "dairy",
+    "per100": [61, 3.5, 4.7, 3.3],
+    "portions": [
+      ["pot", 170],
+      ["cup", 245]
+    ],
+    "words": ""
+  },
+  {
+    "id": "cheddar-cheese",
+    "name": "Cheddar cheese",
+    "source": "Cheese, cheddar",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [403, 22.9, 3.4, 33.3],
+    "portions": [["slice", 28]],
+    "words": ""
+  },
+  {
+    "id": "mozzarella-cheese",
+    "name": "Mozzarella cheese",
+    "source": "Cheese, mozzarella, whole milk",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [299, 22.2, 2.4, 22.1],
+    "portions": [["slice", 28]],
+    "words": ""
+  },
+  {
+    "id": "cottage-cheese-low-fat",
+    "name": "Cottage cheese, low fat",
+    "source": "Cheese, cottage, lowfat, 2% milkfat",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [81, 10.5, 4.8, 2.3],
+    "portions": [["half cup", 113]],
+    "words": ""
+  },
+  {
+    "id": "cream-cheese",
+    "name": "Cream cheese",
+    "source": "Cheese, cream",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [350, 6.2, 5.5, 34.4],
+    "portions": [["tablespoon", 15]],
+    "words": "spread"
+  },
+  {
+    "id": "feta-cheese",
+    "name": "Feta cheese",
+    "source": "Cheese, feta",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [265, 14.2, 3.9, 21.5],
+    "portions": [["slice", 28]],
+    "words": "greek"
+  },
+  {
+    "id": "parmesan-cheese",
+    "name": "Parmesan cheese",
+    "source": "Cheese, parmesan, grated",
+    "picture": "1f9c0",
+    "group": "dairy",
+    "per100": [420, 28.4, 13.9, 27.8],
+    "portions": [["tablespoon", 5]],
+    "words": "grated"
+  },
+  {
+    "id": "banana",
+    "name": "Banana",
+    "source": "Bananas, raw",
+    "picture": "1f34c",
+    "group": "fruit",
+    "per100": [89, 1.1, 22.8, 0.3],
+    "portions": [
+      ["medium", 118],
+      ["small", 101],
+      ["large", 136]
+    ],
+    "words": "saging"
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "source": "Apples, raw, with skin",
+    "picture": "1f34e",
+    "group": "fruit",
+    "per100": [52, 0.3, 13.8, 0.2],
+    "portions": [
+      ["medium", 182],
+      ["small", 149],
+      ["large", 223]
+    ],
+    "words": "mansanas"
+  },
+  {
+    "id": "mango",
+    "name": "Mango",
+    "source": "Mangos, raw",
+    "picture": "1f96d",
+    "group": "fruit",
+    "per100": [60, 0.8, 15, 0.4],
+    "portions": [
+      ["half", 168],
+      ["cup", 165],
+      ["whole", 336]
+    ],
+    "words": "mangga"
+  },
+  {
+    "id": "orange",
+    "name": "Orange",
+    "source": "Oranges, raw",
+    "picture": "1f34a",
+    "group": "fruit",
+    "per100": [47, 0.9, 11.8, 0.1],
+    "portions": [
+      ["orange", 131],
+      ["small", 96]
+    ],
+    "words": "citrus dalandan"
+  },
+  {
+    "id": "pineapple",
+    "name": "Pineapple",
+    "source": "Pineapple, raw",
+    "picture": "1f34d",
+    "group": "fruit",
+    "per100": [50, 0.5, 13.1, 0.1],
+    "portions": [
+      ["cup", 165],
+      ["slice", 84]
+    ],
+    "words": "pinya"
+  },
+  {
+    "id": "papaya",
+    "name": "Papaya",
+    "source": "Papayas, raw",
+    "picture": "1f348",
+    "group": "fruit",
+    "per100": [43, 0.5, 10.8, 0.3],
+    "portions": [["cup", 145]],
+    "words": ""
+  },
+  {
+    "id": "watermelon",
+    "name": "Watermelon",
+    "source": "Watermelon, raw",
+    "picture": "1f349",
+    "group": "fruit",
+    "per100": [30, 0.6, 7.6, 0.2],
+    "portions": [
+      ["cup", 152],
+      ["wedge", 286]
+    ],
+    "words": "pakwan"
+  },
+  {
+    "id": "grapes",
+    "name": "Grapes",
+    "source": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "picture": "1f347",
+    "group": "fruit",
+    "per100": [69, 0.7, 18.1, 0.2],
+    "portions": [
+      ["cup", 151],
+      ["handful", 80]
+    ],
+    "words": "ubas"
+  },
+  {
+    "id": "strawberries",
+    "name": "Strawberries",
+    "source": "Strawberries, raw",
+    "picture": "1f353",
+    "group": "fruit",
+    "per100": [32, 0.7, 7.7, 0.3],
+    "portions": [["cup", 152]],
+    "words": "berries"
+  },
+  {
+    "id": "blueberries",
+    "name": "Blueberries",
+    "source": "Blueberries, raw",
+    "picture": "1fad0",
+    "group": "fruit",
+    "per100": [57, 0.7, 14.5, 0.3],
+    "portions": [
+      ["cup", 148],
+      ["handful", 60]
+    ],
+    "words": "berries"
+  },
+  {
+    "id": "pear",
+    "name": "Pear",
+    "source": "Pears, raw",
+    "picture": "1f350",
+    "group": "fruit",
+    "per100": [57, 0.4, 15.2, 0.1],
+    "portions": [["pear", 178]],
+    "words": ""
+  },
+  {
+    "id": "peach",
+    "name": "Peach",
+    "source": "Peaches, yellow, raw",
+    "picture": "1f351",
+    "group": "fruit",
+    "per100": [39, 0.9, 9.5, 0.3],
+    "portions": [["peach", 150]],
+    "words": ""
+  },
+  {
+    "id": "kiwi",
+    "name": "Kiwi",
+    "source": "Kiwifruit, green, raw",
+    "picture": "1f95d",
+    "group": "fruit",
+    "per100": [61, 1.1, 14.7, 0.5],
+    "portions": [["kiwi", 69]],
+    "words": ""
+  },
+  {
+    "id": "guava",
+    "name": "Guava",
+    "source": "Guavas, common, raw",
+    "picture": "1f348",
+    "group": "fruit",
+    "per100": [68, 2.6, 14.3, 1],
+    "portions": [
+      ["guava", 55],
+      ["cup", 165]
+    ],
+    "words": "bayabas"
+  },
+  {
+    "id": "lychee",
+    "name": "Lychee",
+    "source": "Litchis, raw",
+    "picture": "1f352",
+    "group": "fruit",
+    "per100": [66, 0.8, 16.5, 0.4],
+    "portions": [
+      ["lychee", 10],
+      ["cup", 190]
+    ],
+    "words": ""
+  },
+  {
+    "id": "durian",
+    "name": "Durian",
+    "source": "Durian, raw or frozen",
+    "picture": "1f348",
+    "group": "fruit",
+    "per100": [147, 1.5, 27.1, 5.3],
+    "portions": [["cup", 243]],
+    "words": ""
+  },
+  {
+    "id": "jackfruit",
+    "name": "Jackfruit",
+    "source": "Jackfruit, raw",
+    "picture": "1f348",
+    "group": "fruit",
+    "per100": [95, 1.7, 23.3, 0.6],
+    "portions": [["cup", 151]],
+    "words": "langka"
+  },
+  {
+    "id": "cherries",
+    "name": "Cherries",
+    "source": "Cherries, sweet, raw",
+    "picture": "1f352",
+    "group": "fruit",
+    "per100": [63, 1.1, 16, 0.2],
+    "portions": [["cup", 138]],
+    "words": ""
+  },
+  {
+    "id": "avocado",
+    "name": "Avocado",
+    "source": "Avocados, raw",
+    "picture": "1f951",
+    "group": "fruit",
+    "per100": [160, 2, 8.5, 14.7],
+    "portions": [
+      ["half", 100],
+      ["whole", 201]
+    ],
+    "words": ""
+  },
+  {
+    "id": "raisins",
+    "name": "Raisins",
+    "source": "Raisins, dark, seedless",
+    "picture": "1f347",
+    "group": "fruit",
+    "per100": [299, 3.3, 79.3, 0.3],
+    "portions": [
+      ["small box", 43],
+      ["handful", 30]
+    ],
+    "words": "dried"
+  },
+  {
+    "id": "dates",
+    "name": "Dates",
+    "source": "Dates, medjool",
+    "picture": "1f330",
+    "group": "fruit",
+    "per100": [277, 1.8, 75, 0.2],
+    "portions": [["date", 24]],
+    "words": "dried"
+  },
+  {
+    "id": "potato-boiled",
+    "name": "Potato, boiled",
+    "source": "Potatoes, boiled, cooked without skin, flesh, without salt",
+    "picture": "1f954",
+    "group": "veg",
+    "per100": [86, 1.7, 20, 0.1],
+    "portions": [
+      ["medium", 167],
+      ["cup", 156]
+    ],
+    "words": "patatas"
+  },
+  {
+    "id": "potato-baked",
+    "name": "Potato, baked",
+    "source": "Potatoes, baked, flesh and skin, without salt",
+    "picture": "1f954",
+    "group": "veg",
+    "per100": [93, 2.5, 21.2, 0.1],
+    "portions": [
+      ["medium", 173],
+      ["large", 299]
+    ],
+    "words": "patatas jacket"
+  },
+  {
+    "id": "mashed-potato",
+    "name": "Mashed potato",
+    "source": "Potatoes, mashed, home-prepared, whole milk added",
+    "picture": "1f954",
+    "group": "veg",
+    "per100": [83, 1.9, 17.6, 0.6],
+    "portions": [["cup", 210]],
+    "words": "patatas"
+  },
+  {
+    "id": "sweet-potato-boiled",
+    "name": "Sweet potato, boiled",
+    "source": "Sweet potato, cooked, boiled, without skin",
+    "picture": "1f360",
+    "group": "veg",
+    "per100": [76, 1.4, 17.7, 0.1],
+    "portions": [
+      ["medium", 151],
+      ["cup", 328]
+    ],
+    "words": "kamote camote"
+  },
+  {
+    "id": "sweet-potato-baked",
+    "name": "Sweet potato, baked",
+    "source": "Sweet potato, cooked, baked in skin, flesh, without salt",
+    "picture": "1f360",
+    "group": "veg",
+    "per100": [90, 2, 20.7, 0.2],
+    "portions": [
+      ["medium", 114],
+      ["large", 180]
+    ],
+    "words": "kamote camote"
+  },
+  {
+    "id": "cassava-raw-weight",
+    "name": "Cassava, raw weight",
+    "source": "Cassava, raw",
+    "picture": "1f954",
+    "group": "veg",
+    "per100": [160, 1.4, 38.1, 0.3],
+    "portions": [["cup", 206]],
+    "words": "kamoteng kahoy yuca"
+  },
+  {
+    "id": "plantain-fried",
+    "name": "Plantain, fried",
+    "source": "Plantains, green, fried",
+    "picture": "1f34c",
+    "group": "veg",
+    "per100": [309, 1.5, 49.2, 11.8],
+    "portions": [["cup", 118]],
+    "words": "saba banana"
+  },
+  {
+    "id": "broccoli-cooked",
+    "name": "Broccoli, cooked",
+    "source": "Broccoli, cooked, boiled, drained, without salt",
+    "picture": "1f966",
+    "group": "veg",
+    "per100": [35, 2.4, 7.2, 0.4],
+    "portions": [
+      ["cup", 156],
+      ["half cup", 78]
+    ],
+    "words": ""
+  },
+  {
+    "id": "cauliflower-cooked",
+    "name": "Cauliflower, cooked",
+    "source": "Cauliflower, frozen, cooked, boiled, drained",
+    "picture": "1f966",
+    "group": "veg",
+    "per100": [19, 1.6, 3.8, 0.2],
+    "portions": [["cup", 180]],
+    "words": ""
+  },
+  {
+    "id": "carrot",
+    "name": "Carrot",
+    "source": "Carrots, raw",
+    "picture": "1f955",
+    "group": "veg",
+    "per100": [41, 0.9, 9.6, 0.2],
+    "portions": [
+      ["medium", 61],
+      ["cup", 122]
+    ],
+    "words": ""
+  },
+  {
+    "id": "tomato",
+    "name": "Tomato",
+    "source": "Tomatoes, red, ripe, raw",
+    "picture": "1f345",
+    "group": "veg",
+    "per100": [18, 0.9, 3.9, 0.2],
+    "portions": [
+      ["medium", 123],
+      ["cup", 180]
+    ],
+    "words": "kamatis"
+  },
+  {
+    "id": "cucumber",
+    "name": "Cucumber",
+    "source": "Cucumber, with peel, raw",
+    "picture": "1f952",
+    "group": "veg",
+    "per100": [15, 0.7, 3.6, 0.1],
+    "portions": [
+      ["cup", 104],
+      ["half", 150]
+    ],
+    "words": "pipino"
+  },
+  {
+    "id": "lettuce",
+    "name": "Lettuce",
+    "source": "Lettuce, cos or romaine, raw",
+    "picture": "1f96c",
+    "group": "veg",
+    "per100": [17, 1.2, 3.3, 0.3],
+    "portions": [
+      ["cup", 47],
+      ["bowl", 100]
+    ],
+    "words": "salad leaves"
+  },
+  {
+    "id": "spinach-cooked",
+    "name": "Spinach, cooked",
+    "source": "Spinach, cooked, boiled, drained, without salt",
+    "picture": "1f96c",
+    "group": "veg",
+    "per100": [23, 3, 3.8, 0.3],
+    "portions": [
+      ["cup", 180],
+      ["half cup", 90]
+    ],
+    "words": "leaves"
+  },
+  {
+    "id": "cabbage-cooked",
+    "name": "Cabbage, cooked",
+    "source": "Cabbage, common, cooked, boiled, drained",
+    "picture": "1f96c",
+    "group": "veg",
+    "per100": [23, 1.3, 5.5, 0.1],
+    "portions": [
+      ["cup", 150],
+      ["half cup", 75]
+    ],
+    "words": "repolyo"
+  },
+  {
+    "id": "pak-choi-cooked",
+    "name": "Pak choi, cooked",
+    "source": "Cabbage, chinese (pak-choi), cooked, boiled, drained",
+    "picture": "1f96c",
+    "group": "veg",
+    "per100": [12, 1.6, 1.8, 0.2],
+    "portions": [["cup", 170]],
+    "words": "pechay bok choy"
+  },
+  {
+    "id": "kimchi",
+    "name": "Kimchi",
+    "source": "Cabbage, kimchi",
+    "picture": "1f96c",
+    "group": "veg",
+    "per100": [15, 1.1, 2.4, 0.5],
+    "portions": [
+      ["cup", 150],
+      ["half cup", 75]
+    ],
+    "words": "korean"
+  },
+  {
+    "id": "green-beans-cooked",
+    "name": "Green beans, cooked",
+    "source": "Beans, snap, green, cooked, boiled",
+    "picture": "1fadb",
+    "group": "veg",
+    "per100": [35, 1.9, 7.9, 0.3],
+    "portions": [["cup", 125]],
+    "words": "baguio beans"
+  },
+  {
+    "id": "green-peas-cooked",
+    "name": "Green peas, cooked",
+    "source": "Peas, green, cooked, boiled, drained",
+    "picture": "1fadb",
+    "group": "veg",
+    "per100": [84, 5.4, 15.6, 0.2],
+    "portions": [
+      ["cup", 160],
+      ["half cup", 80]
+    ],
+    "words": ""
+  },
+  {
+    "id": "bitter-gourd-cooked",
+    "name": "Bitter gourd, cooked",
+    "source": "Balsam-pear (bitter gourd), pods, cooked, boiled, drained",
+    "picture": "1f952",
+    "group": "veg",
+    "per100": [19, 0.8, 4.3, 0.2],
+    "portions": [["cup", 124]],
+    "words": "ampalaya bitter melon"
+  },
+  {
+    "id": "aubergine-cooked",
+    "name": "Aubergine, cooked",
+    "source": "Eggplant, cooked, boiled, drained, without salt",
+    "picture": "1f346",
+    "group": "veg",
+    "per100": [35, 0.8, 8.7, 0.2],
+    "portions": [["cup", 99]],
+    "words": "eggplant talong"
+  },
+  {
+    "id": "okra-cooked",
+    "name": "Okra, cooked",
+    "source": "Okra, frozen, cooked, boiled, drained",
+    "picture": "1fadb",
+    "group": "veg",
+    "per100": [29, 1.6, 6.4, 0.2],
+    "portions": [
+      ["cup", 184],
+      ["half cup", 92]
+    ],
+    "words": ""
+  },
+  {
+    "id": "pepper",
+    "name": "Pepper",
+    "source": "Peppers, sweet, red, raw",
+    "picture": "1fad1",
+    "group": "veg",
+    "per100": [26, 1, 6, 0.3],
+    "portions": [
+      ["medium", 119],
+      ["cup", 149]
+    ],
+    "words": "bell capsicum"
+  },
+  {
+    "id": "mushrooms",
+    "name": "Mushrooms",
+    "source": "Mushrooms, white, raw",
+    "picture": "1f344",
+    "group": "veg",
+    "per100": [22, 3.1, 3.3, 0.3],
+    "portions": [["cup", 96]],
+    "words": ""
+  },
+  {
+    "id": "onion",
+    "name": "Onion",
+    "source": "Onions, raw",
+    "picture": "1f9c5",
+    "group": "veg",
+    "per100": [40, 1.1, 9.3, 0.1],
+    "portions": [
+      ["medium", 110],
+      ["half", 55]
+    ],
+    "words": "sibuyas"
+  },
+  {
+    "id": "sweetcorn-cooked",
+    "name": "Sweetcorn, cooked",
+    "source": "Corn, sweet, yellow, cooked, boiled",
+    "picture": "1f33d",
+    "group": "veg",
+    "per100": [96, 3.4, 21, 1.5],
+    "portions": [
+      ["cob", 103],
+      ["cup", 149]
+    ],
+    "words": "mais corn on the cob"
+  },
+  {
+    "id": "mixed-vegetables-cooked",
+    "name": "Mixed vegetables, cooked",
+    "source": "Vegetables, mixed, frozen, cooked, boiled",
+    "picture": "1f955",
+    "group": "veg",
+    "per100": [65, 2.9, 13.1, 0.2],
+    "portions": [
+      ["cup", 182],
+      ["half cup", 91]
+    ],
+    "words": ""
+  },
+  {
+    "id": "asparagus-cooked",
+    "name": "Asparagus, cooked",
+    "source": "Asparagus, cooked, boiled, drained",
+    "picture": "1f966",
+    "group": "veg",
+    "per100": [22, 2.4, 4.1, 0.2],
+    "portions": [
+      ["cup", 180],
+      ["half cup", 90]
+    ],
+    "words": ""
+  },
+  {
+    "id": "lentils-cooked",
+    "name": "Lentils, cooked",
+    "source": "Lentils, mature seeds, cooked, boiled, without salt",
+    "picture": "1fad8",
+    "group": "veg",
+    "per100": [116, 9, 20.1, 0.4],
+    "portions": [
+      ["cup", 198],
+      ["half cup", 99]
+    ],
+    "words": "dal"
+  },
+  {
+    "id": "mung-beans-cooked",
+    "name": "Mung beans, cooked",
+    "source": "Mung beans, mature seeds, cooked, boiled, without salt",
+    "picture": "1fad8",
+    "group": "veg",
+    "per100": [105, 7, 19.2, 0.4],
+    "portions": [
+      ["cup", 202],
+      ["half cup", 101]
+    ],
+    "words": "monggo munggo"
+  },
+  {
+    "id": "black-beans-cooked",
+    "name": "Black beans, cooked",
+    "source": "Beans, black, mature seeds, cooked, boiled",
+    "picture": "1fad8",
+    "group": "veg",
+    "per100": [132, 8.9, 23.7, 0.5],
+    "portions": [
+      ["cup", 172],
+      ["half cup", 86]
+    ],
+    "words": ""
+  },
+  {
+    "id": "kidney-beans-canned",
+    "name": "Kidney beans, canned",
+    "source": "Beans, kidney, red, mature seeds, canned",
+    "picture": "1fad8",
+    "group": "veg",
+    "per100": [124, 8, 21.5, 1.1],
+    "portions": [
+      ["cup", 256],
+      ["half cup", 128]
+    ],
+    "words": "red"
+  },
+  {
+    "id": "chickpeas-cooked",
+    "name": "Chickpeas, cooked",
+    "source": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled",
+    "picture": "1fad8",
+    "group": "veg",
+    "per100": [164, 8.9, 27.4, 2.6],
+    "portions": [
+      ["cup", 164],
+      ["half cup", 82]
+    ],
+    "words": "garbanzo"
+  },
+  {
+    "id": "baked-beans",
+    "name": "Baked beans",
+    "source": "Beans, baked, canned, plain or vegetarian",
+    "picture": "1f96b",
+    "group": "veg",
+    "per100": [94, 4.8, 21.1, 0.4],
+    "portions": [
+      ["cup", 254],
+      ["half cup", 127]
+    ],
+    "words": ""
+  },
+  {
+    "id": "hummus",
+    "name": "Hummus",
+    "source": "Hummus, commercial",
+    "picture": "1fad5",
+    "group": "fats",
+    "per100": [237, 7.8, 15, 17.8],
+    "portions": [
+      ["tablespoon", 15],
+      ["quarter cup", 62]
+    ],
+    "words": "dip chickpea"
+  },
+  {
+    "id": "pizza-cheese",
+    "name": "Pizza, cheese",
+    "source": "PIZZA HUT 14\" Cheese Pizza, Pan Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [276, 10.9, 32.9, 11.3],
+    "portions": [
+      ["slice", 112],
+      ["two slices", 224]
+    ],
+    "words": ""
+  },
+  {
+    "id": "hamburger",
+    "name": "Hamburger",
+    "source": "Fast foods, hamburger, single, regular patty, with condiments",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [263, 13.3, 29.6, 10.2],
+    "portions": [["burger", 106]],
+    "words": "fast food"
+  },
+  {
+    "id": "mcdonald-s-cheeseburger",
+    "name": "McDonald's Cheeseburger",
+    "source": "McDONALD'S, Cheeseburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [263, 13, 27.8, 11.8],
+    "portions": [["burger", 119]],
+    "words": "fast food mcdonalds cheeseburger mcdo burger"
+  },
+  {
+    "id": "mcdonald-s-big-mac",
+    "name": "McDonald's Big Mac",
+    "source": "McDONALD'S, BIG MAC",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [257, 11.8, 20.1, 15],
+    "portions": [["burger", 219]],
+    "words": "fast food mcdonalds big mac mcdo burger"
+  },
+  {
+    "id": "mcdonald-s-mcchicken",
+    "name": "McDonald's McChicken",
+    "source": "McDONALD'S, McCHICKEN Sandwich",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [273, 10.4, 28, 13.2],
+    "portions": [["burger", 131]],
+    "words": "fast food mcdonalds sandwich chicken burger mcdo burger"
+  },
+  {
+    "id": "mcdonald-s-french-fries",
+    "name": "McDonald's French fries",
+    "source": "McDONALD'S, french fries",
+    "picture": "1f35f",
+    "group": "fast",
+    "per100": [323, 3.4, 42.6, 15.5],
+    "portions": [
+      ["small", 71],
+      ["medium", 117],
+      ["large", 154]
+    ],
+    "words": "chips fast food mcdonalds french fries mcdo"
+  },
+  {
+    "id": "burrito-beans",
+    "name": "Burrito, beans",
+    "source": "Fast foods, burrito, with beans",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [206, 6.5, 32.9, 6.2],
+    "portions": [
+      ["burrito", 108],
+      ["large", 217]
+    ],
+    "words": "wrap mexican"
+  },
+  {
+    "id": "soft-taco-beef",
+    "name": "Soft taco, beef",
+    "source": "TACO BELL, Soft Taco with beef, cheese and lettuce",
+    "picture": "1f32e",
+    "group": "fast",
+    "per100": [206, 9.3, 20.2, 9.8],
+    "portions": [["taco", 102]],
+    "words": "mexican"
+  },
+  {
+    "id": "falafel",
+    "name": "Falafel",
+    "source": "Falafel, home-prepared",
+    "picture": "1f9c6",
+    "group": "meals",
+    "per100": [333, 13.3, 31.8, 17.8],
+    "portions": [
+      ["piece", 17],
+      ["five pieces", 85]
+    ],
+    "words": ""
+  },
+  {
+    "id": "spring-roll-pork",
+    "name": "Spring roll, pork",
+    "source": "Egg rolls, pork, refrigerated, heated",
+    "picture": "1f95f",
+    "group": "meals",
+    "per100": [227, 9.9, 28.5, 8.2],
+    "portions": [["roll", 89]],
+    "words": "lumpia egg roll"
+  },
+  {
+    "id": "sweet-and-sour-pork",
+    "name": "Sweet and sour pork",
+    "source": "Restaurant, Chinese, sweet and sour pork",
+    "picture": "1f958",
+    "group": "meals",
+    "per100": [270, 8.9, 23.3, 15.7],
+    "portions": [["cup", 250]],
+    "words": "chinese baboy"
+  },
+  {
+    "id": "kung-pao-chicken",
+    "name": "Kung pao chicken",
+    "source": "Restaurant, Chinese, kung pao chicken",
+    "picture": "1f958",
+    "group": "meals",
+    "per100": [129, 9.8, 6.9, 7],
+    "portions": [["cup", 162]],
+    "words": "chinese stir fry"
+  },
+  {
+    "id": "orange-chicken",
+    "name": "Orange chicken",
+    "source": "Restaurant, Chinese, orange chicken",
+    "picture": "1f958",
+    "group": "meals",
+    "per100": [262, 14.5, 22.5, 12.7],
+    "portions": [["cup", 162]],
+    "words": "chinese"
+  },
+  {
+    "id": "chicken-chow-mein",
+    "name": "Chicken chow mein",
+    "source": "Restaurant, Chinese, chicken chow mein",
+    "picture": "1f35c",
+    "group": "meals",
+    "per100": [85, 6.8, 8.3, 2.8],
+    "portions": [["cup", 200]],
+    "words": "chinese pancit"
+  },
+  {
+    "id": "beef-and-vegetables",
+    "name": "Beef and vegetables",
+    "source": "Restaurant, Chinese, beef and vegetables",
+    "picture": "1f958",
+    "group": "meals",
+    "per100": [105, 7.1, 7.3, 5.3],
+    "portions": [["cup", 217]],
+    "words": "chinese stir fry"
+  },
+  {
+    "id": "beef-stew",
+    "name": "Beef stew",
+    "source": "Beef stew, canned entree",
+    "picture": "1f372",
+    "group": "meals",
+    "per100": [99, 4.4, 7.9, 5.5],
+    "portions": [["cup", 249]],
+    "words": ""
+  },
+  {
+    "id": "chilli-with-beans",
+    "name": "Chilli with beans",
+    "source": "Chili with beans, canned",
+    "picture": "1f372",
+    "group": "meals",
+    "per100": [103, 6.1, 13.2, 3.8],
+    "portions": [["cup", 256]],
+    "words": "chili con carne"
+  },
+  {
+    "id": "chicken-noodle-soup",
+    "name": "Chicken noodle soup",
+    "source": "CAMPBELL'S CHUNKY, Classic Chicken Noodle Soup",
+    "picture": "1f372",
+    "group": "meals",
+    "per100": [47, 3.4, 5.4, 1.3],
+    "portions": [["cup", 245]],
+    "words": ""
+  },
+  {
+    "id": "lasagne-with-meat",
+    "name": "Lasagne with meat",
+    "source": "Restaurant, Italian, lasagna with meat",
+    "picture": "1f35d",
+    "group": "meals",
+    "per100": [185, 10.8, 11.4, 10.7],
+    "portions": [["piece", 300]],
+    "words": "lasagna"
+  },
+  {
+    "id": "macaroni-cheese",
+    "name": "Macaroni cheese",
+    "source": "Macaroni and cheese, frozen entree",
+    "picture": "1f9c0",
+    "group": "meals",
+    "per100": [149, 5.6, 17.3, 6.4],
+    "portions": [["cup", 230]],
+    "words": "mac and cheese"
+  },
+  {
+    "id": "spaghetti-and-meatballs",
+    "name": "Spaghetti and meatballs",
+    "source": "DENNY'S, spaghetti and meatballs",
+    "picture": "1f35d",
+    "group": "meals",
+    "per100": [170, 7.8, 15.5, 8.5],
+    "portions": [["plate", 350]],
+    "words": "bolognese"
+  },
+  {
+    "id": "ham-sandwich",
+    "name": "Ham sandwich",
+    "source": "Fast foods, submarine sandwich, ham on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "meals",
+    "per100": [151, 9.1, 22.9, 2.5],
+    "portions": [["sandwich", 184]],
+    "words": "sub"
+  },
+  {
+    "id": "tuna-sandwich",
+    "name": "Tuna sandwich",
+    "source": "Fast foods, submarine sandwich, tuna on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "meals",
+    "per100": [218, 12.3, 16, 12],
+    "portions": [["sandwich", 237]],
+    "words": "sub"
+  },
+  {
+    "id": "potato-salad",
+    "name": "Potato salad",
+    "source": "Potato salad, home-prepared",
+    "picture": "1f957",
+    "group": "meals",
+    "per100": [143, 2.7, 11.2, 8.2],
+    "portions": [
+      ["half cup", 125],
+      ["cup", 250]
+    ],
+    "words": ""
+  },
+  {
+    "id": "coleslaw",
+    "name": "Coleslaw",
+    "source": "KFC, Coleslaw",
+    "picture": "1f957",
+    "group": "fast",
+    "per100": [144, 0.9, 15.7, 8.6],
+    "portions": [["small pot", 112]],
+    "words": "salad"
+  },
+  {
+    "id": "potato-crisps",
+    "name": "Potato crisps",
+    "source": "Snacks, potato chips, plain, salted",
+    "picture": "1f35f",
+    "group": "snacks",
+    "per100": [532, 6.4, 53.8, 34],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "chips"
+  },
+  {
+    "id": "tortilla-chips",
+    "name": "Tortilla chips",
+    "source": "Tortilla chips, yellow, plain, salted",
+    "picture": "1fad3",
+    "group": "snacks",
+    "per100": [497, 6.6, 67.4, 22.3],
+    "portions": [["handful", 28]],
+    "words": "nachos"
+  },
+  {
+    "id": "popcorn",
+    "name": "Popcorn",
+    "source": "Snacks, popcorn, air-popped",
+    "picture": "1f37f",
+    "group": "snacks",
+    "per100": [387, 12.9, 77.8, 4.5],
+    "portions": [
+      ["cup", 8],
+      ["big bowl", 40]
+    ],
+    "words": ""
+  },
+  {
+    "id": "pretzels",
+    "name": "Pretzels",
+    "source": "Snacks, pretzels, hard, plain, salted",
+    "picture": "1f968",
+    "group": "snacks",
+    "per100": [384, 10, 80.4, 2.9],
+    "portions": [["handful", 28]],
+    "words": ""
+  },
+  {
+    "id": "milk-chocolate",
+    "name": "Milk chocolate",
+    "source": "Candies, milk chocolate",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [535, 7.7, 59.4, 29.7],
+    "portions": [
+      ["bar", 44],
+      ["square", 7]
+    ],
+    "words": ""
+  },
+  {
+    "id": "dark-chocolate",
+    "name": "Dark chocolate",
+    "source": "Chocolate, dark, 70-85% cacao solids",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [598, 7.8, 45.9, 42.6],
+    "portions": [
+      ["bar", 100],
+      ["two squares", 20]
+    ],
+    "words": ""
+  },
+  {
+    "id": "chocolate-chip-cookie",
+    "name": "Chocolate chip cookie",
+    "source": "Cookies, chocolate chip, soft-type",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [444, 3.6, 65.8, 19.8],
+    "portions": [
+      ["cookie", 15],
+      ["large cookie", 45]
+    ],
+    "words": "biscuit"
+  },
+  {
+    "id": "doughnut-glazed",
+    "name": "Doughnut, glazed",
+    "source": "Doughnuts, yeast-leavened, glazed",
+    "picture": "1f369",
+    "group": "sweets",
+    "per100": [421, 6.1, 47.9, 22.7],
+    "portions": [["doughnut", 64]],
+    "words": "donut"
+  },
+  {
+    "id": "ice-cream-vanilla",
+    "name": "Ice cream, vanilla",
+    "source": "Ice creams, vanilla",
+    "picture": "1f366",
+    "group": "sweets",
+    "per100": [207, 3.5, 23.6, 11],
+    "portions": [
+      ["scoop", 66],
+      ["cup", 132]
+    ],
+    "words": ""
+  },
+  {
+    "id": "sponge-cake",
+    "name": "Sponge cake",
+    "source": "Cake, sponge",
+    "picture": "1f370",
+    "group": "sweets",
+    "per100": [290, 5.4, 61, 2.7],
+    "portions": [["slice", 38]],
+    "words": ""
+  },
+  {
+    "id": "blueberry-muffin",
+    "name": "Blueberry muffin",
+    "source": "Muffins, blueberry",
+    "picture": "1f9c1",
+    "group": "sweets",
+    "per100": [375, 4.5, 53, 16.1],
+    "portions": [["muffin", 113]],
+    "words": "cake"
+  },
+  {
+    "id": "apple-pie",
+    "name": "Apple pie",
+    "source": "Pie, apple, enriched flour",
+    "picture": "1f967",
+    "group": "sweets",
+    "per100": [237, 1.9, 34, 11],
+    "portions": [["slice", 125]],
+    "words": ""
+  },
+  {
+    "id": "granola-bar",
+    "name": "Granola bar",
+    "source": "Snacks, granola bars, hard, plain",
+    "picture": "1f36b",
+    "group": "snacks",
+    "per100": [471, 10.1, 64.4, 19.8],
+    "portions": [["bar", 25]],
+    "words": "cereal"
+  },
+  {
+    "id": "trail-mix",
+    "name": "Trail mix",
+    "source": "Snacks, trail mix",
+    "picture": "1f95c",
+    "group": "snacks",
+    "per100": [462, 13.8, 44.9, 29.4],
+    "portions": [["handful", 38]],
+    "words": "nuts raisins"
+  },
+  {
+    "id": "custard-flan",
+    "name": "Custard flan",
+    "source": "Desserts, flan, caramel custard, prepared-from-recipe",
+    "picture": "1f36e",
+    "group": "sweets",
+    "per100": [145, 4.5, 22.8, 4],
+    "portions": [["half cup", 153]],
+    "words": "leche"
+  },
+  {
+    "id": "gummy-sweets",
+    "name": "Gummy sweets",
+    "source": "Candies, gumdrops, starch jelly pieces",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [396, 0, 98.9, 0],
+    "portions": [["handful", 30]],
+    "words": "candy"
+  },
+  {
+    "id": "almonds",
+    "name": "Almonds",
+    "source": "Nuts, almonds",
+    "picture": "1f330",
+    "group": "snacks",
+    "per100": [579, 21.2, 21.6, 49.9],
+    "portions": [["handful", 28]],
+    "words": "nuts"
+  },
+  {
+    "id": "peanuts-roasted",
+    "name": "Peanuts, roasted",
+    "source": "Peanuts, all types, dry-roasted, with salt",
+    "picture": "1f95c",
+    "group": "snacks",
+    "per100": [587, 24.4, 21.3, 49.7],
+    "portions": [["handful", 28]],
+    "words": "mani nuts"
+  },
+  {
+    "id": "cashews",
+    "name": "Cashews",
+    "source": "Nuts, cashew nuts, raw",
+    "picture": "1f95c",
+    "group": "snacks",
+    "per100": [553, 18.2, 30.2, 43.9],
+    "portions": [["handful", 28]],
+    "words": "kasoy nuts"
+  },
+  {
+    "id": "walnuts",
+    "name": "Walnuts",
+    "source": "Nuts, walnuts, english",
+    "picture": "1f330",
+    "group": "snacks",
+    "per100": [654, 15.2, 13.7, 65.2],
+    "portions": [["handful", 28]],
+    "words": "nuts"
+  },
+  {
+    "id": "chia-seeds",
+    "name": "Chia seeds",
+    "source": "Seeds, chia seeds, dried",
+    "picture": "1f963",
+    "group": "snacks",
+    "per100": [486, 16.5, 42.1, 30.7],
+    "portions": [["tablespoon", 12]],
+    "words": ""
+  },
+  {
+    "id": "coffee-black",
+    "name": "Coffee, black",
+    "source": "Beverages, coffee, brewed, prepared with tap water",
+    "picture": "2615",
+    "group": "drinks",
+    "per100": [1, 0.1, 0, 0],
+    "portions": [["cup", 237]],
+    "words": "kape americano"
+  },
+  {
+    "id": "tea-plain",
+    "name": "Tea, plain",
+    "source": "Beverages, tea, green, brewed",
+    "picture": "1f375",
+    "group": "drinks",
+    "per100": [1, 0.2, 0, 0],
+    "portions": [["cup", 245]],
+    "words": "green"
+  },
+  {
+    "id": "cola",
+    "name": "Cola",
+    "source": "Beverages, carbonated, cola",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [42, 0, 10.4, 0.3],
+    "portions": [
+      ["can", 368],
+      ["glass", 246]
+    ],
+    "words": "coke soft drink soda"
+  },
+  {
+    "id": "orange-juice",
+    "name": "Orange juice",
+    "source": "Orange juice, raw",
+    "picture": "1f9c3",
+    "group": "drinks",
+    "per100": [45, 0.7, 10.4, 0.2],
+    "portions": [["glass", 248]],
+    "words": ""
+  },
+  {
+    "id": "apple-juice",
+    "name": "Apple juice",
+    "source": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+    "picture": "1f9c3",
+    "group": "drinks",
+    "per100": [46, 0.1, 11.3, 0.1],
+    "portions": [["glass", 248]],
+    "words": ""
+  },
+  {
+    "id": "coconut-water",
+    "name": "Coconut water",
+    "source": "Beverages, Coconut water, ready-to-drink, unsweetened",
+    "picture": "1f965",
+    "group": "drinks",
+    "per100": [18, 0.2, 4.2, 0],
+    "portions": [["glass", 245]],
+    "words": "buko"
+  },
+  {
+    "id": "energy-drink",
+    "name": "Energy drink",
+    "source": "Beverages, Energy drink, RED BULL",
+    "picture": "26a1",
+    "group": "drinks",
+    "per100": [43, 0.5, 10.2, 0],
+    "portions": [
+      ["small can", 258],
+      ["large can", 480]
+    ],
+    "words": "red bull"
+  },
+  {
+    "id": "milkshake-chocolate",
+    "name": "Milkshake, chocolate",
+    "source": "Milk shakes, thick chocolate",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [119, 3.1, 21.2, 2.7],
+    "portions": [["medium", 300]],
+    "words": ""
+  },
+  {
+    "id": "beer",
+    "name": "Beer",
+    "source": "Alcoholic beverage, beer, all",
+    "picture": "1f37a",
+    "group": "drinks",
+    "per100": [43, 0.5, 3.6, 0],
+    "portions": [
+      ["can", 356],
+      ["bottle", 330]
+    ],
+    "words": "alcohol"
+  },
+  {
+    "id": "red-wine",
+    "name": "Red wine",
+    "source": "Alcoholic beverage, wine, table, red",
+    "picture": "1f377",
+    "group": "drinks",
+    "per100": [85, 0.1, 2.6, 0],
+    "portions": [["glass", 147]],
+    "words": "alcohol"
+  },
+  {
+    "id": "spirits",
+    "name": "Spirits",
+    "source": "Alcoholic beverage, distilled, vodka, 80 proof",
+    "picture": "1f943",
+    "group": "drinks",
+    "per100": [231, 0, 0, 0],
+    "portions": [["shot", 42]],
+    "words": "vodka rum gin whisky alcohol"
+  },
+  {
+    "id": "peanut-butter",
+    "name": "Peanut butter",
+    "source": "Peanut Butter, smooth",
+    "picture": "1f95c",
+    "group": "fats",
+    "per100": [588, 21.9, 24, 49.5],
+    "portions": [
+      ["tablespoon", 16],
+      ["two tablespoons", 32]
+    ],
+    "words": "spread"
+  },
+  {
+    "id": "butter",
+    "name": "Butter",
+    "source": "Butter, salted",
+    "picture": "1f9c8",
+    "group": "fats",
+    "per100": [717, 0.9, 0.1, 81.1],
+    "portions": [
+      ["teaspoon", 5],
+      ["tablespoon", 14]
+    ],
+    "words": ""
+  },
+  {
+    "id": "olive-oil",
+    "name": "Olive oil",
+    "source": "Oil, olive, salad or cooking",
+    "picture": "1fad2",
+    "group": "fats",
+    "per100": [884, 0, 0, 100],
+    "portions": [
+      ["teaspoon", 5],
+      ["tablespoon", 14]
+    ],
+    "words": "cooking"
+  },
+  {
+    "id": "cooking-oil",
+    "name": "Cooking oil",
+    "source": "Oil, vegetable, soybean, refined",
+    "picture": "1fad2",
+    "group": "fats",
+    "per100": [884, 0, 0, 100],
+    "portions": [
+      ["teaspoon", 5],
+      ["tablespoon", 14]
+    ],
+    "words": "mantika frying"
+  },
+  {
+    "id": "coconut-milk",
+    "name": "Coconut milk",
+    "source": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+    "picture": "1f965",
+    "group": "fats",
+    "per100": [197, 2, 2.8, 21.3],
+    "portions": [
+      ["quarter cup", 57],
+      ["cup", 226]
+    ],
+    "words": "gata"
+  },
+  {
+    "id": "mayonnaise",
+    "name": "Mayonnaise",
+    "source": "Salad dressing, mayonnaise",
+    "picture": "1f96b",
+    "group": "fats",
+    "per100": [680, 1, 0.6, 74.9],
+    "portions": [["tablespoon", 14]],
+    "words": "sauce"
+  },
+  {
+    "id": "ranch-dressing",
+    "name": "Ranch dressing",
+    "source": "Salad dressing, ranch dressing",
+    "picture": "1f957",
+    "group": "fats",
+    "per100": [430, 1.3, 5.9, 44.5],
+    "portions": [["tablespoon", 15]],
+    "words": "sauce"
+  },
+  {
+    "id": "ketchup",
+    "name": "Ketchup",
+    "source": "Catsup",
+    "picture": "1f345",
+    "group": "fats",
+    "per100": [101, 1, 27.4, 0.1],
+    "portions": [["tablespoon", 17]],
+    "words": "tomato sauce"
+  },
+  {
+    "id": "soy-sauce",
+    "name": "Soy sauce",
+    "source": "Soy sauce made from soy and wheat (shoyu)",
+    "picture": "1f376",
+    "group": "fats",
+    "per100": [53, 8.1, 4.9, 0.6],
+    "portions": [["tablespoon", 16]],
+    "words": "toyo"
+  },
+  {
+    "id": "barbecue-sauce",
+    "name": "Barbecue sauce",
+    "source": "Sauce, barbecue",
+    "picture": "1f96b",
+    "group": "fats",
+    "per100": [172, 0.8, 40.8, 0.6],
+    "portions": [["tablespoon", 17]],
+    "words": "bbq"
+  },
+  {
+    "id": "tomato-pasta-sauce",
+    "name": "Tomato pasta sauce",
+    "source": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+    "picture": "1f345",
+    "group": "fats",
+    "per100": [50, 1.4, 7.4, 1.6],
+    "portions": [["half cup", 128]],
+    "words": "marinara"
+  },
+  {
+    "id": "sugar",
+    "name": "Sugar",
+    "source": "Sugars, granulated",
+    "picture": "1f36c",
+    "group": "fats",
+    "per100": [387, 0, 100, 0],
+    "portions": [
+      ["teaspoon", 4],
+      ["tablespoon", 13]
+    ],
+    "words": "asukal"
+  },
+  {
+    "id": "honey",
+    "name": "Honey",
+    "source": "Honey",
+    "picture": "1f36f",
+    "group": "fats",
+    "per100": [304, 0.3, 82.4, 0],
+    "portions": [
+      ["teaspoon", 7],
+      ["tablespoon", 21]
+    ],
+    "words": ""
+  },
+  {
+    "id": "jam",
+    "name": "Jam",
+    "source": "Jams and preserves",
+    "picture": "1f353",
+    "group": "fats",
+    "per100": [278, 0.4, 68.9, 0.1],
+    "portions": [["tablespoon", 20]],
+    "words": "jelly spread"
+  },
+  {
+    "id": "chocolate-hazelnut-spread",
+    "name": "Chocolate hazelnut spread",
+    "source": "Chocolate-flavored hazelnut spread",
+    "picture": "1f36b",
+    "group": "fats",
+    "per100": [539, 5.4, 62.4, 29.7],
+    "portions": [["tablespoon", 19]],
+    "words": "nutella"
+  },
+  {
+    "id": "condensed-milk",
+    "name": "Condensed milk",
+    "source": "Milk, canned, condensed, sweetened",
+    "picture": "1f96b",
+    "group": "fats",
+    "per100": [321, 7.9, 54.4, 8.7],
+    "portions": [["tablespoon", 19]],
+    "words": "sweetened"
+  },
+  {
+    "id": "maple-syrup",
+    "name": "Maple syrup",
+    "source": "Syrups, maple",
+    "picture": "1f36f",
+    "group": "fats",
+    "per100": [260, 0, 67, 0.1],
+    "portions": [["tablespoon", 20]],
+    "words": "pancake"
+  },
+  {
+    "id": "mcdonald-s-hamburger",
+    "name": "McDonald's Hamburger",
+    "source": "McDONALD'S, Hamburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [264, 12.9, 30.3, 10.1],
+    "portions": [["burger", 105]],
+    "words": "mcdo"
+  },
+  {
+    "id": "mcdonald-s-double-cheeseburger",
+    "name": "McDonald's Double Cheeseburger",
+    "source": "McDONALD'S, Double Cheeseburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [282, 15.5, 18.8, 16.1],
+    "portions": [["burger", 165]],
+    "words": "mcdo"
+  },
+  {
+    "id": "mcdonald-s-quarter-pounder",
+    "name": "McDonald's Quarter Pounder",
+    "source": "McDONALD'S, QUARTER POUNDER",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [244, 14.1, 22.2, 11.6],
+    "portions": [["burger", 171]],
+    "words": "mcdo"
+  },
+  {
+    "id": "mcdonald-s-quarter-pounder-with-cheese",
+    "name": "McDonald's Quarter Pounder with Cheese",
+    "source": "McDONALD'S, QUARTER POUNDER with Cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [258, 14.6, 20, 14.2],
+    "portions": [["burger", 199]],
+    "words": "mcdo cheeseburger"
+  },
+  {
+    "id": "mcdonald-s-double-quarter-pounder-with-cheese",
+    "name": "McDonald's Double Quarter Pounder with Cheese",
+    "source": "McDONALD'S, DOUBLE QUARTER POUNDER with Cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [262, 17, 14.4, 16.2],
+    "portions": [["burger", 280]],
+    "words": "mcdo cheeseburger"
+  },
+  {
+    "id": "mcdonald-s-filet-o-fish",
+    "name": "McDonald's Filet-O-Fish",
+    "source": "McDONALD'S, FILET-O-FISH",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [282, 11.3, 26.4, 14.6],
+    "portions": [["burger", 142]],
+    "words": "mcdo fish burger"
+  },
+  {
+    "id": "mcdonald-s-snack-wrap-crispy",
+    "name": "McDonald's Snack Wrap, crispy",
+    "source": "McDONALD'S, RANCH SNACK WRAP, Crispy",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [275, 11.5, 23.2, 15.1],
+    "portions": [["wrap", 118]],
+    "words": "mcdo chicken ranch"
+  },
+  {
+    "id": "mcdonald-s-egg-mcmuffin",
+    "name": "McDonald's Egg McMuffin",
+    "source": "McDONALD'S, Egg McMUFFIN",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [228, 13.6, 21.7, 9.7],
+    "portions": [["muffin", 135]],
+    "words": "mcdo breakfast"
+  },
+  {
+    "id": "mcdonald-s-sausage-mcmuffin",
+    "name": "McDonald's Sausage McMuffin",
+    "source": "McDONALD'S, Sausage McMUFFIN",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [333, 12.7, 24.5, 21.1],
+    "portions": [["muffin", 112]],
+    "words": "mcdo breakfast"
+  },
+  {
+    "id": "mcdonald-s-sausage-mcmuffin-with-egg",
+    "name": "McDonald's Sausage McMuffin with Egg",
+    "source": "McDONALD'S, Sausage McMUFFIN with Egg",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [274, 12.6, 17.3, 17.8],
+    "portions": [["muffin", 164]],
+    "words": "mcdo breakfast"
+  },
+  {
+    "id": "mcdonald-s-sausage-biscuit-with-egg",
+    "name": "McDonald's Sausage Biscuit with Egg",
+    "source": "McDONALD'S, Sausage Biscuit with Egg",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [311, 11.3, 19.3, 22.3],
+    "portions": [["biscuit", 162]],
+    "words": "mcdo breakfast"
+  },
+  {
+    "id": "mcdonald-s-sausage-egg-and-cheese-mcgriddles",
+    "name": "McDonald's Sausage, Egg and Cheese McGriddles",
+    "source": "McDONALD'S, Sausage, Egg & Cheese McGRIDDLES",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [283, 10.8, 22, 17.7],
+    "portions": [["sandwich", 199]],
+    "words": "mcdo breakfast"
+  },
+  {
+    "id": "mcdonald-s-big-breakfast",
+    "name": "McDonald's Big Breakfast",
+    "source": "McDONALD'S, BIG BREAKFAST",
+    "picture": "1f373",
+    "group": "fast",
+    "per100": [285, 10.2, 17.5, 19.4],
+    "portions": [["plate", 269]],
+    "words": "mcdo"
+  },
+  {
+    "id": "mcdonald-s-hotcakes-with-syrup",
+    "name": "McDonald's Hotcakes with syrup",
+    "source": "McDONALD'S, Hotcakes (with 2 pats margarine & syrup)",
+    "picture": "1f95e",
+    "group": "fast",
+    "per100": [272, 4.1, 46.1, 8.1],
+    "portions": [["plate", 221]],
+    "words": "mcdo pancakes breakfast"
+  },
+  {
+    "id": "mcdonald-s-hash-brown",
+    "name": "McDonald's Hash Brown",
+    "source": "McDONALD'S, Hash Brown",
+    "picture": "1f954",
+    "group": "fast",
+    "per100": [271, 2.5, 28.6, 16.3],
+    "portions": [["piece", 53]],
+    "words": "mcdo potato breakfast"
+  },
+  {
+    "id": "mcdonald-s-oreo-mcflurry",
+    "name": "McDonald's Oreo McFlurry",
+    "source": "McDONALD'S, McFLURRY with OREO cookies",
+    "picture": "1f368",
+    "group": "fast",
+    "per100": [165, 4, 25.6, 5.7],
+    "portions": [["cup", 337]],
+    "words": "mcdo ice cream"
+  },
+  {
+    "id": "mcdonald-s-m-m-s-mcflurry",
+    "name": "McDonald's M&M's McFlurry",
+    "source": "McDONALD'S, McFLURRY with M&M'S CANDIES",
+    "picture": "1f368",
+    "group": "fast",
+    "per100": [177, 4, 26.8, 6.5],
+    "portions": [["cup", 348]],
+    "words": "mcdo ice cream"
+  },
+  {
+    "id": "mcdonald-s-hot-fudge-sundae",
+    "name": "McDonald's Hot Fudge Sundae",
+    "source": "McDONALD'S, Hot Fudge Sundae",
+    "picture": "1f368",
+    "group": "fast",
+    "per100": [186, 4.1, 30.1, 5.9],
+    "portions": [["cup", 179]],
+    "words": "mcdo ice cream"
+  },
+  {
+    "id": "mcdonald-s-caramel-sundae",
+    "name": "McDonald's Caramel Sundae",
+    "source": "McDONALD'S, Hot Caramel Sundae",
+    "picture": "1f368",
+    "group": "fast",
+    "per100": [188, 3.6, 33.4, 4.9],
+    "portions": [["cup", 182]],
+    "words": "mcdo ice cream"
+  },
+  {
+    "id": "mcdonald-s-vanilla-cone",
+    "name": "McDonald's Vanilla Cone",
+    "source": "McDONALD'S, Vanilla Reduced Fat Ice Cream Cone",
+    "picture": "1f366",
+    "group": "fast",
+    "per100": [162, 4.2, 26.4, 4.9],
+    "portions": [["cone", 90]],
+    "words": "mcdo ice cream"
+  },
+  {
+    "id": "burger-king-whopper",
+    "name": "Burger King Whopper",
+    "source": "BURGER KING, WHOPPER, no cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [233, 10.7, 18.6, 12.8],
+    "portions": [["burger", 291]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-whopper-with-cheese",
+    "name": "Burger King Whopper with Cheese",
+    "source": "BURGER KING, WHOPPER, with cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [250, 11.2, 16.7, 15.3],
+    "portions": [["burger", 316]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-double-whopper",
+    "name": "Burger King Double Whopper",
+    "source": "BURGER KING, DOUBLE WHOPPER, no cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [252, 13.9, 13.7, 15.7],
+    "portions": [["burger", 374]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-double-whopper-with-cheese",
+    "name": "Burger King Double Whopper with Cheese",
+    "source": "BURGER KING, DOUBLE WHOPPER, with cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [266, 14.5, 13.5, 17.1],
+    "portions": [["burger", 399]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-hamburger",
+    "name": "Burger King Hamburger",
+    "source": "BURGER KING, Hamburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [261, 14.9, 26.8, 10.6],
+    "portions": [["burger", 99]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-cheeseburger",
+    "name": "Burger King Cheeseburger",
+    "source": "BURGER KING, Cheeseburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [286, 14.6, 23.7, 14.8],
+    "portions": [["burger", 111]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-double-cheeseburger",
+    "name": "Burger King Double Cheeseburger",
+    "source": "BURGER KING, Double Cheeseburger",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [282, 16.8, 17.4, 16.1],
+    "portions": [["burger", 155]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-chicken-sandwich",
+    "name": "Burger King Chicken Sandwich",
+    "source": "BURGER KING, Original Chicken Sandwich",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [286, 12.1, 26.2, 14.7],
+    "portions": [["burger", 199]],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-chicken-strips",
+    "name": "Burger King Chicken Strips",
+    "source": "BURGER KING, Chicken Strips",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [292, 18.2, 20.5, 15.3],
+    "portions": [
+      ["strip", 36],
+      ["three strips", 108]
+    ],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-french-fries",
+    "name": "Burger King French fries",
+    "source": "BURGER KING, french fries",
+    "picture": "1f35f",
+    "group": "fast",
+    "per100": [280, 3.2, 38.7, 12.5],
+    "portions": [
+      ["small", 90],
+      ["medium", 117],
+      ["large", 160]
+    ],
+    "words": "bk chips"
+  },
+  {
+    "id": "burger-king-onion-rings",
+    "name": "Burger King Onion Rings",
+    "source": "BURGER KING, Onion Rings",
+    "picture": "1f9c5",
+    "group": "fast",
+    "per100": [417, 3.9, 43.6, 25.2],
+    "portions": [
+      ["small", 60],
+      ["medium", 91]
+    ],
+    "words": "bk"
+  },
+  {
+    "id": "burger-king-vanilla-shake",
+    "name": "Burger King Vanilla Shake",
+    "source": "BURGER KING, Vanilla Shake",
+    "picture": "1f964",
+    "group": "fast",
+    "per100": [168, 3.2, 19, 8.7],
+    "portions": [["small", 300]],
+    "words": "bk milkshake"
+  },
+  {
+    "id": "kfc-original-recipe-breast",
+    "name": "KFC Original Recipe, breast",
+    "source": "KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [231, 21.9, 6.3, 13.1],
+    "portions": [["piece", 161]],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-original-recipe-thigh",
+    "name": "KFC Original Recipe, thigh",
+    "source": "KFC, Fried Chicken, ORIGINAL RECIPE, Thigh, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [269, 18.9, 8.5, 17.7],
+    "portions": [["piece", 91]],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-original-recipe-drumstick",
+    "name": "KFC Original Recipe, drumstick",
+    "source": "KFC, Fried Chicken, ORIGINAL RECIPE, Drumstick, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [239, 22.3, 5.4, 14.2],
+    "portions": [["piece", 59]],
+    "words": "fried chicken kentucky leg"
+  },
+  {
+    "id": "kfc-original-recipe-wing",
+    "name": "KFC Original Recipe, wing",
+    "source": "KFC, Fried Chicken, ORIGINAL RECIPE, Wing, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [297, 21.7, 9.9, 18.9],
+    "portions": [["piece", 47]],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-extra-crispy-breast",
+    "name": "KFC Extra Crispy, breast",
+    "source": "KFC, Fried Chicken, EXTRA CRISPY, Breast, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [268, 21.2, 8.5, 16.6],
+    "portions": [["piece", 176]],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-extra-crispy-thigh",
+    "name": "KFC Extra Crispy, thigh",
+    "source": "KFC, Fried Chicken, EXTRA CRISPY, Thigh, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [309, 17.2, 10.3, 22.1],
+    "portions": [["piece", 114]],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-crispy-strips",
+    "name": "KFC Crispy Strips",
+    "source": "KFC, Crispy Chicken Strips",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [274, 20.3, 13.7, 15.4],
+    "portions": [
+      ["strip", 50],
+      ["three strips", 150]
+    ],
+    "words": "fried chicken kentucky tenders"
+  },
+  {
+    "id": "kfc-popcorn-chicken",
+    "name": "KFC Popcorn Chicken",
+    "source": "KFC, Popcorn Chicken",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [351, 17.7, 21.2, 21.7],
+    "portions": [
+      ["small box", 114],
+      ["large box", 170]
+    ],
+    "words": "fried chicken kentucky"
+  },
+  {
+    "id": "kfc-biscuit",
+    "name": "KFC Biscuit",
+    "source": "KFC, biscuit",
+    "picture": "1f950",
+    "group": "fast",
+    "per100": [358, 7.5, 43.6, 17.1],
+    "portions": [["biscuit", 51]],
+    "words": "kentucky"
+  },
+  {
+    "id": "popeyes-fried-chicken-breast",
+    "name": "Popeyes fried chicken, breast",
+    "source": "POPEYES, Fried Chicken, Mild, Breast, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [274, 21.7, 9.8, 16.5],
+    "portions": [["piece", 160]],
+    "words": ""
+  },
+  {
+    "id": "popeyes-fried-chicken-thigh",
+    "name": "Popeyes fried chicken, thigh",
+    "source": "POPEYES, Fried Chicken, Mild, Thigh, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [310, 19.1, 11.2, 21],
+    "portions": [["piece", 90]],
+    "words": ""
+  },
+  {
+    "id": "popeyes-fried-chicken-drumstick",
+    "name": "Popeyes fried chicken, drumstick",
+    "source": "POPEYES, Fried Chicken, Mild, Drumstick, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [293, 20.4, 9.8, 19.1],
+    "portions": [["piece", 55]],
+    "words": "leg"
+  },
+  {
+    "id": "popeyes-fried-chicken-wing",
+    "name": "Popeyes fried chicken, wing",
+    "source": "POPEYES, Fried Chicken, Mild, Wing, meat and skin with breading",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [338, 20.4, 13.5, 22.5],
+    "portions": [["piece", 62]],
+    "words": ""
+  },
+  {
+    "id": "popeyes-spicy-chicken-strips",
+    "name": "Popeyes Spicy Chicken Strips",
+    "source": "POPEYES, Spicy Chicken Strips, analyzed 2006",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [253, 19.6, 18.5, 11.2],
+    "portions": [
+      ["strip", 53],
+      ["three strips", 159]
+    ],
+    "words": "tenders"
+  },
+  {
+    "id": "popeyes-biscuit",
+    "name": "Popeyes Biscuit",
+    "source": "POPEYES, biscuit",
+    "picture": "1f950",
+    "group": "fast",
+    "per100": [401, 6, 41, 23.7],
+    "portions": [["biscuit", 60]],
+    "words": ""
+  },
+  {
+    "id": "wendy-s-classic-single-with-cheese",
+    "name": "Wendy's Classic Single with Cheese",
+    "source": "WENDY'S, CLASSIC SINGLE Hamburger, with cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [221, 14.9, 14.2, 11.6],
+    "portions": [["burger", 236]],
+    "words": "cheeseburger"
+  },
+  {
+    "id": "wendy-s-classic-double-with-cheese",
+    "name": "Wendy's Classic Double with Cheese",
+    "source": "WENDY'S, CLASSIC DOUBLE, with cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [241, 16.5, 11.7, 14.2],
+    "portions": [["burger", 310]],
+    "words": "cheeseburger"
+  },
+  {
+    "id": "wendy-s-jr-cheeseburger",
+    "name": "Wendy's Jr. Cheeseburger",
+    "source": "WENDY'S, Jr. Hamburger, with cheese",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [256, 13.1, 25, 11.5],
+    "portions": [["burger", 129]],
+    "words": "junior"
+  },
+  {
+    "id": "wendy-s-chicken-nuggets",
+    "name": "Wendy's Chicken Nuggets",
+    "source": "WENDY'S, Chicken Nuggets",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [326, 16.5, 14.3, 22.6],
+    "portions": [
+      ["nugget", 15],
+      ["box of five", 75]
+    ],
+    "words": ""
+  },
+  {
+    "id": "wendy-s-chicken-sandwich",
+    "name": "Wendy's Chicken Sandwich",
+    "source": "WENDY'S, Homestyle Chicken Fillet Sandwich",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [214, 13.8, 21.6, 8.1],
+    "portions": [["burger", 230]],
+    "words": "homestyle"
+  },
+  {
+    "id": "wendy-s-frosty",
+    "name": "Wendy's Frosty",
+    "source": "WENDY'S, Frosty Dairy Dessert",
+    "picture": "1f964",
+    "group": "fast",
+    "per100": [132, 3.5, 23.6, 2.6],
+    "portions": [
+      ["small", 227],
+      ["medium", 298]
+    ],
+    "words": "chocolate milkshake"
+  },
+  {
+    "id": "taco-bell-crunchy-taco",
+    "name": "Taco Bell Crunchy Taco",
+    "source": "TACO BELL, Original Taco with beef, cheese and lettuce",
+    "picture": "1f32e",
+    "group": "fast",
+    "per100": [229, 8.9, 19.9, 12.7],
+    "portions": [["taco", 78]],
+    "words": "original beef mexican"
+  },
+  {
+    "id": "taco-bell-soft-taco-chicken",
+    "name": "Taco Bell Soft Taco, chicken",
+    "source": "TACO BELL, Soft Taco with chicken, cheese and lettuce",
+    "picture": "1f32e",
+    "group": "fast",
+    "per100": [189, 13.3, 19.7, 6.4],
+    "portions": [["taco", 98]],
+    "words": "mexican"
+  },
+  {
+    "id": "taco-bell-bean-burrito",
+    "name": "Taco Bell Bean Burrito",
+    "source": "TACO BELL, Bean Burrito",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [209, 7.4, 31.2, 6.1],
+    "portions": [["burrito", 185]],
+    "words": "mexican"
+  },
+  {
+    "id": "taco-bell-burrito-supreme-beef",
+    "name": "Taco Bell Burrito Supreme, beef",
+    "source": "TACO BELL, BURRITO SUPREME with beef",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [183, 7, 23.4, 6.8],
+    "portions": [["burrito", 241]],
+    "words": "mexican"
+  },
+  {
+    "id": "taco-bell-burrito-supreme-chicken",
+    "name": "Taco Bell Burrito Supreme, chicken",
+    "source": "TACO BELL, BURRITO SUPREME with chicken",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [179, 9.8, 20.5, 6.4],
+    "portions": [["burrito", 241]],
+    "words": "mexican"
+  },
+  {
+    "id": "taco-bell-nachos",
+    "name": "Taco Bell Nachos",
+    "source": "TACO BELL, Nachos",
+    "picture": "1fad3",
+    "group": "fast",
+    "per100": [350, 4.3, 34.9, 21.5],
+    "portions": [["portion", 80]],
+    "words": "mexican"
+  },
+  {
+    "id": "taco-bell-nachos-supreme",
+    "name": "Taco Bell Nachos Supreme",
+    "source": "TACO BELL, Nachos Supreme",
+    "picture": "1fad3",
+    "group": "fast",
+    "per100": [223, 6.2, 21.4, 12.5],
+    "portions": [["portion", 195]],
+    "words": "mexican"
+  },
+  {
+    "id": "chick-fil-a-chicken-sandwich",
+    "name": "Chick-fil-A Chicken Sandwich",
+    "source": "CHICK-FIL-A, chicken sandwich",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [249, 16.3, 20.9, 11.2],
+    "portions": [["sandwich", 183]],
+    "words": "burger"
+  },
+  {
+    "id": "chick-fil-a-chicken-strips",
+    "name": "Chick-fil-A Chicken Strips",
+    "source": "CHICK-FIL-A, Chick-n-Strips",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [228, 21.4, 10.4, 11.2],
+    "portions": [
+      ["strip", 45],
+      ["three strips", 134]
+    ],
+    "words": "tenders"
+  },
+  {
+    "id": "arby-s-roast-beef-sandwich",
+    "name": "Arby's Roast Beef Sandwich",
+    "source": "ARBY'S, roast beef sandwich, classic",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [242, 15.2, 22.2, 10.3],
+    "portions": [["sandwich", 154]],
+    "words": ""
+  },
+  {
+    "id": "subway-turkey-breast-6-inch",
+    "name": "Subway Turkey Breast, 6 inch",
+    "source": "SUBWAY, turkey breast sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [147, 9.1, 22.4, 2.3],
+    "portions": [
+      ["6 inch", 190],
+      ["footlong", 380]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-ham-6-inch",
+    "name": "Subway Ham, 6 inch",
+    "source": "SUBWAY, black forest ham sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [151, 9.1, 22.9, 2.5],
+    "portions": [
+      ["6 inch", 190],
+      ["footlong", 380]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-club-6-inch",
+    "name": "Subway Club, 6 inch",
+    "source": "SUBWAY, SUBWAY CLUB sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [146, 10.7, 20.4, 2.4],
+    "portions": [
+      ["6 inch", 212],
+      ["footlong", 424]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-roast-beef-6-inch",
+    "name": "Subway Roast Beef, 6 inch",
+    "source": "SUBWAY, roast beef sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [155, 12.2, 20.3, 2.7],
+    "portions": [
+      ["6 inch", 206],
+      ["footlong", 412]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-chicken-6-inch",
+    "name": "Subway Chicken, 6 inch",
+    "source": "SUBWAY, oven roasted chicken sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [157, 10.8, 21.4, 3.2],
+    "portions": [
+      ["6 inch", 204],
+      ["footlong", 408]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-chicken-teriyaki-6-inch",
+    "name": "Subway Chicken Teriyaki, 6 inch",
+    "source": "Fast foods, submarine sandwich, sweet onion chicken teriyaki on white bread with lettuce, tomato and sweet onion sauce",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [155, 10.9, 22.5, 2.4],
+    "portions": [
+      ["6 inch", 239],
+      ["footlong", 478]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-steak-and-cheese-6-inch",
+    "name": "Subway Steak and Cheese, 6 inch",
+    "source": "SUBWAY, steak & cheese sub on white bread with American cheese, lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [183, 12.3, 21.5, 5.3],
+    "portions": [
+      ["6 inch", 208],
+      ["footlong", 416]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-meatball-6-inch",
+    "name": "Subway Meatball, 6 inch",
+    "source": "SUBWAY, meatball marinara sub on white bread (no toppings)",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [219, 9.8, 26, 8.5],
+    "portions": [
+      ["6 inch", 219],
+      ["footlong", 438]
+    ],
+    "words": "sub sandwich marinara"
+  },
+  {
+    "id": "subway-tuna-6-inch",
+    "name": "Subway Tuna, 6 inch",
+    "source": "SUBWAY, tuna sub on white bread with lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [221, 12.3, 16, 12],
+    "portions": [
+      ["6 inch", 237],
+      ["footlong", 474]
+    ],
+    "words": "sub sandwich"
+  },
+  {
+    "id": "subway-b-l-t-6-inch",
+    "name": "Subway B.L.T., 6 inch",
+    "source": "SUBWAY, B.L.T. sub on white bread with bacon, lettuce and tomato",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [205, 10.1, 26.7, 6.4],
+    "portions": [
+      ["6 inch", 156],
+      ["footlong", 312]
+    ],
+    "words": "sub sandwich bacon blt"
+  },
+  {
+    "id": "pizza-hut-pan-pizza-pepperoni",
+    "name": "Pizza Hut Pan Pizza, pepperoni",
+    "source": "PIZZA HUT 14\" Pepperoni Pizza, Pan Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [291, 11.5, 31.8, 13.1],
+    "portions": [
+      ["slice", 113],
+      ["two slices", 226]
+    ],
+    "words": ""
+  },
+  {
+    "id": "pizza-hut-super-supreme",
+    "name": "Pizza Hut Super Supreme",
+    "source": "PIZZA HUT 14\" Super Supreme Pizza, Hand-Tossed Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [248, 11.3, 26, 11],
+    "portions": [
+      ["slice", 123],
+      ["two slices", 246]
+    ],
+    "words": "pizza"
+  },
+  {
+    "id": "pizza-hut-stuffed-crust-cheese",
+    "name": "Pizza Hut Stuffed Crust, cheese",
+    "source": "PIZZA HUT 14\" Cheese Pizza, Stuffed Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [274, 12.2, 30, 11.6],
+    "portions": [
+      ["slice", 117],
+      ["two slices", 234]
+    ],
+    "words": "pizza"
+  },
+  {
+    "id": "domino-s-cheese-pizza",
+    "name": "Domino's cheese pizza",
+    "source": "DOMINO'S 14\" Cheese Pizza, Classic Hand-Tossed Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [257, 10.8, 33.2, 9],
+    "portions": [
+      ["slice", 108],
+      ["two slices", 216]
+    ],
+    "words": "dominos"
+  },
+  {
+    "id": "domino-s-pepperoni-pizza",
+    "name": "Domino's pepperoni pizza",
+    "source": "DOMINO'S 14\" Pepperoni Pizza, Classic Hand-Tossed Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [273, 11.3, 31.9, 11.2],
+    "portions": [
+      ["slice", 113],
+      ["two slices", 226]
+    ],
+    "words": "dominos"
+  },
+  {
+    "id": "domino-s-thin-crust-pepperoni",
+    "name": "Domino's thin crust, pepperoni",
+    "source": "DOMINO'S 14\" Pepperoni Pizza, Crunchy Thin Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [328, 13.9, 25.4, 19.1],
+    "portions": [
+      ["slice", 79],
+      ["two slices", 158]
+    ],
+    "words": "dominos pizza"
+  },
+  {
+    "id": "papa-john-s-cheese-pizza",
+    "name": "Papa John's cheese pizza",
+    "source": "PAPA JOHN'S 14\" Cheese Pizza, Original Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [260, 11.5, 32.7, 9.3],
+    "portions": [
+      ["slice", 117],
+      ["two slices", 234]
+    ],
+    "words": "papa johns"
+  },
+  {
+    "id": "papa-john-s-pepperoni-pizza",
+    "name": "Papa John's pepperoni pizza",
+    "source": "PAPA JOHN'S 14\" Pepperoni Pizza, Original Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [275, 12, 30, 11.9],
+    "portions": [
+      ["slice", 123],
+      ["two slices", 246]
+    ],
+    "words": "papa johns"
+  },
+  {
+    "id": "little-caesars-pepperoni-pizza",
+    "name": "Little Caesars pepperoni pizza",
+    "source": "LITTLE CAESARS 14\" Original Round Pepperoni Pizza, Regular Crust",
+    "picture": "1f355",
+    "group": "fast",
+    "per100": [273, 13.6, 31, 10.5],
+    "portions": [
+      ["slice", 90],
+      ["two slices", 180]
+    ],
+    "words": ""
+  },
+  {
+    "id": "garlic-breadstick",
+    "name": "Garlic breadstick",
+    "source": "PIZZA HUT, breadstick, parmesan garlic",
+    "picture": "1f956",
+    "group": "fast",
+    "per100": [343, 12.2, 44.5, 12.9],
+    "portions": [["stick", 43]],
+    "words": "bread pizza hut"
+  },
+  {
+    "id": "double-burger-with-cheese",
+    "name": "Double burger with cheese",
+    "source": "Fast foods, cheeseburger, double, large patty, with condiments",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [272, 17, 14.4, 16.2],
+    "portions": [["burger", 280]],
+    "words": "cheeseburger hamburger"
+  },
+  {
+    "id": "fried-chicken-pieces",
+    "name": "Fried chicken, pieces",
+    "source": "Fast foods, chicken, breaded and fried, boneless pieces, plain",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [307, 15.9, 14.9, 20.4],
+    "portions": [
+      ["piece", 17],
+      ["six pieces", 102]
+    ],
+    "words": "nuggets bites"
+  },
+  {
+    "id": "chicken-tenders",
+    "name": "Chicken tenders",
+    "source": "Fast foods, chicken tenders",
+    "picture": "1f357",
+    "group": "fast",
+    "per100": [271, 19.2, 17.3, 14],
+    "portions": [
+      ["strip", 45],
+      ["three strips", 135]
+    ],
+    "words": "strips fried chicken fingers"
+  },
+  {
+    "id": "fish-burger",
+    "name": "Fish burger",
+    "source": "Fast foods, fish sandwich, with tartar sauce",
+    "picture": "1f354",
+    "group": "fast",
+    "per100": [257, 10.3, 26.7, 12.5],
+    "portions": [["burger", 158]],
+    "words": "sandwich"
+  },
+  {
+    "id": "fried-shrimp",
+    "name": "Fried shrimp",
+    "source": "Fast foods, shrimp, breaded and fried",
+    "picture": "1f364",
+    "group": "fast",
+    "per100": [308, 7.8, 28, 18.9],
+    "portions": [["six pieces", 100]],
+    "words": "prawns hipon"
+  },
+  {
+    "id": "onion-rings",
+    "name": "Onion rings",
+    "source": "Fast foods, onion rings, breaded and fried",
+    "picture": "1f9c5",
+    "group": "fast",
+    "per100": [411, 3.9, 43.6, 25.2],
+    "portions": [["portion", 91]],
+    "words": ""
+  },
+  {
+    "id": "chicken-quesadilla",
+    "name": "Chicken quesadilla",
+    "source": "Fast foods, quesadilla, with chicken",
+    "picture": "1fad3",
+    "group": "fast",
+    "per100": [294, 15.1, 24, 15.3],
+    "portions": [["quesadilla", 180]],
+    "words": "mexican"
+  },
+  {
+    "id": "nachos-with-cheese",
+    "name": "Nachos with cheese",
+    "source": "Fast foods, nachos, with cheese",
+    "picture": "1fad3",
+    "group": "fast",
+    "per100": [343, 4.3, 34.9, 21.5],
+    "portions": [
+      ["portion", 80],
+      ["cinema tray", 200]
+    ],
+    "words": "mexican"
+  },
+  {
+    "id": "breakfast-burrito",
+    "name": "Breakfast burrito",
+    "source": "Fast foods, breakfast burrito, with egg, cheese, and sausage",
+    "picture": "1f32f",
+    "group": "fast",
+    "per100": [277, 11.1, 23, 15.6],
+    "portions": [["burrito", 109]],
+    "words": "egg sausage"
+  },
+  {
+    "id": "fried-mozzarella-sticks",
+    "name": "Fried mozzarella sticks",
+    "source": "Restaurant, family style, fried mozzarella sticks",
+    "picture": "1f9c0",
+    "group": "fast",
+    "per100": [325, 14.8, 25.1, 18.3],
+    "portions": [
+      ["stick", 30],
+      ["five sticks", 150]
+    ],
+    "words": "cheese"
+  },
+  {
+    "id": "french-toast-sticks",
+    "name": "French toast sticks",
+    "source": "Fast foods, french toast sticks",
+    "picture": "1f35e",
+    "group": "fast",
+    "per100": [340, 6, 41.2, 17.7],
+    "portions": [["three sticks", 65]],
+    "words": "breakfast"
+  },
+  {
+    "id": "pizza-rolls",
+    "name": "Pizza rolls",
+    "source": "Pizza rolls, frozen, unprepared",
+    "picture": "1f95f",
+    "group": "fast",
+    "per100": [328, 8.7, 50.7, 10],
+    "portions": [["six rolls", 85]],
+    "words": "frozen snack"
+  },
+  {
+    "id": "hot-pocket-ham-and-cheese",
+    "name": "Hot Pocket, ham and cheese",
+    "source": "HOT POCKETS Ham 'N Cheese Stuffed Sandwich, frozen",
+    "picture": "1f96a",
+    "group": "fast",
+    "per100": [270, 9.2, 24.7, 15],
+    "portions": [["piece", 127]],
+    "words": "hot pockets frozen"
+  },
+  {
+    "id": "general-tso-s-chicken",
+    "name": "General Tso's chicken",
+    "source": "Restaurant, Chinese, general tso's chicken",
+    "picture": "1f958",
+    "group": "fast",
+    "per100": [295, 12.9, 24, 16.4],
+    "portions": [["cup", 146]],
+    "words": "chinese takeaway"
+  },
+  {
+    "id": "sesame-chicken",
+    "name": "Sesame chicken",
+    "source": "Restaurant, Chinese, sesame chicken",
+    "picture": "1f958",
+    "group": "fast",
+    "per100": [293, 14.3, 26.9, 14.3],
+    "portions": [["cup", 160]],
+    "words": "chinese takeaway"
+  },
+  {
+    "id": "sweet-and-sour-chicken",
+    "name": "Sweet and sour chicken",
+    "source": "Restaurant, Chinese, sweet and sour chicken",
+    "picture": "1f958",
+    "group": "fast",
+    "per100": [250, 10.1, 23.9, 12.7],
+    "portions": [["cup", 160]],
+    "words": "chinese takeaway"
+  },
+  {
+    "id": "beef-empanada",
+    "name": "Beef empanada",
+    "source": "Restaurant, Latino, empanadas, beef, prepared",
+    "picture": "1f95f",
+    "group": "fast",
+    "per100": [335, 11.3, 31.2, 18.4],
+    "portions": [["piece", 89]],
+    "words": "pastry"
+  },
+  {
+    "id": "chicken-parmesan",
+    "name": "Chicken Parmesan",
+    "source": "Restaurant, Italian, chicken parmesan without pasta",
+    "picture": "1f357",
+    "group": "meals",
+    "per100": [204, 16.2, 10.9, 10.6],
+    "portions": [["piece", 250]],
+    "words": "parmigiana italian"
+  },
+  {
+    "id": "cheese-ravioli",
+    "name": "Cheese ravioli",
+    "source": "Restaurant, Italian, cheese ravioli with marinara sauce",
+    "picture": "1f35d",
+    "group": "meals",
+    "per100": [154, 7.1, 18.5, 5.7],
+    "portions": [["plate", 250]],
+    "words": "italian pasta"
+  },
+  {
+    "id": "strawberry-sundae",
+    "name": "Strawberry sundae",
+    "source": "Fast foods, sundae, strawberry",
+    "picture": "1f368",
+    "group": "sweets",
+    "per100": [175, 4.1, 29.2, 5.1],
+    "portions": [["cup", 153]],
+    "words": "ice cream"
+  },
+  {
+    "id": "potato-crisps-cheese",
+    "name": "Potato crisps, cheese",
+    "source": "Snacks, potato chips, cheese-flavor",
+    "picture": "1f35f",
+    "group": "snacks",
+    "per100": [496, 8.5, 57.7, 27.2],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "chips lays junk"
+  },
+  {
+    "id": "potato-crisps-barbecue",
+    "name": "Potato crisps, barbecue",
+    "source": "Snacks, potato chips, barbecue-flavor",
+    "picture": "1f35f",
+    "group": "snacks",
+    "per100": [487, 6.5, 55.9, 31.1],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "chips lays junk bbq"
+  },
+  {
+    "id": "potato-crisps-sour-cream-and-onion",
+    "name": "Potato crisps, sour cream and onion",
+    "source": "Snacks, potato chips, sour-cream-and-onion-flavor",
+    "picture": "1f35f",
+    "group": "snacks",
+    "per100": [531, 8.1, 51.5, 33.9],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "chips lays pringles junk"
+  },
+  {
+    "id": "nacho-cheese-chips",
+    "name": "Nacho cheese chips",
+    "source": "Snacks, tortilla chips, nacho cheese",
+    "picture": "1fad3",
+    "group": "snacks",
+    "per100": [519, 7.4, 60.8, 27.4],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "doritos nachos junk"
+  },
+  {
+    "id": "ranch-tortilla-chips",
+    "name": "Ranch tortilla chips",
+    "source": "Snacks, tortilla chips, ranch-flavor",
+    "picture": "1fad3",
+    "group": "snacks",
+    "per100": [501, 7.2, 62.7, 24.6],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "doritos junk"
+  },
+  {
+    "id": "corn-chips",
+    "name": "Corn chips",
+    "source": "Snacks, corn-based, extruded, chips, plain",
+    "picture": "1f33d",
+    "group": "snacks",
+    "per100": [539, 6.2, 57.3, 33.4],
+    "portions": [
+      ["small bag", 28],
+      ["big bag", 150]
+    ],
+    "words": "fritos junk"
+  },
+  {
+    "id": "pork-rinds",
+    "name": "Pork rinds",
+    "source": "Snacks, pork skins, plain",
+    "picture": "1f953",
+    "group": "snacks",
+    "per100": [544, 61.3, 0, 31.3],
+    "portions": [["small bag", 28]],
+    "words": "chicharon chicharron junk"
+  },
+  {
+    "id": "prawn-crackers",
+    "name": "Prawn crackers",
+    "source": "Snacks, shrimp cracker",
+    "picture": "1f364",
+    "group": "snacks",
+    "per100": [426, 7.1, 59.1, 17.9],
+    "portions": [
+      ["handful", 28],
+      ["bag", 60]
+    ],
+    "words": "shrimp kropek junk"
+  },
+  {
+    "id": "plantain-chips",
+    "name": "Plantain chips",
+    "source": "Snacks, plantain chips, salted",
+    "picture": "1f34c",
+    "group": "snacks",
+    "per100": [531, 2.3, 63.8, 29.6],
+    "portions": [["handful", 28]],
+    "words": "banana saba"
+  },
+  {
+    "id": "banana-chips",
+    "name": "Banana chips",
+    "source": "Snacks, banana chips",
+    "picture": "1f34c",
+    "group": "snacks",
+    "per100": [519, 2.3, 58.4, 33.6],
+    "portions": [["handful", 28]],
+    "words": "saging"
+  },
+  {
+    "id": "microwave-popcorn-butter",
+    "name": "Microwave popcorn, butter",
+    "source": "Popcorn, microwave, regular (butter) flavor, made with palm oil",
+    "picture": "1f37f",
+    "group": "snacks",
+    "per100": [535, 8.4, 57.3, 30.2],
+    "portions": [
+      ["small bowl", 30],
+      ["whole bag", 85]
+    ],
+    "words": "cinema junk"
+  },
+  {
+    "id": "caramel-popcorn",
+    "name": "Caramel popcorn",
+    "source": "Snacks, popcorn, caramel-coated, without peanuts",
+    "picture": "1f37f",
+    "group": "snacks",
+    "per100": [431, 3.8, 79.1, 12.8],
+    "portions": [["cup", 35]],
+    "words": "junk"
+  },
+  {
+    "id": "cheese-popcorn",
+    "name": "Cheese popcorn",
+    "source": "Snacks, popcorn, cheese-flavor",
+    "picture": "1f37f",
+    "group": "snacks",
+    "per100": [526, 9.3, 51.6, 33.2],
+    "portions": [
+      ["cup", 11],
+      ["bowl", 40]
+    ],
+    "words": "junk"
+  },
+  {
+    "id": "wasabi-peas",
+    "name": "Wasabi peas",
+    "source": "Snacks, peas, roasted, wasabi-flavored",
+    "picture": "1fadb",
+    "group": "snacks",
+    "per100": [432, 14.1, 62.2, 14.1],
+    "portions": [["handful", 28]],
+    "words": ""
+  },
+  {
+    "id": "beef-stick",
+    "name": "Beef stick",
+    "source": "Snacks, beef sticks, smoked",
+    "picture": "1f953",
+    "group": "snacks",
+    "per100": [550, 21.5, 5.4, 49.6],
+    "portions": [["stick", 20]],
+    "words": "slim jim jerky"
+  },
+  {
+    "id": "snickers",
+    "name": "Snickers",
+    "source": "Candies, MARS SNACKFOOD US, SNICKERS Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [491, 7.5, 61.5, 23.9],
+    "portions": [
+      ["bar", 53],
+      ["fun size", 17]
+    ],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "mars-or-milky-way-bar",
+    "name": "Mars or Milky Way bar",
+    "source": "Candies, MARS SNACKFOOD US, MILKY WAY Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [456, 4, 71.2, 17.2],
+    "portions": [
+      ["bar", 52],
+      ["fun size", 17]
+    ],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "twix",
+    "name": "Twix",
+    "source": "Candies, MARS SNACKFOOD US, TWIX Caramel Cookie Bars",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [502, 4.9, 64.8, 24.9],
+    "portions": [
+      ["two bars", 51],
+      ["one bar", 25]
+    ],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "3-musketeers",
+    "name": "3 Musketeers",
+    "source": "Candies, MARS SNACKFOOD US, 3 MUSKETEERS Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [436, 2.6, 77.8, 12.8],
+    "portions": [["bar", 54]],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "kit-kat",
+    "name": "Kit Kat",
+    "source": "Candies, KIT KAT Wafer Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [518, 6.5, 64.6, 26],
+    "portions": [
+      ["four fingers", 42],
+      ["two fingers", 21]
+    ],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "reese-s-peanut-butter-cups",
+    "name": "Reese's Peanut Butter Cups",
+    "source": "Candies, REESE'S Peanut Butter Cups",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [515, 10.2, 55.4, 30.5],
+    "portions": [
+      ["two cups", 42],
+      ["one cup", 21]
+    ],
+    "words": "chocolate candy junk reeses"
+  },
+  {
+    "id": "m-m-s",
+    "name": "M&M's",
+    "source": "Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [492, 4.3, 71.2, 21.1],
+    "portions": [
+      ["small bag", 48],
+      ["handful", 28]
+    ],
+    "words": "chocolate candy junk mms"
+  },
+  {
+    "id": "m-m-s-peanut",
+    "name": "M&M's Peanut",
+    "source": "Candies, MARS SNACKFOOD US, M&M's Peanut Chocolate Candies",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [515, 9.6, 60.5, 26.1],
+    "portions": [
+      ["small bag", 49],
+      ["handful", 28]
+    ],
+    "words": "chocolate candy junk mms"
+  },
+  {
+    "id": "butterfinger",
+    "name": "Butterfinger",
+    "source": "Candies, NESTLE, BUTTERFINGER Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [459, 5.4, 72.9, 18.9],
+    "portions": [["bar", 54]],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "crunch-bar",
+    "name": "Crunch bar",
+    "source": "Candies, NESTLE, CRUNCH Bar and Dessert Topping",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [500, 5, 67, 26],
+    "portions": [["bar", 44]],
+    "words": "chocolate candy junk nestle"
+  },
+  {
+    "id": "almond-joy",
+    "name": "Almond Joy",
+    "source": "Candies, ALMOND JOY Candy Bar",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [479, 4.1, 59.5, 26.9],
+    "portions": [["bar", 45]],
+    "words": "chocolate candy junk coconut"
+  },
+  {
+    "id": "toblerone",
+    "name": "Toblerone",
+    "source": "Candies, TOBLERONE, milk chocolate with honey and almond nougat",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [489, 5.7, 61.2, 28.6],
+    "portions": [
+      ["third of a bar", 33],
+      ["bar", 100]
+    ],
+    "words": "chocolate candy junk"
+  },
+  {
+    "id": "rolo",
+    "name": "Rolo",
+    "source": "Candies, ROLO Caramels in Milk Chocolate",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [474, 5.1, 68, 20.9],
+    "portions": [
+      ["roll", 48],
+      ["piece", 6]
+    ],
+    "words": "chocolate candy junk caramel"
+  },
+  {
+    "id": "white-chocolate",
+    "name": "White chocolate",
+    "source": "Candies, white chocolate",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [539, 5.9, 59.2, 32.1],
+    "portions": [
+      ["bar", 85],
+      ["two squares", 20]
+    ],
+    "words": "candy junk"
+  },
+  {
+    "id": "skittles",
+    "name": "Skittles",
+    "source": "Candies, MARS SNACKFOOD US, SKITTLES Original Bite Size Candies",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [405, 0.2, 90.8, 4.4],
+    "portions": [
+      ["bag", 61],
+      ["handful", 28]
+    ],
+    "words": "candy junk"
+  },
+  {
+    "id": "starburst",
+    "name": "Starburst",
+    "source": "Candies, MARS SNACKFOOD US, STARBURST Fruit Chews, Original fruits",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [408, 0.4, 82.6, 8.2],
+    "portions": [
+      ["piece", 5],
+      ["pack", 58]
+    ],
+    "words": "candy junk chews"
+  },
+  {
+    "id": "hard-candy",
+    "name": "Hard candy",
+    "source": "Candies, hard",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [394, 0, 98, 0.2],
+    "portions": [["piece", 6]],
+    "words": "sweets boiled junk"
+  },
+  {
+    "id": "caramels",
+    "name": "Caramels",
+    "source": "Candies, caramels",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [382, 4.6, 77, 8.1],
+    "portions": [["piece", 10]],
+    "words": "candy toffee junk"
+  },
+  {
+    "id": "jelly-beans",
+    "name": "Jelly beans",
+    "source": "Candies, jellybeans",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [375, 0, 93.6, 0.1],
+    "portions": [["handful", 28]],
+    "words": "candy junk"
+  },
+  {
+    "id": "marshmallows",
+    "name": "Marshmallows",
+    "source": "Candies, marshmallows",
+    "picture": "1f36c",
+    "group": "sweets",
+    "per100": [318, 1.8, 81.3, 0.2],
+    "portions": [
+      ["piece", 7],
+      ["five pieces", 35]
+    ],
+    "words": "candy junk"
+  },
+  {
+    "id": "fudge",
+    "name": "Fudge",
+    "source": "Candies, fudge, chocolate, prepared-from-recipe",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [410, 2.4, 76.7, 10.4],
+    "portions": [["piece", 17]],
+    "words": "candy chocolate junk"
+  },
+  {
+    "id": "sandwich-cookie-chocolate",
+    "name": "Sandwich cookie, chocolate",
+    "source": "Cookies, chocolate sandwich, with creme filling",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [464, 5.2, 71, 19.1],
+    "portions": [
+      ["cookie", 12],
+      ["three cookies", 36]
+    ],
+    "words": "oreo biscuit junk"
+  },
+  {
+    "id": "oatmeal-raisin-cookie",
+    "name": "Oatmeal raisin cookie",
+    "source": "Cookies, oatmeal, with raisins",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [441, 5.9, 69, 15.8],
+    "portions": [["cookie", 15]],
+    "words": "biscuit"
+  },
+  {
+    "id": "peanut-butter-cookie",
+    "name": "Peanut butter cookie",
+    "source": "Cookies, peanut butter, soft-type",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [457, 5.3, 57.7, 24.4],
+    "portions": [["cookie", 15]],
+    "words": "biscuit"
+  },
+  {
+    "id": "butter-cookie",
+    "name": "Butter cookie",
+    "source": "Cookies, butter",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [467, 6.1, 68.9, 18.8],
+    "portions": [
+      ["cookie", 5],
+      ["five cookies", 25]
+    ],
+    "words": "biscuit danish"
+  },
+  {
+    "id": "shortbread",
+    "name": "Shortbread",
+    "source": "Cookies, shortbread, plain",
+    "picture": "1f36a",
+    "group": "sweets",
+    "per100": [514, 5.4, 63.8, 26.2],
+    "portions": [
+      ["cookie", 8],
+      ["three cookies", 24]
+    ],
+    "words": "biscuit"
+  },
+  {
+    "id": "fortune-cookie",
+    "name": "Fortune cookie",
+    "source": "Cookies, fortune",
+    "picture": "1f960",
+    "group": "sweets",
+    "per100": [378, 4.2, 84, 2.7],
+    "portions": [["cookie", 8]],
+    "words": "chinese"
+  },
+  {
+    "id": "chocolate-covered-biscuit-sticks",
+    "name": "Chocolate-covered biscuit sticks",
+    "source": "Cookies, chocolate cream covered biscuit sticks",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [447, 10, 51.1, 22.5],
+    "portions": [["small box", 40]],
+    "words": "pocky pepero"
+  },
+  {
+    "id": "brownie",
+    "name": "Brownie",
+    "source": "Cookies, brownies",
+    "picture": "1f36b",
+    "group": "sweets",
+    "per100": [405, 4.8, 63.9, 16.3],
+    "portions": [["brownie", 56]],
+    "words": "chocolate cake"
+  },
+  {
+    "id": "rice-krispies-treat",
+    "name": "Rice Krispies Treat",
+    "source": "Snacks, KELLOGG, KELLOGG'S RICE KRISPIES TREATS Squares",
+    "picture": "1f358",
+    "group": "sweets",
+    "per100": [417, 3.4, 80.5, 9],
+    "portions": [["square", 22]],
+    "words": "marshmallow"
+  },
+  {
+    "id": "doughnut-jelly",
+    "name": "Doughnut, jelly",
+    "source": "Doughnuts, yeast-leavened, with jelly filling",
+    "picture": "1f369",
+    "group": "sweets",
+    "per100": [340, 5.9, 39, 18.7],
+    "portions": [["doughnut", 85]],
+    "words": "donut jam"
+  },
+  {
+    "id": "doughnut-cream",
+    "name": "Doughnut, cream",
+    "source": "Doughnuts, yeast-leavened, with creme filling",
+    "picture": "1f369",
+    "group": "sweets",
+    "per100": [361, 6.4, 30, 24.5],
+    "portions": [["doughnut", 85]],
+    "words": "donut"
+  },
+  {
+    "id": "doughnut-chocolate",
+    "name": "Doughnut, chocolate",
+    "source": "Doughnuts, cake-type, plain, chocolate-coated or frosted",
+    "picture": "1f369",
+    "group": "sweets",
+    "per100": [452, 4.9, 51.3, 25.3],
+    "portions": [["doughnut", 57]],
+    "words": "donut"
+  },
+  {
+    "id": "cinnamon-roll-with-icing",
+    "name": "Cinnamon roll with icing",
+    "source": "Sweet rolls, cinnamon, refrigerated dough with frosting, baked",
+    "picture": "1f9c1",
+    "group": "sweets",
+    "per100": [362, 5.4, 56.1, 13.2],
+    "portions": [
+      ["roll", 44],
+      ["large roll", 130]
+    ],
+    "words": "bun"
+  },
+  {
+    "id": "danish-pastry-cheese",
+    "name": "Danish pastry, cheese",
+    "source": "Danish pastry, cheese",
+    "picture": "1f950",
+    "group": "sweets",
+    "per100": [374, 8, 37.2, 21.9],
+    "portions": [["pastry", 71]],
+    "words": ""
+  },
+  {
+    "id": "toaster-pastry",
+    "name": "Toaster pastry",
+    "source": "Toaster Pastries, fruit, frosted (include apples, blueberry, cherry",
+    "picture": "1f96e",
+    "group": "sweets",
+    "per100": [385, 4, 71.8, 9],
+    "portions": [["pastry", 52]],
+    "words": "pop tart pop-tarts junk"
+  },
+  {
+    "id": "snack-cake-with-cream",
+    "name": "Snack cake with cream",
+    "source": "Cake, snack cakes, creme-filled, sponge",
+    "picture": "1f9c1",
+    "group": "sweets",
+    "per100": [374, 3.5, 64, 11.5],
+    "portions": [["cake", 43]],
+    "words": "twinkie junk"
+  },
+  {
+    "id": "chocolate-cupcake-with-cream",
+    "name": "Chocolate cupcake with cream",
+    "source": "Cake, snack cakes, creme-filled, chocolate with frosting",
+    "picture": "1f9c1",
+    "group": "sweets",
+    "per100": [399, 3.6, 60.3, 15.9],
+    "portions": [["cupcake", 50]],
+    "words": "junk"
+  },
+  {
+    "id": "cheesecake",
+    "name": "Cheesecake",
+    "source": "Cake, cheesecake",
+    "picture": "1f370",
+    "group": "sweets",
+    "per100": [321, 5.5, 25.5, 22.5],
+    "portions": [["slice", 125]],
+    "words": ""
+  },
+  {
+    "id": "chocolate-cake-with-icing",
+    "name": "Chocolate cake with icing",
+    "source": "Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery",
+    "picture": "1f370",
+    "group": "sweets",
+    "per100": [389, 3.5, 52.8, 20.1],
+    "portions": [["slice", 109]],
+    "words": ""
+  },
+  {
+    "id": "pound-cake",
+    "name": "Pound cake",
+    "source": "Cake, pound, butter",
+    "picture": "1f370",
+    "group": "sweets",
+    "per100": [353, 5, 53.6, 14],
+    "portions": [["slice", 75]],
+    "words": "butter cake"
+  },
+  {
+    "id": "pecan-pie",
+    "name": "Pecan pie",
+    "source": "Pie, pecan",
+    "picture": "1f967",
+    "group": "sweets",
+    "per100": [407, 4.5, 59.6, 16.7],
+    "portions": [["slice", 133]],
+    "words": ""
+  },
+  {
+    "id": "cherry-pie",
+    "name": "Cherry pie",
+    "source": "Pie, cherry",
+    "picture": "1f967",
+    "group": "sweets",
+    "per100": [260, 2, 39.8, 11],
+    "portions": [["slice", 125]],
+    "words": ""
+  },
+  {
+    "id": "pumpkin-pie",
+    "name": "Pumpkin pie",
+    "source": "Pie, pumpkin",
+    "picture": "1f967",
+    "group": "sweets",
+    "per100": [243, 3.9, 34.8, 9.8],
+    "portions": [["slice", 133]],
+    "words": ""
+  },
+  {
+    "id": "fried-fruit-pie",
+    "name": "Fried fruit pie",
+    "source": "Pie, fried pies, fruit",
+    "picture": "1f967",
+    "group": "sweets",
+    "per100": [316, 3, 42.6, 16.1],
+    "portions": [["pie", 128]],
+    "words": "fast food apple"
+  },
+  {
+    "id": "ice-cream-chocolate",
+    "name": "Ice cream, chocolate",
+    "source": "Ice creams, chocolate",
+    "picture": "1f368",
+    "group": "sweets",
+    "per100": [216, 3.8, 28.2, 11],
+    "portions": [
+      ["scoop", 66],
+      ["cup", 132]
+    ],
+    "words": ""
+  },
+  {
+    "id": "ice-cream-strawberry",
+    "name": "Ice cream, strawberry",
+    "source": "Ice creams, strawberry",
+    "picture": "1f368",
+    "group": "sweets",
+    "per100": [192, 3.2, 27.6, 8.4],
+    "portions": [
+      ["scoop", 66],
+      ["cup", 132]
+    ],
+    "words": ""
+  },
+  {
+    "id": "ice-cream-sandwich",
+    "name": "Ice cream sandwich",
+    "source": "Ice cream sandwich",
+    "picture": "1f366",
+    "group": "sweets",
+    "per100": [237, 4.3, 37.1, 8.6],
+    "portions": [["piece", 70]],
+    "words": ""
+  },
+  {
+    "id": "ice-cream-bar-chocolate",
+    "name": "Ice cream bar, chocolate",
+    "source": "Ice cream, bar or stick, chocolate covered",
+    "picture": "1f366",
+    "group": "sweets",
+    "per100": [331, 4.1, 24.5, 24.1],
+    "portions": [
+      ["bar", 50],
+      ["large bar", 86]
+    ],
+    "words": "magnum"
+  },
+  {
+    "id": "ice-cream-cone-with-nuts",
+    "name": "Ice cream cone with nuts",
+    "source": "Ice cream sundae cone",
+    "picture": "1f366",
+    "group": "sweets",
+    "per100": [254, 3, 28.9, 14],
+    "portions": [["cone", 96]],
+    "words": "cornetto drumstick"
+  },
+  {
+    "id": "ice-pop",
+    "name": "Ice pop",
+    "source": "Frozen novelties, ice type, pop",
+    "picture": "1f9ca",
+    "group": "sweets",
+    "per100": [79, 0, 19.2, 0.2],
+    "portions": [["pop", 59]],
+    "words": "popsicle ice lolly"
+  },
+  {
+    "id": "chocolate-pudding",
+    "name": "Chocolate pudding",
+    "source": "Puddings, chocolate",
+    "picture": "1f36e",
+    "group": "sweets",
+    "per100": [142, 2.1, 23, 4.6],
+    "portions": [["cup", 108]],
+    "words": "dessert"
+  },
+  {
+    "id": "diet-cola",
+    "name": "Diet cola",
+    "source": "Beverages, carbonated, low calorie, cola or pepper-type, with aspartame",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [2, 0.1, 0.3, 0],
+    "portions": [
+      ["can", 355],
+      ["bottle", 500]
+    ],
+    "words": "coke zero pepsi soft drink soda"
+  },
+  {
+    "id": "lemon-lime-soda",
+    "name": "Lemon-lime soda",
+    "source": "Beverages, carbonated, SPRITE, lemon-lime, without caffeine",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [40, 0.1, 10.1, 0],
+    "portions": [
+      ["can", 368],
+      ["bottle", 512]
+    ],
+    "words": "sprite 7up soft drink"
+  },
+  {
+    "id": "orange-soda",
+    "name": "Orange soda",
+    "source": "Beverages, carbonated, orange",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [48, 0, 12.3, 0],
+    "portions": [
+      ["can", 372],
+      ["bottle", 520]
+    ],
+    "words": "fanta royal soft drink"
+  },
+  {
+    "id": "grape-soda",
+    "name": "Grape soda",
+    "source": "Beverages, carbonated, grape soda",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [43, 0, 11.2, 0],
+    "portions": [
+      ["can", 372],
+      ["bottle", 520]
+    ],
+    "words": "fanta soft drink"
+  },
+  {
+    "id": "root-beer",
+    "name": "Root beer",
+    "source": "Beverages, carbonated, root beer",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [41, 0, 10.6, 0],
+    "portions": [
+      ["can", 370],
+      ["bottle", 514]
+    ],
+    "words": "soft drink soda"
+  },
+  {
+    "id": "pepper-type-soda",
+    "name": "Pepper-type soda",
+    "source": "Beverages, carbonated, pepper-type, contains caffeine",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [41, 0, 10.4, 0.1],
+    "portions": [
+      ["can", 368],
+      ["bottle", 512]
+    ],
+    "words": "dr pepper soft drink"
+  },
+  {
+    "id": "ginger-ale",
+    "name": "Ginger ale",
+    "source": "Beverages, carbonated, ginger ale",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [34, 0, 8.8, 0],
+    "portions": [["can", 366]],
+    "words": "soft drink soda"
+  },
+  {
+    "id": "fountain-cola",
+    "name": "Fountain cola",
+    "source": "Beverages, carbonated, cola, fast-food cola",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [37, 0.1, 9.6, 0],
+    "portions": [
+      ["small", 380],
+      ["medium", 550],
+      ["large", 800]
+    ],
+    "words": "coke fast food soft drink soda"
+  },
+  {
+    "id": "monster-energy",
+    "name": "Monster Energy",
+    "source": "Beverages, Energy Drink, Monster, fortified with vitamins C, B2",
+    "picture": "26a1",
+    "group": "drinks",
+    "per100": [47, 0.5, 11.3, 0],
+    "portions": [["can", 480]],
+    "words": "energy drink"
+  },
+  {
+    "id": "rockstar-energy",
+    "name": "Rockstar Energy",
+    "source": "Beverages, Energy drink, ROCKSTAR",
+    "picture": "26a1",
+    "group": "drinks",
+    "per100": [58, 0.3, 12.7, 0.2],
+    "portions": [["can", 480]],
+    "words": "energy drink"
+  },
+  {
+    "id": "milkshake-vanilla",
+    "name": "Milkshake, vanilla",
+    "source": "Milk shakes, thick vanilla",
+    "picture": "1f964",
+    "group": "drinks",
+    "per100": [112, 3.9, 17.8, 3],
+    "portions": [["medium", 300]],
+    "words": ""
+  }
+]

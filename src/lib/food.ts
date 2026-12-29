@@ -1,0 +1,295 @@
+import data from './foods.json' with { type: 'json' }
+import { daysBetween } from './dates.ts'
+import type { Sex } from './body.ts'
+import { round } from './units.ts'
+
+export interface Values {
+  kcal: number
+  protein_g: number
+  carbs_g: number
+  fat_g: number
+}
+export interface Portion {
+  label: string
+  /** Unknown for foods people add from a package. */
+  grams: number | null
+  values: Values
+}
+export interface Food {
+  key: string
+  name: string
+  picture: string
+  group: string
+  words: string
+  /** The usual one first. */
+  portions: Portion[]
+}
+/** One food in a meal, as it is stored. */
+export interface Eaten extends Values {
+  food_key: string
+  name: string
+  picture: string
+  amount: number
+  portion: string
+  grams: number | null
+}
+
+export const MEALS = [
+  ['breakfast', 'Breakfast', '1f373'],
+  ['lunch', 'Lunch', '1f35b'],
+  ['dinner', 'Dinner', '1f372'],
+  ['snack', 'Snacks', '1f34e'],
+] as const
+export type Meal = (typeof MEALS)[number][0]
+export const mealName = (m: Meal) => MEALS.find(([k]) => k === m)![1]
+/** The meal that is likely at this hour. */
+export const mealAt = (hour: number): Meal =>
+  hour >= 4 && hour < 11 ? 'breakfast' : hour >= 11 && hour < 15 ? 'lunch' : hour >= 17 && hour < 22 ? 'dinner' : 'snack'
+
+export const PLATE = '1f37d'
+export const OWN = 'own'
+export const OTHERS = 'others'
+export const GROUPS: [id: string, name: string, picture: string][] = [
+  ['grains', 'Rice and bread', '1f35a'],
+  ['protein', 'Meat and fish', '1f357'],
+  ['dairy', 'Eggs and dairy', '1f95a'],
+  ['veg', 'Vegetables', '1f966'],
+  ['fruit', 'Fruit', '1f34c'],
+  ['meals', 'Meals', '1f35b'],
+  ['fast', 'Fast food', '1f354'],
+  ['snacks', 'Chips and snacks', '1f37f'],
+  ['sweets', 'Sweets and cakes', '1f369'],
+  ['drinks', 'Drinks', '1f964'],
+  ['fats', 'Sauces and fats', '1f9c8'],
+]
+
+const NONE: Values = { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+const KEYS = ['kcal', 'protein_g', 'carbs_g', 'fat_g'] as const
+const each = (f: (k: (typeof KEYS)[number]) => number) => Object.fromEntries(KEYS.map((k) => [k, f(k)])) as unknown as Values
+export const times = (v: Values, n: number) => each((k) => round(v[k] * n, 1))
+export const sum = (list: Values[]) => list.reduce((a, b) => each((k) => a[k] + b[k]), NONE)
+
+/** Values are kept for 100 g by the USDA. Weighing in grams is always the last choice. */
+export const FOODS: Food[] = data.map((f) => {
+  const [kcal, protein_g, carbs_g, fat_g] = f.per100 as [number, number, number, number]
+  const per = (g: number) => each((k) => ({ kcal, protein_g, carbs_g, fat_g })[k] * (g / 100))
+  return {
+    key: f.id,
+    name: f.name,
+    picture: f.picture,
+    group: f.group,
+    words: f.words,
+    portions: [...(f.portions as [string, number][]), ['g', 1] as [string, number]].map(([label, grams]) => ({
+      label,
+      grams,
+      values: per(grams),
+    })),
+  }
+})
+const BY_KEY = new Map(FOODS.map((f) => [f.key, f]))
+
+export const ownFood = (f: { id: string; name: string; portion: string } & Values): Food => ({
+  key: f.id,
+  name: f.name,
+  picture: PLATE,
+  group: OWN,
+  words: '',
+  portions: [{ label: f.portion, grams: null, values: each((k) => f[k]) }],
+})
+/** A food that another person added and shared. */
+export interface SharedFood extends Values {
+  id: string
+  name: string
+  portion: string
+  /** How many people have eaten it. */
+  people: number
+}
+export const sharedFood = (f: SharedFood): Food => ({ ...ownFood(f), group: OTHERS })
+/** 4, 4 and 9 calories a gram. More than the calories allow means a typing mistake. The server checks the same. */
+export const addsUp = (v: Values) => v.protein_g * 4 + v.carbs_g * 4 + v.fat_g * 9 <= v.kcal * 1.3 + 25
+/** Links and addresses do not belong in the name of a food. */
+export const cleanName = (s: string) => !/https?|www\.|@/i.test(s)
+
+/** What an entry was made from. A food that has been deleted is rebuilt from the entry itself. */
+export function foodOf(e: Eaten, own: Food[]): Food {
+  const known = BY_KEY.get(e.food_key)
+  if (known?.portions.some((p) => p.label === e.portion)) return known
+  const values = each((k) => e[k] / e.amount)
+  const mine = own.find((f) => f.key === e.food_key)
+  const portion = { label: e.portion, grams: e.grams === null ? null : e.grams / e.amount, values }
+  return mine
+    ? { ...mine, portions: [portion] }
+    : { key: e.food_key, name: e.name, picture: e.picture, group: '', words: '', portions: [portion] }
+}
+export const eat = (food: Food, portion: Portion, amount: number): Eaten => ({
+  food_key: food.key,
+  name: food.name,
+  picture: food.picture,
+  amount,
+  portion: portion.label,
+  grams: portion.grams === null ? null : round(portion.grams * amount, 1),
+  ...times(portion.values, amount),
+})
+export const amountText = (e: { amount: number; portion: string; grams: number | null }) =>
+  e.portion === 'g'
+    ? `${round(e.amount, 1)} g`
+    : `${round(e.amount, 2)} × ${e.portion}${e.grams === null ? '' : `, ${Math.round(e.grams)} g`}`
+
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[^a-z0-9 ]/g, '')
+/** Every typed word has to start a word of the food. Matches in the name come first. */
+export function findFoods(q: string, foods: Food[]): Food[] {
+  const words = plain(q).split(' ').filter(Boolean)
+  if (!words.length) return foods
+  const has = (text: string) => {
+    const t = ` ${plain(text)}`
+    return words.every((w) => t.includes(` ${w}`))
+  }
+  const first = (f: Food) => (plain(f.name).startsWith(words[0]!) ? 0 : has(f.name) ? 1 : 2)
+  return foods.filter((f) => has(`${f.name} ${f.words}`)).sort((a, b) => first(a) - first(b))
+}
+
+/** The foods of the last weeks, the most frequent first, each with the amount used last. */
+export function often<E extends Eaten & { created_at: string }>(entries: E[], limit = 8): E[] {
+  const seen = new Map<string, { n: number; last: E }>()
+  for (const e of entries) {
+    const s = seen.get(e.food_key)
+    seen.set(e.food_key, { n: (s?.n ?? 0) + 1, last: !s || e.created_at > s.last.created_at ? e : s.last })
+  }
+  return [...seen.values()]
+    .sort((a, b) => b.n - a.n || b.last.created_at.localeCompare(a.last.created_at))
+    .slice(0, limit)
+    .map((s) => s.last)
+}
+
+export type FoodGoal = 'gain' | 'lose' | 'keep'
+export const FOOD_GOALS: [FoodGoal, string][] = [
+  ['gain', 'Gain muscle'],
+  ['lose', 'Lose fat'],
+  ['keep', 'Stay the same'],
+]
+export type ActivityLevel = 'low' | 'light' | 'medium' | 'high'
+/** The usual activity factors. The second number multiplies what the body uses at rest. */
+export const ACTIVITY: [ActivityLevel, number, string, string][] = [
+  ['low', 1.2, 'Hardly active', 'Mostly sitting, little or no training.'],
+  ['light', 1.375, 'A bit active', 'Mostly sitting, training 1 to 3 days a week.'],
+  ['medium', 1.55, 'Active', 'Training 4 or 5 days a week, or often on your feet.'],
+  ['high', 1.725, 'Very active', 'Hard training 6 days a week or more, or heavy work.'],
+]
+export const ADULT = 18
+/** The app never plans less than this, and never lets a target go below it. */
+export const lowest = (sex: Sex) => (sex === 'male' ? 1500 : 1200)
+const bmi = (kg: number, cm: number) => kg / (cm / 100) ** 2
+export const TOO_LIGHT = 18.5
+const to = (n: number, step: number) => Math.round(n / step) * step
+
+export interface Person {
+  sex: Sex
+  age: number
+  height: number
+  weight: number
+  activity: ActivityLevel
+  goal: FoodGoal
+}
+export interface Target {
+  kcal: number
+  protein: number
+  /** What the weight should hold at. */
+  keep: number
+  /** Differs from what was asked for when losing weight would not be sensible. */
+  goal: FoodGoal
+}
+/**
+ * Mifflin and St Jeor 1990 for the energy used at rest, times an activity factor. Gaining adds a tenth and
+ * losing takes a sixth away. Protein is 1.6 to 2 g for each kg of body weight, the range usually advised with
+ * strength training. For high weights it counts the weight at BMI 30, so it does not grow with body fat.
+ */
+export function targetFor(p: Person): Target | null {
+  if (p.age < ADULT || p.age > 110) return null
+  const goal = p.goal === 'lose' && bmi(p.weight, p.height) < TOO_LIGHT ? 'keep' : p.goal
+  const rest = 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'male' ? 5 : -161)
+  const keep = rest * ACTIVITY.find(([k]) => k === p.activity)![1]
+  const kcal = keep * { gain: 1.1, keep: 1, lose: 5 / 6 }[goal]
+  const weight = Math.min(p.weight, 30 * (p.height / 100) ** 2)
+  return {
+    kcal: Math.max(lowest(p.sex), to(kcal, 50)),
+    protein: to(weight * { gain: 1.8, keep: 1.6, lose: 2 }[goal], 5),
+    keep: to(keep, 50),
+    goal,
+  }
+}
+
+export interface Advice {
+  text: string
+  /** The new target, when one is suggested. */
+  kcal?: number
+}
+/** Percent of the body weight a week that suits each goal. */
+const PACE: Record<FoodGoal, [slow: number, fast: number]> = { gain: [0.1, 0.5], lose: [-1, -0.25], keep: [-0.25, 0.25] }
+const STEP = 150
+
+/**
+ * Compares the real change in weight with the goal. It waits for two weeks of weigh-ins and food, because
+ * weight moves by a kilogram or two from water alone.
+ */
+export function advise({
+  goal,
+  target,
+  setOn,
+  today,
+  sex,
+  height,
+  weights,
+  days,
+}: {
+  goal: FoodGoal
+  target: number
+  setOn: string
+  today: string
+  sex: Sex
+  height: number
+  /** Oldest first. */
+  weights: { date: string; kg: number }[]
+  /** Calories of each day with food in the log, without today. */
+  days: { date: string; kcal: number }[]
+}): Advice | null {
+  const now = weights.at(-1)
+  if (!now) return null
+  const light = bmi(now.kg, height) < TOO_LIGHT
+  if (goal === 'lose' && light)
+    return {
+      text: 'Your weight is now low for your height. Change your goal to stay the same, and talk to a doctor if you keep losing weight.',
+    }
+  const recent = (d: string) => d >= setOn && daysBetween(d, today) <= 28
+  const used = weights.filter((w) => recent(w.date))
+  if (used.length < 4 || daysBetween(used[0]!.date, used.at(-1)!.date) < 13) return null
+  const eaten = days.filter((d) => recent(d.date) && daysBetween(d.date, today) <= 14)
+  if (eaten.length < 7) return null
+
+  const x = used.map((w) => daysBetween(used[0]!.date, w.date))
+  const mx = x.reduce((a, b) => a + b, 0) / x.length
+  const my = used.reduce((a, w) => a + w.kg, 0) / x.length
+  const slope = used.reduce((a, w, i) => a + (x[i]! - mx) * (w.kg - my), 0) / x.reduce((a, v) => a + (v - mx) ** 2, 0)
+  const pace = ((slope * 7) / my) * 100
+  const [slow, fast] = PACE[goal]
+  if (pace >= slow && pace <= fast) return { text: 'Your weight is moving as planned. Keep eating like this.' }
+
+  const up = pace < slow
+  const average = eaten.reduce((a, d) => a + d.kcal, 0) / eaten.length
+  const change = pace > 0.05 ? 'going up' : pace < -0.05 ? 'going down' : 'staying the same'
+  // Someone who is not eating the target yet needs to reach it before it can be judged.
+  if (up ? average < target * 0.93 : average > target * 1.07)
+    return {
+      text: `Your weight is ${change}. You ate about ${to(average, 10)} calories a day, ${up ? 'less' : 'more'} than your target. Get closer to it first.`,
+    }
+  const kcal = Math.max(lowest(sex), target + (up ? STEP : -STEP))
+  if (kcal === target || (!up && light)) return null
+  const fastOne = goal === 'lose' && up ? ' faster than is good for your muscles' : goal === 'gain' && !up ? ' faster than needed' : ''
+  return {
+    text: `Your weight is ${change}${fastOne}. Try ${kcal > target ? 'a little more' : 'a little less'}: ${kcal} calories a day.`,
+    kcal,
+  }
+}

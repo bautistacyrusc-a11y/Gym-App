@@ -16,7 +16,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { CheckGroup, DraftText, Field, Select } from '../ui/Fields.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
 import { PlanLines } from './Today.tsx'
-import { LiftFields, liftsOf, maxesOf, problemOf, useAnswers, WeightsDialog } from './Weights.tsx'
+import { LiftFields, liftsOf, maxesOf, maxFields, problemOf, useAnswers, WeightsDialog } from './Weights.tsx'
 
 /** Styles that progress by adding weight. */
 const PLAIN = ['strength', 'bodybuilding', 'powerlifting']
@@ -190,7 +190,7 @@ function UseDialog({
   exerciseIds: string[]
   onClose: () => void
 }) {
-  const { db, profile, settings, today, notify } = useApp()
+  const { db, profile, settings, today, notify, updateProfile } = useApp()
   const navigate = useNavigate()
   const unit = settings.load_unit as 'kg' | 'lb'
   const all = useExercises()
@@ -228,7 +228,11 @@ function UseDialog({
         }),
       )
       const copy = await adoptProgram(db, program, { startOn, weekdays, swap })
-      if (answers && lifts.length) await setPlanWeights(db, copy, maxesOf(answers, unit), unit)
+      if (answers && lifts.length) {
+        const maxes = maxesOf(answers, unit)
+        await updateProfile(maxFields(maxes))
+        await setPlanWeights(db, copy, maxes, unit)
+      }
     } else await activateProgram(db, program.id, startOn, weekdays)
     notify(`${program.name} starts ${startOn === today ? 'today' : formatDate(startOn)}.`)
     void navigate('/')

@@ -35,6 +35,7 @@ export function SetTable({
   previous,
   currentId,
   live,
+  allOut,
   onDone,
 }: {
   exercise: WorkoutExercise
@@ -43,6 +44,8 @@ export function SetTable({
   currentId: string | null
   /** False when correcting a finished session: nothing is planned and no timer starts. */
   live: boolean
+  /** The set to take as far as it goes. */
+  allOut?: { id: string; how: 'full' | 'safe' }
   onDone: (setId: string) => Promise<void>
 }) {
   const { db, notify } = useApp()
@@ -102,6 +105,7 @@ export function SetTable({
   const current = live ? sets.find((s) => s.id === currentId) : undefined
   const nth = current && sets.slice(0, sets.indexOf(current) + 1).filter((s) => s.kind !== 'warmup').length
   const what = current?.kind === 'warmup' ? 'warm-up' : `set ${nth}`
+  const beat = current && allOut?.id === current.id ? previousFor(sets, sets.indexOf(current), previous) : undefined
   let working = 0
   const editing = sets.find((s) => s.id === open)
   return (
@@ -212,6 +216,15 @@ export function SetTable({
           })}
         </tbody>
       </table>
+      {current && allOut?.id === current.id && (
+        <p className="allout">
+          <strong>{allOut.how === 'full' ? 'All out' : 'Go hard'}</strong>
+          <span>
+            {allOut.how === 'full' ? 'Keep going until you cannot do another good rep.' : 'Stop when only one good rep is left.'}
+            {beat?.reps ? ` Last time: ${formatSet(beat, tracking, units)}. Beat it.` : ''}
+          </span>
+        </p>
+      )}
       {current &&
         (spec.judged ? (
           <div className="log">

@@ -4,6 +4,8 @@ import { addExercise, done, finish, logSet, setField, signUp, startEmpty } from 
 
 const ROUTES = [
   '/',
+  '/food',
+  '/limits',
   '/train/programs',
   '/train/library',
   '/train/routines',

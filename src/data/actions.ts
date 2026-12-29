@@ -1,8 +1,9 @@
 /** The things a person can do, each written as one local transaction-like step on top of repo.ts. */
 import { addDays, daysBetween, deviceTimezone, localDate } from '../lib/dates.ts'
+import { allOutFor } from '../lib/progression.ts'
 import { planSessions } from '../lib/schedule.ts'
 import { enterLoad, fromKg, round, type LoadUnit } from '../lib/units.ts'
-import { loadable, startingLoad, warmups, type Maxes } from '../lib/weights.ts'
+import { attempts, loadable, MAIN, startingLoad, warmups, type Lift, type Maxes } from '../lib/weights.ts'
 import type { LocalDb } from './db.ts'
 import { previousPerformance, programRoutines, rolesOf, routineLines, workoutDetail } from './queries.ts'
 import { alive, create, createMany, draft, newId, put, remove, save, type Fields } from './repo.ts'
@@ -66,7 +67,13 @@ async function buildExercise(
   const method = line.set_method ?? 'straight'
   const tracking: Tracking = method === 'attempts' ? 'attempt' : (exercise.tracking as Tracking)
   const basis = exercise.load_basis as LoadBasis
-  const previous = await previousPerformance(db, { exerciseId: exercise.id, tracking, basis, implement: exercise.implement })
+  const previous = await previousPerformance(db, {
+    exerciseId: exercise.id,
+    tracking,
+    basis,
+    implement: exercise.implement,
+    distance: line.distance_m,
+  })
   const working = deload ? Math.max(1, Math.ceil((line.sets ?? 3) / 2)) : (line.sets ?? 3)
   const target: Target = {
     sets: working,
@@ -77,6 +84,7 @@ async function buildExercise(
     interval_seconds: line.interval_seconds ?? null,
     target_rir: line.target_rir ?? null,
     tempo: line.tempo ?? '',
+    all_out: settings.all_out && !deload ? allOutFor(exercise, method) : null,
     increment_kg: line.increment_kg ?? null,
     notes: line.notes ?? '',
   }
@@ -193,6 +201,42 @@ export async function startRoutine(db: LocalDb, settings: Settings, routineId: s
     scheduled?.is_deload ?? false,
   )
   if (scheduled) await save(db, 'scheduled_sessions', scheduled.id, { workout_id: workout.id })
+  return workout
+}
+
+/** Three warm-ups and three singles for each main lift: one that is safe, one near the limit and one above it. */
+export async function startMaxTest(db: LocalDb, settings: Settings, maxes: Maxes): Promise<Workout> {
+  const unit = settings.load_unit as LoadUnit
+  const all = alive(await db.exercises.toArray())
+  const lines = (Object.keys(MAIN) as Lift[]).flatMap((lift) => {
+    const exercise = all.find((e) => !e.user_id && e.name === MAIN[lift])
+    return exercise && maxes[lift]
+      ? [
+          {
+            exercise,
+            line: {
+              set_method: 'attempts',
+              sets: 3,
+              warmup_sets: 3,
+              reps_min: 1,
+              reps_max: 1,
+              rest_seconds: 240,
+              load_kg: attempts(maxes[lift], unit)[0],
+              load_set_at: new Date().toISOString(),
+            },
+          },
+        ]
+      : []
+  })
+  if (!lines.length) throw new Error('Enter your numbers first.')
+  if (await activeWorkout(db)) throw new Error('Finish your open workout first.')
+  const workout = await insertWorkout(db, settings, { name: 'Max test' }, lines)
+  for (const { exercise, sets } of await workoutDetail(db, workout.id)) {
+    const lift = (Object.keys(MAIN) as Lift[]).find((l) => MAIN[l] === exercise.exercise_name)!
+    const tries = attempts(maxes[lift]!, unit)
+    for (const [i, s] of sets.filter((x) => x.kind === 'working').entries())
+      await save(db, 'sets', s.id, enterLoad(round(fromKg(tries[i]!, unit), 2), unit))
+  }
   return workout
 }
 

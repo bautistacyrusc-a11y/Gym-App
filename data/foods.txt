@@ -1,0 +1,402 @@
+# name | exact name in USDA SR Legacy (add @kcal when the name has more than one entry) | picture | group | portions, the usual one first, in grams | other words
+White rice, cooked | Rice, white, long-grain, cooked without salt | 🍚 | grains | cup 158, bowl 240, half cup 79 | kanin steamed plain jasmine
+Brown rice, cooked | Rice, brown, long-grain, cooked | 🍚 | grains | cup 195, half cup 98 | whole grain
+Fried rice | Restaurant, Chinese, fried rice, without meat | 🍛 | meals | cup 137, plate 275 | sinangag garlic rice
+Bread, white | Bread, white | 🍞 | grains | slice 28 | toast loaf
+Bread, whole wheat | Bread, whole-wheat@252 | 🍞 | grains | slice 32 | brown toast loaf
+Bread roll | Rolls, hamburger or hotdog, plain | 🍞 | grains | roll 44 | bun pandesal
+Bagel | Bagels, wheat | 🥯 | grains | bagel 98 | 
+Croissant | Croissants, butter | 🥐 | grains | croissant 57 | pastry
+Pita bread | Bread, pita, white | 🫓 | grains | pita 60 | flatbread
+Naan | Bread, naan, plain, refrigerated | 🫓 | grains | piece 90 | flatbread indian
+Corn tortilla | Tortillas, ready-to-bake or -fry, corn | 🫓 | grains | tortilla 26 | wrap
+Pasta, cooked | Pasta, cooked, with added salt | 🍝 | grains | cup 124, plate 250 | spaghetti macaroni noodles
+Pasta with tomato sauce | Pasta with tomato sauce, no meat, canned | 🍝 | meals | cup 252 | spaghetti
+Egg noodles, cooked | Noodles, egg, cooked | 🍜 | grains | cup 160 | pancit mami
+Rice noodles, cooked | Rice noodles, cooked | 🍜 | grains | cup 176 | bihon pho pad thai
+Instant noodles, dry | Soup, ramen noodle, any flavor, dry | 🍜 | meals | pack 85 | ramen cup noodles
+Oatmeal, cooked | Cereals, oats, regular and quick, cooked with water, without salt | 🥣 | grains | cup 234, bowl 350 | porridge oats
+Oats, dry | Cereals, oats, regular and quick, not fortified, dry | 🥣 | grains | half cup 40, cup 80 | porridge rolled
+Corn flakes | Cereals ready-to-eat, RALSTON Corn Flakes | 🥣 | grains | cup 28, bowl 45 | cereal breakfast
+Granola | Cereals ready-to-eat, granola, homemade | 🥣 | grains | half cup 61 | muesli cereal
+Couscous, cooked | Couscous, cooked | 🍚 | grains | cup 157 | 
+Quinoa, cooked | Quinoa, cooked | 🍚 | grains | cup 185 | 
+Pancake | Pancakes, plain | 🥞 | grains | pancake 38, stack of three 114 | hotcake breakfast
+Waffle | Waffles, plain | 🧇 | grains | waffle 75 | breakfast
+Crackers | Crackers, saltines | 🍘 | snacks | cracker 3, pack of ten 30 | biscuit skyflakes
+Chicken breast, cooked | Chicken, breast, meat only, cooked, roasted | 🍗 | protein | piece 140, palm-size 100 | grilled roasted manok
+Chicken breast with skin | Chicken, breast, meat and skin, cooked, roasted | 🍗 | protein | piece 150 | roasted manok
+Chicken thigh, cooked | Chicken, thigh, meat only, cooked, roasted | 🍗 | protein | thigh 52, palm-size 100 | roasted manok
+Chicken thigh with skin | Chicken, thigh, meat and skin, cooked, roasted | 🍗 | protein | thigh 62 | roasted manok
+Chicken drumstick with skin | Chicken, drumstick, meat and skin, cooked, roasted | 🍗 | protein | drumstick 52 | leg roasted manok
+Fried chicken wing | Chicken, wing, meat and skin, cooked, fried@324 | 🍗 | protein | wing 49 | buffalo manok
+McDonald's Chicken McNuggets | McDONALD'S, Chicken McNUGGETS | 🍗 | fast | nugget 16, box of six 96 | fast food mcdonalds chicken nuggets mcdo
+Turkey breast, sliced | Turkey breast, sliced, prepackaged | 🦃 | protein | slice 28 | deli ham lunch meat
+Minced beef, lean, cooked | Beef, ground, 90% lean meat / 10% fat, patty, cooked@217 | 🥩 | protein | palm-size 100, patty 85 | ground giniling hamburger
+Minced beef, regular, cooked | Beef, ground, 80% lean meat / 20% fat, patty, cooked@270 | 🥩 | protein | palm-size 100, patty 85 | ground giniling hamburger
+Beef steak, cooked | Beef, top sirloin, steak, cooked, broiled@230 | 🥩 | protein | small 100, medium 170, large 230 | sirloin baka
+Corned beef, canned | Beef, cured, corned beef, canned | 🥫 | protein | quarter cup 50, half cup 100 | 
+Meatballs | Meatballs, frozen, Italian style | 🍖 | protein | meatball 28, three meatballs 85 | bola
+Pork chop, cooked | Pork, fresh, loin, top loin (chops), boneless@200 | 🍖 | protein | chop 120 | baboy loin
+Pork shoulder, cooked | Pork, fresh, shoulder, whole, cooked@292 | 🍖 | protein | palm-size 100, cup 135 | baboy pulled roast
+Pork tenderloin, cooked | Pork, fresh, loin, tenderloin, cooked@143 | 🍖 | protein | palm-size 100 | baboy lean
+Pork belly, raw weight | Pork, fresh, belly, raw | 🥓 | protein | palm-size 100, slice 45 | liempo samgyupsal baboy
+Minced pork, cooked | Pork, fresh, ground, cooked | 🍖 | protein | palm-size 100 | ground giniling baboy
+Bacon, cooked | Pork, cured, bacon, cooked, broiled | 🥓 | protein | slice 8, three slices 24 | breakfast
+Ham, sliced | Ham, sliced, regular (approximately 11% fat) | 🥓 | protein | slice 28 | deli
+Hot dog sausage | Frankfurter, meat | 🌭 | protein | sausage 52 | frankfurter
+Pork sausage, cooked | Pork sausage, link/patty, cooked, pan-fried | 🌭 | protein | link 23, patty 27 | longganisa breakfast
+Luncheon meat, canned | Luncheon meat, pork, canned | 🥫 | protein | slice 28, two slices 56 | spam
+Salmon, cooked | Fish, salmon, Atlantic, farmed, cooked | 🐟 | protein | fillet 154, palm-size 100 | fish
+Tuna, canned in water | Fish, tuna, light, canned in water, drained solids | 🥫 | protein | can 165, half can 83 | fish
+Tuna, canned in oil | Fish, tuna, light, canned in oil, drained solids | 🥫 | protein | can 171, half can 85 | fish
+Tilapia, cooked | Fish, tilapia, cooked, dry heat | 🐟 | protein | fillet 87 | fish isda
+Milkfish, cooked | Fish, milkfish, cooked, dry heat | 🐟 | protein | palm-size 100 | bangus fish isda
+Mackerel, cooked | Fish, mackerel, Atlantic, cooked, dry heat | 🐟 | protein | fillet 88 | fish isda
+Cod, cooked | Fish, cod, Atlantic, cooked, dry heat | 🐟 | protein | fillet 180, palm-size 100 | white fish
+Sardines in tomato sauce | Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone | 🥫 | protein | sardine 38, half cup 45 | fish
+Sardines in oil | Fish, sardine, Atlantic, canned in oil, drained solids with bone | 🥫 | protein | can 92 | fish
+Fried fish fillet | Restaurant, family style, fish fillet, battered or breaded, fried | 🐟 | meals | fillet 226 | battered
+Shrimp, cooked | Crustaceans, shrimp, cooked | 🍤 | protein | large shrimp 7, cup 145 | prawns hipon
+Breaded shrimp, fried | Crustaceans, shrimp, mixed species, cooked, breaded and fried | 🍤 | protein | large shrimp 7, six shrimps 45 | tempura prawns
+Squid, fried | Mollusks, squid, mixed species, cooked, fried | 🦑 | protein | palm-size 100 | calamari pusit
+Mussels, cooked | Mollusks, mussel, blue, cooked, moist heat | 🦪 | protein | palm-size 85 | tahong shellfish
+Tofu, firm | HOUSE FOODS Premium Firm Tofu | 🧈 | protein | half block 175, palm-size 100 | tokwa soy
+Tofu, fried | Tofu, fried | 🧈 | protein | piece 13, palm-size 100 | tokwa soy
+Tempeh | Tempeh | 🫘 | protein | palm-size 100 | soy
+Whey protein powder | Beverages, Protein powder whey based | 🥤 | protein | scoop 30 | shake supplement
+Egg, boiled | Egg, whole, cooked, hard-boiled | 🥚 | dairy | egg 50 | itlog hard
+Egg, fried | Egg, whole, cooked, fried | 🍳 | dairy | egg 46 | itlog sunny
+Egg, scrambled | Egg, whole, cooked, scrambled | 🍳 | dairy | egg 61, cup 220 | itlog
+Egg white | Egg, white, raw, fresh | 🥚 | dairy | egg white 33 | itlog
+Milk, whole | Milk, whole, 3.25% milkfat, with added vitamin D | 🥛 | dairy | glass 244 | full fat gatas
+Milk, low fat | Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D | 🥛 | dairy | glass 244 | semi skimmed
+Milk, skimmed | Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) | 🥛 | dairy | glass 245 | skim fat free
+Chocolate milk | Milk, chocolate, fluid, commercial, reduced fat@76 | 🥛 | drinks | glass 250 | choco
+Soy milk | Soymilk, original and vanilla, unfortified | 🥛 | dairy | glass 243 | plant
+Almond milk, unsweetened | Beverages, almond milk, unsweetened, shelf stable | 🥛 | dairy | glass 262 | plant
+Greek yogurt, plain | Yogurt, Greek, plain, whole milk | 🍨 | dairy | pot 170, cup 245 | 
+Greek yogurt, fat free | Yogurt, Greek, plain, nonfat | 🍨 | dairy | pot 170, cup 245 | 
+Yogurt, plain | Yogurt, plain, whole milk | 🍨 | dairy | pot 170, cup 245 | 
+Cheddar cheese | Cheese, cheddar | 🧀 | dairy | slice 28 | 
+Mozzarella cheese | Cheese, mozzarella, whole milk | 🧀 | dairy | slice 28 | 
+Cottage cheese, low fat | Cheese, cottage, lowfat, 2% milkfat | 🧀 | dairy | half cup 113 | 
+Cream cheese | Cheese, cream | 🧀 | dairy | tablespoon 15 | spread
+Feta cheese | Cheese, feta | 🧀 | dairy | slice 28 | greek
+Parmesan cheese | Cheese, parmesan, grated | 🧀 | dairy | tablespoon 5 | grated
+Banana | Bananas, raw | 🍌 | fruit | medium 118, small 101, large 136 | saging
+Apple | Apples, raw, with skin | 🍎 | fruit | medium 182, small 149, large 223 | mansanas
+Mango | Mangos, raw | 🥭 | fruit | half 168, cup 165, whole 336 | mangga
+Orange | Oranges, raw | 🍊 | fruit | orange 131, small 96 | citrus dalandan
+Pineapple | Pineapple, raw | 🍍 | fruit | cup 165, slice 84 | pinya
+Papaya | Papayas, raw | 🍈 | fruit | cup 145 | 
+Watermelon | Watermelon, raw | 🍉 | fruit | cup 152, wedge 286 | pakwan
+Grapes | Grapes, red or green (European type, such as Thompson seedless), raw | 🍇 | fruit | cup 151, handful 80 | ubas
+Strawberries | Strawberries, raw | 🍓 | fruit | cup 152 | berries
+Blueberries | Blueberries, raw | 🫐 | fruit | cup 148, handful 60 | berries
+Pear | Pears, raw | 🍐 | fruit | pear 178 | 
+Peach | Peaches, yellow, raw | 🍑 | fruit | peach 150 | 
+Kiwi | Kiwifruit, green, raw | 🥝 | fruit | kiwi 69 | 
+Guava | Guavas, common, raw | 🍈 | fruit | guava 55, cup 165 | bayabas
+Lychee | Litchis, raw | 🍒 | fruit | lychee 10, cup 190 | 
+Durian | Durian, raw or frozen | 🍈 | fruit | cup 243 | 
+Jackfruit | Jackfruit, raw | 🍈 | fruit | cup 151 | langka
+Cherries | Cherries, sweet, raw | 🍒 | fruit | cup 138 | 
+Avocado | Avocados, raw | 🥑 | fruit | half 100, whole 201 | 
+Raisins | Raisins, dark, seedless | 🍇 | fruit | small box 43, handful 30 | dried
+Dates | Dates, medjool | 🌰 | fruit | date 24 | dried
+Potato, boiled | Potatoes, boiled, cooked without skin, flesh, without salt | 🥔 | veg | medium 167, cup 156 | patatas
+Potato, baked | Potatoes, baked, flesh and skin, without salt | 🥔 | veg | medium 173, large 299 | patatas jacket
+Mashed potato | Potatoes, mashed, home-prepared, whole milk added | 🥔 | veg | cup 210 | patatas
+Sweet potato, boiled | Sweet potato, cooked, boiled, without skin | 🍠 | veg | medium 151, cup 328 | kamote camote
+Sweet potato, baked | Sweet potato, cooked, baked in skin, flesh, without salt | 🍠 | veg | medium 114, large 180 | kamote camote
+Cassava, raw weight | Cassava, raw | 🥔 | veg | cup 206 | kamoteng kahoy yuca
+Plantain, fried | Plantains, green, fried | 🍌 | veg | cup 118 | saba banana
+Broccoli, cooked | Broccoli, cooked, boiled, drained, without salt | 🥦 | veg | cup 156, half cup 78 | 
+Cauliflower, cooked | Cauliflower, frozen, cooked, boiled, drained@19 | 🥦 | veg | cup 180 | 
+Carrot | Carrots, raw | 🥕 | veg | medium 61, cup 122 | 
+Tomato | Tomatoes, red, ripe, raw | 🍅 | veg | medium 123, cup 180 | kamatis
+Cucumber | Cucumber, with peel, raw | 🥒 | veg | cup 104, half 150 | pipino
+Lettuce | Lettuce, cos or romaine, raw | 🥬 | veg | cup 47, bowl 100 | salad leaves
+Spinach, cooked | Spinach, cooked, boiled, drained, without salt | 🥬 | veg | cup 180, half cup 90 | leaves
+Cabbage, cooked | Cabbage, common, cooked, boiled, drained | 🥬 | veg | cup 150, half cup 75 | repolyo
+Pak choi, cooked | Cabbage, chinese (pak-choi), cooked, boiled, drained | 🥬 | veg | cup 170 | pechay bok choy
+Kimchi | Cabbage, kimchi | 🥬 | veg | cup 150, half cup 75 | korean
+Green beans, cooked | Beans, snap, green, cooked, boiled | 🫛 | veg | cup 125 | baguio beans
+Green peas, cooked | Peas, green, cooked, boiled, drained | 🫛 | veg | cup 160, half cup 80 | 
+Bitter gourd, cooked | Balsam-pear (bitter gourd), pods, cooked, boiled, drained | 🥒 | veg | cup 124 | ampalaya bitter melon
+Aubergine, cooked | Eggplant, cooked, boiled, drained, without salt | 🍆 | veg | cup 99 | eggplant talong
+Okra, cooked | Okra, frozen, cooked, boiled, drained | 🫛 | veg | cup 184, half cup 92 | 
+Pepper | Peppers, sweet, red, raw | 🫑 | veg | medium 119, cup 149 | bell capsicum
+Mushrooms | Mushrooms, white, raw | 🍄 | veg | cup 96 | 
+Onion | Onions, raw | 🧅 | veg | medium 110, half 55 | sibuyas
+Sweetcorn, cooked | Corn, sweet, yellow, cooked, boiled | 🌽 | veg | cob 103, cup 149 | mais corn on the cob
+Mixed vegetables, cooked | Vegetables, mixed, frozen, cooked, boiled@65 | 🥕 | veg | cup 182, half cup 91 | 
+Asparagus, cooked | Asparagus, cooked, boiled, drained | 🥦 | veg | cup 180, half cup 90 | 
+Lentils, cooked | Lentils, mature seeds, cooked, boiled, without salt | 🫘 | veg | cup 198, half cup 99 | dal
+Mung beans, cooked | Mung beans, mature seeds, cooked, boiled, without salt | 🫘 | veg | cup 202, half cup 101 | monggo munggo
+Black beans, cooked | Beans, black, mature seeds, cooked, boiled | 🫘 | veg | cup 172, half cup 86 | 
+Kidney beans, canned | Beans, kidney, red, mature seeds, canned@124 | 🫘 | veg | cup 256, half cup 128 | red
+Chickpeas, cooked | Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled | 🫘 | veg | cup 164, half cup 82 | garbanzo
+Baked beans | Beans, baked, canned, plain or vegetarian | 🥫 | veg | cup 254, half cup 127 | 
+Hummus | Hummus, commercial | 🫕 | fats | tablespoon 15, quarter cup 62 | dip chickpea
+Pizza, cheese | PIZZA HUT 14" Cheese Pizza, Pan Crust | 🍕 | fast | slice 112, two slices 224 | 
+Hamburger | Fast foods, hamburger, single, regular patty, with condiments | 🍔 | fast | burger 106 | fast food
+McDonald's Cheeseburger | McDONALD'S, Cheeseburger | 🍔 | fast | burger 119 | fast food mcdonalds cheeseburger mcdo burger
+McDonald's Big Mac | McDONALD'S, BIG MAC | 🍔 | fast | burger 219 | fast food mcdonalds big mac mcdo burger
+McDonald's McChicken | McDONALD'S, McCHICKEN Sandwich | 🍔 | fast | burger 131 | fast food mcdonalds sandwich chicken burger mcdo burger
+McDonald's French fries | McDONALD'S, french fries | 🍟 | fast | small 71, medium 117, large 154 | chips fast food mcdonalds french fries mcdo
+Burrito, beans | Fast foods, burrito, with beans | 🌯 | fast | burrito 108, large 217 | wrap mexican
+Soft taco, beef | TACO BELL, Soft Taco with beef, cheese and lettuce | 🌮 | fast | taco 102 | mexican
+Falafel | Falafel, home-prepared | 🧆 | meals | piece 17, five pieces 85 | 
+Spring roll, pork | Egg rolls, pork, refrigerated, heated | 🥟 | meals | roll 89 | lumpia egg roll
+Sweet and sour pork | Restaurant, Chinese, sweet and sour pork | 🥘 | meals | cup 250 | chinese baboy
+Kung pao chicken | Restaurant, Chinese, kung pao chicken | 🥘 | meals | cup 162 | chinese stir fry
+Orange chicken | Restaurant, Chinese, orange chicken | 🥘 | meals | cup 162 | chinese
+Chicken chow mein | Restaurant, Chinese, chicken chow mein | 🍜 | meals | cup 200 | chinese pancit
+Beef and vegetables | Restaurant, Chinese, beef and vegetables | 🥘 | meals | cup 217 | chinese stir fry
+Beef stew | Beef stew, canned entree | 🍲 | meals | cup 249 | 
+Chilli with beans | Chili with beans, canned | 🍲 | meals | cup 256 | chili con carne
+Chicken noodle soup | CAMPBELL'S CHUNKY, Classic Chicken Noodle Soup | 🍲 | meals | cup 245 | 
+Lasagne with meat | Restaurant, Italian, lasagna with meat | 🍝 | meals | piece 300 | lasagna
+Macaroni cheese | Macaroni and cheese, frozen entree | 🧀 | meals | cup 230 | mac and cheese
+Spaghetti and meatballs | DENNY'S, spaghetti and meatballs | 🍝 | meals | plate 350 | bolognese
+Ham sandwich | Fast foods, submarine sandwich, ham on white bread with lettuce and tomato | 🥪 | meals | sandwich 184 | sub
+Tuna sandwich | Fast foods, submarine sandwich, tuna on white bread with lettuce and tomato | 🥪 | meals | sandwich 237 | sub
+Potato salad | Potato salad, home-prepared | 🥗 | meals | half cup 125, cup 250 | 
+Coleslaw | KFC, Coleslaw | 🥗 | fast | small pot 112 | salad
+Potato crisps | Snacks, potato chips, plain, salted | 🍟 | snacks | small bag 28, big bag 150 | chips
+Tortilla chips | Tortilla chips, yellow, plain, salted | 🫓 | snacks | handful 28 | nachos
+Popcorn | Snacks, popcorn, air-popped | 🍿 | snacks | cup 8, big bowl 40 | 
+Pretzels | Snacks, pretzels, hard, plain, salted | 🥨 | snacks | handful 28 | 
+Milk chocolate | Candies, milk chocolate | 🍫 | sweets | bar 44, square 7 | 
+Dark chocolate | Chocolate, dark, 70-85% cacao solids | 🍫 | sweets | bar 100, two squares 20 | 
+Chocolate chip cookie | Cookies, chocolate chip, soft-type | 🍪 | sweets | cookie 15, large cookie 45 | biscuit
+Doughnut, glazed | Doughnuts, yeast-leavened, glazed@421 | 🍩 | sweets | doughnut 64 | donut
+Ice cream, vanilla | Ice creams, vanilla | 🍦 | sweets | scoop 66, cup 132 | 
+Sponge cake | Cake, sponge@290 | 🍰 | sweets | slice 38 | 
+Blueberry muffin | Muffins, blueberry | 🧁 | sweets | muffin 113 | cake
+Apple pie | Pie, apple, enriched flour | 🥧 | sweets | slice 125 | 
+Granola bar | Snacks, granola bars, hard, plain | 🍫 | snacks | bar 25 | cereal
+Trail mix | Snacks, trail mix | 🥜 | snacks | handful 38 | nuts raisins
+Custard flan | Desserts, flan, caramel custard, prepared-from-recipe | 🍮 | sweets | half cup 153 | leche
+Gummy sweets | Candies, gumdrops, starch jelly pieces | 🍬 | sweets | handful 30 | candy
+Almonds | Nuts, almonds | 🌰 | snacks | handful 28 | nuts
+Peanuts, roasted | Peanuts, all types, dry-roasted, with salt | 🥜 | snacks | handful 28 | mani nuts
+Cashews | Nuts, cashew nuts, raw | 🥜 | snacks | handful 28 | kasoy nuts
+Walnuts | Nuts, walnuts, english | 🌰 | snacks | handful 28 | nuts
+Chia seeds | Seeds, chia seeds, dried | 🥣 | snacks | tablespoon 12 | 
+Coffee, black | Beverages, coffee, brewed, prepared with tap water | ☕ | drinks | cup 237 | kape americano
+Tea, plain | Beverages, tea, green, brewed | 🍵 | drinks | cup 245 | green
+Cola | Beverages, carbonated, cola | 🥤 | drinks | can 368, glass 246 | coke soft drink soda
+Orange juice | Orange juice, raw | 🧃 | drinks | glass 248 | 
+Apple juice | Apple juice, canned or bottled, unsweetened, without added ascorbic acid | 🧃 | drinks | glass 248 | 
+Coconut water | Beverages, Coconut water, ready-to-drink, unsweetened | 🥥 | drinks | glass 245 | buko
+Energy drink | Beverages, Energy drink, RED BULL | ⚡ | drinks | small can 258, large can 480 | red bull
+Milkshake, chocolate | Milk shakes, thick chocolate | 🥤 | drinks | medium 300 | 
+Beer | Alcoholic beverage, beer, all | 🍺 | drinks | can 356, bottle 330 | alcohol
+Red wine | Alcoholic beverage, wine, table, red | 🍷 | drinks | glass 147 | alcohol
+Spirits | Alcoholic beverage, distilled, vodka, 80 proof | 🥃 | drinks | shot 42 | vodka rum gin whisky alcohol
+Peanut butter | Peanut Butter, smooth | 🥜 | fats | tablespoon 16, two tablespoons 32 | spread
+Butter | Butter, salted | 🧈 | fats | teaspoon 5, tablespoon 14 | 
+Olive oil | Oil, olive, salad or cooking | 🫒 | fats | teaspoon 5, tablespoon 14 | cooking
+Cooking oil | Oil, vegetable, soybean, refined | 🫒 | fats | teaspoon 5, tablespoon 14 | mantika frying
+Coconut milk | Nuts, coconut milk, canned (liquid expressed from grated meat and water) | 🥥 | fats | quarter cup 57, cup 226 | gata
+Mayonnaise | Salad dressing, mayonnaise | 🥫 | fats | tablespoon 14 | sauce
+Ranch dressing | Salad dressing, ranch dressing | 🥗 | fats | tablespoon 15 | sauce
+Ketchup | Catsup | 🍅 | fats | tablespoon 17 | tomato sauce
+Soy sauce | Soy sauce made from soy and wheat (shoyu) | 🍶 | fats | tablespoon 16 | toyo
+Barbecue sauce | Sauce, barbecue | 🥫 | fats | tablespoon 17 | bbq
+Tomato pasta sauce | Sauce, pasta, spaghetti/marinara, ready-to-serve | 🍅 | fats | half cup 128 | marinara
+Sugar | Sugars, granulated | 🍬 | fats | teaspoon 4, tablespoon 13 | asukal
+Honey | Honey | 🍯 | fats | teaspoon 7, tablespoon 21 | 
+Jam | Jams and preserves | 🍓 | fats | tablespoon 20 | jelly spread
+Chocolate hazelnut spread | Chocolate-flavored hazelnut spread | 🍫 | fats | tablespoon 19 | nutella
+Condensed milk | Milk, canned, condensed, sweetened | 🥫 | fats | tablespoon 19 | sweetened
+Maple syrup | Syrups, maple | 🍯 | fats | tablespoon 20 | pancake
+# Fast food by place
+McDonald's Hamburger | McDONALD'S, Hamburger | 🍔 | fast | burger 105 | mcdo
+McDonald's Double Cheeseburger | McDONALD'S, Double Cheeseburger | 🍔 | fast | burger 165 | mcdo
+McDonald's Quarter Pounder | McDONALD'S, QUARTER POUNDER | 🍔 | fast | burger 171 | mcdo
+McDonald's Quarter Pounder with Cheese | McDONALD'S, QUARTER POUNDER with Cheese | 🍔 | fast | burger 199 | mcdo cheeseburger
+McDonald's Double Quarter Pounder with Cheese | McDONALD'S, DOUBLE QUARTER POUNDER with Cheese | 🍔 | fast | burger 280 | mcdo cheeseburger
+McDonald's Filet-O-Fish | McDONALD'S, FILET-O-FISH | 🍔 | fast | burger 142 | mcdo fish burger
+McDonald's Snack Wrap, crispy | McDONALD'S, RANCH SNACK WRAP, Crispy | 🌯 | fast | wrap 118 | mcdo chicken ranch
+McDonald's Egg McMuffin | McDONALD'S, Egg McMUFFIN | 🥪 | fast | muffin 135 | mcdo breakfast
+McDonald's Sausage McMuffin | McDONALD'S, Sausage McMUFFIN | 🥪 | fast | muffin 112 | mcdo breakfast
+McDonald's Sausage McMuffin with Egg | McDONALD'S, Sausage McMUFFIN with Egg | 🥪 | fast | muffin 164 | mcdo breakfast
+McDonald's Sausage Biscuit with Egg | McDONALD'S, Sausage Biscuit with Egg | 🥪 | fast | biscuit 162 | mcdo breakfast
+McDonald's Sausage, Egg and Cheese McGriddles | McDONALD'S, Sausage, Egg & Cheese McGRIDDLES | 🥪 | fast | sandwich 199 | mcdo breakfast
+McDonald's Big Breakfast | McDONALD'S, BIG BREAKFAST | 🍳 | fast | plate 269 | mcdo
+McDonald's Hotcakes with syrup | McDONALD'S, Hotcakes (with 2 pats margarine & syrup) | 🥞 | fast | plate 221 | mcdo pancakes breakfast
+McDonald's Hash Brown | McDONALD'S, Hash Brown | 🥔 | fast | piece 53 | mcdo potato breakfast
+McDonald's Oreo McFlurry | McDONALD'S, McFLURRY with OREO cookies | 🍨 | fast | cup 337 | mcdo ice cream
+McDonald's M&M's McFlurry | McDONALD'S, McFLURRY with M&M'S CANDIES | 🍨 | fast | cup 348 | mcdo ice cream
+McDonald's Hot Fudge Sundae | McDONALD'S, Hot Fudge Sundae | 🍨 | fast | cup 179 | mcdo ice cream
+McDonald's Caramel Sundae | McDONALD'S, Hot Caramel Sundae | 🍨 | fast | cup 182 | mcdo ice cream
+McDonald's Vanilla Cone | McDONALD'S, Vanilla Reduced Fat Ice Cream Cone | 🍦 | fast | cone 90 | mcdo ice cream
+Burger King Whopper | BURGER KING, WHOPPER, no cheese | 🍔 | fast | burger 291 | bk
+Burger King Whopper with Cheese | BURGER KING, WHOPPER, with cheese | 🍔 | fast | burger 316 | bk
+Burger King Double Whopper | BURGER KING, DOUBLE WHOPPER, no cheese | 🍔 | fast | burger 374 | bk
+Burger King Double Whopper with Cheese | BURGER KING, DOUBLE WHOPPER, with cheese | 🍔 | fast | burger 399 | bk
+Burger King Hamburger | BURGER KING, Hamburger | 🍔 | fast | burger 99 | bk
+Burger King Cheeseburger | BURGER KING, Cheeseburger | 🍔 | fast | burger 111 | bk
+Burger King Double Cheeseburger | BURGER KING, Double Cheeseburger | 🍔 | fast | burger 155 | bk
+Burger King Chicken Sandwich | BURGER KING, Original Chicken Sandwich | 🍔 | fast | burger 199 | bk
+Burger King Chicken Strips | BURGER KING, Chicken Strips | 🍗 | fast | strip 36, three strips 108 | bk
+Burger King French fries | BURGER KING, french fries | 🍟 | fast | small 90, medium 117, large 160 | bk chips
+Burger King Onion Rings | BURGER KING, Onion Rings | 🧅 | fast | small 60, medium 91 | bk
+Burger King Vanilla Shake | BURGER KING, Vanilla Shake | 🥤 | fast | small 300 | bk milkshake
+KFC Original Recipe, breast | KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading | 🍗 | fast | piece 161 | fried chicken kentucky
+KFC Original Recipe, thigh | KFC, Fried Chicken, ORIGINAL RECIPE, Thigh, meat and skin with breading | 🍗 | fast | piece 91 | fried chicken kentucky
+KFC Original Recipe, drumstick | KFC, Fried Chicken, ORIGINAL RECIPE, Drumstick, meat and skin with breading | 🍗 | fast | piece 59 | fried chicken kentucky leg
+KFC Original Recipe, wing | KFC, Fried Chicken, ORIGINAL RECIPE, Wing, meat and skin with breading | 🍗 | fast | piece 47 | fried chicken kentucky
+KFC Extra Crispy, breast | KFC, Fried Chicken, EXTRA CRISPY, Breast, meat and skin with breading | 🍗 | fast | piece 176 | fried chicken kentucky
+KFC Extra Crispy, thigh | KFC, Fried Chicken, EXTRA CRISPY, Thigh, meat and skin with breading | 🍗 | fast | piece 114 | fried chicken kentucky
+KFC Crispy Strips | KFC, Crispy Chicken Strips | 🍗 | fast | strip 50, three strips 150 | fried chicken kentucky tenders
+KFC Popcorn Chicken | KFC, Popcorn Chicken | 🍗 | fast | small box 114, large box 170 | fried chicken kentucky
+KFC Biscuit | KFC, biscuit | 🥐 | fast | biscuit 51 | kentucky
+Popeyes fried chicken, breast | POPEYES, Fried Chicken, Mild, Breast, meat and skin with breading | 🍗 | fast | piece 160 | 
+Popeyes fried chicken, thigh | POPEYES, Fried Chicken, Mild, Thigh, meat and skin with breading | 🍗 | fast | piece 90 | 
+Popeyes fried chicken, drumstick | POPEYES, Fried Chicken, Mild, Drumstick, meat and skin with breading | 🍗 | fast | piece 55 | leg
+Popeyes fried chicken, wing | POPEYES, Fried Chicken, Mild, Wing, meat and skin with breading | 🍗 | fast | piece 62 | 
+Popeyes Spicy Chicken Strips | POPEYES, Spicy Chicken Strips, analyzed 2006 | 🍗 | fast | strip 53, three strips 159 | tenders
+Popeyes Biscuit | POPEYES, biscuit | 🥐 | fast | biscuit 60 | 
+Wendy's Classic Single with Cheese | WENDY'S, CLASSIC SINGLE Hamburger, with cheese | 🍔 | fast | burger 236 | cheeseburger
+Wendy's Classic Double with Cheese | WENDY'S, CLASSIC DOUBLE, with cheese | 🍔 | fast | burger 310 | cheeseburger
+Wendy's Jr. Cheeseburger | WENDY'S, Jr. Hamburger, with cheese | 🍔 | fast | burger 129 | junior
+Wendy's Chicken Nuggets | WENDY'S, Chicken Nuggets | 🍗 | fast | nugget 15, box of five 75 | 
+Wendy's Chicken Sandwich | WENDY'S, Homestyle Chicken Fillet Sandwich | 🍔 | fast | burger 230 | homestyle
+Wendy's Frosty | WENDY'S, Frosty Dairy Dessert | 🥤 | fast | small 227, medium 298 | chocolate milkshake
+Taco Bell Crunchy Taco | TACO BELL, Original Taco with beef, cheese and lettuce | 🌮 | fast | taco 78 | original beef mexican
+Taco Bell Soft Taco, chicken | TACO BELL, Soft Taco with chicken, cheese and lettuce | 🌮 | fast | taco 98 | mexican
+Taco Bell Bean Burrito | TACO BELL, Bean Burrito | 🌯 | fast | burrito 185 | mexican
+Taco Bell Burrito Supreme, beef | TACO BELL, BURRITO SUPREME with beef | 🌯 | fast | burrito 241 | mexican
+Taco Bell Burrito Supreme, chicken | TACO BELL, BURRITO SUPREME with chicken | 🌯 | fast | burrito 241 | mexican
+Taco Bell Nachos | TACO BELL, Nachos | 🫓 | fast | portion 80 | mexican
+Taco Bell Nachos Supreme | TACO BELL, Nachos Supreme | 🫓 | fast | portion 195 | mexican
+Chick-fil-A Chicken Sandwich | CHICK-FIL-A, chicken sandwich | 🍔 | fast | sandwich 183 | burger
+Chick-fil-A Chicken Strips | CHICK-FIL-A, Chick-n-Strips | 🍗 | fast | strip 45, three strips 134 | tenders
+Arby's Roast Beef Sandwich | ARBY'S, roast beef sandwich, classic | 🥪 | fast | sandwich 154 | 
+Subway Turkey Breast, 6 inch | SUBWAY, turkey breast sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 190, footlong 380 | sub sandwich
+Subway Ham, 6 inch | SUBWAY, black forest ham sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 190, footlong 380 | sub sandwich
+Subway Club, 6 inch | SUBWAY, SUBWAY CLUB sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 212, footlong 424 | sub sandwich
+Subway Roast Beef, 6 inch | SUBWAY, roast beef sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 206, footlong 412 | sub sandwich
+Subway Chicken, 6 inch | SUBWAY, oven roasted chicken sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 204, footlong 408 | sub sandwich
+Subway Chicken Teriyaki, 6 inch | Fast foods, submarine sandwich, sweet onion chicken teriyaki on white bread with lettuce, tomato and sweet onion sauce | 🥪 | fast | 6 inch 239, footlong 478 | sub sandwich
+Subway Steak and Cheese, 6 inch | SUBWAY, steak & cheese sub on white bread with American cheese, lettuce and tomato | 🥪 | fast | 6 inch 208, footlong 416 | sub sandwich
+Subway Meatball, 6 inch | SUBWAY, meatball marinara sub on white bread (no toppings) | 🥪 | fast | 6 inch 219, footlong 438 | sub sandwich marinara
+Subway Tuna, 6 inch | SUBWAY, tuna sub on white bread with lettuce and tomato | 🥪 | fast | 6 inch 237, footlong 474 | sub sandwich
+Subway B.L.T., 6 inch | SUBWAY, B.L.T. sub on white bread with bacon, lettuce and tomato | 🥪 | fast | 6 inch 156, footlong 312 | sub sandwich bacon blt
+Pizza Hut Pan Pizza, pepperoni | PIZZA HUT 14" Pepperoni Pizza, Pan Crust | 🍕 | fast | slice 113, two slices 226 | 
+Pizza Hut Super Supreme | PIZZA HUT 14" Super Supreme Pizza, Hand-Tossed Crust | 🍕 | fast | slice 123, two slices 246 | pizza
+Pizza Hut Stuffed Crust, cheese | PIZZA HUT 14" Cheese Pizza, Stuffed Crust | 🍕 | fast | slice 117, two slices 234 | pizza
+Domino's cheese pizza | DOMINO'S 14" Cheese Pizza, Classic Hand-Tossed Crust | 🍕 | fast | slice 108, two slices 216 | dominos
+Domino's pepperoni pizza | DOMINO'S 14" Pepperoni Pizza, Classic Hand-Tossed Crust | 🍕 | fast | slice 113, two slices 226 | dominos
+Domino's thin crust, pepperoni | DOMINO'S 14" Pepperoni Pizza, Crunchy Thin Crust | 🍕 | fast | slice 79, two slices 158 | dominos pizza
+Papa John's cheese pizza | PAPA JOHN'S 14" Cheese Pizza, Original Crust | 🍕 | fast | slice 117, two slices 234 | papa johns
+Papa John's pepperoni pizza | PAPA JOHN'S 14" Pepperoni Pizza, Original Crust | 🍕 | fast | slice 123, two slices 246 | papa johns
+Little Caesars pepperoni pizza | LITTLE CAESARS 14" Original Round Pepperoni Pizza, Regular Crust | 🍕 | fast | slice 90, two slices 180 | 
+Garlic breadstick | PIZZA HUT, breadstick, parmesan garlic | 🥖 | fast | stick 43 | bread pizza hut
+# Fast food in general
+Double burger with cheese | Fast foods, cheeseburger, double, large patty, with condiments | 🍔 | fast | burger 280 | cheeseburger hamburger
+Fried chicken, pieces | Fast foods, chicken, breaded and fried, boneless pieces, plain | 🍗 | fast | piece 17, six pieces 102 | nuggets bites
+Chicken tenders | Fast foods, chicken tenders | 🍗 | fast | strip 45, three strips 135 | strips fried chicken fingers
+Fish burger | Fast foods, fish sandwich, with tartar sauce | 🍔 | fast | burger 158 | sandwich
+Fried shrimp | Fast foods, shrimp, breaded and fried | 🍤 | fast | six pieces 100 | prawns hipon
+Onion rings | Fast foods, onion rings, breaded and fried | 🧅 | fast | portion 91 | 
+Chicken quesadilla | Fast foods, quesadilla, with chicken | 🫓 | fast | quesadilla 180 | mexican
+Nachos with cheese | Fast foods, nachos, with cheese | 🫓 | fast | portion 80, cinema tray 200 | mexican
+Breakfast burrito | Fast foods, breakfast burrito, with egg, cheese, and sausage | 🌯 | fast | burrito 109 | egg sausage
+Fried mozzarella sticks | Restaurant, family style, fried mozzarella sticks | 🧀 | fast | stick 30, five sticks 150 | cheese
+French toast sticks | Fast foods, french toast sticks | 🍞 | fast | three sticks 65 | breakfast
+Pizza rolls | Pizza rolls, frozen, unprepared | 🥟 | fast | six rolls 85 | frozen snack
+Hot Pocket, ham and cheese | HOT POCKETS Ham 'N Cheese Stuffed Sandwich, frozen | 🥪 | fast | piece 127 | hot pockets frozen
+General Tso's chicken | Restaurant, Chinese, general tso's chicken | 🥘 | fast | cup 146 | chinese takeaway
+Sesame chicken | Restaurant, Chinese, sesame chicken | 🥘 | fast | cup 160 | chinese takeaway
+Sweet and sour chicken | Restaurant, Chinese, sweet and sour chicken | 🥘 | fast | cup 160 | chinese takeaway
+Beef empanada | Restaurant, Latino, empanadas, beef, prepared | 🥟 | fast | piece 89 | pastry
+Chicken Parmesan | Restaurant, Italian, chicken parmesan without pasta | 🍗 | meals | piece 250 | parmigiana italian
+Cheese ravioli | Restaurant, Italian, cheese ravioli with marinara sauce | 🍝 | meals | plate 250 | italian pasta
+Strawberry sundae | Fast foods, sundae, strawberry | 🍨 | sweets | cup 153 | ice cream
+# Chips and salty snacks
+Potato crisps, cheese | Snacks, potato chips, cheese-flavor | 🍟 | snacks | small bag 28, big bag 150 | chips lays junk
+Potato crisps, barbecue | Snacks, potato chips, barbecue-flavor | 🍟 | snacks | small bag 28, big bag 150 | chips lays junk bbq
+Potato crisps, sour cream and onion | Snacks, potato chips, sour-cream-and-onion-flavor | 🍟 | snacks | small bag 28, big bag 150 | chips lays pringles junk
+Nacho cheese chips | Snacks, tortilla chips, nacho cheese | 🫓 | snacks | small bag 28, big bag 150 | doritos nachos junk
+Ranch tortilla chips | Snacks, tortilla chips, ranch-flavor | 🫓 | snacks | small bag 28, big bag 150 | doritos junk
+Corn chips | Snacks, corn-based, extruded, chips, plain | 🌽 | snacks | small bag 28, big bag 150 | fritos junk
+Pork rinds | Snacks, pork skins, plain | 🥓 | snacks | small bag 28 | chicharon chicharron junk
+Prawn crackers | Snacks, shrimp cracker | 🍤 | snacks | handful 28, bag 60 | shrimp kropek junk
+Plantain chips | Snacks, plantain chips, salted | 🍌 | snacks | handful 28 | banana saba
+Banana chips | Snacks, banana chips | 🍌 | snacks | handful 28 | saging
+Microwave popcorn, butter | Popcorn, microwave, regular (butter) flavor, made with palm oil | 🍿 | snacks | small bowl 30, whole bag 85 | cinema junk
+Caramel popcorn | Snacks, popcorn, caramel-coated, without peanuts | 🍿 | snacks | cup 35 | junk
+Cheese popcorn | Snacks, popcorn, cheese-flavor | 🍿 | snacks | cup 11, bowl 40 | junk
+Wasabi peas | Snacks, peas, roasted, wasabi-flavored | 🫛 | snacks | handful 28 | 
+Beef stick | Snacks, beef sticks, smoked | 🥓 | snacks | stick 20 | slim jim jerky
+# Sweets, cakes and ice cream
+Snickers | Candies, MARS SNACKFOOD US, SNICKERS Bar | 🍫 | sweets | bar 53, fun size 17 | chocolate candy junk
+Mars or Milky Way bar | Candies, MARS SNACKFOOD US, MILKY WAY Bar | 🍫 | sweets | bar 52, fun size 17 | chocolate candy junk
+Twix | Candies, MARS SNACKFOOD US, TWIX Caramel Cookie Bars | 🍫 | sweets | two bars 51, one bar 25 | chocolate candy junk
+3 Musketeers | Candies, MARS SNACKFOOD US, 3 MUSKETEERS Bar | 🍫 | sweets | bar 54 | chocolate candy junk
+Kit Kat | Candies, KIT KAT Wafer Bar | 🍫 | sweets | four fingers 42, two fingers 21 | chocolate candy junk
+Reese's Peanut Butter Cups | Candies, REESE'S Peanut Butter Cups | 🍫 | sweets | two cups 42, one cup 21 | chocolate candy junk reeses
+M&M's | Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies | 🍬 | sweets | small bag 48, handful 28 | chocolate candy junk mms
+M&M's Peanut | Candies, MARS SNACKFOOD US, M&M's Peanut Chocolate Candies | 🍬 | sweets | small bag 49, handful 28 | chocolate candy junk mms
+Butterfinger | Candies, NESTLE, BUTTERFINGER Bar | 🍫 | sweets | bar 54 | chocolate candy junk
+Crunch bar | Candies, NESTLE, CRUNCH Bar and Dessert Topping | 🍫 | sweets | bar 44 | chocolate candy junk nestle
+Almond Joy | Candies, ALMOND JOY Candy Bar | 🍫 | sweets | bar 45 | chocolate candy junk coconut
+Toblerone | Candies, TOBLERONE, milk chocolate with honey and almond nougat | 🍫 | sweets | third of a bar 33, bar 100 | chocolate candy junk
+Rolo | Candies, ROLO Caramels in Milk Chocolate | 🍬 | sweets | roll 48, piece 6 | chocolate candy junk caramel
+White chocolate | Candies, white chocolate | 🍫 | sweets | bar 85, two squares 20 | candy junk
+Skittles | Candies, MARS SNACKFOOD US, SKITTLES Original Bite Size Candies | 🍬 | sweets | bag 61, handful 28 | candy junk
+Starburst | Candies, MARS SNACKFOOD US, STARBURST Fruit Chews, Original fruits | 🍬 | sweets | piece 5, pack 58 | candy junk chews
+Hard candy | Candies, hard | 🍬 | sweets | piece 6 | sweets boiled junk
+Caramels | Candies, caramels | 🍬 | sweets | piece 10 | candy toffee junk
+Jelly beans | Candies, jellybeans | 🍬 | sweets | handful 28 | candy junk
+Marshmallows | Candies, marshmallows | 🍬 | sweets | piece 7, five pieces 35 | candy junk
+Fudge | Candies, fudge, chocolate, prepared-from-recipe | 🍫 | sweets | piece 17 | candy chocolate junk
+Sandwich cookie, chocolate | Cookies, chocolate sandwich, with creme filling | 🍪 | sweets | cookie 12, three cookies 36 | oreo biscuit junk
+Oatmeal raisin cookie | Cookies, oatmeal, with raisins | 🍪 | sweets | cookie 15 | biscuit
+Peanut butter cookie | Cookies, peanut butter, soft-type | 🍪 | sweets | cookie 15 | biscuit
+Butter cookie | Cookies, butter | 🍪 | sweets | cookie 5, five cookies 25 | biscuit danish
+Shortbread | Cookies, shortbread, plain | 🍪 | sweets | cookie 8, three cookies 24 | biscuit
+Fortune cookie | Cookies, fortune | 🥠 | sweets | cookie 8 | chinese
+Chocolate-covered biscuit sticks | Cookies, chocolate cream covered biscuit sticks | 🍫 | sweets | small box 40 | pocky pepero
+Brownie | Cookies, brownies@405 | 🍫 | sweets | brownie 56 | chocolate cake
+Rice Krispies Treat | Snacks, KELLOGG, KELLOGG'S RICE KRISPIES TREATS Squares | 🍘 | sweets | square 22 | marshmallow
+Doughnut, jelly | Doughnuts, yeast-leavened, with jelly filling | 🍩 | sweets | doughnut 85 | donut jam
+Doughnut, cream | Doughnuts, yeast-leavened, with creme filling | 🍩 | sweets | doughnut 85 | donut
+Doughnut, chocolate | Doughnuts, cake-type, plain, chocolate-coated or frosted | 🍩 | sweets | doughnut 57 | donut
+Cinnamon roll with icing | Sweet rolls, cinnamon, refrigerated dough with frosting, baked | 🧁 | sweets | roll 44, large roll 130 | bun
+Danish pastry, cheese | Danish pastry, cheese | 🥐 | sweets | pastry 71 | 
+Toaster pastry | Toaster Pastries, fruit, frosted (include apples, blueberry, cherry | 🥮 | sweets | pastry 52 | pop tart pop-tarts junk
+Snack cake with cream | Cake, snack cakes, creme-filled, sponge | 🧁 | sweets | cake 43 | twinkie junk
+Chocolate cupcake with cream | Cake, snack cakes, creme-filled, chocolate with frosting | 🧁 | sweets | cupcake 50 | junk
+Cheesecake | Cake, cheesecake | 🍰 | sweets | slice 125 | 
+Chocolate cake with icing | Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery | 🍰 | sweets | slice 109 | 
+Pound cake | Cake, pound, butter | 🍰 | sweets | slice 75 | butter cake
+Pecan pie | Pie, pecan@407 | 🥧 | sweets | slice 133 | 
+Cherry pie | Pie, cherry@260 | 🥧 | sweets | slice 125 | 
+Pumpkin pie | Pie, pumpkin@243 | 🥧 | sweets | slice 133 | 
+Fried fruit pie | Pie, fried pies, fruit | 🥧 | sweets | pie 128 | fast food apple
+Ice cream, chocolate | Ice creams, chocolate | 🍨 | sweets | scoop 66, cup 132 | 
+Ice cream, strawberry | Ice creams, strawberry | 🍨 | sweets | scoop 66, cup 132 | 
+Ice cream sandwich | Ice cream sandwich | 🍦 | sweets | piece 70 | 
+Ice cream bar, chocolate | Ice cream, bar or stick, chocolate covered | 🍦 | sweets | bar 50, large bar 86 | magnum
+Ice cream cone with nuts | Ice cream sundae cone | 🍦 | sweets | cone 96 | cornetto drumstick
+Ice pop | Frozen novelties, ice type, pop | 🧊 | sweets | pop 59 | popsicle ice lolly
+Chocolate pudding | Puddings, chocolate | 🍮 | sweets | cup 108 | dessert
+# Soft and energy drinks
+Diet cola | Beverages, carbonated, low calorie, cola or pepper-type, with aspartame@2 | 🥤 | drinks | can 355, bottle 500 | coke zero pepsi soft drink soda
+Lemon-lime soda | Beverages, carbonated, SPRITE, lemon-lime, without caffeine | 🥤 | drinks | can 368, bottle 512 | sprite 7up soft drink
+Orange soda | Beverages, carbonated, orange | 🥤 | drinks | can 372, bottle 520 | fanta royal soft drink
+Grape soda | Beverages, carbonated, grape soda | 🥤 | drinks | can 372, bottle 520 | fanta soft drink
+Root beer | Beverages, carbonated, root beer | 🥤 | drinks | can 370, bottle 514 | soft drink soda
+Pepper-type soda | Beverages, carbonated, pepper-type, contains caffeine | 🥤 | drinks | can 368, bottle 512 | dr pepper soft drink
+Ginger ale | Beverages, carbonated, ginger ale | 🥤 | drinks | can 366 | soft drink soda
+Fountain cola | Beverages, carbonated, cola, fast-food cola | 🥤 | drinks | small 380, medium 550, large 800 | coke fast food soft drink soda
+Monster Energy | Beverages, Energy Drink, Monster, fortified with vitamins C, B2 | ⚡ | drinks | can 480 | energy drink
+Rockstar Energy | Beverages, Energy drink, ROCKSTAR | ⚡ | drinks | can 480 | energy drink
+Milkshake, vanilla | Milk shakes, thick vanilla | 🥤 | drinks | medium 300 |

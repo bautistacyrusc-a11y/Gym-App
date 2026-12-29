@@ -36,6 +36,17 @@ export interface Rows {
     updated_at: string
     deleted_at: string | null
     main_goal: string | null
+    height_cm: number | null
+    sex: string | null
+    birth_year: number | null
+    food_goal: string | null
+    activity: string | null
+    kcal_target: number | null
+    protein_target: number | null
+    food_set_on: string | null
+    max_squat_kg: number | null
+    max_bench_kg: number | null
+    max_deadlift_kg: number | null
   }
   user_settings: {
     id: string
@@ -62,6 +73,7 @@ export interface Rows {
     updated_at: string
     deleted_at: string | null
     coach: string | null
+    all_out: boolean
   }
   exercises: {
     id: string
@@ -299,6 +311,54 @@ export interface Rows {
     starts_on: string
     due_on: string | null
     archived: boolean
+    version: number
+    last_mutation: string | null
+    created_at: string
+    updated_at: string
+    deleted_at: string | null
+  }
+  foods: {
+    id: string
+    user_id: string
+    name: string
+    portion: string
+    kcal: number
+    protein_g: number
+    carbs_g: number
+    fat_g: number
+    shared: boolean
+    version: number
+    last_mutation: string | null
+    created_at: string
+    updated_at: string
+    deleted_at: string | null
+  }
+  food_entries: {
+    id: string
+    user_id: string
+    local_date: string
+    meal: string
+    food_key: string
+    name: string
+    picture: string
+    amount: number
+    portion: string
+    grams: number | null
+    kcal: number
+    protein_g: number
+    carbs_g: number
+    fat_g: number
+    version: number
+    last_mutation: string | null
+    created_at: string
+    updated_at: string
+    deleted_at: string | null
+  }
+  saved_meals: {
+    id: string
+    user_id: string
+    name: string
+    items: NonNullable<Json>
     version: number
     last_mutation: string | null
     created_at: string

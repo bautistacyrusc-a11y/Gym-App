@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useApp } from '../app-context.tsx'
 import { setPlanWeights } from '../data/actions.ts'
 import { bestLifts, latestBodyWeight } from '../data/queries.ts'
+import type { Profile } from '../data/types.ts'
 import { formatNumber, fromKg, round, toKg } from '../lib/units.ts'
 import { guessFives, liftFor, LIFTS, maxOf, type Lift, type Maxes } from '../lib/weights.ts'
 import { useUnits } from '../shell/hooks.ts'
@@ -25,20 +26,48 @@ export const problemOf = (a: Answers): string =>
     ? 'Use a set of 10 reps or fewer. Longer sets say little about strength.'
     : ''
 
-/** The lifts someone has logged, or empty rows. Null while loading. */
+export const enteredMaxes = (p: Pick<Profile, 'max_squat_kg' | 'max_bench_kg' | 'max_deadlift_kg'>): Maxes => ({
+  ...(p.max_squat_kg && { squat: p.max_squat_kg }),
+  ...(p.max_bench_kg && { bench: p.max_bench_kg }),
+  ...(p.max_deadlift_kg && { deadlift: p.max_deadlift_kg }),
+})
+/** Keeps what was entered, so the app knows the limits before anything is logged. */
+export const maxFields = (m: Maxes) =>
+  Object.fromEntries(KEYS.flatMap((k) => (m[k] ? [[`max_${k}_kg`, Math.min(1000, round(m[k], 2))]] : []))) as Partial<
+    Pick<Profile, 'max_squat_kg' | 'max_bench_kg' | 'max_deadlift_kg'>
+  >
+
+/** The lifts someone has logged or entered, or empty rows. Null while loading. */
 export function useAnswers(): [Answers | null, (a: Answers) => void] {
-  const { db } = useApp()
+  const { db, profile } = useApp()
   const { load: unit } = useUnits()
   const [typed, setTyped] = useState<Answers | null>(null)
   const logged = useLiveQuery(() => bestLifts(db), [db])
   if (typed) return [typed, setTyped]
   if (!logged) return [null, setTyped]
-  const of = (k: Lift) => ({ weight: logged[k] ? round(fromKg(logged[k].kg, unit), 1) : null, reps: logged[k]?.reps ?? 5 })
+  const entered = enteredMaxes(profile)
+  const of = (k: Lift) =>
+    logged[k] && maxOf(logged[k].kg, logged[k].reps) >= (entered[k] ?? 0)
+      ? { weight: round(fromKg(logged[k].kg, unit), 1), reps: logged[k].reps }
+      : entered[k]
+        ? { weight: round(fromKg(entered[k], unit), 1), reps: 1 }
+        : { weight: null, reps: 5 }
   return [{ squat: of('squat'), bench: of('bench'), deadlift: of('deadlift') }, setTyped]
 }
 
 /** Asks for one good set of each main lift. */
-export function LiftFields({ lifts, value, onChange }: { lifts: Lift[]; value: Answers; onChange: (a: Answers) => void }) {
+export function LiftFields({
+  lifts,
+  value,
+  onChange,
+  plain,
+}: {
+  lifts: Lift[]
+  value: Answers
+  onChange: (a: Answers) => void
+  /** Without the part about a plan. */
+  plain?: boolean
+}) {
   const { db, profile, settings } = useApp()
   const { load: unit } = useUnits()
   const [guess, setGuess] = useState(false)
@@ -57,7 +86,9 @@ export function LiftFields({ lifts, value, onChange }: { lifts: Lift[]; value: A
   return (
     <fieldset className="form lifts">
       <legend>What can you lift now?</legend>
-      <p className="muted small">Enter a good set you did lately. You then get the weight for every exercise in the plan.</p>
+      <p className="muted small">
+        Enter a good set you did lately.{plain ? '' : ' You then get the weight for every exercise in the plan.'}
+      </p>
       {lifts.map((k) => (
         <div className="lift" key={k}>
           <strong>{LIFTS[k]}</strong>
@@ -95,7 +126,7 @@ export function LiftFields({ lifts, value, onChange }: { lifts: Lift[]; value: A
           <button type="button" className="btn" disabled={!weight} onClick={fill}>
             Fill in light starting weights
           </button>
-          <p className="muted small">A careful guess from your body weight and experience, not a test. Your answers here are not stored.</p>
+          <p className="muted small">A careful guess from your body weight and experience, not a test.</p>
         </div>
       ) : (
         <button type="button" className="btn" onClick={() => setGuess(true)}>
@@ -116,7 +147,7 @@ export function LiftFields({ lifts, value, onChange }: { lifts: Lift[]; value: A
 
 /** Works the weights of a plan out again, for example after getting stronger. */
 export function WeightsDialog({ programId, names, onClose }: { programId: string; names: string[]; onClose: () => void }) {
-  const { db, notify } = useApp()
+  const { db, notify, updateProfile } = useApp()
   const { load: unit } = useUnits()
   const [answers, setAnswers] = useAnswers()
   const [problem, setProblem] = useState('')
@@ -131,7 +162,8 @@ export function WeightsDialog({ programId, names, onClose }: { programId: string
           const wrong = problemOf(answers)
           setProblem(wrong)
           if (wrong) return
-          void setPlanWeights(db, programId, maxes, unit)
+          void updateProfile(maxFields(maxes))
+            .then(() => setPlanWeights(db, programId, maxes, unit))
             .then((n) => {
               notify(`${formatNumber(n)} exercises now have a weight.`)
               onClose()

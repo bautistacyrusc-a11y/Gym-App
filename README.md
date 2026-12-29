@@ -60,7 +60,25 @@ Both people are built from the `assets` folder of the npm package `ara3d-data` 1
 
 ## Body estimate
 
-`src/lib/body.ts` holds the BMI and the US Navy tape formula. The questions for new users and Progress, Measurements both use it. Weight, tape measurements and the estimate are saved as measurements. Height and sex are used only for the calculation and are not stored.
+`src/lib/body.ts` holds the BMI and the US Navy tape formula. The questions for new users and Progress, Measurements both use it. Weight, tape measurements and the estimate are saved as measurements. Height and sex are kept in the profile, because the food target needs them too.
+
+## Getting better
+
+- **Limits.** `/limits` shows what someone can squat, bench and deadlift once: the best set of 10 reps or fewer in the last 90 days, or the number they entered while that is higher. The estimate stays apart from the heaviest weight really lifted, and only a lifted weight reaches a goal. The goals are normal goals of the kind `lift_load`. "Test my max" starts a session with three warm-ups and three singles.
+- **All-out sets.** The last set of strength, muscle, powerlifting and bodyweight work asks for as many good reps as possible. With a barbell it stops one rep short, because a failed rep can trap someone. It never applies to competition lifts, timed work or easy weeks, and it can be turned off in Settings. Four or more reps over the range doubles the next step in weight.
+- **Endurance.** Before a run, ride, hold or round-based exercise the app offers a little more than last time: 10% further at the same pace, 2% faster, five seconds longer or one more round. It starts from a session over a similar distance (`src/lib/progression.ts`, `src/lib/cardio.ts`).
+
+## Food
+
+`/food` keeps a food log per day and meal. `src/lib/food.ts` holds the sums. The target uses Mifflin and St Jeor's formula for the energy used at rest, a usual activity factor and the goal. It never goes below 1,500 calories for men or 1,200 for women, and there is none for people under 18. After two weeks of food and at least four weigh-ins, the app compares the real change in weight with the goal and may suggest 150 calories more or less. Every number is an estimate, and the person can change it.
+
+The food list is made from `data/foods.txt`, which names one USDA entry, a picture and the usual portions for each food. The values come from the USDA rows in the npm package `tempo-food-db` 1.0.0 and the pictures from `@lobehub/fluent-emoji-3d` 1.1.0. Portion weights are usual household sizes. To rebuild it, unpack both with `npm pack` into one folder, as `tempo-food-db` and `fluent-emoji-3d`, then:
+
+```sh
+FOOD_ASSETS=/path/to/that/folder npm run food:build
+```
+
+Sources and licenses are in `public/art/food/manifest.json` and under Settings, Credits. People can add foods that are not in the list. A food they share can be found by everyone who is signed in (`worker/foods.ts`). Answers hold its name, portion and numbers, never who added it. Foods with links in the name or numbers that cannot be right are left out, the ones most people use come first, and three reports hide a food from everybody. Unsharing, deleting a food or deleting the account takes it away at once. There is no barcode scanner. It would need a product database from another company.
 
 ## Atlas assets
 

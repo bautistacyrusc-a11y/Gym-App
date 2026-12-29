@@ -1,5 +1,6 @@
 import { clearSession, extendSession, finishSignIn, isFresh, readSession, startSignIn } from './auth.ts'
 import { HttpError, json, type Env } from './env.ts'
+import { reportFood, searchFoods } from './foods.ts'
 import { ready } from './setup.ts'
 import { muscles, pull, push } from './sync.ts'
 
@@ -34,6 +35,8 @@ async function route(req: Request, env: Env, path: string): Promise<Response> {
   if (at === 'POST /sync/pull') return json(await pull(env.DB, session.userId, await body(req)))
   if (req.method === 'POST' && path.startsWith('/sync/push/'))
     return json(await push(env.DB, session.userId, path.slice('/sync/push/'.length), await body(req)))
+  if (at === 'POST /foods/search') return json(await searchFoods(env.DB, session.userId, await body(req)))
+  if (at === 'POST /foods/report') return json(await reportFood(env.DB, session.userId, await body(req)))
   if (at === 'GET /muscles') return json(await muscles(env.DB))
   if (at === 'POST /auth/sign-out') {
     await env.DB.prepare('delete from sessions where token_hash = ?').bind(session.hash).run()

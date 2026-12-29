@@ -222,6 +222,7 @@ export interface TargetLike {
   target_rir?: number | null
   interval_seconds?: number | null
   tempo?: string
+  all_out?: 'full' | 'safe' | null
 }
 
 /** What to do, in plain words: 3 sets of 8 to 12 reps. */
@@ -244,7 +245,10 @@ export function planText(t: TargetLike): string {
 /** The rest of the plan for an exercise: how hard, how often and how fast. */
 export function planHints(t: TargetLike): string[] {
   const out: string[] = []
-  if (t.target_rir != null)
+  if (t.all_out && t.target_rir && (t.sets ?? 1) > 1) out.push(`First sets: stop when you could still do about ${t.target_rir} more.`)
+  if (t.all_out === 'full') out.push('Last set: go until you cannot do another good rep.')
+  else if (t.all_out) out.push('Last set: go until only one good rep is left. Use safety bars or a spotter.')
+  else if (t.target_rir != null)
     out.push(t.target_rir === 0 ? 'Go until you cannot do another good rep.' : `Stop when you could still do about ${t.target_rir} more.`)
   if (t.interval_seconds) out.push(`Start a set every ${formatDuration(t.interval_seconds * 1000)}.`)
   if (t.tempo) out.push(`Tempo ${t.tempo}: seconds down, pause, up, pause.`)
