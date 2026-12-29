@@ -43,7 +43,17 @@ const DEFAULTS: Defaults = {
     load_kg: null,
     load_set_at: null,
   },
-  workouts: { routine_id: null, program_id: null, status: 'active', finished_at: null, notes: '', plan: {}, timezone: 'UTC' },
+  workouts: {
+    routine_id: null,
+    program_id: null,
+    status: 'active',
+    finished_at: null,
+    notes: '',
+    plan: {},
+    timezone: 'UTC',
+    paused_at: null,
+    paused_ms: null,
+  },
   scheduled_sessions: {
     program_id: null,
     routine_id: null,

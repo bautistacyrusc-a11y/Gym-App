@@ -9,6 +9,8 @@ export interface Env {
   CLOCK: DurableObjectNamespace<Clock>
   /** Public OAuth client id from Google Cloud. Sign-in is off while it is empty. */
   GOOGLE_CLIENT_ID: string
+  /** Public client id of a Spotify app. Without it, music is a pasted link. */
+  SPOTIFY_CLIENT_ID?: string
   /** Only set for local work and tests, where a stand-in takes Google's place. */
   GOOGLE_AUTH_URL?: string
   GOOGLE_CERTS_URL?: string

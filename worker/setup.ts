@@ -5,6 +5,7 @@ import modelAndLoads from '../migrations/0003_model_and_loads.sql'
 import food from '../migrations/0004_food.sql'
 import community from '../migrations/0005_community.sql'
 import tags from '../migrations/0006_tags.sql'
+import pause from '../migrations/0007_pause.sql'
 import catalog from './catalog.json'
 import { TABLES } from './tables.ts'
 
@@ -16,6 +17,7 @@ const MIGRATIONS: [string, string][] = [
   ['0004_food.sql', food],
   ['0005_community.sql', community],
   ['0006_tags.sql', tags],
+  ['0007_pause.sql', pause],
 ]
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 

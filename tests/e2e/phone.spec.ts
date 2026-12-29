@@ -6,7 +6,7 @@ test('music from Spotify is kept for every workout, and other links are refused'
   await page.route('https://open.spotify.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'player' }))
   await signUp(page)
   await startEmpty(page)
-  await page.getByRole('button', { name: 'Add music from Spotify' }).click()
+  await page.getByRole('button', { name: 'Paste a Spotify link' }).click()
   await page.getByLabel('Spotify link').fill('https://example.com/song')
   await page.getByRole('button', { name: 'Save music' }).click()
   await expect(page.getByRole('alert')).toContainText('not a Spotify link')

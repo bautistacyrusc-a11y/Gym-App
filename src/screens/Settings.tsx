@@ -1,3 +1,4 @@
+import { stop } from '../data/spotify.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -86,6 +87,7 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
 
 /** Clears everything this device holds about the account. */
 async function wipeLocal(db: LocalDb) {
+  stop()
   db.close()
   await db.delete()
   clearNavigationMemory()

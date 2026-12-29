@@ -193,6 +193,8 @@ export interface Rows {
     created_at: string
     updated_at: string
     deleted_at: string | null
+    paused_at: string | null
+    paused_ms: number | null
   }
   scheduled_sessions: {
     id: string

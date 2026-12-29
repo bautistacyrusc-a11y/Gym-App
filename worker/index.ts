@@ -54,6 +54,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, path: string
   if (at === 'POST /push/device') return json(await addDevice(env, session.userId, await body(req)))
   if (at === 'DELETE /push/device') return json(await dropDevice(env, session.userId, await body(req)))
   if (at === 'POST /push/rest') return json(await setRest(env, session.userId, await body(req)))
+  if (at === 'GET /music') return json({ clientId: env.SPOTIFY_CLIENT_ID ?? '' })
   if (at === 'GET /muscles') return json(await muscles(env.DB))
   if (at === 'POST /auth/sign-out') {
     await env.DB.prepare('delete from sessions where token_hash = ?').bind(session.hash).run()

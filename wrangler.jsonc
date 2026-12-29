@@ -19,8 +19,11 @@
   // One small clock for each person, for rest timers and reminders.
   "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }],
-  // The client ID is public. There is no secret.
-  "vars": { "GOOGLE_CLIENT_ID": "53029497659-b0p2hso329kau94f0e07r2pq5dqoa8k3.apps.googleusercontent.com" },
+  // Both client IDs are public. There is no secret. Without the one from Spotify, music is a pasted link.
+  "vars": {
+    "SPOTIFY_CLIENT_ID": "cb2ce856144c4fb7865a38127f14c998",
+    "GOOGLE_CLIENT_ID": "53029497659-b0p2hso329kau94f0e07r2pq5dqoa8k3.apps.googleusercontent.com",
+  },
   "observability": { "enabled": true },
   "env": {
     // For this computer only (`npm start` and the tests): a local database and a stand-in for Google.
@@ -31,6 +34,7 @@
       "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
       "vars": {
         "GOOGLE_CLIENT_ID": "local-client",
+        "SPOTIFY_CLIENT_ID": "local-spotify",
         "GOOGLE_AUTH_URL": "http://127.0.0.1:4174/auth",
         "GOOGLE_CERTS_URL": "http://127.0.0.1:4174/certs",
         "PUSH_TEST_ORIGIN": "http://127.0.0.1:4175",

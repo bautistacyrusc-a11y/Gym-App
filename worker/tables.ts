@@ -216,6 +216,8 @@ export const TABLES: Record<string, Table> = {
       'created_at',
       'updated_at',
       'deleted_at',
+      'paused_at',
+      'paused_ms',
     ],
     json: ['plan'],
   },

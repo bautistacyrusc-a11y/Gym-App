@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { ask, KINDS, mediaUrl, why, type Comment, type Feed, type Kind, type Me, type Post, type SharedWorkout } from '../data/community.ts'
 import { workoutDetail } from '../data/queries.ts'
+import { trainedMs } from '../lib/elapsed.ts'
 import { isWorking } from '../lib/training.ts'
 import { buzz } from '../shell/haptics.ts'
 import { Page } from '../shell/Page.tsx'
@@ -84,7 +85,7 @@ function Clips({ by }: { by: string | null }) {
       if (!w?.finished_at) return
       setWorkout({
         name: w.name,
-        minutes: Math.max(1, Math.round((Date.parse(w.finished_at) - Date.parse(w.started_at)) / 60_000)),
+        minutes: Math.max(1, Math.round(trainedMs(w) / 60_000)),
         sets: detail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0),
         exercises: detail.map((d) => d.exercise.exercise_name),
       })

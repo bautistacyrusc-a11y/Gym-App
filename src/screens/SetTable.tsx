@@ -89,7 +89,7 @@ export function SetTable({
       }
       const first = row.status !== 'done'
       // Saved together, so closing the app right after a tap cannot keep the set and lose its rest timer.
-      await db.transaction('rw', db.sets, db.meta, async () => {
+      await db.transaction('rw', db.sets, db.meta, db.workouts, async () => {
         if ((await completeSet(db, s.id, success)) && first) await onDone(s.id)
       })
     } finally {

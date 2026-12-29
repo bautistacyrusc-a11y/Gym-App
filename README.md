@@ -95,7 +95,9 @@ Sources and licenses are in `public/art/food/manifest.json` and under Settings, 
 - **Messages** use web push. The Worker makes its key pair on first use and keeps it in the database (`app_meta`). Each person has one Durable Object, `Clock`, that wakes at the end of a rest while the app is hidden, and at the reminder time on planned days. Messages are encrypted for the device.
 - An iPhone receives messages only when Vigro is on the Home Screen. The app icon shows a mark while today's training is open.
 - **Vibration** uses the browser on Android. iPhones have no such feature for web pages, so a hidden system switch is flipped, which taps on iOS 18 and newer.
-- **Music** is a pasted Spotify link. Vigro has no Spotify login. The player loads only after a tap.
+- **Music** is chosen, played and paused in the workout once a person connects Spotify (`src/data/spotify.ts`). The sign-in uses PKCE and stays in the local database of that device. Vigro searches and controls through the Web API, and the sound comes from that person's Spotify app. This needs Premium. Vigro does not stream itself, because Spotify forbids that in apps that cost money. Without a connection, a pasted link still works.
+
+To turn the connection on, create an app at <https://developer.spotify.com/dashboard> with the Web API, add `https://<your address>/spotify` as redirect URI, and put its client ID in `SPOTIFY_CLIENT_ID` in `wrangler.jsonc`. It is public. Spotify allows five named people on a personal app, added under User Management, and only for non-commercial use. Before Vigro costs money, empty the ID or get Business access from Spotify, and never put this feature behind a payment. While the ID is empty, the button is not shown.
 
 ## Atlas assets
 

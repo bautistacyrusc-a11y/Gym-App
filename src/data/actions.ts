@@ -1,10 +1,11 @@
 /** The things a person can do, each written as one local transaction-like step on top of repo.ts. */
+import { endPause } from '../lib/elapsed.ts'
 import { addDays, daysBetween, deviceTimezone, localDate } from '../lib/dates.ts'
 import { allOutFor } from '../lib/progression.ts'
 import { planSessions } from '../lib/schedule.ts'
 import { enterLoad, fromKg, round, type LoadUnit } from '../lib/units.ts'
 import { attempts, loadable, MAIN, startingLoad, warmups, type Lift, type Maxes } from '../lib/weights.ts'
-import type { LocalDb } from './db.ts'
+import type { LocalDb, RestTimer } from './db.ts'
 import { previousPerformance, programRoutines, rolesOf, routineLines, workoutDetail } from './queries.ts'
 import { alive, create, createMany, draft, newId, put, remove, save, type Fields } from './repo.ts'
 import type { Exercise, LoadBasis, Local, Program, SetRow, Settings, Target, Tracking, Workout, WorkoutExercise } from './types.ts'
@@ -445,10 +446,30 @@ export async function finishWorkout(db: LocalDb, workoutId: string, open: 'skip'
         undone.map((s) => ({ table: 'sets' as const, id: s.id })),
       )
   }
-  await save(db, 'workouts', workoutId, { status: 'finished', finished_at: new Date().toISOString() })
+  const now = Date.now()
+  await save(db, 'workouts', workoutId, {
+    status: 'finished',
+    finished_at: new Date(now).toISOString(),
+    ...(workout.paused_at && endPause(workout, now)),
+  })
   for (const s of alive(await db.scheduled_sessions.where('workout_id').equals(workoutId).toArray()))
     await save(db, 'scheduled_sessions', s.id, { status: 'done' })
+  await db.meta.bulkDelete(['timer', 'held'])
+}
+
+/** Stops the clock of a session, and a rest that is running. */
+export async function pauseWorkout(db: LocalDb, workout: Workout) {
+  const timer = (await db.meta.get('timer'))?.value as RestTimer | undefined
+  const left = timer ? timer.endsAt - Date.now() : 0
+  if (timer && left > 0) await db.meta.put({ key: 'held', value: { timer, left } })
   await db.meta.delete('timer')
+  await save(db, 'workouts', workout.id, { paused_at: new Date().toISOString() })
+}
+export async function resumeWorkout(db: LocalDb, workout: Workout) {
+  const held = (await db.meta.get('held'))?.value as { timer: RestTimer; left: number } | undefined
+  await db.meta.delete('held')
+  if (held?.timer.workoutId === workout.id) await db.meta.put({ key: 'timer', value: { ...held.timer, endsAt: Date.now() + held.left } })
+  await save(db, 'workouts', workout.id, endPause(workout))
 }
 
 export async function deleteWorkout(db: LocalDb, workoutId: string) {
@@ -511,6 +532,7 @@ export async function retimeWorkout(db: LocalDb, workout: Workout, date: string,
     local_date: date,
     started_at: new Date(start).toISOString(),
     finished_at: new Date(start + minutes * 60_000).toISOString(),
+    paused_ms: null,
   })
 }
 

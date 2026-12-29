@@ -6,11 +6,14 @@ import {
   addExercise,
   deleteWorkout,
   finishWorkout,
+  pauseWorkout,
   removeExercise,
   repeatWorkout,
+  resumeWorkout,
   retimeWorkout,
   saveRoutineFromWorkout,
 } from '../data/actions.ts'
+import { toggle, useMusic } from '../data/spotify.ts'
 import { workoutDetail, type LoadedExercise } from '../data/queries.ts'
 import { alive, remove, save } from '../data/repo.ts'
 import type { MuscleRole, Workout } from '../data/types.ts'
@@ -20,6 +23,7 @@ import { countSets } from '../lib/muscles.ts'
 import { executionOrder, nextOpen } from '../lib/order.ts'
 import { computeRecords } from '../lib/records.ts'
 import { groupLabels, isWorking } from '../lib/training.ts'
+import { trainedMs } from '../lib/elapsed.ts'
 import { formatElapsed } from '../lib/units.ts'
 import { Missing, Page } from '../shell/Page.tsx'
 import { useLog, useStart } from '../shell/hooks.ts'
@@ -27,7 +31,7 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { DraftText, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { ExercisePicker } from './ExerciseList.tsx'
-import { MusicBar } from './Music.tsx'
+import { MusicCard } from './Music.tsx'
 import { Picture, RolePicture, useMuscleArt } from './Pictures.tsx'
 import { recordValue } from './Records.tsx'
 import { SetLines } from './SetTable.tsx'
@@ -49,15 +53,17 @@ export function WorkoutPage() {
   )
 }
 
-function Elapsed({ since }: { since: string }) {
+function Elapsed({ workout }: { workout: Workout }) {
   const [now, setNow] = useState(() => Date.now())
+  const paused = Boolean(workout.paused_at)
   useEffect(() => {
+    if (paused) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [])
+  }, [paused])
   return (
     <span className="num elapsed" role="timer" aria-label="Elapsed time">
-      {formatElapsed(now - new Date(since).getTime())}
+      {formatElapsed(trainedMs(workout, now))}
     </span>
   )
 }
@@ -99,7 +105,21 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     })
   }, [currentId, settings.reduce_motion])
 
+  const music = useMusic()
+  // Music that stopped with the session starts again with it.
+  const hushed = useRef(false)
+  const paused = Boolean(workout.paused_at)
+  const pause = async () => {
+    // Read again, because the screen may be a moment behind a tap.
+    const now = (await db.workouts.get(workout.id)) ?? workout
+    const playing = Boolean(music.now && !music.now.paused)
+    if (now.paused_at ? hushed.current && !playing : playing) void toggle()
+    hushed.current = !now.paused_at && playing
+    await (now.paused_at ? resumeWorkout(db, now) : pauseWorkout(db, now))
+  }
+
   const onDone = async (setId: string) => {
+    if ((await db.workouts.get(workout.id))?.paused_at) await pause()
     lastDone.current = setId
     setAfter(setId)
     const step = steps.find((s) => s.setId === setId)
@@ -146,16 +166,29 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
       heading={
         <span className="session">
           <span className="name">{workout.name}</span>
-          <Elapsed since={workout.started_at} />
+          <Elapsed workout={workout} />
         </span>
       }
       back="/"
       actions={
-        <button type="button" className="btn" onClick={() => void wrapUp()}>
-          Finish
-        </button>
+        <>
+          <button type="button" className="btn icon" aria-label={paused ? 'Resume workout' : 'Pause workout'} onClick={() => void pause()}>
+            <Icon name={paused ? 'play' : 'pause'} />
+          </button>
+          <button type="button" className="btn" onClick={() => void wrapUp()}>
+            Finish
+          </button>
+        </>
       }
     >
+      {paused && (
+        <section className="onhold" role="status">
+          <strong>Workout paused</strong>
+          <button type="button" className="btn primary big" onClick={() => void pause()}>
+            Resume
+          </button>
+        </section>
+      )}
       {detail.length === 0 && (
         <div className="empty">
           <p>Add the first exercise. Your last numbers for it are filled in when there are any.</p>
@@ -171,7 +204,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
           </div>
         </section>
       )}
-      <MusicBar />
+      <MusicCard />
       {detail.map((d) => (
         <ExerciseBlock
           key={d.exercise.id}
@@ -269,10 +302,7 @@ function Finished({ workout, detail }: { workout: Workout; detail: LoadedExercis
     return goals.map((goal) => ({ goal, p: goalProgress(goal, ctx) })).filter((x) => x.p.source?.workoutId === workout.id)
   }, [log, goals, measurements, muscleMap, today, settings.week_start, workout.id])
   const working = detail.reduce((n, d) => n + d.sets.filter(isWorking).length, 0)
-  const minutes = Math.max(
-    0,
-    Math.round((new Date(workout.finished_at ?? workout.started_at).getTime() - new Date(workout.started_at).getTime()) / 60_000),
-  )
+  const minutes = Math.max(0, Math.round(trainedMs(workout) / 60_000))
   const entries = detail.map((d) => ({ roles: d.exercise.muscles as unknown as MuscleRole[], working: d.sets.filter(isWorking).length }))
   const byMuscle = groups
     .map((g) => ({ g, ...countSets(entries, { groupId: g.id }, muscleMap) }))

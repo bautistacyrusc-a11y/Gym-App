@@ -213,13 +213,166 @@ main:has(.reel) {
   display: flex;
   gap: 8px;
 }
-.music {
-  padding-block: 10px;
+.onhold {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--tint-line);
+  border-radius: 18px;
+  background: var(--tint);
+  color: var(--on-tint);
+  font-size: 1.125rem;
 }
-.music iframe {
+/* Dark in both themes, so the covers stand out. */
+.tunes {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: #0b1214;
+  color: #f6f8f7;
+  border: 1px solid #22383a;
+}
+.tunes > * {
+  min-width: 0;
+}
+.tunes .playing {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tunes img,
+.tunes .art,
+.choices img,
+.choices .art {
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.tunes .art,
+.choices .art {
+  display: grid;
+  place-items: center;
+  background: #16282a;
+  color: #4ef1dc;
+}
+.tunes .what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: #b5c5c4;
+}
+.tunes .what > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tunes .what a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.tunes .what strong {
+  color: #f6f8f7;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.tunes .along {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #2a4143;
+}
+.tunes .along i {
+  display: block;
+  height: 100%;
+  background: #4ef1dc;
+}
+.tunes .keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tunes .keys button,
+.tunes .keys a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #2f4a4c;
+  border-radius: 14px;
+  background: #16282a;
+  color: #f6f8f7;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tunes .keys .main {
+  background: #4ef1dc;
+  border-color: #4ef1dc;
+  color: #041713;
+}
+.tunes .keys button.main:not(.wide) {
+  width: 64px;
+  height: 64px;
+  border-radius: 32px;
+}
+/* All keys stay on one line, so the next set stays in sight. */
+.tunes .keys .wide {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+.tunes button:disabled {
+  opacity: 0.6;
+}
+.shelf {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.shelf button {
+  display: grid;
+  gap: 4px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d5e0df;
+  font: inherit;
+  text-align: left;
+}
+.shelf .small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tunes iframe {
+  display: block;
   width: 100%;
   border: 0;
   border-radius: 12px;
+}
+.choices {
+  display: grid;
+  gap: 16px;
+}
+.choices .row {
+  width: 100%;
+  text-align: left;
 }
 /* On a phone a post reaches from edge to edge, below the glass bar. */
 @media (max-width: 899px) {
