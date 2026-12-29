@@ -1,0 +1,543 @@
+# Home cooking, street food and cheap meals. The values are the sum of the ingredients, spread over the finished weight.
+# melted -100 takes away 100 g of fat that drips off. Blood has no USDA entry, so liver stands in for it.
+# $alias = exact name in USDA SR Legacy (add @kcal when the name has more than one entry)
+$thigh = Chicken, thigh, meat and skin, raw
+$breast = Chicken, breast, meat and skin, raw
+$wing = Chicken, wing, meat and skin, raw
+$feet = Chicken, feet, boiled
+$gizzard = Chicken, gizzard, all classes, raw
+$cliver = Chicken, liver, all classes, raw
+$belly = Pork, fresh, belly, raw
+$pork = Pork, fresh, shoulder, whole, raw@236
+$leg = Pork, fresh, leg (ham), whole, raw@245
+$gpork = Pork, fresh, ground, raw
+$ribs = Pork, fresh, spareribs, raw
+$pfeet = Pork, fresh, variety meats and by-products, feet, raw
+$jowl = Pork, fresh, variety meats and by-products, jowl, raw
+$pliver = Pork, fresh, variety meats and by-products, liver, raw
+$heart = Pork, fresh, variety meats and by-products, heart, raw
+$lungs = Pork, fresh, variety meats and by-products, lungs, raw
+$stomach = Pork, fresh, variety meats and by-products, stomach, raw
+$rind = Snacks, pork skins, plain
+$gbeef = Beef, ground, 80% lean meat / 20% fat, raw
+$stew = Beef, chuck for stew, raw@130
+$shank = Beef, shank crosscuts, raw
+$brisket = Beef, brisket, whole, raw@253
+$tripe = Beef, variety meats and by-products, tripe, raw
+$btongue = Beef, variety meats and by-products, tongue, raw
+$goat = Game meat, goat, raw
+$duck = Duck, domesticated, meat and skin, raw
+$cornedbeef = Beef, cured, corned beef, canned
+$spam = Luncheon meat, pork, canned
+$hotdog = Frankfurter, meat
+$vienna = Sausage, Vienna, canned, chicken, beef
+$chorizo = Sausage, pork, chorizo, link or ground, raw
+$ham = Ham, sliced, regular (approximately 11% fat)
+$bangus = Fish, milkfish, raw
+$tilapia = Fish, tilapia, raw
+$mackerel = Fish, mackerel, spanish, raw
+$tuna = Fish, tuna, fresh, yellowfin, raw
+$tunacan = Fish, tuna, light, canned in oil, drained solids
+$sardines = Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone
+$herring = Fish, herring, Atlantic, raw
+$tuyo = Fish, mackerel, salted
+$anchovy = Fish, anchovy, european, raw
+$snapper = Fish, snapper, mixed species, raw
+$catfish = Fish, catfish, channel, farmed, raw
+$cod = Fish, cod, Atlantic, raw
+$shrimp = Crustaceans, shrimp, raw
+$crab = Crustaceans, crab, blue, raw
+$squid = Mollusks, squid, mixed species, raw
+$mussel = Mollusks, mussel, blue, raw
+$clam = Mollusks, clam, mixed species, raw
+$oyster = Mollusks, oyster, Pacific, raw
+$egg = Egg, whole, raw, fresh
+$yolk = Egg, yolk, raw, fresh
+$duckegg = Egg, duck, whole, fresh, raw
+$quailegg = Egg, quail, whole, fresh, raw
+$rice = Rice, white, long-grain, cooked without salt
+$rawrice = Rice, white, long-grain, raw
+$sticky = Rice, white, glutinous, uncooked
+$riceflour = Rice flour, white
+$flour = Wheat flour, white, all-purpose
+$starch = Cornstarch
+$tapioca = Tapioca, pearl, dry
+$bihon = Rice noodles, dry
+$bihoncooked = Rice noodles, cooked
+$glass = Vermicelli, made from soy
+$eggnoodle = Noodles, egg, dry
+$eggnoodlecooked = Noodles, egg, cooked
+$pasta = Pasta, dry
+$pastacooked = Pasta, cooked, without added salt
+$ramen = Soup, ramen noodle, any flavor, dry
+$bread = Bread, white
+$bun = Rolls, hamburger or hotdog, plain
+$tortilla = Tortillas, ready-to-bake or -fry, corn
+$ftortilla = Tortillas, ready-to-bake or -fry, flour, refrigerated
+$saltine = Crackers, saltines
+$graham = Cookies, graham crackers, plain or honey
+$oats = Cereals, oats, regular and quick, not fortified, dry
+$cornmeal = Cornmeal, degermed, yellow
+$crumbs = Bread, crumbs, dry, grated, plain
+$oil = Oil, soybean, salad or cooking
+$lard = Lard
+$melted = Lard
+$butter = Butter, salted
+$marg = Margarine, 80% fat, stick
+$mayo = Salad dressing, mayonnaise
+$soy = Soy sauce made from soy and wheat (shoyu)
+$patis = Sauce, fish, ready-to-serve
+$oystersauce = Sauce, oyster, ready-to-serve
+$vinegar = Vinegar, distilled
+$sugar = Sugars, granulated
+$brown = Sugars, brown
+$ketchup = Catsup
+$tomsauce = Tomato products, canned, sauce
+$honey = Honey
+$miso = Miso
+$garlic = Garlic, raw
+$onion = Onions, raw
+$ginger = Ginger root, raw
+$tomato = Tomatoes, red, ripe, raw
+$cabbage = Cabbage, raw
+$carrot = Carrots, raw
+$potato = Potatoes, flesh and skin, raw
+$eggplant = Eggplant, raw
+$okra = Okra, raw
+$pumpkin = Pumpkin, raw
+$chayote = Chayote, fruit, raw
+$upo = Gourd, white-flowered (calabash), raw
+$ampalaya = Balsam-pear (bitter gourd), pods, raw
+$sitaw = Yardlong bean, raw
+$snap = Beans, snap, green, raw
+$radish = Radishes, oriental, raw
+$taro = Taro, raw
+$taroleaf = Taro leaves, raw
+$kangkong = Spinach, raw
+$spinach = Spinach, raw
+$malunggay = Drumstick leaves, raw
+$pechay = Cabbage, chinese (pak-choi), raw
+$bellpepper = Peppers, sweet, red, raw
+$chili = Peppers, hot chili, green, raw
+$octopus = Mollusks, octopus, common, raw
+$broccoli = Broccoli, raw
+$mushroom = Mushrooms, white, raw
+$cucumber = Cucumber, with peel, raw
+$beet = Beets, raw
+$romaine = Lettuce, cos or romaine, raw
+$celery = Celery, raw
+$bamboo = Bamboo shoots, raw
+$sprouts = Mung beans, mature seeds, sprouted, raw
+$corn = Corn, sweet, yellow, raw
+$peas = Peas, green, raw
+$squash = Squash, winter, raw
+$jackfruit = Jackfruit, raw
+$papaya = Papayas, raw
+$mango = Mangos, raw
+$pineapple = Pineapple, raw
+$banana = Bananas, raw
+$saba = Plantains, yellow, raw
+$camote = Sweet potato, raw, unprepared
+$cassava = Cassava, raw
+$ube = Yam, raw
+$mung = Mung beans, mature seeds, raw
+$lentil = Lentils, raw
+$kidney = Beans, kidney, all types, mature seeds, canned
+$chickpeas = Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled
+$blackbeans = Beans, black, mature seeds, cooked, boiled
+$bakedbeans = Beans, baked, canned, plain or vegetarian
+$tofu = Tofu, raw, firm, prepared with calcium sulfate
+$peanut = Peanuts, all types, dry-roasted, without salt
+$pbutter = Peanut butter, smooth style, with salt
+$sesame = Seeds, sesame seeds, whole, dried
+$cocomilk = Nuts, coconut milk, canned (liquid expressed from grated meat and water)
+$cococream = Nuts, coconut cream, raw (liquid expressed from grated meat)
+$coconut = Nuts, coconut meat, raw
+$raisins = Raisins, dark, seedless
+$milk = Milk, whole, 3.25% milkfat, with added vitamin D
+$evap = Milk, canned, evaporated, with added vitamin A
+$condensed = Milk, canned, condensed, sweetened
+$cream = Cream, fluid, heavy whipping
+$cheese = Cheese, pasteurized process, American, fortified with vitamin D
+$cheddar = Cheese, cheddar
+$feta = Cheese, feta
+$mozza = Cheese, mozzarella, whole milk
+$yogurt = Yogurt, plain, whole milk
+$cocoa = Cocoa, dry powder, unsweetened
+$icecream = Ice creams, vanilla
+$gelatin = Gelatins, dry powder, unsweetened
+$coffee = Beverages, coffee, instant, powder
+$water = -
+# name | picture | group | portions, the usual one first, in grams | other words | finished weight | ingredients in grams
+Chicken adobo | 🍗 | filipino | serving 200, cup 240 | adobong manok | 950 | thigh 1000, soy 80, vinegar 90, garlic 25, oil 15, water 150
+Pork adobo | 🥘 | filipino | serving 200, cup 240 | adobong baboy | 900 | belly 500, pork 500, soy 80, vinegar 90, garlic 25, oil 10, water 200, melted -50
+Adobo flakes | 🍗 | filipino | serving 80 | adobo crispy shredded | 420 | breast 700, soy 50, vinegar 60, garlic 15, oil 60
+Squid adobo | 🦑 | filipino | serving 180 | adobong pusit | 700 | squid 800, soy 40, vinegar 80, garlic 20, onion 80, tomato 100, oil 25
+Kangkong adobo | 🥬 | filipino | serving 120 | adobong kangkong water spinach | 420 | kangkong 450, soy 35, vinegar 40, garlic 15, oil 20
+String beans adobo | 🫛 | filipino | serving 150 | adobong sitaw | 560 | sitaw 450, pork 120, soy 40, vinegar 40, garlic 15, oil 15
+Pork sinigang | 🍲 | filipino | bowl 350, cup 240 | sinigang na baboy sour soup tamarind | 2600 | ribs 800, radish 200, taro 200, tomato 150, onion 100, kangkong 150, okra 80, sitaw 80, patis 40, water 1500
+Shrimp sinigang | 🍲 | filipino | bowl 350, cup 240 | sinigang na hipon sour soup | 2300 | shrimp 500, radish 200, tomato 150, onion 100, kangkong 150, okra 80, sitaw 80, patis 40, water 1400
+Milkfish sinigang | 🍲 | filipino | bowl 350, cup 240 | sinigang na bangus sour soup | 2300 | bangus 600, radish 200, tomato 150, onion 100, kangkong 150, patis 40, water 1400
+Beef sinigang | 🍲 | filipino | bowl 350, cup 240 | sinigang na baka sour soup | 2600 | shank 900, radish 200, tomato 150, onion 100, kangkong 150, sitaw 80, patis 40, water 1500
+Chicken sinampalukan | 🍲 | filipino | bowl 350 | sinampalukang manok tamarind | 2200 | thigh 900, tomato 100, onion 80, ginger 20, spinach 80, patis 35, water 1300
+Chicken tinola | 🍲 | filipino | bowl 350, cup 240 | tinolang manok ginger soup papaya | 2400 | thigh 900, chayote 350, malunggay 60, ginger 30, onion 80, garlic 10, patis 35, oil 15, water 1200
+Beef nilaga | 🍲 | filipino | bowl 350, cup 240 | nilagang baka boiled soup | 2700 | shank 900, potato 300, cabbage 250, corn 200, pechay 100, onion 100, patis 35, water 1500
+Pork nilaga | 🍲 | filipino | bowl 350 | nilagang baboy boiled soup | 2600 | ribs 800, potato 300, cabbage 250, pechay 100, onion 100, patis 35, water 1500
+Bulalo | 🍲 | filipino | bowl 450 | beef marrow shank soup batangas | 3000 | shank 1200, corn 300, cabbage 250, pechay 150, onion 100, patis 40, oil 20, water 1700
+Kare-kare | 🥘 | filipino | serving 280, cup 240 | peanut stew oxtail tripe | 1900 | shank 600, tripe 400, pbutter 150, peanut 60, rawrice 40, eggplant 200, sitaw 120, pechay 120, onion 80, garlic 15, oil 25, water 700
+Beef caldereta | 🥘 | filipino | serving 250, cup 240 | kalderetang baka | 1500 | stew 900, potato 250, carrot 150, bellpepper 100, tomsauce 220, cliver 80, cheese 50, onion 100, garlic 15, oil 40, water 400
+Goat caldereta | 🥘 | filipino | serving 250 | kalderetang kambing | 1400 | goat 900, potato 250, carrot 150, bellpepper 100, tomsauce 220, cliver 80, onion 100, garlic 15, oil 50, water 400
+Beef mechado | 🥘 | filipino | serving 250 | mechadong baka | 1500 | stew 900, potato 300, carrot 150, tomsauce 220, soy 50, onion 100, garlic 15, oil 40, water 350
+Pork menudo | 🥘 | filipino | serving 220, cup 240 | menudong baboy | 1300 | pork 600, pliver 120, potato 250, carrot 150, hotdog 80, raisins 40, peas 50, tomsauce 200, onion 80, garlic 15, oil 30, water 200
+Pork afritada | 🥘 | filipino | serving 230 | afritadang baboy | 1400 | pork 800, potato 250, carrot 150, bellpepper 100, tomsauce 220, onion 80, garlic 15, oil 30, water 250
+Chicken afritada | 🥘 | filipino | serving 230 | afritadang manok | 1500 | thigh 900, potato 250, carrot 150, bellpepper 100, tomsauce 220, onion 80, garlic 15, oil 25, water 250
+Chicken curry, Filipino style | 🍛 | filipino | serving 240 | gata coconut | 1500 | thigh 900, potato 250, carrot 120, bellpepper 80, cocomilk 400, onion 80, garlic 15, oil 20, patis 25
+Ginataang manok | 🥘 | filipino | serving 240 | chicken coconut milk papaya | 1500 | thigh 900, chayote 250, cocomilk 400, malunggay 40, ginger 30, onion 80, garlic 10, patis 25, oil 15
+Bicol express | 🥘 | filipino | serving 200 | spicy pork coconut chili | 1100 | belly 400, pork 300, cocomilk 400, cococream 150, chili 100, onion 60, garlic 15, anchovy 40, oil 10, melted -40
+Laing | 🥬 | filipino | serving 180 | taro leaves coconut gabi bicol | 900 | taroleaf 250, cocomilk 600, cococream 150, belly 150, ginger 20, garlic 15, onion 50, chili 20, anchovy 40
+Ginataang kalabasa | 🍲 | filipino | serving 220 | squash string beans coconut sitaw | 1200 | squash 500, sitaw 200, shrimp 150, cocomilk 400, garlic 10, onion 60, patis 20, oil 10
+Ginataang hipon | 🍤 | filipino | serving 200 | shrimp coconut | 900 | shrimp 600, cocomilk 400, ginger 15, garlic 10, onion 50, patis 15, chili 15
+Ginataang tilapia | 🐟 | filipino | serving 220 | fish coconut | 1000 | tilapia 700, cocomilk 400, pechay 100, ginger 20, garlic 10, onion 50, patis 15
+Ginataang langka | 🥘 | filipino | serving 200 | young jackfruit coconut | 1000 | jackfruit 500, cocomilk 400, pork 150, garlic 10, onion 50, ginger 10, anchovy 25
+Ginataang monggo | 🥣 | filipino | bowl 280 | sweet mung bean coconut lelot balatong | 1900 | mung 150, sticky 180, cocomilk 400, sugar 150, water 1300
+Ginisang monggo | 🍲 | filipino | bowl 280, cup 240 | munggo mung bean stew | 1800 | mung 250, pork 150, malunggay 50, tomato 80, onion 60, garlic 15, patis 25, oil 15, rind 20, water 1400
+Pinakbet | 🥘 | filipino | serving 200, cup 180 | pakbet vegetables bagoong ilocos | 1200 | squash 250, eggplant 200, okra 120, ampalaya 120, sitaw 120, pork 200, tomato 120, onion 60, anchovy 50, garlic 10, oil 20, water 100
+Chopsuey, Filipino style | 🥬 | filipino | serving 200 | chop suey vegetables | 1200 | cabbage 250, carrot 120, snap 100, chayote 150, bellpepper 80, breast 150, shrimp 100, quailegg 90, oystersauce 40, starch 10, oil 25, garlic 10, onion 60, water 100
+Ginisang ampalaya with egg | 🥘 | filipino | serving 150 | bitter gourd itlog | 500 | ampalaya 350, egg 100, tomato 60, onion 40, garlic 10, oil 20
+Ginisang upo | 🥘 | filipino | serving 180 | bottle gourd sardinas | 800 | upo 600, pork 120, tomato 60, onion 50, garlic 10, oil 15, patis 15
+Ginisang sayote | 🥘 | filipino | serving 180 | chayote pork | 750 | chayote 550, gpork 120, onion 50, garlic 10, oil 15, patis 15
+Ginisang repolyo | 🥬 | filipino | serving 160 | cabbage pork | 700 | cabbage 500, gpork 120, carrot 60, onion 50, garlic 10, oil 15, soy 15
+Tortang talong | 🍳 | filipino | piece 150 | eggplant omelette | 380 | eggplant 350, egg 100, oil 25
+Tortang giniling | 🍳 | filipino | piece 130 | ground pork omelette | 520 | gpork 250, egg 200, potato 100, onion 50, garlic 10, oil 25
+Tortang dulong | 🍳 | filipino | piece 90 | small fish omelette | 360 | anchovy 250, egg 100, flour 30, onion 30, oil 25
+Pork giniling | 🥘 | filipino | serving 180 | ground pork picadillo potato | 900 | gpork 500, potato 200, carrot 100, peas 60, tomsauce 120, onion 60, garlic 10, soy 25, oil 10
+Beef tapa | 🥩 | filipino | serving 100 | dried cured beef | 520 | stew 700, soy 50, sugar 25, garlic 15, oil 25
+Tapsilog | 🍳 | filipino | plate 400 | beef tapa garlic rice egg | 400 | stew 130, soy 10, sugar 5, rice 220, egg 55, oil 18, garlic 6, tomato 20
+Longsilog | 🍳 | filipino | plate 400 | longganisa garlic rice egg | 400 | gpork 120, sugar 12, garlic 8, rice 220, egg 55, oil 14, tomato 20
+Tocilog | 🍳 | filipino | plate 400 | tocino garlic rice egg | 400 | pork 125, sugar 18, garlic 6, rice 220, egg 55, oil 16, tomato 20
+Hotsilog | 🍳 | filipino | plate 380 | hotdog garlic rice egg | 380 | hotdog 100, rice 220, egg 55, oil 14, garlic 6
+Spamsilog | 🍳 | filipino | plate 380 | luncheon meat garlic rice egg | 380 | spam 100, rice 220, egg 55, oil 12, garlic 6
+Bangsilog | 🍳 | filipino | plate 420 | milkfish bangus garlic rice egg | 420 | bangus 160, rice 220, egg 55, oil 18, garlic 6
+Cornsilog | 🍳 | filipino | plate 390 | corned beef garlic rice egg | 390 | cornedbeef 100, onion 15, rice 220, egg 55, oil 14, garlic 6
+Chicksilog | 🍳 | filipino | plate 430 | fried chicken garlic rice egg | 430 | thigh 170, flour 15, rice 220, egg 55, oil 20, garlic 6
+Porksilog | 🍳 | filipino | plate 430 | pork chop garlic rice egg | 430 | pork 170, rice 220, egg 55, oil 18, garlic 6
+Longganisa | 🌭 | filipino | piece 45, three pieces 135 | sweet pork sausage skinless | 480 | gpork 550, sugar 55, garlic 25, soy 15, vinegar 10, melted -30
+Tocino | 🥓 | filipino | serving 100 | sweet cured pork | 520 | pork 650, sugar 80, garlic 10, soy 10, oil 15, melted -30
+Lechon kawali | 🥓 | filipino | serving 120 | crispy fried pork belly | 560 | belly 900, oil 20, melted -190
+Lechon paksiw | 🥘 | filipino | serving 200 | roast pork vinegar liver sauce | 1000 | belly 700, vinegar 80, soy 40, brown 40, cliver 60, crumbs 20, garlic 15, onion 50, water 200, melted -70
+Lechon, roast pig | 🍖 | filipino | serving 150 | litson baboy | 700 | leg 600, belly 500, melted -110
+Lechon manok | 🍗 | filipino | quarter 250, serving 150 | roast chicken litson | 750 | thigh 550, breast 550, soy 30, melted -40
+Pork sisig | 🥘 | filipino | serving 180 | sizzling jowl | 700 | jowl 250, belly 300, cliver 100, onion 120, chili 20, mayo 40, soy 20, vinegar 20, melted -120
+Chicken sisig | 🥘 | filipino | serving 180 | sizzling manok | 700 | thigh 750, cliver 80, onion 120, chili 20, mayo 40, soy 20, marg 15
+Tofu sisig | 🥘 | filipino | serving 180 | tokwa vegetarian | 620 | tofu 500, onion 100, chili 20, mayo 50, soy 20, oil 40
+Bangus sisig | 🐟 | filipino | serving 180 | milkfish sizzling | 600 | bangus 550, onion 100, chili 20, mayo 40, soy 20, oil 20
+Crispy pata | 🍖 | filipino | serving 200 | fried pork knuckle leg | 900 | leg 1200, pfeet 200, oil 40, melted -90
+Dinuguan | 🥘 | filipino | serving 200 | pork blood stew | 1100 | pork 500, belly 200, pliver 300, vinegar 80, onion 80, garlic 15, chili 15, patis 20, oil 15, water 300
+Bopis | 🥘 | filipino | serving 180 | pork lungs heart spicy | 850 | lungs 400, heart 300, carrot 80, bellpepper 60, onion 60, garlic 15, vinegar 40, oil 30, soy 20
+Papaitan | 🍲 | filipino | bowl 300 | goat innards bitter soup ilocos | 1700 | goat 400, tripe 300, onion 60, ginger 30, garlic 15, patis 25, oil 15, water 1100
+Goto | 🥣 | filipino | bowl 350 | rice porridge tripe | 2300 | rawrice 200, tripe 400, ginger 30, garlic 25, patis 30, oil 20, water 2000
+Arroz caldo | 🥣 | filipino | bowl 350 | lugaw chicken rice porridge | 2400 | rawrice 220, thigh 450, ginger 30, garlic 25, onion 60, patis 30, oil 20, water 1900
+Lugaw, plain | 🥣 | filipino | bowl 300 | rice porridge congee | 1900 | rawrice 200, ginger 20, garlic 10, patis 15, water 1800
+Champorado | 🥣 | filipino | bowl 280 | chocolate rice porridge milk | 1500 | sticky 200, cocoa 50, sugar 130, evap 120, water 1200
+Sopas | 🍲 | filipino | bowl 320 | creamy macaroni chicken soup | 2200 | pasta 200, breast 300, evap 250, carrot 100, cabbage 100, celery 50, hotdog 80, onion 60, garlic 10, butter 25, patis 20, water 1300
+Batchoy | 🍜 | filipino | bowl 450 | la paz noodle soup iloilo | 900 | eggnoodlecooked 300, pork 120, pliver 60, rind 20, garlic 10, soy 10, egg 50, water 450
+Beef mami | 🍜 | filipino | bowl 450 | noodle soup baka | 900 | eggnoodlecooked 320, stew 180, soy 15, garlic 8, onion 20, water 500
+Chicken mami | 🍜 | filipino | bowl 450 | noodle soup manok | 900 | eggnoodlecooked 320, breast 180, egg 50, soy 15, garlic 8, onion 20, water 450
+Lomi | 🍜 | filipino | bowl 450 | thick egg noodle soup batangas | 1800 | eggnoodlecooked 700, pork 200, pliver 80, egg 100, starch 40, soy 40, garlic 15, onion 60, oil 15, water 900
+Pancit canton, fresh cooked | 🍝 | filipino | plate 250, cup 180 | stir fried egg noodles | 1300 | eggnoodle 350, pork 150, shrimp 100, cabbage 150, carrot 100, snap 80, soy 50, oystersauce 30, oil 40, garlic 15, onion 60, water 550
+Pancit bihon | 🍝 | filipino | plate 230, cup 170 | stir fried rice noodles guisado | 1300 | bihon 350, breast 200, cabbage 150, carrot 100, snap 80, celery 40, soy 60, oil 35, garlic 15, onion 60, water 600
+Pancit malabon | 🍝 | filipino | plate 300 | thick rice noodles shrimp sauce | 1500 | bihon 400, shrimp 200, squid 100, egg 150, rind 30, starch 25, oil 40, garlic 20, patis 40, water 750
+Pancit palabok | 🍝 | filipino | plate 300 | rice noodles shrimp sauce luglug | 1500 | bihon 380, shrimp 150, gpork 150, egg 150, rind 30, tofu 100, starch 30, oil 30, garlic 20, patis 40, water 800
+Pancit habhab | 🍝 | filipino | plate 220 | lucban quezon noodles | 1100 | eggnoodle 300, pork 150, chayote 120, carrot 60, pechay 60, soy 45, oil 30, garlic 10, onion 50, water 450
+Sotanghon guisado | 🍝 | filipino | plate 220 | glass noodles stir fried | 1200 | glass 250, breast 200, cabbage 120, carrot 100, soy 40, oil 30, garlic 15, onion 60, water 650
+Sotanghon soup | 🍜 | filipino | bowl 320 | glass noodle chicken soup | 1900 | glass 120, breast 300, carrot 80, cabbage 80, onion 60, garlic 10, oil 15, patis 25, water 1400
+Misua soup | 🍜 | filipino | bowl 300 | thin wheat noodles patola meatball | 1500 | pasta 100, gpork 200, upo 200, garlic 10, onion 50, oil 10, patis 20, water 1100
+Filipino spaghetti | 🍝 | filipino | plate 280, cup 220 | sweet hotdog banana ketchup | 1900 | pasta 500, gbeef 300, hotdog 200, tomsauce 350, ketchup 250, sugar 60, cheese 100, onion 80, garlic 15, oil 20, water 500
+Baked macaroni, Filipino style | 🍝 | filipino | serving 250 | cheese | 1900 | pasta 400, gbeef 350, tomsauce 400, ketchup 100, sugar 30, cheese 150, evap 200, butter 40, flour 30, egg 50, onion 80, water 400
+Lumpiang shanghai | 🥟 | filipino | piece 20, five pieces 100 | fried spring roll pork | 800 | gpork 500, flour 180, carrot 80, onion 60, egg 50, oil 90, garlic 10, soy 15
+Lumpiang gulay | 🥟 | filipino | piece 80 | vegetable spring roll togue fried | 800 | sprouts 350, carrot 80, tofu 100, flour 150, camote 80, oil 80, garlic 10, onion 40, soy 15
+Lumpiang sariwa | 🥟 | filipino | piece 200 | fresh spring roll ubod peanut sauce | 1200 | bamboo 350, carrot 100, shrimp 100, pork 100, flour 120, egg 100, peanut 50, brown 60, soy 30, oil 30, garlic 15, starch 15, water 250
+Turon | 🍌 | filipino | piece 80 | banana spring roll langka | 480 | saba 350, brown 80, flour 60, jackfruit 30, oil 40
+Banana cue | 🍌 | filipino | stick 150 | fried caramel saba | 460 | saba 450, brown 90, oil 35
+Camote cue | 🍠 | filipino | stick 130 | fried caramel sweet potato | 440 | camote 450, brown 85, oil 35
+Maruya | 🍌 | filipino | piece 70 | banana fritter | 480 | saba 300, flour 90, egg 40, milk 60, sugar 40, oil 45
+Kwek-kwek | 🥚 | filipino | piece 20, five pieces 100 | tokneneng orange quail egg street food | 330 | quailegg 200, flour 80, starch 20, oil 35, water 80
+Balut | 🥚 | filipino | piece 70 | duck egg embryo | 100 | duckegg 100
+Salted egg | 🥚 | filipino | piece 60 | itlog na maalat duck | 100 | duckegg 100
+Fish balls, fried | 🐟 | filipino | stick of five 50 | fishball street food | 450 | cod 220, flour 100, starch 50, oil 40, water 100
+Squid balls, fried | 🦑 | filipino | stick of four 60 | squidball street food | 450 | squid 220, flour 100, starch 50, oil 40, water 100
+Kikiam | 🥟 | filipino | piece 25, four pieces 100 | street food fish | 450 | cod 180, gpork 60, flour 90, starch 40, oil 40, water 90
+Chicken feet, grilled | 🍗 | filipino | stick 70 | adidas paa street food | 400 | feet 400, soy 20, ketchup 25, sugar 10
+Proben | 🍗 | filipino | serving 80 | fried chicken proventriculus street food | 400 | gizzard 450, flour 70, starch 30, oil 50
+Pork barbecue stick | 🍖 | filipino | stick 70 | inihaw na baboy bbq | 650 | pork 700, belly 150, soy 40, ketchup 70, sugar 50, garlic 10, melted -50
+Chicken inasal | 🍗 | filipino | leg 200, serving 150 | bacolod grilled chicken manok | 750 | thigh 950, vinegar 40, garlic 15, lard 25, soy 15, melted -40
+Inihaw na liempo | 🥓 | filipino | serving 130 | grilled pork belly | 600 | belly 850, soy 35, sugar 15, garlic 10, melted -200
+Inihaw na bangus | 🐟 | filipino | piece 200 | grilled stuffed milkfish | 650 | bangus 750, tomato 60, onion 50, oil 5
+Daing na bangus | 🐟 | filipino | piece 150 | fried marinated milkfish | 480 | bangus 600, vinegar 40, garlic 15, oil 35
+Relyenong bangus | 🐟 | filipino | serving 150 | stuffed milkfish rellenong | 800 | bangus 650, gpork 100, carrot 60, peas 40, raisins 30, egg 60, onion 50, flour 30, oil 45
+Paksiw na bangus | 🐟 | filipino | serving 200 | milkfish vinegar stew | 1000 | bangus 650, vinegar 100, eggplant 100, ampalaya 60, ginger 15, garlic 10, patis 15, water 200
+Escabeche | 🐟 | filipino | serving 200 | sweet and sour fish | 900 | snapper 650, vinegar 60, sugar 60, bellpepper 60, carrot 60, onion 50, ginger 15, starch 15, oil 45, water 100
+Fried tilapia | 🐟 | filipino | piece 150 | pritong isda | 480 | tilapia 620, oil 35
+Fried galunggong | 🐟 | filipino | piece 80 | round scad pritong isda | 480 | mackerel 620, oil 35
+Tuyo, fried dried fish | 🐟 | filipino | piece 15, three pieces 45 | dried herring salted | 95 | tuyo 95, oil 6
+Dilis, fried anchovies | 🐟 | filipino | handful 20 | dried anchovy | 100 | anchovy 270, oil 10, sugar 5
+Tinapa, smoked fish | 🐟 | filipino | piece 70 | smoked herring galunggong | 100 | herring 125
+Kinilaw na tuna | 🐟 | filipino | serving 150 | raw fish vinegar ceviche tanigue | 700 | tuna 500, vinegar 80, onion 60, ginger 20, chili 15, cococream 60
+Kilawin na tanigue | 🐟 | filipino | serving 150 | mackerel vinegar raw fish | 680 | mackerel 500, vinegar 90, onion 60, ginger 20, chili 15
+Tahong soup | 🦪 | filipino | bowl 300 | mussels ginger tinola | 1300 | mussel 400, ginger 25, onion 50, malunggay 30, garlic 10, oil 10, patis 10, water 850
+Baked tahong | 🦪 | filipino | serving 120 | mussels cheese garlic butter | 520 | mussel 450, butter 50, cheese 80, garlic 20
+Halaan soup | 🦪 | filipino | bowl 300 | clams ginger | 1300 | clam 380, ginger 25, onion 50, malunggay 30, garlic 10, oil 10, water 880
+Ginataang alimasag | 🥘 | filipino | serving 220 | crab coconut squash | 1200 | crab 450, cocomilk 400, squash 250, sitaw 100, ginger 15, garlic 10, onion 50, patis 15
+Buttered shrimp | 🍤 | filipino | serving 150 | garlic halabos hipon | 540 | shrimp 600, butter 60, garlic 25, sugar 8
+Calamares, Filipino style | 🦑 | filipino | serving 130 | fried squid rings | 560 | squid 450, flour 90, starch 30, egg 40, oil 65
+Okoy | 🍤 | filipino | piece 60 | ukoy shrimp fritter squash | 520 | shrimp 150, squash 150, sprouts 80, flour 80, starch 40, egg 40, oil 65, water 60
+Tokwa't baboy | 🥘 | filipino | serving 180 | tofu pork ears vinegar | 700 | tofu 350, belly 250, vinegar 60, soy 50, onion 50, oil 30, sugar 5, melted -30
+Embutido | 🍖 | filipino | slice 50, three slices 150 | pork meatloaf | 1000 | gpork 700, egg 150, hotdog 80, carrot 80, crumbs 60, raisins 40, cheese 60, ketchup 30, onion 50
+Morcon | 🥩 | filipino | slice 100 | beef roll | 1100 | stew 800, hotdog 100, egg 100, carrot 80, cheese 60, tomsauce 150, soy 40, oil 30, onion 50
+Lengua estofado | 🥩 | filipino | serving 200 | ox tongue mushroom | 1100 | btongue 800, tomsauce 150, soy 40, butter 30, onion 80, carrot 80, garlic 10, flour 15, water 250
+Beef pares | 🥘 | filipino | bowl 250 | sweet beef stew | 1200 | brisket 800, soy 60, brown 60, garlic 15, onion 50, ginger 10, starch 12, water 600
+Pares with garlic rice | 🍛 | filipino | plate 500 | beef pares meal | 500 | brisket 170, soy 12, brown 12, rice 240, oil 8, garlic 6, water 120
+Pork humba | 🥘 | filipino | serving 200 | sweet braised pork belly visayas | 950 | belly 800, soy 60, vinegar 60, brown 80, pineapple 80, garlic 15, water 200, melted -80
+Pata tim | 🍖 | filipino | serving 220 | braised pork leg | 1300 | leg 900, pfeet 200, soy 70, brown 70, pechay 120, starch 12, garlic 15, water 400
+Bistek tagalog | 🥩 | filipino | serving 200 | beef steak onion calamansi soy | 850 | stew 750, soy 60, onion 200, oil 35, garlic 10, water 120
+Pork steak, Filipino style | 🥩 | filipino | serving 200 | bistek baboy | 850 | pork 750, soy 60, onion 200, oil 30, garlic 10, water 120
+Beef salpicao | 🥩 | filipino | serving 170 | garlic beef cubes | 560 | stew 700, garlic 40, butter 25, oil 20, soy 25, oystersauce 20
+Beef broccoli, Filipino style | 🥩 | filipino | serving 200 | brokoli | 900 | stew 500, broccoli 350, oystersauce 50, soy 25, starch 12, garlic 10, oil 25, water 120
+Hamonado | 🍖 | filipino | serving 200 | pork pineapple sweet hamonadong baboy | 1000 | pork 800, pineapple 200, brown 80, soy 50, garlic 10, oil 15, water 150
+Pininyahang manok | 🍗 | filipino | serving 240 | pineapple chicken milk | 1400 | thigh 850, pineapple 250, evap 180, bellpepper 80, carrot 100, onion 60, garlic 10, oil 15, patis 20
+Chicken pastel | 🥘 | filipino | serving 240 | creamy chicken pie | 1500 | thigh 700, hotdog 100, potato 200, carrot 120, evap 200, cream 100, butter 40, flour 30, onion 60, water 200
+Fried chicken, Filipino style | 🍗 | filipino | piece 110 | pritong manok | 700 | thigh 900, flour 70, oil 60, patis 15
+Kamayan rice plate with adobo | 🍛 | filipino | plate 400 | adobo rice meal kanin | 400 | thigh 170, soy 14, vinegar 14, garlic 4, rice 240
+Sinangag | 🍛 | filipino | cup 160, plate 240 | garlic fried rice | 640 | rice 620, oil 25, garlic 20
+Aligue rice | 🍛 | filipino | cup 180 | crab fat rice taba ng talangka | 660 | rice 600, crab 40, yolk 30, butter 30, garlic 15
+Bagoong rice | 🍛 | filipino | plate 300 | shrimp paste fried rice mango | 900 | rice 600, pork 120, egg 60, mango 60, shrimp 30, brown 15, oil 25, garlic 10
+Java rice | 🍛 | filipino | cup 170 | yellow annatto rice | 660 | rice 620, marg 30, garlic 10, ketchup 15
+Valenciana | 🥘 | filipino | plate 280 | arroz glutinous rice paella | 1900 | sticky 350, rawrice 150, thigh 350, chorizo 120, hotdog 80, bellpepper 80, peas 60, egg 100, cocomilk 200, onion 60, oil 30, water 700
+Bringhe | 🥘 | filipino | plate 250 | sticky rice coconut chicken pampanga | 1700 | sticky 500, thigh 350, cocomilk 400, bellpepper 60, egg 100, onion 60, garlic 10, patis 25, water 500
+Siopao asado | 🥟 | filipino | piece 120 | steamed bun pork bola | 1000 | flour 450, pork 350, sugar 90, soy 40, oil 30, starch 10, milk 150, water 100
+Siomai, pork | 🥟 | filipino | piece 20, four pieces 80 | steamed dumpling | 700 | gpork 450, shrimp 60, flour 100, carrot 50, onion 50, egg 40, soy 15, water 40
+Pork empanada, Filipino style | 🥟 | filipino | piece 90 | baked fried pastry | 1100 | flour 450, gpork 280, butter 120, potato 120, carrot 60, raisins 30, egg 50, sugar 30, oil 40, water 100
+Vigan empanada | 🥟 | filipino | piece 170 | ilocos orange egg longganisa papaya | 680 | riceflour 220, gpork 150, egg 200, papaya 120, oil 70, water 130
+Pandesal | 🍞 | filipino | piece 30, large piece 45 | filipino bread roll salt bread | 840 | flour 540, sugar 55, oil 25, egg 30, milk 100, crumbs 20, water 180
+Pandesal with egg | 🥪 | filipino | piece 90 | bread itlog | 180 | flour 56, sugar 6, oil 12, egg 100, milk 12, water 20
+Spanish bread | 🍞 | filipino | piece 50 | sweet filled roll | 900 | flour 480, sugar 110, marg 120, egg 50, milk 150, crumbs 60, water 60
+Ensaymada | 🍞 | filipino | piece 75 | sweet brioche cheese butter | 950 | flour 420, sugar 120, butter 140, yolk 60, milk 150, cheddar 80
+Monay | 🍞 | filipino | piece 80 | dense bread roll putok | 840 | flour 540, sugar 80, oil 25, milk 160, egg 40, water 80
+Pan de coco | 🍞 | filipino | piece 55 | coconut filled bread | 950 | flour 430, coconut 150, brown 110, oil 30, milk 130, egg 40, water 90
+Kababayan bread | 🧁 | filipino | piece 45 | yellow muffin hat | 720 | flour 260, sugar 190, egg 110, oil 80, milk 160
+Putok bread | 🍞 | filipino | piece 60 | star bread | 780 | flour 500, sugar 110, marg 50, milk 130, water 90
+Pianono | 🍰 | filipino | slice 50 | sponge roll cake margarine | 640 | flour 130, sugar 180, egg 330, marg 60
+Mamon | 🧁 | filipino | piece 55 | sponge cake chiffon | 650 | flour 150, sugar 170, egg 280, butter 70, milk 60
+Taisan | 🍰 | filipino | slice 60 | chiffon loaf cake pampanga | 680 | flour 170, sugar 190, egg 270, butter 70, milk 60
+Crema de fruta | 🍰 | filipino | slice 120 | fruit custard cake | 1500 | flour 110, sugar 220, egg 300, milk 400, pineapple 150, papaya 100, starch 40, gelatin 10, water 300
+Mango float | 🍰 | filipino | slice 130 | graham icebox cake refrigerator | 1300 | graham 250, cream 350, condensed 300, mango 450
+Buko pie | 🥧 | filipino | slice 130 | young coconut | 1300 | flour 350, butter 150, coconut 350, sugar 130, evap 200, starch 50, egg 40, water 100
+Egg pie | 🥧 | filipino | slice 120 | custard tart | 1200 | flour 250, butter 110, egg 300, sugar 170, evap 350, water 80
+Leche flan | 🍮 | filipino | slice 80 | caramel custard | 850 | yolk 180, condensed 390, evap 250, sugar 90
+Halo-halo | 🍨 | filipino | glass 400 | shaved ice mixed dessert | 400 | kidney 25, banana 30, jackfruit 20, coconut 15, ube 25, sugar 30, evap 80, icecream 45, water 150
+Mais con yelo | 🍨 | filipino | glass 350 | corn shaved ice | 350 | corn 80, sugar 20, evap 90, water 170
+Saba con yelo | 🍨 | filipino | glass 350 | banana shaved ice minatamis | 350 | saba 100, brown 30, evap 80, water 150
+Ube halaya | 🍮 | filipino | serving 70 | purple yam jam | 1000 | ube 550, condensed 390, evap 200, butter 80
+Biko | 🍘 | filipino | slice 90 | sticky rice cake coconut brown sugar | 1300 | sticky 400, cocomilk 600, brown 280, water 300
+Bibingka | 🥞 | filipino | piece 120 | rice cake christmas salted egg | 900 | riceflour 280, sugar 150, cocomilk 280, egg 150, butter 50, duckegg 50, coconut 40
+Puto | 🧁 | filipino | piece 30, three pieces 90 | steamed rice cake cheese | 850 | riceflour 280, sugar 160, milk 300, egg 50, butter 30, cheese 40, water 60
+Puto bumbong | 🍘 | filipino | serving 100 | purple sticky rice christmas | 620 | sticky 300, coconut 60, butter 40, brown 50, water 250
+Kutsinta | 🍮 | filipino | piece 35 | brown rice cake kuchinta | 850 | riceflour 130, tapioca 80, brown 200, coconut 50, water 500
+Suman | 🍘 | filipino | piece 80 | sticky rice banana leaf | 1150 | sticky 450, cocomilk 420, sugar 70, water 300
+Palitaw | 🍘 | filipino | piece 30 | flat rice cake sesame coconut | 650 | riceflour 300, coconut 90, sugar 60, sesame 15, water 260
+Sapin-sapin | 🍮 | filipino | slice 80 | layered rice cake | 1200 | riceflour 230, tapioca 60, condensed 300, cocomilk 400, sugar 80, ube 80, water 150
+Maja blanca | 🍮 | filipino | slice 90 | coconut corn pudding | 1300 | cocomilk 500, starch 120, sugar 140, corn 150, evap 200, water 300
+Cassava cake | 🍰 | filipino | slice 100 | kamoteng kahoy bibingka | 1300 | cassava 700, cocomilk 280, condensed 250, evap 150, egg 100, butter 30, cheese 40
+Pichi-pichi | 🍮 | filipino | piece 40 | cassava coconut | 750 | cassava 300, sugar 150, coconut 70, water 400
+Espasol | 🍘 | filipino | piece 35 | rice flour coconut laguna | 750 | sticky 350, cocomilk 280, sugar 160, coconut 40, water 80
+Tupig | 🍘 | filipino | piece 45 | grilled rice cake ilocos | 720 | sticky 350, coconut 140, brown 140, cocomilk 180
+Kalamay | 🍮 | filipino | serving 80 | sticky coconut sweet bohol | 900 | riceflour 200, cocomilk 550, brown 280, peanut 40, water 150
+Tikoy | 🍘 | filipino | slice 45 | sticky rice cake nian gao | 900 | riceflour 380, sugar 260, egg 50, oil 30, water 280
+Hopia, mung bean | 🥮 | filipino | piece 45 | monggo pastry | 780 | flour 280, mung 160, sugar 170, lard 100, water 170
+Ube hopia | 🥮 | filipino | piece 45 | purple yam pastry | 780 | flour 280, ube 220, sugar 160, lard 100, water 60
+Buchi | 🧆 | filipino | piece 45 | sesame ball fried butsi | 640 | riceflour 280, mung 60, sugar 100, sesame 40, oil 50, water 220
+Taho | 🍮 | filipino | cup 250 | silken tofu syrup sago arnibal | 500 | tofu 170, brown 55, tapioca 15, water 270
+Binignit | 🥣 | filipino | bowl 280 | ginataang bilo-bilo halo sweet stew | 1900 | camote 250, saba 250, taro 150, riceflour 100, tapioca 40, cocomilk 500, sugar 130, jackfruit 60, water 600
+Buko pandan | 🍮 | filipino | cup 180 | young coconut jelly cream dessert | 1300 | coconut 250, gelatin 15, cream 250, condensed 300, tapioca 40, water 550
+Buko salad | 🥗 | filipino | cup 180 | coconut fruit cream | 1400 | coconut 300, pineapple 250, papaya 200, cream 250, condensed 300, cheese 60, water 100
+Fruit salad, Filipino style | 🥗 | filipino | cup 180 | fruit cocktail cream condensed milk | 1300 | pineapple 350, papaya 250, coconut 100, cream 250, condensed 300, raisins 30
+Macaroni salad, Filipino style | 🥗 | filipino | cup 180 | sweet mayonnaise chicken pineapple | 1500 | pasta 350, mayo 280, breast 200, pineapple 200, condensed 120, carrot 80, cheese 100, raisins 40, water 350
+Polvoron | 🍪 | filipino | piece 25 | milk powder shortbread | 560 | flour 230, sugar 130, butter 150, evap 80
+Pastillas | 🍬 | filipino | piece 12 | milk candy | 520 | condensed 390, evap 120, sugar 60
+Yema | 🍬 | filipino | piece 15 | egg yolk candy | 480 | condensed 390, yolk 110, butter 15
+Barquillos | 🍪 | filipino | piece 8, five pieces 40 | rolled wafer | 400 | flour 180, sugar 130, egg 90, butter 60, milk 100
+Lengua de gato | 🍪 | filipino | piece 6, five pieces 30 | butter cookie | 420 | flour 160, sugar 130, butter 150, egg 60
+Otap | 🍪 | filipino | piece 20 | sugar pastry cebu | 480 | flour 280, sugar 110, lard 110, water 90
+Peanut brittle | 🥜 | filipino | piece 30 | mani | 480 | peanut 250, sugar 230, butter 10
+Adobong mani | 🥜 | filipino | handful 30 | fried garlic peanuts street food | 500 | peanut 470, oil 25, garlic 15
+Kornik | 🌽 | filipino | handful 30 | cornick fried corn garlic | 480 | cornmeal 390, oil 95, garlic 5
+Kropek | 🍤 | filipino | handful 20 | prawn cracker | 400 | tapioca 290, shrimp 60, oil 90
+Bulalo steak | 🥩 | filipino | serving 250 | sizzling beef shank gravy | 1000 | shank 800, butter 30, flour 25, onion 60, soy 30, evap 60, water 250
+Crispy kangkong | 🥬 | filipino | serving 80 | fried water spinach | 330 | kangkong 150, flour 100, starch 40, egg 40, oil 75
+Ensaladang talong | 🥗 | filipino | serving 120 | grilled eggplant salad | 480 | eggplant 420, tomato 80, onion 40, vinegar 25, patis 5
+Ensaladang mangga | 🥗 | filipino | serving 100 | green mango salad bagoong | 420 | mango 300, tomato 70, onion 40, anchovy 15, vinegar 10
+Atchara | 🥒 | filipino | serving 50 | pickled papaya | 700 | papaya 450, carrot 70, bellpepper 40, vinegar 120, sugar 110, ginger 10
+Chicken binakol | 🍲 | filipino | bowl 350 | coconut water soup iloilo | 2200 | thigh 800, coconut 150, chayote 200, malunggay 40, ginger 25, onion 60, patis 30, water 1100
+Tiyula itum | 🍲 | filipino | bowl 320 | black beef soup tausug mindanao | 2000 | shank 800, coconut 120, onion 80, ginger 40, garlic 20, chili 20, oil 20, water 1200
+Beef rendang, Maranao style | 🥘 | filipino | serving 180 | randang mindanao | 900 | stew 850, cocomilk 400, coconut 80, onion 80, ginger 20, garlic 15, chili 20, oil 20
+Pastil | 🍚 | filipino | piece 200 | maguindanao rice chicken banana leaf | 600 | rice 450, breast 160, soy 15, oil 20, onion 20, garlic 6
+Satti | 🍖 | filipino | serving 300 | zamboanga skewers spicy sauce rice | 900 | stew 300, rice 350, peanut 40, starch 15, brown 20, oil 15, chili 20, water 250
+Curacha in coconut sauce | 🥘 | filipino | serving 250 | alavar crab zamboanga | 1000 | crab 600, cocomilk 300, cococream 100, garlic 10, ginger 10, onion 40
+KBL, beans pork and jackfruit | 🍲 | filipino | bowl 320 | kadyos baboy langka ilonggo | 1900 | pork 500, kidney 350, jackfruit 250, onion 40, patis 25, water 1000
+Dinengdeng | 🍲 | filipino | bowl 280 | ilocano vegetables fish bagoong inabraw | 1500 | squash 200, okra 80, eggplant 120, malunggay 60, sitaw 80, tilapia 150, anchovy 40, water 900
+Igado | 🥘 | filipino | serving 180 | ilocano pork liver | 900 | pork 500, pliver 250, soy 50, vinegar 60, bellpepper 80, peas 40, garlic 15, onion 50, oil 25
+Bagnet | 🥓 | filipino | serving 100 | ilocos crispy pork belly | 500 | belly 850, oil 20, melted -250
+Sardines with rice | 🍚 | budget | plate 340 | sardinas kanin ligo 555 | 340 | sardines 90, tomsauce 50, rice 200
+Sauteed sardines | 🥫 | budget | serving 150 | ginisang sardinas | 450 | sardines 180, tomsauce 90, onion 60, garlic 8, oil 15, water 110
+Sardines with misua | 🍜 | budget | bowl 320 | sardinas noodle soup | 1100 | sardines 180, tomsauce 60, pasta 90, onion 50, garlic 8, oil 12, water 750
+Sardines with malunggay | 🍲 | budget | bowl 260 | sardinas moringa soup | 900 | sardines 180, tomsauce 60, malunggay 40, onion 40, garlic 8, oil 10, water 580
+Sardines with egg | 🍳 | budget | serving 170 | sardinas itlog | 340 | sardines 90, tomsauce 40, egg 150, onion 30, oil 15, water 30
+Instant noodles, cooked with egg | 🍜 | budget | bowl 450 | lucky me mami itlog ramen | 450 | ramen 60, egg 50, water 350
+Instant noodles with egg and rice | 🍜 | budget | bowl 600 | mami kanin itlog | 600 | ramen 60, egg 50, rice 180, water 320
+Instant pancit canton, one pack cooked | 🍝 | budget | pack 130, two packs 260 | lucky me dry noodles | 130 | ramen 65, oil 5, water 65
+Instant pancit canton with egg | 🍝 | budget | plate 185 | lucky me itlog | 185 | ramen 65, oil 9, egg 50, water 65
+Instant pancit canton with rice | 🍝 | budget | plate 310 | lucky me kanin | 310 | ramen 65, oil 5, rice 180, water 65
+Pancit canton sandwich | 🥪 | budget | piece 190 | noodles pandesal bread | 190 | ramen 65, oil 5, bread 60, water 62
+Rice with soy sauce and oil | 🍚 | budget | plate 215 | kanin toyo mantika | 215 | rice 200, soy 10, oil 7
+Rice with salt | 🍚 | budget | plate 200 | kanin asin | 200 | rice 200
+Rice with soy sauce and egg | 🍚 | budget | plate 265 | kanin toyo itlog tamago | 265 | rice 200, egg 50, soy 8, oil 7
+Rice with egg | 🍳 | budget | plate 260, two eggs 315 | kanin itlog fried egg | 260 | rice 200, egg 55, oil 7
+Rice with fish sauce | 🍚 | budget | plate 208 | kanin patis | 208 | rice 200, patis 8
+Rice with banana | 🍌 | budget | plate 300 | kanin saging | 300 | rice 200, banana 100
+Rice with coffee | 🍚 | budget | bowl 350 | kanin kape | 350 | rice 200, coffee 2, sugar 10, water 140
+Rice with sugar and milk | 🍚 | budget | bowl 260 | kanin gatas asukal | 260 | rice 180, evap 65, sugar 12
+Rice with margarine and sugar | 🍚 | budget | plate 220 | kanin star margarine | 220 | rice 200, marg 12, sugar 8
+Rice with ketchup | 🍚 | budget | plate 225 | kanin banana ketchup | 225 | rice 200, ketchup 25
+Rice with chicharon | 🍚 | budget | plate 230 | kanin pork rind vinegar | 230 | rice 200, rind 20, vinegar 10
+Rice with gravy | 🍚 | budget | plate 260 | kanin | 260 | rice 200, flour 5, marg 6, evap 10, water 42
+Rice with tuyo | 🍚 | budget | plate 240 | kanin dried fish | 240 | rice 200, tuyo 35, oil 4
+Rice with tinapa | 🍚 | budget | plate 270 | kanin smoked fish | 270 | rice 200, herring 85
+Rice with bagoong | 🍚 | budget | plate 215 | kanin shrimp paste | 215 | rice 200, shrimp 8, sugar 3, oil 4
+Rice with hotdog | 🌭 | budget | plate 290, two hotdogs 380 | kanin | 290 | rice 200, hotdog 85, oil 5
+Rice with corned beef | 🍛 | budget | plate 290 | kanin ginisang | 290 | rice 200, cornedbeef 75, onion 10, oil 6
+Rice with luncheon meat | 🍛 | budget | plate 270 | kanin spam maling | 270 | rice 200, spam 70, oil 3
+Rice with canned tuna | 🍛 | budget | plate 280 | kanin century | 280 | rice 200, tunacan 80
+Rice with fried tofu | 🍛 | budget | plate 310 | kanin tokwa toyo | 310 | rice 200, tofu 110, oil 9, soy 8
+Rice with monggo | 🍛 | budget | plate 420 | kanin munggo mung bean | 420 | rice 200, mung 32, malunggay 6, onion 8, oil 3, water 180
+Rice with peanut butter | 🍚 | budget | plate 232 | kanin | 232 | rice 200, pbutter 32
+Corned beef with potatoes | 🥘 | budget | serving 180 | ginisang corned beef patatas | 650 | cornedbeef 260, potato 300, onion 60, garlic 8, oil 15, water 80
+Corned beef with cabbage | 🥬 | budget | serving 180 | repolyo canned | 650 | cornedbeef 260, cabbage 320, onion 60, garlic 8, oil 12, water 40
+Fried rice with egg and hotdog | 🍛 | budget | plate 330 | leftover sinangag | 660 | rice 450, egg 100, hotdog 90, oil 20, garlic 8, onion 20
+Fried rice with sardines | 🍛 | budget | plate 320 | sinangag sardinas | 640 | rice 450, sardines 130, oil 20, garlic 8, onion 30
+Scrambled egg with rice in the pan | 🍳 | budget | plate 300 | itlog kanin | 300 | rice 200, egg 100, oil 10
+Egg drop soup, simple | 🍲 | budget | bowl 300 | itlog sabaw | 900 | egg 100, starch 12, onion 20, oil 5, soy 10, water 760
+Rice porridge with egg | 🥣 | budget | bowl 350 | lugaw itlog congee | 1400 | rawrice 130, egg 150, ginger 10, garlic 8, patis 12, water 1300
+Bread with sugar and margarine | 🍞 | budget | slice 40, two slices 80 | tinapay star | 40 | bread 28, marg 7, sugar 5
+Bread with condensed milk | 🍞 | budget | slice 45, two slices 90 | tinapay gatas | 45 | bread 28, condensed 17
+Bread with mayonnaise | 🥪 | budget | sandwich 75 | tinapay mayo | 75 | bread 56, mayo 19
+Banana and peanut butter sandwich | 🥪 | budget | sandwich 150 | saging | 150 | bread 56, pbutter 30, banana 64
+Egg sandwich | 🥪 | budget | sandwich 126 | itlog mayo | 126 | bread 56, egg 55, mayo 15
+Cheese sandwich | 🥪 | budget | sandwich 85 | keso | 85 | bread 56, cheese 29
+Grilled cheese sandwich | 🥪 | budget | sandwich 105 | toastie keso | 105 | bread 56, cheese 42, butter 10
+Peanut butter and jam sandwich | 🥪 | budget | sandwich 105 | pbj jelly | 105 | bread 56, pbutter 30, sugar 12, water 7
+Hotdog in sliced bread | 🌭 | budget | piece 90 | tinapay | 90 | bread 28, hotdog 50, ketchup 12
+Luncheon meat sandwich | 🥪 | budget | sandwich 125 | spam | 125 | bread 56, spam 60, mayo 9
+Sardine sandwich | 🥪 | budget | sandwich 120 | sardinas tinapay | 120 | bread 56, sardines 55, mayo 9
+Tuna pasta | 🍝 | budget | plate 300 | canned tuna spaghetti | 1100 | pasta 300, tunacan 200, tomsauce 200, garlic 10, onion 50, oil 20, water 350
+Pasta with garlic and oil | 🍝 | budget | plate 260 | aglio e olio | 520 | pasta 200, oil 40, garlic 20, water 270
+Pasta with butter | 🍝 | budget | plate 250 | noodles plain | 500 | pasta 200, butter 30, water 275
+Pasta with ketchup | 🍝 | budget | plate 280 | noodles | 560 | pasta 200, ketchup 80, oil 5, water 280
+Ramen with cheese | 🍜 | budget | bowl 460 | instant noodles keso | 460 | ramen 85, cheese 25, water 360
+Ramen with peanut butter | 🍜 | budget | bowl 460 | instant noodles | 460 | ramen 85, pbutter 30, water 350
+Ramen with hotdog | 🍜 | budget | bowl 500 | instant noodles | 500 | ramen 85, hotdog 50, water 370
+Ramen with vegetables and egg | 🍜 | budget | bowl 560 | instant noodles upgrade | 560 | ramen 85, egg 50, cabbage 50, carrot 20, water 370
+Beans on toast | 🫘 | budget | plate 260 | baked beans bread | 260 | bakedbeans 200, bread 56, butter 6
+Beans and rice | 🫘 | budget | plate 350 | black beans | 350 | blackbeans 150, rice 190, oil 6, onion 15
+Lentil soup, simple | 🍲 | budget | bowl 350 | dal | 1600 | lentil 250, onion 100, carrot 100, garlic 10, oil 20, tomato 100, water 1200
+Dal with rice | 🍛 | budget | plate 400 | lentils daal bhat | 400 | lentil 50, onion 15, oil 7, tomato 15, rice 200, water 130
+Chickpea curry with rice | 🍛 | budget | plate 430 | chana masala | 430 | chickpeas 140, tomato 60, onion 25, oil 10, rice 200
+Oats with banana | 🥣 | budget | bowl 350 | oatmeal saging | 350 | oats 45, banana 100, water 210
+Oats with milk and sugar | 🥣 | budget | bowl 320 | oatmeal gatas | 320 | oats 45, milk 150, sugar 10, water 120
+Oats with egg | 🥣 | budget | bowl 320 | savoury oatmeal itlog | 320 | oats 50, egg 50, water 230
+Oats with peanut butter | 🥣 | budget | bowl 320 | oatmeal | 320 | oats 50, pbutter 25, milk 100, water 150
+Overnight oats | 🥣 | budget | jar 300 | oatmeal yogurt | 300 | oats 50, milk 130, yogurt 80, banana 40
+Egg and potato hash | 🥘 | budget | plate 300 | patatas itlog | 600 | potato 480, egg 150, onion 50, oil 25
+Potato and egg curry | 🍛 | budget | serving 280 | aloo anda | 1100 | potato 400, egg 200, tomato 150, onion 100, oil 30, garlic 10, water 250
+Cabbage and egg stir fry | 🥬 | budget | serving 200 | repolyo itlog | 600 | cabbage 400, egg 150, oil 20, garlic 8, soy 12, onion 30
+Tofu and egg stir fry | 🥘 | budget | serving 200 | tokwa itlog | 560 | tofu 300, egg 150, oil 25, soy 20, onion 50, garlic 8, water 20
+Tomato and egg stir fry | 🍳 | budget | serving 220 | kamatis itlog chinese | 560 | tomato 350, egg 200, oil 25, sugar 6, garlic 5
+Corn dog | 🌭 | budget | piece 100 | fried hotdog stick | 100 | hotdog 45, cornmeal 15, flour 14, milk 18, egg 6, sugar 3, oil 10
+Boiled saba banana | 🍌 | budget | piece 80 | nilagang saging | 100 | saba 100
+Boiled cassava with sugar | 🍠 | budget | serving 160 | nilagang kamoteng kahoy | 160 | cassava 145, sugar 10, water 5
+Boiled peanuts, street food | 🥜 | budget | cup 100 | nilagang mani | 180 | peanut 100, water 80
+Chili mac | 🍝 | budget | plate 320 | macaroni beans beef | 1700 | pasta 300, gbeef 350, kidney 300, tomsauce 400, onion 80, cheese 80, water 300
+Tuna rice bowl with mayo | 🍚 | budget | bowl 310 | century kanin | 310 | rice 200, tunacan 80, mayo 20, soy 8
+Bibimbap | 🍚 | world | bowl 500 | korean mixed rice | 500 | rice 220, gbeef 80, egg 50, spinach 50, sprouts 50, carrot 30, oil 10, sugar 5, sesame 3
+Kimbap | 🍚 | world | roll 220 | gimbap korean rice roll | 660 | rice 420, egg 60, carrot 50, spinach 50, ham 60, oil 15, sesame 5
+Tteokbokki | 🍲 | world | bowl 300 | korean spicy rice cake | 900 | riceflour 280, sugar 40, ketchup 30, cod 80, onion 40, chili 20, water 480
+Japchae | 🍝 | world | plate 250 | korean glass noodles | 1000 | glass 250, stew 150, spinach 80, carrot 80, onion 80, soy 50, sugar 25, oil 35, sesame 5, water 400
+Bulgogi | 🥩 | world | serving 180 | korean beef | 700 | stew 700, soy 60, sugar 35, onion 100, garlic 15, oil 15
+Samgyeopsal | 🥓 | world | serving 200 | korean grilled pork belly samgyup | 620 | belly 900, melted -210
+Korean fried chicken | 🍗 | world | serving 200 | yangnyeom | 900 | wing 850, starch 90, oil 90, ketchup 60, honey 60, soy 25, garlic 15
+Kimchi fried rice | 🍛 | world | plate 330 | bokkeumbap | 660 | rice 440, cabbage 120, egg 100, oil 20, spam 60, sesame 3
+Katsudon | 🍛 | world | bowl 500 | japanese pork cutlet rice | 500 | rice 230, leg 110, egg 70, crumbs 20, flour 8, oil 18, onion 40, soy 15, sugar 8, water 40
+Tonkatsu | 🥩 | world | piece 160 | japanese fried pork cutlet | 640 | leg 560, crumbs 80, flour 35, egg 50, oil 70
+Chicken teriyaki | 🍗 | world | serving 180 | japanese | 720 | thigh 850, soy 60, sugar 50, starch 8, oil 10, ginger 5
+Gyudon | 🍛 | world | bowl 420 | japanese beef rice bowl | 420 | rice 230, brisket 130, onion 50, soy 15, sugar 8, water 60
+Chicken karaage | 🍗 | world | piece 35, five pieces 175 | japanese fried chicken | 700 | thigh 750, starch 90, soy 35, oil 65, ginger 10
+Tempura shrimp | 🍤 | world | piece 35, three pieces 105 | japanese prawn | 560 | shrimp 350, flour 110, egg 40, oil 80, water 100
+Takoyaki | 🧆 | world | piece 28, six pieces 168 | octopus balls japanese | 840 | flour 200, egg 100, octopus 150, cabbage 60, mayo 50, oil 30, water 380
+Okonomiyaki | 🥞 | world | piece 300 | japanese cabbage pancake | 900 | flour 180, egg 150, cabbage 350, belly 120, mayo 40, oil 20, ketchup 25, water 150
+Miso soup | 🍲 | world | bowl 240 | japanese tofu | 960 | miso 55, tofu 120, onion 15, water 800
+Onigiri, tuna mayo | 🍚 | world | piece 110 | japanese rice ball | 440 | rice 360, tunacan 60, mayo 25
+Tonkotsu ramen | 🍜 | world | bowl 650 | japanese pork noodle soup | 650 | eggnoodlecooked 230, belly 80, egg 50, lard 14, soy 15, sprouts 20, water 340
+Beef pho | 🍜 | world | bowl 600 | vietnamese noodle soup | 600 | bihoncooked 220, stew 110, onion 20, sprouts 30, patis 12, oil 3, water 260
+Banh mi | 🥖 | world | sandwich 250 | vietnamese baguette pork | 250 | bread 115, pork 80, mayo 15, carrot 20, radish 20, cliver 10, soy 5
+Fresh rice paper roll | 🥟 | world | piece 70 | vietnamese summer roll shrimp | 560 | bihoncooked 230, shrimp 120, riceflour 70, carrot 50, spinach 40, pork 60, water 40
+Pad thai | 🍝 | world | plate 350 | thai rice noodles | 1000 | bihon 260, shrimp 180, egg 120, tofu 100, peanut 50, sprouts 80, brown 50, patis 40, oil 45, water 300
+Green curry with chicken | 🍛 | world | serving 280 | thai gaeng | 1300 | thigh 550, cocomilk 400, eggplant 200, chili 40, brown 15, patis 30, garlic 15, water 150
+Tom yum soup | 🍲 | world | bowl 320 | thai shrimp sour | 1500 | shrimp 350, tomato 120, onion 60, chili 20, patis 35, ginger 15, water 950
+Mango sticky rice | 🥭 | world | plate 250 | thai dessert | 1000 | sticky 250, cocomilk 280, sugar 90, mango 350, water 250
+Nasi goreng | 🍛 | world | plate 380 | indonesian fried rice | 760 | rice 480, egg 110, breast 100, soy 20, brown 12, oil 30, garlic 10, onion 40, chili 8
+Mie goreng | 🍝 | world | plate 330 | indonesian fried noodles | 900 | eggnoodlecooked 550, egg 100, breast 100, cabbage 80, soy 30, brown 15, oil 35, garlic 10
+Beef rendang | 🥘 | world | serving 180 | indonesian malaysian | 900 | stew 900, cocomilk 500, coconut 60, onion 80, chili 25, garlic 15, ginger 15, brown 15, oil 20
+Chicken satay with peanut sauce | 🍖 | world | five sticks 180 | sate | 800 | thigh 700, pbutter 90, cocomilk 80, brown 25, soy 25, oil 10
+Gado-gado | 🥗 | world | plate 320 | indonesian salad peanut | 1000 | potato 200, cabbage 150, snap 120, sprouts 100, tofu 150, egg 100, pbutter 90, cocomilk 60, brown 15, soy 10
+Nasi lemak | 🍛 | world | plate 360 | malaysian coconut rice | 360 | rice 190, cocomilk 50, egg 50, peanut 15, anchovy 20, chili 15, onion 15, oil 8, sugar 5
+Laksa | 🍜 | world | bowl 550 | malaysian coconut noodle soup | 1100 | bihoncooked 350, cocomilk 220, shrimp 120, tofu 100, sprouts 50, chili 20, oil 15, patis 15, water 230
+Hainanese chicken rice | 🍗 | world | plate 420 | singapore | 420 | rawrice 80, breast 150, oil 10, garlic 4, ginger 4, soy 8, water 170
+Char siu pork | 🍖 | world | serving 120 | chinese roast barbecue pork | 620 | pork 800, sugar 60, honey 40, soy 50, melted -40
+Mapo tofu | 🥘 | world | serving 250 | chinese sichuan | 1000 | tofu 500, gpork 180, soy 35, oil 35, chili 20, garlic 15, starch 12, water 230
+Dumplings, pork, boiled | 🥟 | world | piece 22, eight pieces 176 | jiaozi gyoza mandu | 900 | gpork 350, flour 320, cabbage 180, soy 20, ginger 8, water 180
+Wonton noodle soup | 🍜 | world | bowl 500 | chinese | 1000 | eggnoodlecooked 300, gpork 120, shrimp 60, flour 70, soy 15, pechay 60, water 400
+Congee with pork | 🥣 | world | bowl 400 | chinese porridge century egg | 1600 | rawrice 130, gpork 150, egg 50, ginger 10, soy 10, water 1350
+Butter chicken | 🍛 | world | serving 250 | indian murgh makhani | 1300 | thigh 700, tomsauce 350, cream 150, butter 60, yogurt 80, onion 80, garlic 15, ginger 10
+Chicken tikka masala | 🍛 | world | serving 250 | indian curry | 1300 | breast 650, tomsauce 350, cream 100, yogurt 100, onion 100, oil 35, garlic 15, ginger 10
+Chicken biryani | 🍛 | world | plate 350 | indian rice | 1700 | rawrice 380, thigh 650, yogurt 100, onion 150, oil 70, ginger 10, garlic 15, water 600
+Palak paneer | 🍛 | world | serving 220 | indian spinach cheese | 900 | spinach 500, mozza 200, onion 100, cream 60, oil 30, tomato 100, garlic 10
+Samosa | 🥟 | world | piece 80 | indian fried pastry potato | 800 | flour 250, potato 350, peas 80, oil 110, onion 40, water 100
+Chapati | 🫓 | world | piece 40 | roti flatbread indian | 400 | flour 260, oil 12, water 160
+Shawarma, chicken | 🌯 | world | wrap 260 | middle eastern | 260 | ftortilla 70, thigh 140, yogurt 20, mayo 15, tomato 25, cabbage 25, onion 10
+Shawarma rice | 🍛 | world | plate 400 | beef garlic sauce | 400 | rice 220, stew 130, yogurt 20, mayo 20, tomato 20, onion 10, oil 6
+Doner kebab | 🌯 | world | wrap 350 | turkish | 350 | bread 100, stew 170, cabbage 40, tomato 30, onion 15, yogurt 40
+Shakshuka | 🍳 | world | serving 280 | eggs tomato | 850 | tomato 500, egg 250, onion 100, bellpepper 100, oil 30, garlic 10
+Moussaka | 🥘 | world | serving 280 | greek aubergine | 1600 | eggplant 600, gbeef 450, milk 350, flour 35, butter 40, tomsauce 250, onion 100, oil 50, cheddar 40
+Greek salad | 🥗 | world | bowl 250 | feta olives | 750 | tomato 300, feta 120, bellpepper 80, onion 50, oil 40, cucumber 160
+Paella | 🥘 | world | plate 350 | spanish rice seafood | 1700 | rawrice 330, shrimp 200, mussel 100, thigh 300, squid 100, bellpepper 80, peas 60, oil 45, tomato 100, onion 60, water 700
+Spanish omelette | 🍳 | world | slice 150 | tortilla de patatas | 850 | potato 500, egg 330, onion 100, oil 60
+Risotto with mushrooms and cheese | 🍚 | world | plate 320 | italian | 1200 | rawrice 280, butter 50, cheddar 60, onion 60, oil 15, mushroom 100, water 750
+Spaghetti carbonara | 🍝 | world | plate 320 | italian egg cheese pork | 960 | pasta 350, belly 120, egg 120, yolk 40, cheddar 80, water 420
+Spaghetti bolognese | 🍝 | world | plate 380 | italian meat sauce | 1900 | pasta 450, gbeef 450, tomsauce 500, onion 100, carrot 80, celery 50, oil 20, water 550
+Pasta alfredo with chicken | 🍝 | world | plate 380 | creamy | 1300 | pasta 350, breast 300, cream 250, butter 50, cheddar 70, garlic 10, water 420
+Shepherd's pie | 🥧 | world | serving 320 | british cottage pie | 1700 | gbeef 550, potato 700, carrot 120, peas 80, onion 100, butter 40, milk 80, flour 15, water 200
+Fish and chips | 🍟 | world | plate 400 | british fried fish | 400 | cod 190, potato 270, flour 40, oil 40, milk 30
+Beef stroganoff | 🥘 | world | serving 260 | creamy beef | 1200 | stew 650, cream 150, onion 120, butter 40, flour 15, mushroom 120, water 300
+Goulash | 🍲 | world | bowl 320 | hungarian beef stew | 1700 | stew 750, onion 300, bellpepper 150, tomato 120, potato 250, lard 35, water 450
+Borscht | 🍲 | world | bowl 330 | ukrainian beet soup | 2200 | shank 400, beet 250, cabbage 200, potato 200, carrot 100, onion 80, tomsauce 60, oil 20, water 1100
+Pierogi, potato and cheese | 🥟 | world | piece 35, six pieces 210 | polish dumplings | 1100 | flour 380, potato 380, cheddar 100, butter 40, egg 50, onion 60, water 170
+Schnitzel | 🥩 | world | piece 160 | german austrian breaded | 640 | leg 560, crumbs 80, flour 35, egg 50, oil 65
+Tacos al pastor | 🌮 | world | taco 110, three tacos 330 | mexican pork | 660 | pork 450, tortilla 160, pineapple 80, onion 40, oil 10
+Enchiladas, chicken | 🌯 | world | two pieces 300 | mexican | 1200 | tortilla 220, breast 400, tomsauce 350, cheddar 150, onion 80, oil 25
+Chicken burrito bowl | 🍚 | world | bowl 480 | mexican rice beans | 480 | rice 180, breast 140, blackbeans 90, corn 40, tomato 40, cheddar 15, oil 5
+Feijoada | 🫘 | world | bowl 350 | brazilian black bean pork | 1700 | blackbeans 700, ribs 350, chorizo 150, belly 100, onion 80, garlic 15, water 450
+Arepa with cheese | 🫓 | world | piece 140 | venezuelan colombian | 560 | cornmeal 260, mozza 120, oil 12, water 260
+Jollof rice | 🍛 | world | plate 330 | west african | 1500 | rawrice 380, tomsauce 350, onion 120, bellpepper 100, oil 70, chili 15, water 650
+Jerk chicken | 🍗 | world | serving 180 | jamaican | 720 | thigh 950, soy 25, brown 20, onion 40, chili 20, oil 10
+Poutine | 🍟 | world | plate 380 | canadian fries gravy cheese | 760 | potato 650, oil 70, mozza 150, flour 15, butter 15, water 180
+Clam chowder | 🍲 | world | bowl 300 | american soup | 1500 | clam 250, potato 350, milk 500, cream 80, butter 40, flour 35, onion 80, celery 60, water 200
+Caesar salad with chicken | 🥗 | world | bowl 300 | american | 300 | romaine 130, breast 120, bread 20, mayo 30, cheddar 12

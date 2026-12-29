@@ -13,6 +13,7 @@ import {
   FOODS,
   GROUPS,
   mealName,
+  moreFoods,
   often,
   OTHERS,
   OWN,
@@ -141,6 +142,7 @@ function useShared(q: string | null) {
   }
 }
 
+const PAGE = 60
 type View = { at: 'list' } | { at: 'amount'; food: Food; start?: Eaten } | { at: 'own'; food?: Food }
 
 export function AddFood({
@@ -165,10 +167,24 @@ export function AddFood({
   const meals = useLiveQuery(async () => alive(await db.saved_meals.toArray()).sort((a, b) => a.name.localeCompare(b.name)), [db])
   const rows = useLiveQuery(() => db.foods.toArray(), [db])
   const usual = useMemo(() => often(entries), [entries])
+  const [long, setLong] = useState<Food[] | null | 'failed'>(null)
+  const [pages, setPages] = useState({ of: '', n: 1 })
+  useEffect(() => {
+    let live = true
+    moreFoods().then(
+      (l) => live && setLong(l),
+      () => live && setLong('failed'),
+    )
+    return () => void (live = false)
+  }, [])
   const list = useMemo(() => {
-    const all = [...own, ...FOODS]
-    return q.trim() ? findFoods(q, all).slice(0, 60) : group ? all.filter((f) => f.group === group) : []
-  }, [own, q, group])
+    const all = [...own, ...FOODS, ...(Array.isArray(long) ? long : [])]
+    return q.trim() ? findFoods(q, all) : group ? all.filter((f) => f.group === group) : []
+  }, [own, long, q, group])
+  // A new search starts at its best results again.
+  const asked = `${group} ${q}`
+  const page = pages.of === asked ? pages.n : 1
+  const shown = page * PAGE
   const words = q.trim()
   const shared = useShared(view.at !== 'list' ? null : words.length > 1 ? words : !words && group === OTHERS ? '' : null)
   const report = async (food: Food) => {
@@ -337,10 +353,16 @@ export function AddFood({
               </ul>
             </>
           )}
+          {long === 'failed' && (words || group) && <p className="muted">Connect to the internet once to get the full food list.</p>}
           {list.length > 0 && (
             <>
               <h3>{group && !q.trim() ? (GROUPS.find(([id]) => id === group)?.[1] ?? 'My foods') : 'Foods'}</h3>
-              <ul className="tiles foods">{list.map(foodTile)}</ul>
+              <ul className="tiles foods">{list.slice(0, shown).map(foodTile)}</ul>
+              {list.length > shown && (
+                <button type="button" className="btn" onClick={() => setPages({ of: asked, n: page + 1 })}>
+                  Show more foods
+                </button>
+              )}
             </>
           )}
           {(words.length > 1 || (!words && group === OTHERS)) && (
@@ -371,7 +393,8 @@ export function AddFood({
               )}
             </>
           )}
-          {!list.length && (q.trim() || group === OWN) && (
+          {!list.length && long === null && (q.trim() || group) && <p role="status">Loading foods.</p>}
+          {!list.length && long !== null && (q.trim() || group === OWN) && (
             <p>{q.trim() ? `${q.trim()} is not in our list. Add it once and use it again.` : 'Foods you add yourself are kept here.'}</p>
           )}
           <button type="button" className="btn" onClick={() => open({ at: 'own' })}>

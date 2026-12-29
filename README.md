@@ -78,7 +78,23 @@ The food list is made from `data/foods.txt`, which names one USDA entry, a pictu
 FOOD_ASSETS=/path/to/that/folder npm run food:build
 ```
 
+The long list, `public/food/more.json`, is fetched the first time someone adds food and then works offline. With `data/foods.txt` it holds 11,885 foods:
+
+- Filipino food, cheap meals and dishes from other countries are recipes in `data/dishes.txt`. Their values are the sum of USDA ingredients over the finished weight. Recipes differ, so these are estimates.
+- Packaged brands come from [Open Food Facts](https://openfoodfacts.org): everything sold in the Philippines and the foods that people look up most. Entries are left out when their calories do not fit their protein, carbs and fat. The brand rows are a derived database under the ODbL 1.0, so they have to stay available under that license, also when Vigro is paid.
+- The rest are the other USDA entries. Meats that share one name with very different values are left out.
+
+`tools/food/off.py` filters the Open Food Facts export and says how to download it. Then run `FOOD_ASSETS=/folder npm run food:more`.
+
 Sources and licenses are in `public/art/food/manifest.json` and under Settings, Credits. People can add foods that are not in the list. A food they share can be found by everyone who is signed in (`worker/foods.ts`). Answers hold its name, portion and numbers, never who added it. Foods with links in the name or numbers that cannot be right are left out, the ones most people use come first, and three reports hide a food from everybody. Unsharing, deleting a food or deleting the account takes it away at once. There is no barcode scanner. It would need a product database from another company.
+
+## Vigro Plus
+
+`PLUS` in `wrangler.jsonc` turns the paid plan on (`"on"`). While it is off, nobody sees it and every feature is open. When it is on, an account is on Free until it starts its one trial of 14 days, without a card. `worker/plus.ts` keeps the end date, so the app cannot extend it. After the trial the account is on Free again and keeps everything it has.
+
+Free holds the workout log, demos, history, records, starter plans, food log, Clips, the surface of the atlas and three own workouts. Plus adds the deep muscles, starting weights and weight steps, muscle workload, food targets and more own workouts. `src/lib/plus.ts` and `src/screens/Plus.tsx` hold the limits and the pages. The limits are checked in the app, because workouts are made offline.
+
+Not built yet: taking payments. That needs a payment provider, a privacy policy and terms. While Plus is on, Spotify stays disconnected, because Spotify does not allow its connection in an app that is sold without its approval.
 
 ## Community
 

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../../src/lib/dates.ts'
 import {
@@ -14,6 +14,7 @@ import {
   often,
   ownFood,
   PLATE,
+  readRows,
   sum,
   targetFor,
 } from '../../src/lib/food.ts'
@@ -136,5 +137,38 @@ describe('advice from the real change in weight', () => {
   it('never goes below the floor and warns a light person', () => {
     expect(ask('lose', 0, 1500, { target: 1500 })).toBeNull()
     expect(ask('lose', -0.5, 2500, { kg: 60 })!.text).toMatch(/low for your height/)
+  })
+})
+
+describe('the long list', () => {
+  const rows = JSON.parse(readFileSync('public/food/more.json', 'utf8')) as Parameters<typeof readRows>[0]
+  const all = [...FOODS, ...readRows(rows)]
+  it('is thirty times as long as the first list, with values that can be right', () => {
+    expect(all.length).toBeGreaterThanOrEqual(396 * 30)
+    expect(new Set(all.map((f) => f.key)).size).toBe(all.length)
+    const groups = new Set(GROUPS.map(([id]) => id))
+    const wrong = all.filter((f) => {
+      const g = f.portions.at(-1)!.values
+      return (
+        !groups.has(f.group) ||
+        f.key.length > 80 ||
+        f.name.length > 80 ||
+        !existsSync(`public/art/food/${f.picture}.webp`) ||
+        !f.portions.every((p) => p.grams! > 0 && p.label.length <= 40) ||
+        Object.values(g).some((v) => !(v >= 0)) ||
+        g.kcal > 9.03 ||
+        g.protein_g + g.carbs_g + g.fat_g > 1.03
+      )
+    })
+    expect(wrong.map((f) => f.name)).toEqual([])
+  })
+  it('finds Filipino food by either name, fast enough to type', () => {
+    findFoods('warm up', all)
+    const start = performance.now()
+    expect(findFoods('sinigang', all)[0]!.name).toBe('Pork sinigang')
+    expect(performance.now() - start).toBeLessThan(100)
+    expect(findFoods('kanin toyo', all).map((f) => f.name)).toContain('Rice with soy sauce and oil')
+    expect(findFoods('piattos', all).length).toBeGreaterThan(1)
+    expect(findFoods('chick bre', all)[0]!.name).toBe('Chicken breast, cooked')
   })
 })

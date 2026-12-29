@@ -737,6 +737,18 @@ function Credits() {
         url="/art/food/manifest.json"
         summary="Food values come from the USDA through TempoLife under CC BY 4.0. The food pictures are Microsoft Fluent Emoji under the MIT License."
       />
+      <p>
+        Packaged foods come from{' '}
+        <a href="https://openfoodfacts.org" target="_blank" rel="noreferrer">
+          Open Food Facts
+        </a>
+        , made by its contributors, under the{' '}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">
+          Open Database License
+        </a>
+        . Our copy is at <a href="/food/more.json">/food/more.json</a> under the same license. Home cooking is worked out from usual
+        recipes, so it is an estimate.
+      </p>
       <h4>Reactions</h4>
       <p>The reaction pictures are Microsoft Fluent Emoji under the MIT License.</p>
       <p>Videos are edited with Mediabunny under the Mozilla Public License 2.0. Its sound encoder is built from FFmpeg.</p>

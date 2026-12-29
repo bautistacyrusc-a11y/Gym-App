@@ -21,7 +21,8 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }],
   // Both client IDs are public. There is no secret. Without the one from Spotify, music is a pasted link.
   "vars": {
-    "PLUS": "off", "SPOTIFY_CLIENT_ID": "cb2ce856144c4fb7865a38127f14c998",
+    "PLUS": "off",
+    "SPOTIFY_CLIENT_ID": "cb2ce856144c4fb7865a38127f14c998",
     "GOOGLE_CLIENT_ID": "53029497659-b0p2hso329kau94f0e07r2pq5dqoa8k3.apps.googleusercontent.com",
   },
   "observability": { "enabled": true },

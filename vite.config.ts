@@ -51,6 +51,11 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/food/more.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'food-list' },
+          },
+          {
             // These names change with their content.
             urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.glb$|^\/assets\/3d\/|^\/coach\/regions/.test(url.pathname),
             handler: 'CacheFirst',

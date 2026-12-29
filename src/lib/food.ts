@@ -50,6 +50,8 @@ export const PLATE = '1f37d'
 export const OWN = 'own'
 export const OTHERS = 'others'
 export const GROUPS: [id: string, name: string, picture: string][] = [
+  ['filipino', 'Filipino food', '1f958'],
+  ['budget', 'Cheap meals', '1f35c'],
   ['grains', 'Rice and bread', '1f35a'],
   ['protein', 'Meat and fish', '1f357'],
   ['dairy', 'Eggs and dairy', '1f95a'],
@@ -57,6 +59,8 @@ export const GROUPS: [id: string, name: string, picture: string][] = [
   ['fruit', 'Fruit', '1f34c'],
   ['meals', 'Meals', '1f35b'],
   ['fast', 'Fast food', '1f354'],
+  ['world', 'World dishes', '1f32e'],
+  ['brands', 'Packaged brands', '1f96b'],
   ['snacks', 'Chips and snacks', '1f37f'],
   ['sweets', 'Sweets and cakes', '1f369'],
   ['drinks', 'Drinks', '1f964'],
@@ -87,6 +91,37 @@ export const FOODS: Food[] = data.map((f) => {
   }
 })
 const BY_KEY = new Map(FOODS.map((f) => [f.key, f]))
+
+type Row = [string, string, string, string, [number, number, number, number], [string, number][], string]
+let more: Promise<Food[]> | null = null
+/** The long list: dishes, packaged brands and everything else. It is only fetched when someone adds food. */
+export function moreFoods(): Promise<Food[]> {
+  more ??= fetch('/food/more.json')
+    .then((r) => (r.ok ? (r.json() as Promise<Row[]>) : Promise.reject(new Error('no list'))))
+    .then((rows) => {
+      const foods = readRows(rows)
+      for (const f of foods) BY_KEY.set(f.key, f)
+      return foods
+    })
+    .catch((e: Error) => {
+      more = null
+      throw e
+    })
+  return more
+}
+export const readRows = (rows: Row[]): Food[] =>
+  rows.map(([key, name, picture, group, [kcal, protein_g, carbs_g, fat_g], portions, words]) => ({
+    key,
+    name,
+    picture,
+    group,
+    words,
+    portions: [...portions, ['g', 1] as [string, number]].map(([label, grams]) => ({
+      label,
+      grams,
+      values: each((k) => ({ kcal, protein_g, carbs_g, fat_g })[k] * (grams / 100)),
+    })),
+  }))
 
 export const ownFood = (f: { id: string; name: string; portion: string } & Values): Food => ({
   key: f.id,
@@ -140,16 +175,28 @@ const plain = (s: string) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[^a-z0-9 ]/g, '')
+const texts = new WeakMap<Food, { name: string; all: string }>()
+/** With thousands of foods the plain text is made once. */
+function textOf(f: Food) {
+  let t = texts.get(f)
+  if (!t) texts.set(f, (t = { name: ` ${plain(f.name)}`, all: ` ${plain(`${f.name} ${f.words}`)}` }))
+  return t
+}
 /** Every typed word has to start a word of the food. Matches in the name come first. */
 export function findFoods(q: string, foods: Food[]): Food[] {
   const words = plain(q).split(' ').filter(Boolean)
   if (!words.length) return foods
-  const has = (text: string) => {
-    const t = ` ${plain(text)}`
-    return words.every((w) => t.includes(` ${w}`))
+  const has = (text: string) => words.every((w) => text.includes(` ${w}`))
+  const whole = ` ${words.join(' ')}`
+  const first = (f: Food) => {
+    const { name } = textOf(f)
+    return name === whole ? 0 : name.startsWith(` ${words[0]!}`) && has(name) ? 1 : has(name) ? 2 : 3
   }
-  const first = (f: Food) => (plain(f.name).startsWith(words[0]!) ? 0 : has(f.name) ? 1 : 2)
-  return foods.filter((f) => has(`${f.name} ${f.words}`)).sort((a, b) => first(a) - first(b))
+  return foods
+    .filter((f) => has(textOf(f).all))
+    .map((f) => [first(f), f] as const)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, f]) => f)
 }
 
 /** The foods of the last weeks, the most frequent first, each with the amount used last. */
