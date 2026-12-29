@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { signInProblem, signInUrl } from '../lib/api.ts'
+import { PRICE, TRIAL_DAYS } from '../lib/plus.ts'
 import { GoogleButton } from '../screens/Auth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { FoodDemo } from './FoodDemo.tsx'
@@ -89,7 +90,10 @@ export function SiteFrame({ title, known, children }: { title: string; known: bo
 }
 
 const QUESTIONS: [string, string][] = [
-  ['What does it cost?', 'Vigro is free and has no advertisements.'],
+  [
+    'What does it cost?',
+    `The workout log, exercise demos, starter plans, food log and your history are free. Vigro Plus adds the deep muscles, suggested weights, food targets and more. It will cost ${PRICE} a month. You can try it for ${TRIAL_DAYS} days without a card. Subscribing is not open yet, so nothing is charged. Neither plan has ads.`,
+  ],
   [
     'I have never been to a gym. Can I use it?',
     'Yes. Answer a few questions and Vigro puts the plans that fit you first. Every exercise has a moving person who shows it, the steps in plain words and the usual mistakes.',

@@ -102,6 +102,8 @@ Sources and licenses are in `public/art/food/manifest.json` and under Settings, 
 
 Free holds the workout log, demos, history, records, starter plans, food log, Clips, the surface of the atlas and three own workouts. Plus adds the deep muscles, starting weights and weight steps, muscle workload, food targets and more own workouts. `src/lib/plus.ts` and `src/screens/Plus.tsx` hold the limits and the pages. The limits are checked in the app, because workouts are made offline.
 
+The question about the price on the website (`src/site/Site.tsx`) describes both plans, so change it when Plus is turned off.
+
 Not built yet: taking payments. That needs a payment provider, a privacy policy and terms. While Plus is on, Spotify stays disconnected, because Spotify does not allow its connection in an app that is sold without its approval.
 
 ## Community
@@ -122,7 +124,7 @@ Not built yet: taking payments. That needs a payment provider, a privacy policy 
 - **The Spotify logo** in `public/spotify` is the unchanged file from Spotify's design guidelines. Those require it next to songs from Spotify, and forbid altering it, pairing it with another brand's logo or suggesting a partnership.
 - **Music** is chosen, played and paused in the workout once a person connects Spotify (`src/data/spotify.ts`). The sign-in uses PKCE and stays in the local database of that device. Vigro searches and controls through the Web API, and the sound comes from that person's Spotify app. This needs Premium. Vigro does not stream itself, because Spotify forbids that in apps that cost money. Without a connection, a pasted link still works.
 
-To turn the connection on, create an app at <https://developer.spotify.com/dashboard> with the Web API, add `https://<your address>/spotify` as redirect URI, and put its client ID in `SPOTIFY_CLIENT_ID` in `wrangler.jsonc`. It is public. Spotify allows five named people on a personal app, added under User Management, and only for non-commercial use. Before Vigro costs money, empty the ID or get Business access from Spotify, and never put this feature behind a payment. While the ID is empty, the button is not shown.
+To turn the connection on, create an app at <https://developer.spotify.com/dashboard> with the Web API, add `https://<your address>/spotify` as redirect URI, and put its client ID in `SPOTIFY_CLIENT_ID` in `wrangler.jsonc`. It is public. Spotify allows five named people on a personal app, added under User Management, and only for non-commercial use. The ID is empty now, so the button is not shown. It can return with Business access, which needs a registered business and approval from Spotify. Never put this feature behind a payment. The server also holds the ID back while Plus is on (`worker/index.ts`), so change that line too once access is given.
 
 ## Atlas assets
 

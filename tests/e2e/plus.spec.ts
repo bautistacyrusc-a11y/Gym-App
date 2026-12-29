@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkPage } from './check.ts'
-import { signUp } from './helpers.ts'
+import { signUp, startEmpty } from './helpers.ts'
 
 test('Free has its limits, the trial opens everything, and its end keeps all workouts', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'plus', value: 'on', url: baseURL! }])
@@ -53,6 +53,17 @@ test('Free has its limits, the trial opens everything, and its end keeps all wor
   await expect(page.getByRole('button', { name: /Start 14-day/ })).toHaveCount(0)
   await page.goto('/train/routines')
   for (const n of ['One', 'Two', 'Three', 'Four']) await expect(page.getByRole('link', { name: new RegExp(`^${n}`) })).toBeVisible()
+})
+
+test('while Plus is offered, music is a pasted link and Spotify cannot be connected', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'plus', value: 'on', url: baseURL! }])
+  await signUp(page)
+  const answer = page.waitForResponse('**/api/music')
+  await startEmpty(page)
+  expect(await (await answer).json()).toEqual({ clientId: '' })
+  const music = page.getByRole('region', { name: 'Music' })
+  await expect(music.getByRole('button', { name: 'Paste a Spotify link' })).toBeVisible()
+  await expect(music.getByRole('button', { name: 'Connect Spotify' })).toHaveCount(0)
 })
 
 test('nothing is limited while Plus is not offered', async ({ page }) => {
