@@ -1,3 +1,4 @@
+import { Membership, exactDate } from './Membership.tsx'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
@@ -75,18 +76,11 @@ const COMPARE: [string, string | true, string | true][] = [
   ['Monthly price', 'Php 0', PRICE],
 ]
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-
-const Logo = () => (
-  <span className="pluslogo">
-    <img src="/vigro/vigro-dark.svg" alt="Vigro" width="154" height="30" />
-    <strong>Plus</strong>
-  </span>
-)
+const Logo = () => <img className="plusword" src="/vigro/plus.svg" alt="Vigro Plus" width="650" height="79" />
 
 /** The price and the one button of these pages. */
 function Offer() {
-  const { plus, startTrial, notify } = useApp()
+  const { plus, startTrial, notify, online } = useApp()
   const [busy, setBusy] = useState(false)
   const leave = useBack('/')
   return (
@@ -99,13 +93,12 @@ function Offer() {
       </p>
       {plus.until === null ? (
         <>
-          <p className="muted">
-            No card required. After {TRIAL_DAYS} days you return to Free unless you choose to subscribe. Your workouts stay yours.
-          </p>
+          {!online && <p role="status">Reconnect to start your trial. Your saved workouts are available offline.</p>}
+          <p className="muted">No card required. After {TRIAL_DAYS} days you return to Free unless you subscribe.</p>
           <button
             type="button"
             className="btn primary big"
-            disabled={busy}
+            disabled={busy || !online}
             onClick={() => {
               setBusy(true)
               void startTrial().then((problem) => {
@@ -123,12 +116,17 @@ function Offer() {
         </>
       ) : (
         <>
-          <p role="status">
-            {plus.has
-              ? `Your free trial runs until ${day(plus.until)}. Then you return to Free. Nothing is charged.`
-              : `Your free trial ended on ${day(plus.until)}. You are on Free, and all your workouts are still here.`}
-          </p>
-          <p className="muted">Subscribing is not open yet.</p>
+          {(!plus.sandbox || plus.sandbox.status === 'free') && (
+            <p role="status">
+              {plus.has
+                ? `Your free trial runs until ${exactDate(plus.until)}. Then you return to Free. Nothing is charged.`
+                : `Your free trial ended on ${exactDate(plus.until)}. You are on Free, and all your workouts are still here.`}
+            </p>
+          )}
+          {!plus.has && !plus.sandbox && <p className="muted">Subscribing is not open yet.</p>}
+          <Link className="btn primary big" to="/plus/manage">
+            Manage membership
+          </Link>
           <button type="button" className="btn" onClick={leave}>
             {plus.has ? 'Back' : 'Continue with Free'}
           </button>
@@ -143,6 +141,7 @@ export function PlusPage() {
   const { page } = useParams()
   if (!plus.ready) return null
   if (!plus.on) return <Navigate to="/" replace />
+  if (page === 'manage' || page === 'checkout' || page === 'cancel') return <Membership key={page} page={page} />
   if (page === 'compare') return <Compare />
   const feature = FEATURES.find((f) => f.id === page)
   if (feature) return <Feature of={feature} />

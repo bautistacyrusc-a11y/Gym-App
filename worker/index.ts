@@ -1,3 +1,4 @@
+import { sandboxAction } from './sandbox.ts'
 import { clearSession, extendSession, finishSignIn, isFresh, readSession, startSignIn } from './auth.ts'
 import { community, forgetFiles, media } from './community.ts'
 import { HttpError, json, type Env } from './env.ts'
@@ -55,6 +56,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, path: string
   if (at === 'POST /push/device') return json(await addDevice(env, session.userId, await body(req)))
   if (at === 'DELETE /push/device') return json(await dropDevice(env, session.userId, await body(req)))
   if (at === 'POST /push/rest') return json(await setRest(env, session.userId, await body(req)))
+  if (at === 'POST /plus/sandbox') {
+    await sandboxAction(req, env, session.userId, await body(req))
+    return json(await plusOf(req, env, session.userId))
+  }
   if (at === 'GET /plus') return json(await plusOf(req, env, session.userId))
   if (at === 'POST /plus/trial') return json(await startTrial(req, env, session.userId))
   // Spotify allows this connection only in an app that costs nothing, unless it approves the business behind it.

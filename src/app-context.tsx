@@ -1,3 +1,4 @@
+import { MONTHLY_PHP, type SandboxAction } from '../shared/membership.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LocalDb, type RestTimer } from './data/db.ts'
@@ -74,6 +75,7 @@ interface AppValue {
   outcome: SyncOutcome | null
   engine: SyncEngine
   syncNow: () => Promise<SyncOutcome>
+  now: number
   today: string
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   updateProfile: (patch: Partial<Profile>) => Promise<void>
@@ -84,6 +86,8 @@ interface AppValue {
   setTimer: (t: RestTimer | null) => Promise<void>
   forget: () => void
   plus: Plus
+  refreshPlus: () => Promise<boolean>
+  simulate: (action: SandboxAction, revision: number, consent: boolean) => Promise<string | null>
   /** Gives what went wrong, or nothing. */
   startTrial: () => Promise<string | null>
 }
@@ -171,15 +175,53 @@ export function AppProvider({
 
   const paid = useLiveQuery(async () => ((await db.meta.get('plus'))?.value as PlusAnswer | undefined) ?? null, [db])
   const hour = Math.floor(now / 3_600_000)
+  // An old hourly refresh must not replace a newer purchase or trial.
+  const requestId = useRef(0)
+  const refreshPlus = useCallback(async () => {
+    const id = ++requestId.current
+    const r = await call<PlusAnswer>('GET', '/plus', { account: account.id })
+    if (!r.ok || id !== requestId.current) return false
+    await db.meta.put({ key: 'plus', value: r.data })
+    return true
+  }, [db, account.id])
   useEffect(() => {
     if (!online) return
-    void call<PlusAnswer>('GET', '/plus', { account: account.id }).then(async (r) => {
-      if (r.ok) await db.meta.put({ key: 'plus', value: r.data })
+    const check = () => {
+      void refreshPlus()
+    }
+    check()
+    window.addEventListener('focus', check)
+    return () => window.removeEventListener('focus', check)
+  }, [refreshPlus, online, hour])
+  const end = paid?.sandbox?.paidUntil ?? paid?.until
+  useEffect(() => {
+    if (!end) return
+    const delay = Date.parse(end) - Date.now()
+    if (delay <= 0 || delay > 3600000) return
+    const timer = setTimeout(() => setNow(Date.now()), delay + 1)
+    return () => clearTimeout(timer)
+  }, [end, now])
+  const simulate = async (action: SandboxAction, revision: number, consent: boolean) => {
+    const r = await call<PlusAnswer>('POST', '/plus/sandbox', {
+      account: account.id,
+      body: { action, revision, consent, monthlyPhp: MONTHLY_PHP },
     })
-  }, [db, account.id, online, hour])
+    if (!r.ok) {
+      if (r.status === 409) await refreshPlus()
+      return r.status === 409 ? 'The membership changed. Check your current plan.' : 'Update failed. Please refresh your membership.'
+    }
+    requestId.current++
+    await db.meta.put({ key: 'plus', value: r.data })
+    setNow(Date.now())
+    return null
+  }
   const startTrial = async () => {
     const r = await call<PlusAnswer>('POST', '/plus/trial', { account: account.id, body: {} })
-    if (r.ok) await db.meta.put({ key: 'plus', value: r.data })
+    if (r.ok) {
+      requestId.current++
+      await db.meta.put({ key: 'plus', value: r.data })
+      setNow(Date.now())
+    } else if (r.code === 'trial-used') await refreshPlus()
     if (r.ok) return null
     return r.code === 'trial-used'
       ? 'You have already used your free trial.'
@@ -244,6 +286,7 @@ export function AppProvider({
     outcome,
     engine,
     syncNow,
+    now,
     today: localDate(now, settings.timezone),
     updateSettings: (p) => save(db, 'user_settings', account.id, p),
     updateProfile: (p) => save(db, 'profiles', account.id, p),
@@ -255,6 +298,8 @@ export function AppProvider({
     forget: auth.forget,
     plus: readPlus(paid, now),
     startTrial,
+    refreshPlus,
+    simulate,
   }
   return <Ctx.Provider value={value}>{children('ready', () => {})}</Ctx.Provider>
 }

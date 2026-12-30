@@ -1,17 +1,14 @@
+import { MONTHLY_PHP, type PlusAnswer, type Sandbox } from '../../shared/membership.ts'
+export type { PlusAnswer } from '../../shared/membership.ts'
 import { roleFor } from './muscles.ts'
 import { PARTS } from './parts.ts'
 import type { Muscle, MuscleRole } from '../data/types.ts'
 
-export const PRICE = 'Php 79'
+export const PRICE = 'Php ' + MONTHLY_PHP
 export const TRIAL_DAYS = 14
 /** How many own workouts the free plan keeps next to the plans. */
 export const FREE_ROUTINES = 3
 
-/** What the server said last. It is kept on the device, so Plus also works offline. */
-export interface PlusAnswer {
-  on: boolean
-  until: string | null
-}
 export interface Plus {
   on: boolean
   /** Whether the paid features are open. They are open to everyone while Plus is not offered. */
@@ -19,10 +16,14 @@ export interface Plus {
   until: string | null
   /** False for the moment in which the device still looks up what it knows. */
   ready: boolean
+  sandbox?: Sandbox
 }
 export function readPlus(a: PlusAnswer | null | undefined, now: number): Plus {
   if (!a?.on) return { on: false, has: true, until: null, ready: a !== undefined }
-  return { ready: true, on: true, has: a.until !== null && Date.parse(a.until) > now, until: a.until }
+  let sandbox = a.sandbox
+  if (sandbox?.paidUntil && Date.parse(sandbox.paidUntil) <= now) sandbox = { ...sandbox, status: 'expired', paidUntil: null }
+  const until = sandbox?.paidUntil ?? a.until
+  return { ready: true, on: true, has: until !== null && Date.parse(until) > now, until, sandbox }
 }
 
 export interface PartWork {

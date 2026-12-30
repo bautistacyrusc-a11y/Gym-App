@@ -1,3 +1,4 @@
+import { planName, exactDate } from './Membership.tsx'
 import { stop } from '../data/spotify.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
@@ -487,10 +488,17 @@ function PlusSection() {
   return (
     <Section id="plus">
       <p>
-        <strong>{plus.has ? 'Vigro Plus, free trial' : 'Vigro Free'}</strong>
-        {plus.has && plus.until && <span className="muted small block">Until {new Date(plus.until).toLocaleDateString()}</span>}
+        <strong>{planName(plus)}</strong>
+        {plus.has && plus.until && (
+          <span className="muted small block">
+            {plus.sandbox?.status === 'active' ? 'Renews' : 'Until'} {exactDate(plus.until)}
+          </span>
+        )}
       </p>
-      <Link className="btn" to="/plus">
+      <Link className="btn" to="/plus/manage">
+        Manage membership
+      </Link>
+      <Link className="btn quiet" to="/plus">
         See Vigro Plus
       </Link>
     </Section>

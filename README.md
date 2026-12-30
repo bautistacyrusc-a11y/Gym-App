@@ -104,7 +104,7 @@ Free holds the workout log, demos, history, records, starter plans, food log, Cl
 
 The question about the price on the website (`src/site/Site.tsx`) describes both plans, so change it when Plus is turned off.
 
-Not built yet: taking payments. That needs a payment provider, a privacy policy and terms. While Plus is on, Spotify stays disconnected, because Spotify does not allow its connection in an app that is sold without its approval.
+[Membership and local checkout](docs/plus-membership.md) covers the Php 79 monthly preview, cancellation, renewal and returning to Free. Real payments remain disabled. Launch still needs a payment provider, a privacy policy and terms. While Plus is on, Spotify stays disconnected, because Spotify does not allow its connection in an app that is sold without its approval.
 
 ## Community
 
