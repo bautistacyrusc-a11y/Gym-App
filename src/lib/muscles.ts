@@ -13,7 +13,8 @@ export function roleFor(roles: MuscleRole[], key: MuscleKey, muscles: Map<string
   for (const r of roles) {
     const hit = key.muscleId
       ? r.muscle_id === key.muscleId || (r.group_id !== null && r.group_id === group)
-      : r.group_id === group || (r.muscle_id !== null && muscles.get(r.muscle_id)?.group_id === group)
+      : // A muscle without separate heads, such as the latissimus dorsi, stands for its own group.
+        r.group_id === group || r.muscle_id === group || (r.muscle_id !== null && muscles.get(r.muscle_id)?.group_id === group)
     if (!hit) continue
     if (r.role === 'primary') return 'primary'
     best = 'assisting'

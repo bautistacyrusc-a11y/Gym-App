@@ -48,7 +48,7 @@ test('an 80 kg × 5 set survives an offline reload, syncs once, and keeps its va
   await signIn(other, user)
   await goTab(other, 'Progress')
   await expect(other.getByText(/^1 set\./)).toHaveCount(1)
-  await other.getByRole('link', { name: /Open session/ }).click()
+  await other.getByRole('link', { name: /^Open session/ }).click()
   await expect(other.getByText('80 kg × 5').first()).toBeVisible()
 })
 
@@ -106,7 +106,7 @@ test('editing and deleting a session updates the goal and the records', async ({
   await expect(bar).toHaveAttribute('aria-valuenow', '50')
 
   await openProgress(page, 'Workouts')
-  await page.getByRole('link', { name: /Open session/ }).click()
+  await page.getByRole('link', { name: /^Open session/ }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await page.getByRole('button', { name: /^Bench press, set 1.*details$/ }).waitFor()
   const load = setField(page, 'Bench press', 1, 'kg')
@@ -125,7 +125,7 @@ test('editing and deleting a session updates the goal and the records', async ({
   await expect(page.getByText('90 kg × 5').first()).toBeVisible()
 
   await openProgress(page, 'Workouts')
-  await page.getByRole('link', { name: /Open session/ }).click()
+  await page.getByRole('link', { name: /^Open session/ }).click()
   await page.getByRole('button', { name: 'Delete session' }).click()
   await openProgress(page, 'Best')
   await expect(page.getByText('Your best lifts show up here after your first workout.')).toBeVisible()
@@ -147,7 +147,7 @@ test('changing a routine leaves the old session as it was', async ({ page }) => 
   await logSet(page, 'Bench press', 1, { kg: '82.5', reps: '5' })
   await finish(page)
   await page.goto('/train/routines')
-  await page.getByRole('link', { name: /Open session/ }).click()
+  await page.getByRole('link', { name: /^Open session/ }).click()
   await page.getByLabel('Name').fill('Renamed day')
   await page.getByLabel('Name').blur()
   await page.getByRole('button', { name: 'Add exercise' }).click()
@@ -159,7 +159,7 @@ test('changing a routine leaves the old session as it was', async ({ page }) => 
     .click()
   await expect(page.getByRole('main').getByText('Plank').first()).toBeVisible()
   await openProgress(page, 'Workouts')
-  await expect(page.getByRole('link', { name: /Open session/ })).toHaveCount(2)
+  await expect(page.getByRole('link', { name: /^Open session/ })).toHaveCount(2)
   await expect(page.getByText('Plank')).toHaveCount(0)
 })
 
@@ -173,7 +173,7 @@ test('two quick taps on Done log one set, and the timer survives a reload', asyn
   await expect(done(page, 'Bench press', 1)).toHaveAttribute('aria-pressed', 'true')
   await expect(done(page, 'Bench press', 2)).toHaveAttribute('aria-pressed', 'false')
   const timer = page.getByRole('region', { name: 'Rest timer' })
-  await timer.getByRole('button', { name: /15/ }).click()
+  await timer.getByRole('button', { name: 'Add 15 seconds' }).click()
   const seconds = async () => {
     const [m, s] = (await timer.textContent())!
       .match(/(\d+):(\d\d)/)!

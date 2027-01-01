@@ -38,7 +38,7 @@ export async function loadLog(db: LocalDb): Promise<LoggedExercise[]> {
     .sort((a, b) => a.workout.started_at.localeCompare(b.workout.started_at) || a.exercise.position - b.exercise.position)
 }
 
-/** The last finished session that contained this exercise with the same way of measuring it. */
+/** The last finished session that contained this exercise with the same way of measuring it. Easy days count only when there is no other. */
 export async function previousPerformance(
   db: LocalDb,
   match: {
@@ -62,15 +62,20 @@ export async function previousPerformance(
     .sort((a, b) => b!.started_at.localeCompare(a!.started_at))
   const near = (m: number | null) => m !== null && m > match.distance! / 1.5 && m < match.distance! * 1.5
   let other = null
+  let light = null
   for (const w of candidates) {
     const ids = entries.filter((e) => e.workout_id === w!.id).map((e) => e.id)
     const sets = byPosition(alive(await db.sets.where('workout_exercise_id').anyOf(ids).toArray()).filter((s) => s.status === 'done'))
     if (!sets.length) continue
     const found = { date: w!.local_date, startedAt: w!.started_at, sets, workoutId: w!.id }
+    if ((w!.plan as { light?: boolean } | null)?.light) {
+      light ??= found
+      continue
+    }
     if (!match.distance || match.tracking !== 'distance_time' || sets.some((s) => near(s.distance_m))) return found
     other ??= found
   }
-  return other
+  return other ?? light
 }
 
 export async function rolesOf(db: LocalDb, exerciseId: string): Promise<MuscleRole[]> {

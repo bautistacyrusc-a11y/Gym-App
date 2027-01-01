@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { partArt, Picture, Shot, stillOf, useParts, usePictures, useWho } from './Pictures.tsx'
 import { useApp } from '../app-context.tsx'
 import { activeWorkout, extendSchedule, repeatWorkout, reschedule, startEmpty, startRoutine } from '../data/actions.ts'
@@ -18,9 +18,11 @@ import { Dialog } from '../ui/Dialog.tsx'
 import { Field } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { platesText } from '../ui/Plates.tsx'
+import { AdaptDialog } from './Adapt.tsx'
 import { FoodToday } from './FoodParts.tsx'
 import { LimitsToday } from './Limits.tsx'
 import { PlanPicture, Why } from './Plans.tsx'
+import { ToolsLink } from './Tools.tsx'
 import { Activity, Week } from './Week.tsx'
 
 interface Planned {
@@ -66,7 +68,8 @@ export function PlanLines({ lines }: { lines: RoutineLine[] }) {
 }
 
 export function Today() {
-  const { db, settings, profile, today, outcome } = useApp()
+  const { db, settings, profile, today, outcome, plus } = useApp()
+  const navigate = useNavigate()
   const start = useStart()
   const wide = useWide()
   const log = useLog()
@@ -74,6 +77,7 @@ export function Today() {
   const who = useWho()
   const picture = usePictures()
   const [dialog, setDialog] = useState<Planned | null>(null)
+  const [adapt, setAdapt] = useState<'all' | 'muscle' | null>(null)
 
   // Planning ahead waits for a sync, so it never plans over sessions another device already moved.
   useEffect(() => {
@@ -165,6 +169,9 @@ export function Today() {
           >
             Start workout
           </button>
+          <button type="button" className="btn" onClick={() => setAdapt('all')}>
+            <Icon name="turn" size={18} /> Change today’s workout
+          </button>
         </>
       ) : data.isNew ? (
         <>
@@ -188,13 +195,25 @@ export function Today() {
               Next is {next.routine!.name}, {relativeDate(next.session.scheduled_on, today)}.
             </p>
           )}
-          {!data.doneToday.length && empty(true)}
+          {!data.doneToday.length && (
+            <>
+              {empty(true)}
+              <button type="button" className="btn" onClick={() => (plus.has ? setAdapt('muscle') : void navigate('/plus/adapt'))}>
+                <Icon name="body" size={18} /> Pick a muscle to train
+              </button>
+            </>
+          )}
         </>
       )}
     </section>
   )
   const food = <FoodToday />
-  const limits = !data.isNew && <LimitsToday />
+  const limits = !data.isNew && (
+    <>
+      <LimitsToday />
+      <ToolsLink />
+    </>
+  )
   const exercises = !active && (
     <section className="section">
       {now ? (
@@ -357,6 +376,15 @@ export function Today() {
           {missed}
           {upcoming}
         </>
+      )}
+      {adapt && !active && (
+        <AdaptDialog
+          now={now}
+          missed={data.missed}
+          busyDays={new Set(data.planned.filter((p) => p.session.status === 'planned').map((p) => p.session.scheduled_on))}
+          first={adapt === 'muscle' ? 'muscle' : undefined}
+          onClose={() => setAdapt(null)}
+        />
       )}
       {dialog && <SessionDialog planned={dialog} busy={Boolean(active)} onClose={() => setDialog(null)} />}
     </Page>

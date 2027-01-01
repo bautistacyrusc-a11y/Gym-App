@@ -67,18 +67,22 @@ export function TimerBar() {
       <span className="sr-only" role="status">
         {over ? `${title} is over` : ''}
       </span>
-      {!over && !r.rounds && (
-        <button
-          type="button"
-          className="btn"
-          onClick={() =>
-            void setTimer({ ...timer, endsAt: timer.endsAt + 15_000, totalMs: Math.max(timer.totalMs, timer.endsAt + 15_000 - Date.now()) })
-          }
-          aria-label="Add 15 seconds"
-        >
-          +15 s
-        </button>
-      )}
+      {!over &&
+        !r.rounds &&
+        ([-15, 15] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="btn"
+            onClick={() => {
+              const endsAt = Math.max(Date.now(), timer.endsAt + s * 1000)
+              void setTimer({ ...timer, endsAt, totalMs: Math.max(timer.totalMs, endsAt - Date.now()) })
+            }}
+            aria-label={s > 0 ? 'Add 15 seconds' : 'Take off 15 seconds'}
+          >
+            {s > 0 ? '+15' : '−15'}
+          </button>
+        ))}
       <button type="button" className="btn" onClick={next}>
         {over ? 'Next set' : 'Skip'}
       </button>

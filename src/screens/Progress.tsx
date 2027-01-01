@@ -14,6 +14,7 @@ import { formatClock, formatNumber, formatTimer, fromKg, fromMetres, round } fro
 import { Page, Tabs } from '../shell/Page.tsx'
 import { useLog, useUnits } from '../shell/hooks.ts'
 import { Field, Select } from '../ui/Fields.tsx'
+import { Calendar } from './Calendar.tsx'
 import { ChartTable, LineChart, type ChartPoint } from './Chart.tsx'
 import { Goals } from './Goals.tsx'
 import { LimitsToday } from './Limits.tsx'
@@ -22,6 +23,7 @@ import { Icon } from '../ui/Icon.tsx'
 import { PlusRow } from './Plus.tsx'
 import { RolePicture } from './Pictures.tsx'
 import { Records } from './Records.tsx'
+import { ToolsLink } from './Tools.tsx'
 import { MuscleCounts } from './Workout.tsx'
 
 const TABS = [
@@ -46,6 +48,7 @@ export function Progress() {
           <>
             <LimitsToday />
             <Records log={log} />
+            <ToolsLink />
           </>
         ) : tab === 'trends' ? (
           <>
@@ -98,6 +101,7 @@ function History({ log }: { log: LoggedExercise[] }) {
   const months = groupBy(workouts.slice(0, shown), (w) => month(w.local_date))
   return (
     <>
+      <Calendar workouts={workouts} />
       {[...months].map(([name, list]) => (
         <section key={name}>
           <h2 className="listhead">{name}</h2>

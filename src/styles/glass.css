@@ -368,6 +368,13 @@ dialog h2,
 .hero .btn {
   text-shadow: none;
 }
+/* The photo is dark in both themes. */
+.hero .btn:not(.primary) {
+  color: #f6f8f7;
+  background: rgb(17 27 29 / 0.6);
+  border-color: rgb(255 255 255 / 0.3);
+  box-shadow: none;
+}
 
 /* Demonstrations */
 .demo {
@@ -1485,4 +1492,256 @@ dialog .btn.quiet:has(svg:first-child) {
   main.desk-two > .tabs {
     grid-column: 1 / -1;
   }
+}
+
+/* Today's workout, changed for the day */
+.adapt {
+  display: grid;
+  gap: 14px;
+}
+.adapt > * {
+  margin: 0;
+}
+.picks {
+  display: grid;
+  gap: 8px;
+}
+.picks.two {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+.picks .btn {
+  width: 100%;
+  white-space: normal;
+}
+.notes {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+}
+.fresh {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 8px;
+}
+[aria-pressed='true'] > .mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-cta);
+}
+.caution {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--over);
+  border-radius: var(--round);
+}
+.caution > svg {
+  flex: none;
+  color: var(--over);
+}
+
+.small-lead {
+  font-size: 1.5rem;
+}
+
+/* Tools */
+.tooltiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
+  gap: 10px;
+}
+.tooltiles a {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--round);
+  background: var(--glass);
+  color: var(--ink);
+  text-decoration: none;
+}
+.tooltiles svg,
+.toolmark {
+  color: var(--accent);
+}
+.tooltiles svg {
+  margin-bottom: 4px;
+}
+.toolmark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.tool {
+  display: grid;
+  gap: 16px;
+  max-width: 34rem;
+}
+.tool > * {
+  margin: 0;
+}
+.toolanswer .big {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.toolanswer .big small {
+  font-size: 1.125rem;
+}
+.facts2 {
+  width: 100%;
+  border-collapse: collapse;
+}
+.facts2 :is(th, td) {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fillet);
+  text-align: left;
+  font-weight: 400;
+}
+.facts2 thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.facts2 :is(td, thead th:last-child) {
+  text-align: right;
+}
+.facts2 td {
+  font-weight: 700;
+}
+.watch {
+  font-size: clamp(4rem, 22vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.watch small {
+  font-size: 0.45em;
+}
+.interval {
+  display: grid;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  text-align: center;
+}
+.interval > * {
+  margin: 0;
+}
+.interval .phase {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.interval.work {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+/* A month of training */
+.calendar .split {
+  align-items: center;
+}
+.calendar .later svg {
+  transform: scaleX(-1);
+}
+.calendar table {
+  width: 100%;
+  max-width: 30rem;
+  margin: 8px auto;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+}
+.calendar th {
+  padding: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.calendar td {
+  height: 46px;
+  padding: 1px;
+}
+.calendar td > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  max-width: 100%;
+  height: 44px;
+  margin: 0 auto;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.calendar td > a {
+  background: var(--accent);
+  color: var(--on-cta);
+  font-weight: 700;
+  text-decoration: none;
+}
+.calendar td[aria-current] > * {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* My week on the muscles */
+.faces.shows {
+  grid-template-columns: repeat(5, auto);
+}
+.heatkey {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.heatkey small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.heatkey i,
+.heatlist i {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 4px;
+  border-radius: 3px;
+}
+.heatlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 6px;
+}
+.heatlist .btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.heatlist i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+}
+.heatlist small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
 }

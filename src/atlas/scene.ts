@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { Figure, studio, type Who } from '../coach/figure.ts'
 import { litOf } from '../coach/lit.ts'
 import { STANDING } from '../coach/motion.ts'
+import { HEAT_COLORS, type Heat } from '../lib/heat.ts'
 import type { Muscle, Role } from '../data/types.ts'
 
 export type Side = 'left' | 'right' | 'midline'
@@ -17,6 +18,8 @@ export interface AtlasView {
   selected: Set<string>
   side: Side | null
   roles: Map<string, Role>
+  /** How much each muscle was trained lately. Takes the place of the plain colour when it is given. */
+  heat?: Map<string, Heat>
   /** 1 shows everything, 2 hides superficial muscles, 3 shows only deep ones. */
   depth: number
   hidden: Set<string>
@@ -64,6 +67,9 @@ export class AtlasScene {
     base: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     primary: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     assisting: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    heat1: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    heat2: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    heat3: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     bone: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }),
     outline: new THREE.ShaderMaterial({
       side: THREE.BackSide,
@@ -200,13 +206,22 @@ export class AtlasScene {
     this.mats.bone.color.set(view.dark ? '#5e6869' : '#eef1f0')
     this.mats.primary.color.set(view.dark ? '#4ef1dc' : '#00a392')
     this.mats.assisting.color.set(view.dark ? '#b79af0' : '#8259cf')
+    for (const n of [1, 2, 3] as const) this.mats[`heat${n}`].color.set(HEAT_COLORS[view.dark ? 'dark' : 'light'][n])
     this.mats.outline.uniforms.color!.value.set(view.dark ? '#ffffff' : '#0d1416')
     const focus = view.selected.size > 0 || view.roles.size > 0
     for (const m of this.meshes) {
       const selected = view.selected.has(m.muscle) && (!view.side || m.side === view.side || m.side === 'midline')
       const role = view.roles.get(m.muscle)
       const lit = selected || role !== undefined
-      m.mesh.material = selected || role === 'primary' ? this.mats.primary : role === 'assisting' ? this.mats.assisting : this.mats.base
+      const heat = view.heat?.get(m.muscle)
+      m.mesh.material =
+        selected || role === 'primary'
+          ? this.mats.primary
+          : role === 'assisting'
+            ? this.mats.assisting
+            : heat
+              ? this.mats[`heat${heat}`]
+              : this.mats.base
       const layer = this.layers.get(m.muscle) ?? 1
       m.mesh.visible = lit || (!view.hidden.has(m.muscle) && layer >= view.depth && !(view.isolate && focus))
       if (selected && !m.outline) {

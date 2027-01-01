@@ -23,6 +23,6 @@ test('sign up, choose a program, train, finish, reload and find the history', as
   await finish(page)
   await page.reload()
   await goTab(page, 'Progress')
-  await page.getByRole('link', { name: /Full body A/ }).click()
+  await page.getByRole('link', { name: /^Full body A/ }).click()
   await expect(page.getByText('80 kg × 5').first()).toBeVisible()
 })

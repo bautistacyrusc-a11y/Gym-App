@@ -142,6 +142,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     })
   }
 
+  const changed = (workout.plan as { changed?: string[] } | null)?.changed
   const open = detail.flatMap((d) => d.sets.filter((s) => s.status === 'planned'))
   const work = detail.flatMap((d) => d.sets.filter((s) => s.kind !== 'warmup' && s.status !== 'skipped'))
   const worked = work.filter(isWorking).length
@@ -192,6 +193,16 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
             Resume
           </button>
         </section>
+      )}
+      {changed && (
+        <details className="section extra changed">
+          <summary>Changed for today</summary>
+          <ul className="notes">
+            {changed.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </details>
       )}
       {detail.length === 0 && (
         <div className="empty">

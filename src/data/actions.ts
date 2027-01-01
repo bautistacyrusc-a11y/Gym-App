@@ -3,12 +3,25 @@ import { endPause } from '../lib/elapsed.ts'
 import { addDays, daysBetween, deviceTimezone, localDate } from '../lib/dates.ts'
 import { allOutFor } from '../lib/progression.ts'
 import { planSessions } from '../lib/schedule.ts'
-import { enterLoad, fromKg, round, type LoadUnit } from '../lib/units.ts'
-import { attempts, loadable, MAIN, startingLoad, warmups, type Lift, type Maxes } from '../lib/weights.ts'
+import { enterLoad, fromKg, round, toKg, type LoadUnit } from '../lib/units.ts'
+import type { Adapted } from '../lib/adapt.ts'
+import { attempts, BAR, loadable, MAIN, startingLoad, warmups, type Lift, type Maxes } from '../lib/weights.ts'
 import type { LocalDb, RestTimer } from './db.ts'
 import { previousPerformance, programRoutines, rolesOf, routineLines, workoutDetail } from './queries.ts'
 import { alive, create, createMany, draft, newId, put, remove, save, type Fields } from './repo.ts'
-import type { Exercise, LoadBasis, Local, Program, SetRow, Settings, Target, Tracking, Workout, WorkoutExercise } from './types.ts'
+import type {
+  Exercise,
+  LoadBasis,
+  Local,
+  Program,
+  ScheduledSession,
+  SetRow,
+  Settings,
+  Target,
+  Tracking,
+  Workout,
+  WorkoutExercise,
+} from './types.ts'
 
 const SCHEDULE_WEEKS = 4
 
@@ -64,6 +77,7 @@ async function buildExercise(
   exercise: Exercise,
   line: Line,
   deload: boolean,
+  part = 1,
 ): Promise<{ exercise: WorkoutExercise; sets: SetRow[] }> {
   const method = line.set_method ?? 'straight'
   const tracking: Tracking = method === 'attempts' ? 'attempt' : (exercise.tracking as Tracking)
@@ -122,6 +136,13 @@ async function buildExercise(
     return { ...enterLoad(round(fromKg(kg, unit), 2), unit), ...(kind === 'warmup' && { reps: light[nth]!.reps }) }
   }
   const base = targetValues(line, tracking, settings)
+  /** Less than the usual weight. Help on an assisted exercise stays, because less of it is harder. */
+  const lighter = (v: Values): Values => {
+    if (part === 1 || !v.load_kg || basis === 'assisted') return v
+    const least = exercise.implement === 'barbell' ? toKg(BAR[unit], unit) : 0
+    const kg = Math.min(v.load_kg, Math.max(least, loadable(v.load_kg * part, exercise.implement, unit)))
+    return { ...v, ...enterLoad(round(fromKg(kg, unit), 2), unit) }
+  }
   const sets = kinds.map((kind, i) => {
     const nth = (seen[kind] = (seen[kind] ?? -1) + 1)
     const same = previous?.sets.filter((s) => s.kind === kind) ?? []
@@ -130,7 +151,7 @@ async function buildExercise(
       load_unit: settings.load_unit,
       load_basis: basis,
       ...base,
-      ...(planned !== null ? fromPlan(kind, nth) : from ? valuesOf(from) : {}),
+      ...lighter(planned !== null ? fromPlan(kind, nth) : from ? valuesOf(from) : {}),
       workout_exercise_id: we.id,
       position: i,
       kind,
@@ -145,6 +166,7 @@ async function insertWorkout(
   fields: Partial<Fields<'workouts'>> & { name: string },
   lines: { exercise: Exercise; line: Line }[],
   deload = false,
+  change: Pick<Adapted, 'notes' | 'share' | 'easy'> = { notes: [], share: 1, easy: false },
 ): Promise<Workout> {
   const open = await activeWorkout(db)
   if (open) return open
@@ -158,6 +180,9 @@ async function insertWorkout(
     plan: {
       name: fields.name,
       deload,
+      // An easy day says nothing about what someone can lift, so the next session looks past it.
+      ...(change.easy && { light: true }),
+      ...(change.notes.length && { changed: change.notes }),
       exercises: lines.map(({ exercise, line }) => ({
         name: exercise.name,
         set_method: line.set_method ?? 'straight',
@@ -166,7 +191,8 @@ async function insertWorkout(
     } as never,
   })
   const built: { exercise: WorkoutExercise; sets: SetRow[] }[] = []
-  for (const [i, l] of lines.entries()) built.push(await buildExercise(db, settings, workout.id, i, l.exercise, l.line, deload))
+  for (const [i, l] of lines.entries())
+    built.push(await buildExercise(db, settings, workout.id, i, l.exercise, l.line, deload, change.share))
   await db.transaction('rw', db.workouts, db.workout_exercises, db.sets, async () => {
     await createMany(db, 'workouts', [workout])
     await createMany(
@@ -200,6 +226,30 @@ export async function startRoutine(db: LocalDb, settings: Settings, routineId: s
     { name: routine.name, routine_id: own ? routine.id : null, program_id: own ? routine.program_id : null },
     await routineLines(db, routineId),
     scheduled?.is_deload ?? false,
+  )
+  if (scheduled) await save(db, 'scheduled_sessions', scheduled.id, { workout_id: workout.id })
+  return workout
+}
+
+/** Starts today's session as it was changed for today. The plan and its weights stay as they are. */
+export async function startAdapted(
+  db: LocalDb,
+  settings: Settings,
+  name: string,
+  adapted: Adapted,
+  scheduled?: ScheduledSession,
+): Promise<Workout> {
+  if (await activeWorkout(db)) throw new Error('Finish your open workout first.')
+  if (!adapted.lines.length) throw new Error('There is nothing left to train.')
+  const routine = scheduled?.routine_id ? await db.routines.get(scheduled.routine_id) : undefined
+  const own = routine && routine.user_id !== null ? routine : undefined
+  const workout = await insertWorkout(
+    db,
+    settings,
+    { name, routine_id: own?.id ?? null, program_id: own?.program_id ?? null },
+    adapted.lines,
+    adapted.easy || (scheduled?.is_deload ?? false),
+    adapted,
   )
   if (scheduled) await save(db, 'scheduled_sessions', scheduled.id, { workout_id: workout.id })
   return workout

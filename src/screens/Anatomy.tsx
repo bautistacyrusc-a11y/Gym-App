@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import type { AtlasScene, AtlasView, Show, Side, Snap } from '../atlas/scene.ts'
 import { rolesOf } from '../data/queries.ts'
@@ -8,9 +8,11 @@ import { alive } from '../data/repo.ts'
 import type { Exercise, Muscle, MuscleGroup, MuscleRole, Role } from '../data/types.ts'
 import { addDays, formatDate } from '../lib/dates.ts'
 import { groupBy } from '../lib/group.ts'
+import { HEAT, HEAT_COLORS, heatOf, type Heat } from '../lib/heat.ts'
 import { countSets, expandRoles, roleFor, type MuscleKey } from '../lib/muscles.ts'
 import { commonFirst } from '../lib/common.ts'
-import { partOf } from '../lib/parts.ts'
+import { PARTS, partOf } from '../lib/parts.ts'
+import { workByPart } from '../lib/plus.ts'
 import { plain } from '../lib/search.ts'
 import { formatSet, isWorking } from '../lib/training.ts'
 import { Page } from '../shell/Page.tsx'
@@ -32,10 +34,11 @@ const SHOWS: [Show, string][] = [
 const LAYERS = ['', 'Superficial', 'Intermediate', 'Deep']
 
 /** Layers and hidden muscles stay as they were while you visit an exercise and come back. */
-const kept = { show: 'both' as Show, depth: 1, hidden: new Set<string>(), isolate: false }
+const kept = { show: 'both' as Show, depth: 1, hidden: new Set<string>(), isolate: false, heat: false }
 
 export function Anatomy() {
   const { db, muscles, muscleMap, groups, settings, plus } = useApp()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const group = groups.find((g) => g.id === params.get('g'))
   // A muscle without separate heads has no group of its own.
@@ -51,6 +54,8 @@ export function Anatomy() {
   const [depth, setDepth] = useState(kept.depth)
   const [hidden, setHidden] = useState(kept.hidden)
   const [isolate, setIsolate] = useState(kept.isolate)
+  const [heating, setHeating] = useState(kept.heat && plus.has)
+  const heat = useHeat(heating)
   const scene = useRef<AtlasScene | null>(null)
   const [facing, setFacing] = useState<Snap | null>(params.has('m') || params.has('g') ? null : 'front')
   const calm = settings.reduce_motion || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -78,17 +83,20 @@ export function Anatomy() {
   const view = useMemo<AtlasView>(
     () => ({
       who,
-      show,
+      // The colours are on the muscles, so only those are shown.
+      show: heating ? 'muscles' : show,
+      heat: heating ? heat?.levels : undefined,
       selected: new Set(ids),
       side,
       roles,
       dark,
       ...(plus.has ? { depth, hidden, isolate } : { depth: 1, hidden: new Set<string>(), isolate: false }),
     }),
-    [who, show, ids, side, roles, depth, hidden, isolate, dark, plus.has],
+    [who, show, ids, side, roles, depth, hidden, isolate, dark, plus.has, heating, heat],
   )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)
+    if (p.heat !== undefined) setHeating(p.heat)
     if (p.show) setShow(p.show)
     if (p.depth !== undefined) setDepth(p.depth)
     if (p.hidden) setHidden(p.hidden)
@@ -102,10 +110,17 @@ export function Anatomy() {
         <div className="stage">
           <div className="faces shows" role="group" aria-label="Show">
             {SHOWS.map(([k, label]) => (
-              <button type="button" key={k} aria-pressed={show === k} onClick={() => change({ show: k })}>
+              <button type="button" key={k} aria-pressed={!heating && show === k} onClick={() => change({ show: k, heat: false })}>
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              aria-pressed={heating}
+              onClick={() => (plus.has ? change({ heat: !heating }) : void navigate('/plus/workload'))}
+            >
+              My week
+            </button>
           </div>
           <Stage
             onTurn={turned}
@@ -127,9 +142,10 @@ export function Anatomy() {
               <Icon name="turn" /> Turn around
             </button>
           </Stage>
-          {show !== 'muscles' && <WhoSwitch />}
+          {heating && <HeatKey dark={dark} />}
+          {!heating && show !== 'muscles' && <WhoSwitch />}
           <p className="muted small tip">Tap a muscle. Drag to turn the body.</p>
-          {show === 'fat' && (
+          {!heating && show === 'fat' && (
             <p className="muted small">
               An illustration. A layer of fat lies under the skin of every body. How thick it is differs from person to person, and it is
               not measured here.
@@ -137,6 +153,7 @@ export function Anatomy() {
           )}
         </div>
         <div>
+          {heating && heat && <HeatList heat={heat} dark={dark} onPick={(g) => select({ g }, true)} />}
           {exercise && <ExercisePanel exercise={exercise.e} roles={exercise.roles} onSelect={select} />}
           {(muscle || group) && (
             <MusclePanel
@@ -243,6 +260,91 @@ export function Anatomy() {
         </div>
       </div>
     </Page>
+  )
+}
+
+/** Working sets of the last seven days that name a muscle as the main one. */
+function useHeat(on: boolean) {
+  const { muscles, muscleMap, today } = useApp()
+  const log = useLog()
+  return useMemo(() => {
+    if (!on || !log) return null
+    const entries = log
+      .filter((l) => l.workout.local_date > addDays(today, -7) && l.workout.local_date <= today)
+      .map((l) => ({ roles: l.exercise.muscles as unknown as MuscleRole[], working: l.sets.filter(isWorking).length }))
+    const levels = new Map<string, Heat>()
+    for (const m of muscles) {
+      const level = heatOf(countSets(entries, { muscleId: m.id }, muscleMap).direct)
+      if (level) levels.set(m.id, level)
+    }
+    const parts = workByPart(entries, muscleMap)
+      .map((p) => ({ part: PARTS.find((x) => x.id === p.id)!, sets: p.primary, helped: p.assisting }))
+      .sort((a, b) => b.sets - a.sets)
+    return { levels, parts }
+  }, [on, log, muscles, muscleMap, today])
+}
+
+function HeatKey({ dark }: { dark: boolean }) {
+  const colors = HEAT_COLORS[dark ? 'dark' : 'light']
+  return (
+    <ul className="heatkey" aria-label="What the colours mean">
+      <li>
+        <i style={{ background: dark ? '#8b9596' : '#cfd6d6' }} />
+        <span>
+          None<small>No sets</small>
+        </span>
+      </li>
+      {([1, 2, 3] as const).map((n) => (
+        <li key={n}>
+          <i style={{ background: colors[n] }} />
+          <span>
+            {HEAT[n].name}
+            <small>{HEAT[n].text}</small>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const count = (n: number) => `${n} ${n === 1 ? 'set' : 'sets'}`
+function HeatList({
+  heat,
+  dark,
+  onPick,
+}: {
+  heat: NonNullable<ReturnType<typeof useHeat>>
+  dark: boolean
+  onPick: (group: string) => void
+}) {
+  const colors = HEAT_COLORS[dark ? 'dark' : 'light']
+  const some = heat.parts.some((p) => p.sets)
+  return (
+    <section className="section" aria-labelledby="myweek">
+      <h2 id="myweek">My last 7 days</h2>
+      {!some && <p>No finished workouts in the last 7 days. Your muscles get their colour after the next one.</p>}
+      {some && (
+        <ul className="heatlist">
+          {heat.parts.map(({ part, sets, helped }) => {
+            const level = heatOf(sets)
+            return (
+              <li key={part.id}>
+                <button type="button" className="btn" onClick={() => onPick(part.groups[0])}>
+                  <i style={{ background: level ? colors[level] : undefined }} aria-hidden="true" />
+                  <span>
+                    {part.name}
+                    <small>{sets || !helped ? count(sets) : `Helped in ${count(helped)}`}</small>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <p className="muted small">
+        Counts working sets for which a muscle is the main one. Warm-ups are left out. It shows what you logged, not how recovered you are.
+      </p>
+    </section>
   )
 }
 

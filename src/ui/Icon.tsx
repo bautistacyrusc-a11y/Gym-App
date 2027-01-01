@@ -21,6 +21,11 @@ const PATHS = {
   before: 'M18 5.5v13L8.5 12zM6 5.5v13',
   after: 'M6 5.5v13l9.5-6.5zM18 5.5v13',
   pause: 'M8.5 6v12M15.5 6v12',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',
+  home: 'M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z',
+  moon: 'M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10z',
+  alert: 'M12 4l9 16H3zM12 10v4.500M12 17.500h.01',
+  tools: 'M5 3h14v18H5zM8 6.500h8v3H8zM8.500 13.500h.01M12 13.500h.01M15.500 13.500h.01M8.500 17h.01M12 17h.01M15.500 17h.01',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
   expand: 'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7',
   shrink: 'M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7',
@@ -39,7 +44,8 @@ const PATHS = {
   muted: 'M6 16V11a6 6 0 0 1 9-5.2M18 11v5l1.5 2h-15M4 4l16 16',
 } as const
 
-export function Icon({ name, size = 22 }: { name: keyof typeof PATHS; size?: number }) {
+export type IconName = keyof typeof PATHS
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   return (
     <svg
       width={size}

@@ -27,6 +27,14 @@ const FEATURES = [
     free: 'Free includes every starter plan. You choose the weights yourself.',
   },
   {
+    id: 'adapt',
+    name: 'Workouts that change with your day',
+    icon: 'turn',
+    art: 'rest',
+    text: 'Only 30 minutes? At home? Equipment taken? Tell Vigro and today’s workout changes. It shows what changed and why.',
+    free: 'Free includes help with a missed workout and with pain.',
+  },
+  {
     id: 'progression',
     name: 'Weight progression',
     icon: 'train',
@@ -70,6 +78,7 @@ const COMPARE: [string, string | true, string | true][] = [
   ['3D muscle atlas', 'Surface', 'Full'],
   ['Training plans', 'Starter', 'Adaptive'],
   ['Progress', 'Basic', 'Advanced'],
+  ['Change today’s workout', 'By hand', 'For you'],
   ['Weight changes', 'Manual', 'Suggested'],
   ['Nutrition', 'Food log', 'Log + targets'],
   ['Monthly price', 'Php 0', PRICE],

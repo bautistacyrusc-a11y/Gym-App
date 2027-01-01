@@ -14,6 +14,7 @@ import { ProgramPage } from './screens/Program.tsx'
 import { RoutinePage } from './screens/Routine.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
 import { Today } from './screens/Today.tsx'
+import { ToolsPage } from './screens/Tools.tsx'
 import { Train } from './screens/Train.tsx'
 import { Welcome } from './screens/Welcome.tsx'
 import { WorkoutPage } from './screens/Workout.tsx'
@@ -67,6 +68,7 @@ export function App() {
                 <Route path="/spotify" element={<SpotifyReturn />} />
                 <Route path="/plus/:page?" element={<PlusPage />} />
                 <Route path="/workload" element={<WorkloadPage />} />
+                <Route path="/tools/:id?" element={<ToolsPage />} />
                 <Route path="/limits" element={<LimitsPage />} />
                 <Route path="/workout/:id" element={<WorkoutPage />} />
                 <Route path="/train" element={<Navigate to="/train/programs" replace />} />

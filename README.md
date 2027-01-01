@@ -76,6 +76,19 @@ Both people are built from the `assets` folder of the npm package `ara3d-data` 1
 - **All-out sets.** The last set of strength, muscle, powerlifting and bodyweight work asks for as many good reps as possible. With a barbell it stops one rep short, because a failed rep can trap someone. It never applies to competition lifts, timed work or easy weeks, and it can be turned off in Settings. Four or more reps over the range doubles the next step in weight.
 - **Endurance.** Before a run, ride, hold or round-based exercise the app offers a little more than last time: 10% further at the same pace, 2% faster, five seconds longer or one more round. It starts from a session over a similar distance (`src/lib/progression.ts`, `src/lib/cardio.ts`).
 
+## A workout that fits the day
+
+"Change today's workout" on Today offers eight reasons: less time, equipment taken, training at home, exhausted, a missed workout, another muscle, a long break and pain. `src/lib/adapt.ts` works out the change and says what it did before anything starts. Only that session changes. The plan keeps its exercises and weights.
+
+- Less time cuts sets and then exercises from the end, because the main lifts come first. How long a workout takes is an estimate from sets, reps and rests.
+- Replacements work the same muscles with the equipment at hand. They never take over a weight from another exercise.
+- An exhausted day halves the sets and takes off about 10%. The next session looks past it when it fills in weights.
+- **Pain never leads to a replacement.** The app advises rest and medical help, and can only leave out what works that area.
+
+With Plus on, pain and missed workouts stay free.
+
+**Tools** (`/tools`) holds twelve calculators and timers. DOTS and Wilks use the published coefficients. **My week** on the muscle atlas colours muscles by the working sets of the last seven days: blue from 1, amber from 10, red from 20. It shows what was logged and says nothing about recovery. **The calendar** under Progress counts weeks in a row with a workout, so rest days never break it.
+
 ## Food
 
 `/food` keeps a food log per day and meal. `src/lib/food.ts` holds the sums. The target uses Mifflin and St Jeor's formula for the energy used at rest, a usual activity factor and the goal. It never goes below 1,500 calories for men or 1,200 for women, and there is none for people under 18. After two weeks of food and at least four weigh-ins, the app compares the real change in weight with the goal and may suggest 150 calories more or less. Every number is an estimate, and the person can change it.
@@ -102,7 +115,7 @@ Sources and licenses are in `public/art/food/manifest.json` and under Settings, 
 
 `PLUS` in `wrangler.jsonc` turns the paid plan on (`"on"`). While it is off, nobody sees it and every feature is open. When it is on, an account is on Free until it starts its one trial of 14 days, without a card. `worker/plus.ts` keeps the end date, so the app cannot extend it. After the trial the account is on Free again and keeps everything it has.
 
-Free holds the workout log, demos, history, records, starter plans, food log, Clips, the surface of the atlas and three own workouts. Plus adds the deep muscles, starting weights and weight steps, muscle workload, food targets and more own workouts. `src/lib/plus.ts` and `src/screens/Plus.tsx` hold the limits and the pages. The limits are checked in the app, because workouts are made offline.
+Free holds the workout log, demos, history, records, starter plans, food log, Clips, the surface of the atlas and three own workouts. Plus adds the deep muscles, starting weights and weight steps, muscle workload, workouts changed for the day, food targets and more own workouts. `src/lib/plus.ts` and `src/screens/Plus.tsx` hold the limits and the pages. The limits are checked in the app, because workouts are made offline.
 
 The question about the price on the website (`src/site/Site.tsx`) describes both plans, so change it when Plus is turned off.
 
