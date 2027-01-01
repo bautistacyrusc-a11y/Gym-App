@@ -9,6 +9,7 @@ import {
   foodOf,
   FOODS,
   GROUPS,
+  ideas,
   mealAt,
   MEALS,
   often,
@@ -162,10 +163,25 @@ describe('the long list', () => {
     })
     expect(wrong.map((f) => f.name)).toEqual([])
   })
+  it('suggests dishes that fit the meal and what is left of the day', () => {
+    for (const [meal] of MEALS)
+      for (const left of [2300, 500, 100]) {
+        const some = ideas(all, meal, { target: 2300, left }, '2027-03-13 0')
+        expect(some.length, `${meal} ${left}`).toBeGreaterThan(0)
+        for (const f of some) expect(f.portions[0]!.values.kcal, f.name).toBeLessThanOrEqual(left)
+        expect(ideas(all, meal, { target: 2300, left }, '2027-03-13 0')).toEqual(some)
+      }
+    const day = { target: 2300, left: 2300 }
+    expect(ideas(all, 'lunch', day, '1')).not.toEqual(ideas(all, 'lunch', day, '2'))
+    expect(ideas(all, 'lunch', day, '1').filter((f) => f.group === 'fit')).toHaveLength(3)
+    expect(ideas(all, 'breakfast', day, '1', 999).map((f) => f.name)).not.toContain('Goat caldereta')
+    expect(ideas(all, 'dinner', { target: 2300, left: -50 }, '1')).toEqual([])
+  })
   it('finds Filipino food by either name, fast enough to type', () => {
     findFoods('warm up', all)
     const start = performance.now()
-    expect(findFoods('sinigang', all)[0]!.name).toBe('Pork sinigang')
+    const [first, second] = findFoods('sinigang', all)
+    expect([first!.name, second!.name]).toEqual(['Sinigang with rice', 'Pork sinigang'])
     expect(performance.now() - start).toBeLessThan(100)
     expect(findFoods('kanin toyo', all).map((f) => f.name)).toContain('Rice with soy sauce and oil')
     expect(findFoods('piattos', all).length).toBeGreaterThan(1)

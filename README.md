@@ -88,7 +88,7 @@ The food list is made from `data/foods.txt`, which names one USDA entry, a pictu
 FOOD_ASSETS=/path/to/that/folder npm run food:build
 ```
 
-The long list, `public/food/more.json`, is fetched the first time someone adds food and then works offline. With `data/foods.txt` it holds 11,885 foods:
+The long list, `public/food/more.json`, is fetched the first time someone adds food and then works offline. With `data/foods.txt` it holds 12,134 foods:
 
 - Filipino food, cheap meals and dishes from other countries are recipes in `data/dishes.txt`. Their values are the sum of USDA ingredients over the finished weight. Recipes differ, so these are estimates.
 - Packaged brands come from [Open Food Facts](https://openfoodfacts.org): everything sold in the Philippines and the foods that people look up most. Entries are left out when their calories do not fit their protein, carbs and fat. The brand rows are a derived database under the ODbL 1.0, so they have to stay available under that license, also when Vigro is paid.

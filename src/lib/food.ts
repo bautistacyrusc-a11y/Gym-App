@@ -51,6 +51,7 @@ export const OWN = 'own'
 export const OTHERS = 'others'
 export const GROUPS: [id: string, name: string, picture: string][] = [
   ['filipino', 'Filipino food', '1f958'],
+  ['fit', 'Gym meals', '1f371'],
   ['budget', 'Cheap meals', '1f35c'],
   ['grains', 'Rice and bread', '1f35a'],
   ['protein', 'Meat and fish', '1f357'],
@@ -210,6 +211,36 @@ export function often<E extends Eaten & { created_at: string }>(entries: E[], li
     .sort((a, b) => b.n - a.n || b.last.created_at.localeCompare(a.last.created_at))
     .slice(0, limit)
     .map((s) => s.last)
+}
+
+const SHARE: Record<Meal, number> = { breakfast: 0.25, lunch: 0.35, dinner: 0.35, snack: 0.12 }
+const MORNING = /silog\b|\b(breakfast|oats?|oatmeal|pancakes?|toast|omelette|champorado|pandesal|yogurt|lugaw|arroz caldo)\b/i
+const BITE = /\b(snack|merienda|street food|smoothie|shake|yogurt|dessert)\b/i
+/**
+ * Dishes for this meal that fit in what is left of the day, gym meals and others in turn.
+ * The same round gives the same dishes, so the list stays still while it is being read.
+ */
+export function ideas(foods: Food[], meal: Meal, day: { target: number; left: number }, round: string, n = 6): Food[] {
+  const most = Math.min(day.left, day.target * SHARE[meal] * 1.25)
+  const least = meal === 'snack' ? 40 : most * 0.55
+  if (most < 80) return []
+  const fits = foods.filter((f) => {
+    const { label, values } = f.portions[0]!
+    if (!['filipino', 'budget', 'fit', 'meals', 'world'].includes(f.group) || /^(u|b)-/.test(f.key)) return false
+    if (values.kcal > most || values.kcal < least) return false
+    const text = `${f.name} ${f.words}`
+    if (meal === 'snack') return BITE.test(text)
+    if (meal === 'breakfast') return MORNING.test(text) && f.group !== 'world'
+    return /plate|bowl|wrap|sandwich|burger|serving/.test(label) && !MORNING.test(text) && !BITE.test(text)
+  })
+  const order = (f: Food) => [...`${round} ${f.key}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+  const mixed = fits.map((f) => [order(f), f] as const).sort((a, b) => a[0] - b[0])
+  const gym = mixed.filter(([, f]) => f.group === 'fit')
+  const rest = mixed.filter(([, f]) => f.group !== 'fit')
+  return [...gym.map((x, i) => [i * 2, x[1]] as const), ...rest.map((x, i) => [i * 2 + 1, x[1]] as const)]
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, n)
+    .map(([, f]) => f)
 }
 
 export type FoodGoal = 'gain' | 'lose' | 'keep'

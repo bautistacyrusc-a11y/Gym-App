@@ -77,8 +77,9 @@ for (const line of readFileSync('data/foods.txt', 'utf8').split('\n')) {
 }
 for (const [i, f] of foods.entries()) if (foods.findIndex((x) => x.id === f.id) !== i) problems.push(`${f.name}: the name is used twice`)
 if (problems.length) throw new Error(problems.join('\n'))
-// Pictures for the groups, for foods people add themselves and for saved meals.
-for (const e of ['🍽', '⭐', '🕒', '👥']) await picture(e).catch(() => console.log('left out', e))
+// Pictures for the groups, for foods people add themselves, for saved meals and for dishes of the long list.
+for (const e of ['🍽', '⭐', '🕒', '👥', '🍱', '🍢', '🧋', '🍣', '🍹', '🍋', '🎃', '🌶'])
+  await picture(e).catch(() => console.log('left out', e))
 writeFileSync('src/lib/foods.json', `[\n${foods.map((f) => `  ${JSON.stringify(f)}`).join(',\n')}\n]\n`)
 for (const f of ['manifest.json', 'LICENSE-pictures.txt']) copyFileSync(`tools/food/${f}`, join(art, f))
 console.log(foods.length, 'foods,', drawn.size, 'pictures')

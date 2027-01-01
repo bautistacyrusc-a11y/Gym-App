@@ -57,6 +57,22 @@ test('a goal weight shows its weeks and calories, and a week evens out', async (
   await page.goto('/progress/goals')
   await expect(page.getByRole('heading', { name: 'Weigh 75 kg' })).toBeVisible()
 
+  // A target gives ideas for the meal. Other ideas are one tap away, and one can be eaten at once.
+  await page.goto('/food?add=dinner')
+  const ideas = dialog(page).locator('.tiles.foods').first().getByRole('button')
+  await expect(dialog(page).getByText('You have 2,300 calories left. These fit.')).toBeVisible()
+  await expect(ideas).toHaveCount(6)
+  const first = await ideas.allTextContents()
+  await dialog(page).getByRole('button', { name: 'Show other ideas' }).click()
+  await expect.poll(() => ideas.allTextContents()).not.toEqual(first)
+  await checkPage(page, 'ideas')
+  await dialog(page).getByRole('button', { name: 'Gym meals' }).click()
+  await dialog(page)
+    .getByRole('button', { name: /^Chicken breast with rice \d/ })
+    .click()
+  await expect(dialog(page)).toContainText('52 g protein')
+  await page.keyboard.press('Escape')
+
   // Two days over, two days under: 2,600, 2,600, 2,002 and 2,002 against 2,300.
   for (const [date, grams] of [
     ['2027-03-08', 2000],

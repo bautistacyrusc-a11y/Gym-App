@@ -164,7 +164,7 @@ export function Site({ known }: { known: boolean }) {
           <div>
             <h2 id="food-title">It knows sinigang.</h2>
             <p>
-              Search 11,885 foods: home cooking, street food, sari-sari store snacks and fast food. Tagalog works too. Build a plate and see
+              Search 12,134 foods: home cooking, street food, sari-sari store snacks and fast food. Tagalog works too. Build a plate and see
               what is in it.
             </p>
           </div>

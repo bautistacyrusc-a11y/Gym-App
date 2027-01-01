@@ -1,5 +1,5 @@
 # Home cooking, street food and cheap meals. The values are the sum of the ingredients, spread over the finished weight.
-# melted -100 takes away 100 g of fat that drips off. Blood has no USDA entry, so liver stands in for it.
+# melted -100 takes away 100 g of fat that drips off. Blood has no USDA entry, so liver stands in for it, and tripe stands in for intestines.
 # $alias = exact name in USDA SR Legacy (add @kcal when the name has more than one entry)
 $thigh = Chicken, thigh, meat and skin, raw
 $breast = Chicken, breast, meat and skin, raw
@@ -168,6 +168,44 @@ $icecream = Ice creams, vanilla
 $gelatin = Gelatins, dry powder, unsweetened
 $coffee = Beverages, coffee, instant, powder
 $water = -
+$ckbreast = Chicken, breast, meat only, cooked, roasted
+$lbeef = Beef, ground, 93% lean meat / 7% fat, raw
+$tenderloin = Pork, fresh, loin, tenderloin, raw@120
+$salmon = Fish, salmon, Atlantic, farmed, cooked
+$tunawater = Fish, tuna, light, canned in water, drained solids
+$white = Egg, white, raw, fresh
+$brownrice = Rice, brown, long-grain, cooked
+$quinoa = Quinoa, cooked
+$wheatbread = Bread, whole-wheat@252
+$wheatpasta = Pasta, whole-wheat, cooked
+$pita = Bread, pita, white
+$greek = Yogurt, Greek, plain, nonfat
+$whey = Beverages, Protein powder whey based
+$skim = Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)
+$cottage = Cheese, cottage, lowfat, 2% milkfat
+$parmesan = Cheese, parmesan, grated@420
+$sourcream = Cream, sour, cultured
+$avocado = Avocados, raw
+$apple = Apples, raw, fuji, with skin
+$strawberry = Strawberries, raw
+$blueberry = Blueberries, raw
+$lettuce = Lettuce, iceberg, raw
+$cauliflower = Cauliflower, raw
+$chia = Seeds, chia seeds, dried
+$kimchi = Cabbage, kimchi
+$olive = Oil, olive, salad or cooking
+$salsa = Sauce, salsa, ready-to-serve
+$maple = Syrups, maple
+$hoisin = Sauce, hoisin, ready-to-serve
+$edamame = Edamame, frozen, prepared
+$lemon = Lemon juice, raw
+$tea = Beverages, tea, black, brewed, prepared with tap water
+$turkey = Turkey breast, sliced, prepackaged
+$lamb = Lamb, ground, raw
+$fries = Fast foods, potato, french fried in vegetable oil
+$corncan = Corn, sweet, yellow, canned, drained solids
+$date = Dates, medjool
+$croissant = Croissants, butter
 # name | picture | group | portions, the usual one first, in grams | other words | finished weight | ingredients in grams
 Chicken adobo | 🍗 | filipino | serving 200, cup 240 | adobong manok | 950 | thigh 1000, soy 80, vinegar 90, garlic 25, oil 15, water 150
 Pork adobo | 🥘 | filipino | serving 200, cup 240 | adobong baboy | 900 | belly 500, pork 500, soy 80, vinegar 90, garlic 25, oil 10, water 200, melted -50
@@ -541,3 +579,256 @@ Jerk chicken | 🍗 | world | serving 180 | jamaican | 720 | thigh 950, soy 25, 
 Poutine | 🍟 | world | plate 380 | canadian fries gravy cheese | 760 | potato 650, oil 70, mozza 150, flour 15, butter 15, water 180
 Clam chowder | 🍲 | world | bowl 300 | american soup | 1500 | clam 250, potato 350, milk 500, cream 80, butter 40, flour 35, onion 80, celery 60, water 200
 Caesar salad with chicken | 🥗 | world | bowl 300 | american | 300 | romaine 130, breast 120, bread 20, mayo 30, cheddar 12
+# Gym meals: plates, bowls and shakes with a lot of protein.
+Chicken breast with rice | 🍗 | fit | plate 350 | meal prep manok kanin | 350 | ckbreast 150, rice 200
+Chicken breast with rice and vegetables | 🍗 | fit | plate 430 | meal prep manok kanin gulay | 430 | ckbreast 150, rice 180, broccoli 95, oil 5
+Chicken breast with brown rice | 🍗 | fit | plate 350 | meal prep manok whole grain | 350 | ckbreast 150, brownrice 200
+Chicken breast with cauliflower rice | 🍗 | fit | plate 350 | low carb cut keto manok | 350 | ckbreast 160, cauliflower 180, oil 8, garlic 3
+Chicken with whole wheat pasta | 🍝 | fit | plate 400 | meal prep manok tomato | 400 | ckbreast 140, wheatpasta 190, tomsauce 65, olive 6
+Tuna with brown rice | 🐟 | fit | plate 330 | canned budget whole grain | 330 | tunawater 130, brownrice 200
+Chicken breast with sweet potato | 🍗 | fit | plate 380 | meal prep camote manok | 380 | ckbreast 150, camote 180, snap 50
+Chicken breast with mashed potato | 🍗 | fit | plate 380 | meal prep manok | 380 | ckbreast 150, potato 200, milk 20, butter 10
+Chicken breast with pasta | 🍝 | fit | plate 400 | meal prep manok | 400 | ckbreast 150, pastacooked 180, tomsauce 60, olive 10
+Chicken and broccoli, no rice | 🥦 | fit | plate 300 | low carb cut | 300 | ckbreast 160, broccoli 130, oil 7, garlic 3
+Chicken burrito bowl, high protein | 🍗 | fit | bowl 450 | mexican rice beans | 450 | ckbreast 150, rice 130, blackbeans 70, corncan 40, salsa 45, lettuce 15
+Chicken salad with olive oil | 🥗 | fit | bowl 330 | low carb cut manok | 330 | ckbreast 150, romaine 90, tomato 50, cucumber 30, olive 10
+Chicken wrap, high protein | 🌯 | fit | wrap 260 | tortilla manok | 260 | ckbreast 120, ftortilla 60, lettuce 30, tomato 30, greek 20
+Chicken fajita bowl | 🍗 | fit | bowl 400 | mexican peppers | 400 | ckbreast 140, rice 140, bellpepper 60, onion 40, oil 8, salsa 12
+Chicken quinoa bowl | 🥗 | fit | bowl 400 | healthy | 400 | ckbreast 140, quinoa 150, cucumber 40, tomato 40, feta 20, olive 10
+Chicken stir fry with vegetables | 🥘 | fit | serving 300 | low carb gulay | 300 | ckbreast 150, broccoli 50, carrot 30, bellpepper 40, soy 12, oil 10, garlic 5, starch 3
+Lean beef with rice | 🥩 | fit | plate 340 | meal prep giniling baka | 360 | lbeef 190, rice 180, soy 10
+Lean beef and broccoli with rice | 🥩 | fit | plate 430 | meal prep baka | 430 | lbeef 180, rice 180, broccoli 80, soy 10, oil 5
+Lean beef taco bowl | 🌮 | fit | bowl 400 | mexican | 400 | lbeef 170, rice 130, lettuce 40, salsa 50, cheddar 20, blackbeans 30
+Steak with potatoes | 🥩 | fit | plate 400 | baka | 400 | stew 220, potato 200, butter 10
+Steak and eggs | 🥩 | fit | plate 260 | breakfast low carb baka itlog | 270 | stew 200, egg 100, butter 8
+Pork tenderloin with rice | 🍖 | fit | plate 360 | meal prep baboy lean | 360 | tenderloin 190, rice 190, oil 5
+Salmon with rice | 🐟 | fit | plate 340 | fish omega | 340 | salmon 140, rice 200
+Salmon with vegetables | 🐟 | fit | plate 300 | fish low carb omega | 300 | salmon 140, broccoli 90, snap 65, olive 5
+Salmon poke bowl | 🐟 | fit | bowl 420 | hawaiian rice | 420 | salmon 110, rice 180, cucumber 40, avocado 40, edamame 35, soy 10, sesame 3, carrot 10
+Tuna with rice | 🐟 | fit | plate 330 | canned budget | 330 | tunawater 130, rice 200
+Tuna salad, light | 🥗 | fit | bowl 300 | canned low carb cut | 300 | tunawater 130, lettuce 80, tomato 50, cucumber 30, olive 7, lemon 6
+Tuna wrap | 🌯 | fit | wrap 230 | tortilla canned | 230 | tunawater 110, ftortilla 60, lettuce 30, mayo 15, tomato 20
+Tuna sandwich on whole wheat | 🥪 | fit | sandwich 200 | canned bread | 200 | tunawater 100, wheatbread 64, mayo 12, lettuce 15, celery 9
+Tuna with sweet potato | 🍠 | fit | plate 320 | camote canned cut | 320 | tunawater 130, camote 190
+Tilapia with rice | 🐟 | fit | plate 350 | white fish cut | 350 | tilapia 190, rice 180, oil 5
+Shrimp and rice bowl | 🍤 | fit | bowl 380 | hipon | 380 | shrimp 180, rice 180, broccoli 40, oil 8, garlic 5
+Shrimp stir fry with vegetables | 🍤 | fit | serving 280 | hipon low carb gulay | 280 | shrimp 180, broccoli 50, bellpepper 40, carrot 30, oil 8, soy 10, garlic 4
+Tofu and rice bowl | 🍚 | fit | bowl 400 | vegan vegetarian tokwa | 400 | tofu 180, rice 160, broccoli 50, soy 12, oil 6
+Tofu scramble | 🍳 | fit | serving 230 | vegan vegetarian tokwa | 230 | tofu 200, onion 20, tomato 20, oil 8
+Egg white omelette | 🍳 | fit | omelette 180 | low fat cut itlog breakfast | 190 | white 170, onion 15, spinach 20, oil 3
+Three-egg omelette | 🍳 | fit | omelette 160 | itlog breakfast | 165 | egg 150, oil 7, onion 10
+Three-egg omelette with cheese | 🍳 | fit | omelette 185 | itlog breakfast | 185 | egg 150, cheddar 28, butter 7
+Omelette with ham and cheese | 🍳 | fit | omelette 190 | itlog breakfast | 190 | egg 120, ham 40, cheddar 25, butter 6
+Omelette with vegetables | 🍳 | fit | omelette 200 | itlog gulay breakfast | 200 | egg 130, bellpepper 30, onion 20, spinach 20, oil 6
+Eggs and egg whites, scrambled | 🍳 | fit | serving 200 | itlog breakfast cut | 200 | egg 100, white 120, oil 3
+Eggs on whole wheat toast | 🍳 | fit | plate 180 | itlog breakfast tinapay | 180 | egg 110, wheatbread 64, butter 6
+Avocado toast | 🥑 | fit | slice 90 | breakfast | 90 | wheatbread 32, avocado 55, lemon 3
+Avocado toast with egg | 🥑 | fit | slice 140 | breakfast itlog | 140 | wheatbread 32, avocado 55, egg 50, lemon 3
+Protein shake with water | 🥤 | fit | glass 330 | whey isolate | 330 | whey 30, water 300
+Protein shake with milk | 🥤 | fit | glass 330 | whey isolate | 330 | whey 30, milk 300
+Protein shake with banana | 🥤 | fit | glass 430 | whey isolate milk smoothie | 430 | whey 30, milk 290, banana 110
+Protein shake with banana and peanut butter | 🥤 | fit | glass 440 | whey bulk mass gainer smoothie | 440 | whey 30, milk 280, banana 110, pbutter 20
+Mass gainer shake, homemade | 🥤 | fit | glass 550 | bulk whey oats | 550 | whey 35, milk 320, oats 60, banana 110, pbutter 25
+Protein oatmeal | 🥣 | fit | bowl 330 | whey oats breakfast | 330 | oats 50, whey 30, skim 250
+Protein oatmeal with banana | 🥣 | fit | bowl 430 | whey oats breakfast | 430 | oats 50, whey 30, skim 250, banana 100
+Protein pancakes | 🥞 | fit | stack of three 210 | whey oats banana breakfast | 225 | oats 40, whey 25, egg 50, white 50, banana 65, oil 4
+Overnight oats with protein | 🥣 | fit | jar 330 | whey oats breakfast | 330 | oats 50, whey 25, skim 180, greek 65, chia 10
+Greek yogurt with berries | 🍓 | fit | bowl 280 | breakfast high protein | 280 | greek 200, strawberry 50, blueberry 30
+Greek yogurt with honey and nuts | 🍯 | fit | bowl 240 | breakfast high protein | 240 | greek 200, honey 20, peanut 20
+Greek yogurt with granola and banana | 🍌 | fit | bowl 310 | breakfast parfait | 310 | greek 180, oats 35, honey 10, banana 85
+Cottage cheese with fruit | 🍓 | fit | bowl 250 | high protein snack | 250 | cottage 170, pineapple 50, strawberry 30
+Chia pudding | 🍮 | fit | cup 200 | breakfast vegetarian | 200 | chia 30, milk 160, honey 10
+Turkey sandwich on whole wheat | 🥪 | fit | sandwich 190 | lunch | 190 | turkey 85, wheatbread 64, lettuce 15, tomato 20, mayo 6
+Turkey and cheese wrap | 🌯 | fit | wrap 210 | lunch tortilla | 210 | turkey 90, ftortilla 60, cheddar 25, lettuce 35
+Edamame, one bowl | 🫛 | fit | bowl 120 | soy beans vegan snack | 120 | edamame 120
+Chickpea salad | 🥗 | fit | bowl 300 | vegan vegetarian mediterranean | 300 | chickpeas 160, tomato 50, cucumber 50, onion 15, olive 12, lemon 13
+Lentil and rice bowl | 🍚 | fit | bowl 400 | vegan vegetarian dal | 400 | lentil 60, rice 170, tomato 40, onion 30, oil 7, water 120
+Black bean and egg bowl | 🍚 | fit | bowl 380 | vegetarian itlog | 380 | blackbeans 130, egg 100, rice 120, salsa 30
+Chicken mami with extra egg and breast | 🍜 | fit | bowl 520 | high protein noodles | 520 | eggnoodlecooked 150, ckbreast 100, egg 50, pechay 40, water 180
+Chicken breast adobo | 🍗 | fit | serving 180 | adobong manok lean | 220 | ckbreast 180, soy 15, vinegar 20, garlic 6, oil 4, water 30
+Chicken breast tinola | 🍲 | fit | bowl 400 | manok soup lean malunggay | 400 | ckbreast 130, papaya 90, malunggay 20, ginger 5, onion 15, water 140
+Grilled chicken with cucumber yogurt | 🍗 | fit | plate 260 | greek low carb | 260 | ckbreast 160, greek 60, cucumber 40
+Peanut butter and banana on whole wheat | 🍌 | fit | sandwich 190 | before workout | 190 | wheatbread 64, pbutter 32, banana 94
+Rice cake with peanut butter and banana | 🍘 | fit | piece 75 | before workout snack | 75 | riceflour 9, pbutter 16, banana 50
+# Breakfast, sandwiches and quick meals
+Bacon and eggs | 🥓 | meals | plate 150 | breakfast itlog | 200 | belly 90, egg 110, melted -18
+Full English breakfast | 🍳 | meals | plate 480 | sausage beans toast | 490 | egg 100, hotdog 60, ham 50, bakedbeans 130, bread 56, tomato 60, mushroom 30, oil 10
+Breakfast burrito, homemade | 🌯 | meals | burrito 240 | egg cheese tortilla | 240 | ftortilla 60, egg 90, cheddar 25, chorizo 40, salsa 25
+Eggs Benedict | 🍳 | meals | plate 260 | brunch hollandaise | 260 | bun 60, egg 110, ham 50, butter 28, yolk 12
+French toast | 🍞 | meals | two slices 150 | breakfast | 155 | bread 70, egg 50, milk 30, butter 8
+French toast with syrup | 🍞 | meals | two slices 190 | breakfast maple | 190 | bread 70, egg 50, milk 30, butter 8, maple 40
+Pancakes with butter and syrup | 🥞 | meals | stack of three 200 | breakfast maple hotcake | 200 | flour 55, egg 25, milk 65, sugar 5, oil 5, butter 10, maple 40
+Ham and cheese sandwich | 🥪 | meals | sandwich 140 | lunch baon | 140 | bread 58, ham 45, cheese 25, mayo 12
+Clubhouse sandwich | 🥪 | meals | sandwich 290 | chicken egg bacon | 290 | bread 87, ckbreast 70, egg 50, ham 30, lettuce 20, tomato 20, mayo 15
+Chicken mayo sandwich | 🥪 | meals | sandwich 170 | lunch baon manok | 170 | bread 58, ckbreast 75, mayo 25, celery 12
+Tuna melt | 🥪 | meals | sandwich 190 | cheese | 190 | bread 62, tunacan 75, cheddar 28, mayo 15, butter 10
+BLT sandwich | 🥓 | meals | sandwich 165 | bacon lettuce tomato | 185 | bread 62, belly 55, lettuce 25, tomato 40, mayo 14, melted -11
+Croissant with ham and cheese | 🥐 | meals | piece 125 | breakfast sandwich | 125 | croissant 60, ham 40, cheese 25
+Burger with cheese, homemade | 🍔 | meals | burger 210 | cheeseburger baka | 210 | bun 55, gbeef 125, cheese 21, lettuce 10, tomato 15, ketchup 8, melted -12
+Burger steak with rice | 🍚 | meals | plate 340 | gravy mushroom | 340 | gbeef 110, rice 180, mushroom 20, flour 5, butter 5, water 40, melted -8
+Two burger steaks with rice | 🍚 | meals | plate 480 | gravy mushroom | 480 | gbeef 220, rice 180, mushroom 30, flour 8, butter 8, water 60, melted -16
+Salisbury steak | 🥩 | meals | serving 220 | gravy | 240 | gbeef 170, crumbs 10, egg 15, mushroom 25, flour 5, water 40, melted -12
+Meatloaf | 🍖 | meals | slice 130 | beef | 560 | gbeef 450, egg 50, crumbs 40, onion 50, ketchup 50, melted -40
+Lasagna, homemade | 🍝 | meals | slice 280 | beef cheese pasta | 1400 | pastacooked 450, gbeef 350, tomsauce 400, mozza 180, cottage 120, onion 60, oil 15, parmesan 20, melted -25
+Mac and cheese | 🧀 | meals | bowl 250 | macaroni | 750 | pastacooked 420, cheddar 150, milk 200, butter 25, flour 20
+Spaghetti with meatballs | 🍝 | meals | plate 400 | pasta beef | 400 | pastacooked 200, gbeef 110, tomsauce 110, crumbs 8, oil 5, melted -8
+Spaghetti with tuna in tomato sauce | 🍝 | meals | plate 350 | pasta canned | 350 | pastacooked 200, tunacan 70, tomsauce 90, oil 6
+Pesto pasta | 🍝 | meals | plate 270 | basil | 270 | pastacooked 210, olive 20, parmesan 15, peanut 10, spinach 20
+Pesto pasta with chicken | 🍝 | meals | plate 360 | basil manok | 360 | pastacooked 210, ckbreast 90, olive 20, parmesan 15, peanut 10, spinach 20
+Shrimp garlic butter pasta | 🍝 | meals | plate 340 | hipon | 340 | pastacooked 210, shrimp 120, butter 22, garlic 8, parmesan 6
+Creamy tuna pasta | 🍝 | meals | plate 340 | white sauce | 340 | pastacooked 210, tunacan 70, evap 55, cheddar 15, butter 5
+Chicken pot pie | 🥧 | meals | slice 230 | manok | 1100 | breast 300, flour 180, butter 110, milk 220, peas 90, carrot 100, potato 150
+Beef stew, homemade | 🍲 | meals | bowl 350 | potato carrot | 1400 | stew 500, potato 350, carrot 200, onion 100, tomsauce 80, oil 20, water 300
+Chili con carne | 🍲 | meals | bowl 300 | beans beef spicy | 1200 | gbeef 450, kidney 350, tomato 300, onion 120, oil 10, chili 15, melted -40
+Chili con carne with rice | 🍲 | meals | plate 400 | beans beef spicy kanin | 400 | gbeef 85, kidney 65, tomato 55, onion 20, rice 180, melted -8
+Chicken noodle soup, homemade | 🍜 | meals | bowl 350 | sabaw sopas | 1400 | breast 250, eggnoodlecooked 250, carrot 100, celery 80, onion 60, water 700
+Cream of mushroom soup, homemade | 🍲 | meals | bowl 300 | sabaw | 900 | mushroom 350, milk 350, cream 80, butter 30, flour 25, onion 60, water 100
+Pumpkin soup | 🎃 | meals | bowl 300 | kalabasa squash cream | 1000 | pumpkin 650, onion 70, cream 70, butter 15, water 250
+Corn soup with egg | 🌽 | meals | bowl 300 | mais chinese | 900 | corncan 300, egg 60, starch 15, ckbreast 80, water 460
+Loaded baked potato | 🥔 | meals | potato 280 | cheese bacon sour cream | 280 | potato 210, cheddar 25, sourcream 30, ham 15, butter 8
+Shepherd's salad with egg | 🥗 | meals | bowl 260 | vegetables | 260 | tomato 80, cucumber 80, egg 50, onion 20, olive 12, feta 20
+Potato salad, homemade | 🥗 | meals | cup 200 | mayo egg | 800 | potato 500, egg 100, mayo 120, onion 40, celery 40
+Coleslaw, homemade | 🥗 | veg | half cup 90 | cabbage mayo | 500 | cabbage 350, carrot 60, mayo 75, sugar 12, vinegar 10
+Chicken Alfredo bake | 🍝 | meals | serving 300 | cheese pasta | 1200 | pastacooked 450, ckbreast 300, cream 130, milk 150, mozza 120, parmesan 30, butter 20
+Roast chicken with potatoes | 🍗 | meals | plate 350 | manok lunch | 350 | thigh 200, potato 190, oil 8, melted -10
+Pork chop with rice | 🍖 | meals | plate 320 | pritong baboy | 320 | pork 150, rice 190, oil 10
+Breaded pork chop with rice | 🍖 | meals | plate 340 | pritong baboy | 340 | pork 130, rice 180, crumbs 18, egg 12, oil 16
+Fried fish with rice | 🐟 | meals | plate 320 | pritong isda | 320 | tilapia 160, rice 180, oil 14
+Garlic butter shrimp with rice | 🍤 | meals | plate 330 | hipon | 330 | shrimp 150, rice 180, butter 20, garlic 6
+Beef tapa with rice, no egg | 🥩 | filipino | plate 280 | tapa kanin | 280 | stew 130, rice 180, soy 12, sugar 5, oil 10
+Chicken fillet with rice and gravy | 🍗 | budget | plate 340 | canteen student manok | 340 | breast 110, rice 180, flour 18, oil 16, water 30
+# Filipino and street food
+Adobo with rice | 🥘 | filipino | plate 360 | pork adobong baboy kanin | 360 | belly 60, pork 100, soy 15, vinegar 15, rice 200, garlic 4, melted -10
+Chicken adobo with rice | 🍗 | filipino | plate 360 | adobong manok kanin | 360 | thigh 165, soy 13, vinegar 15, rice 200, garlic 4
+Sisig with rice and egg | 🍳 | filipino | plate 400 | sizzling pork kanin | 400 | jowl 90, pliver 20, pork 50, onion 20, mayo 10, egg 50, rice 180, melted -32
+Chicken inasal with rice | 🍗 | filipino | plate 380 | manok bacolod kanin | 380 | thigh 200, rice 200, oil 6, vinegar 10
+Liempo with rice | 🥓 | filipino | plate 340 | inihaw pork belly kanin | 330 | belly 160, rice 200, soy 8, melted -35
+Lechon kawali with rice | 🥓 | filipino | plate 330 | crispy pork belly kanin | 300 | belly 140, rice 180, oil 8, melted -28
+Sinigang with rice | 🍲 | filipino | plate and bowl 520 | pork baboy kanin sabaw | 520 | pork 130, rice 180, radish 40, kangkong 40, tomato 30, taro 30, water 110
+Tinola with rice | 🍲 | filipino | plate and bowl 500 | chicken manok kanin sabaw | 500 | thigh 150, rice 180, papaya 60, malunggay 12, ginger 5, water 110
+Kare-kare with rice | 🥘 | filipino | plate 430 | peanut oxtail tripe kanin | 430 | shank 100, tripe 50, pbutter 30, sitaw 35, eggplant 30, rice 180, water 30
+Beef nilaga with rice | 🍲 | filipino | plate and bowl 520 | baka kanin sabaw | 520 | shank 130, rice 180, cabbage 60, potato 60, water 110
+Bicol express with rice | 🌶 | filipino | plate 360 | spicy pork coconut kanin | 360 | pork 90, belly 40, cocomilk 60, chili 15, rice 180
+Menudo with rice | 🥘 | filipino | plate 360 | pork baboy kanin | 360 | pork 90, pliver 20, potato 35, carrot 20, tomsauce 30, hotdog 15, rice 180, oil 5
+Bistek with rice | 🥩 | filipino | plate 350 | beef baka onion kanin | 350 | stew 140, onion 40, soy 12, lemon 8, oil 10, rice 180
+Giniling with rice | 🥘 | filipino | plate 350 | ground pork kanin | 350 | gpork 110, potato 35, carrot 20, tomsauce 20, rice 180, oil 5
+Monggo with rice | 🫘 | filipino | plate 400 | mung beans kanin | 400 | mung 45, pork 30, malunggay 10, rice 180, oil 5, garlic 4, water 140
+Pinakbet with rice | 🍆 | filipino | plate 380 | gulay vegetables kanin | 380 | pumpkin 50, sitaw 35, eggplant 40, okra 25, ampalaya 20, belly 30, rice 180, oil 5
+Tortang talong with rice | 🍆 | filipino | plate 340 | eggplant omelette itlog kanin | 340 | eggplant 110, egg 50, oil 12, rice 180
+Bangus with rice | 🐟 | filipino | plate 330 | fried milkfish isda kanin | 330 | bangus 160, rice 180, oil 10
+Galunggong with rice | 🐟 | filipino | plate 320 | fried fish isda kanin | 320 | mackerel 140, rice 180, oil 12
+Ginisang munggo with malunggay, no meat | 🫘 | filipino | cup 240 | mung beans vegetarian | 720 | mung 170, malunggay 40, tomato 50, onion 40, oil 15, water 480
+Ginisang pechay | 🥬 | filipino | serving 150 | gulay vegetables | 400 | pechay 380, garlic 10, onion 30, oil 15, soy 10
+Ginisang sitaw and kalabasa | 🎃 | filipino | serving 180 | gulay vegetables | 560 | sitaw 200, pumpkin 250, shrimp 60, onion 30, garlic 8, oil 15, water 60
+Ginisang sardinas with pechay | 🥫 | filipino | serving 200 | canned fish gulay | 400 | sardines 210, pechay 150, onion 30, garlic 8, oil 10
+Nilagang itlog, two eggs | 🥚 | filipino | serving 100 | boiled | 100 | egg 100
+Isaw, grilled | 🍢 | filipino | stick 35 | chicken pork intestine bbq street food | 360 | tripe 450, soy 20, sugar 15, oil 15
+Betamax, grilled blood | 🍢 | filipino | stick 50 | street food dugo | 300 | cliver 300, soy 10
+Tokneneng | 🥚 | filipino | piece 75 | orange egg street food | 300 | egg 200, flour 50, starch 15, oil 25, water 40
+Cheese sticks, street food | 🧀 | filipino | stick 15 | fried lumpia wrapper | 150 | cheese 85, flour 40, oil 25, water 10
+Dynamite, stuffed chili | 🌶 | filipino | piece 45 | lumpia cheese beef | 360 | chili 120, cheese 90, gbeef 80, flour 40, oil 35, water 10
+Siomai rice | 🍚 | budget | plate 300 | four pieces chili garlic street food | 300 | gpork 70, shrimp 10, flour 20, rice 190, soy 8, oil 6
+Siomai, fried | 🥟 | filipino | piece 22 | pork street food | 350 | gpork 230, flour 70, onion 30, oil 30
+Shawarma, beef | 🌯 | world | wrap 230 | pita garlic sauce | 230 | pita 60, gbeef 110, tomato 25, cucumber 25, mayo 20, melted -8
+Shawarma rice, beef | 🍚 | budget | plate 360 | garlic sauce | 360 | gbeef 120, rice 200, mayo 22, cucumber 20, tomato 10, melted -10
+Pares with mami | 🍜 | filipino | bowl 500 | beef noodles | 500 | brisket 110, eggnoodlecooked 160, soy 10, sugar 5, pechay 25, water 190
+Sizzling hotdog with rice | 🌭 | budget | plate 290 | silog | 290 | hotdog 90, rice 190, oil 6, ketchup 8
+Chicken skin, fried | 🍗 | filipino | cup 60 | chicharong manok street food | 200 | wing 190, lard 60, flour 25, melted -30
+Mango with bagoong | 🥭 | filipino | serving 130 | green mango street food | 130 | mango 115, patis 4, shrimp 5, sugar 3, oil 3
+Avocado with milk and sugar | 🥑 | filipino | bowl 200 | dessert shake | 200 | avocado 130, evap 45, condensed 25
+Ginataang bilo-bilo | 🥣 | filipino | bowl 250 | coconut dessert merienda | 1100 | riceflour 180, cocomilk 350, saba 150, camote 130, sugar 100, water 300
+Ginataang mais | 🌽 | filipino | bowl 230 | corn coconut rice merienda | 900 | sticky 130, corn 180, cocomilk 300, sugar 80, water 380
+Arroz caldo with egg and chicken | 🍚 | filipino | bowl 420 | lugaw goto porridge | 420 | rawrice 45, thigh 70, egg 50, ginger 5, oil 5, water 245
+Tokwa't baboy with lugaw | 🍚 | filipino | bowl and side 480 | porridge tofu pork | 480 | rawrice 40, tofu 70, belly 50, soy 10, vinegar 15, water 300
+Ginataang puso ng saging | 🥬 | filipino | serving 180 | banana heart coconut gulay | 600 | cabbage 400, cocomilk 200, shrimp 50, onion 30, oil 10
+Kinilaw na bangus | 🐟 | filipino | serving 150 | raw fish vinegar ceviche | 560 | bangus 400, vinegar 80, onion 50, ginger 15, chili 10, cucumber 40
+Sweet and sour pork, homemade | 🍖 | world | serving 220 | chinese | 900 | pork 450, flour 60, oil 60, pineapple 120, bellpepper 80, ketchup 80, sugar 40, vinegar 30, water 60
+Sweet and sour fish fillet | 🐟 | world | serving 220 | chinese cream dory | 800 | catfish 400, flour 60, oil 55, bellpepper 80, ketchup 70, sugar 40, vinegar 30, water 90
+Peking duck wrap | 🌯 | world | piece 75 | chinese pancake hoisin | 300 | duck 190, flour 60, hoisin 30, cucumber 50, water 30, melted -40
+Lemon chicken | 🍗 | world | serving 210 | chinese fried | 760 | breast 450, starch 60, oil 55, sugar 50, lemon 50, water 110
+Kung pao chicken, homemade | 🥘 | world | serving 230 | chinese spicy peanuts | 800 | breast 450, peanut 60, bellpepper 120, oil 35, soy 35, sugar 15, onion 60, water 50
+Orange chicken with rice | 🍗 | world | plate 400 | chinese american | 400 | breast 130, starch 15, oil 16, sugar 20, soy 10, rice 190, water 20
+Yang chow fried rice | 🍚 | world | cup 180 | yangzhou chinese shrimp ham | 720 | rice 500, egg 100, shrimp 60, ham 50, peas 40, oil 30, soy 8
+Beef with broccoli and rice | 🥩 | world | plate 420 | chinese baka | 420 | stew 130, broccoli 80, rice 180, soy 12, oil 10, starch 4, water 10
+Beef noodle soup | 🍜 | world | bowl 550 | taiwanese chinese mami | 550 | shank 130, eggnoodlecooked 180, pechay 40, soy 15, water 190
+Xiao long bao | 🥟 | world | piece 28 | soup dumpling chinese pork | 420 | gpork 200, flour 130, gelatin 4, ginger 5, soy 10, water 90
+Siopao bola-bola | 🥟 | filipino | piece 130 | steamed bun pork egg | 780 | flour 330, gpork 220, sugar 45, egg 60, oil 20, water 150
+Hakaw, shrimp dumpling | 🥟 | world | piece 25 | dimsum chinese | 300 | shrimp 170, starch 60, tapioca 15, oil 6, water 60
+Spring roll, fried, large | 🥟 | world | roll 65 | chinese vegetable | 480 | cabbage 180, carrot 60, gpork 90, flour 90, oil 50, water 40
+Korean beef bulgogi bowl | 🍚 | world | bowl 420 | rice baka | 420 | stew 140, rice 200, onion 30, carrot 20, soy 15, sugar 8, oil 7
+Kimchi stew with pork | 🍲 | world | bowl 400 | jjigae korean | 1000 | kimchi 300, belly 120, pork 60, tofu 200, onion 60, water 320
+Soft tofu stew | 🍲 | world | bowl 450 | sundubu jjigae korean | 1000 | tofu 350, egg 50, clam 100, kimchi 100, oil 15, onion 40, water 360
+Korean corn dog | 🌭 | world | piece 150 | cheese sugar street food | 150 | hotdog 30, mozza 35, flour 45, oil 15, sugar 8, water 25
+Cheese ramyun with egg | 🍜 | world | bowl 550 | korean instant noodles | 550 | ramen 110, egg 50, cheese 21, water 380
+Japanese curry with rice | 🍛 | world | plate 450 | kare beef | 450 | stew 80, potato 60, carrot 35, onion 30, flour 10, butter 10, rice 220, water 40
+Chicken katsu curry | 🍛 | world | plate 500 | japanese kare | 500 | breast 110, crumbs 20, egg 10, oil 18, rice 220, potato 40, carrot 20, flour 8, butter 8, water 60
+Oyakodon | 🍚 | world | bowl 420 | japanese chicken egg rice | 420 | thigh 100, egg 75, onion 35, soy 12, sugar 5, rice 220
+Yakisoba | 🍜 | world | plate 330 | japanese fried noodles | 330 | eggnoodlecooked 200, belly 40, cabbage 60, carrot 15, oil 8, oystersauce 15
+Gyoza | 🥟 | world | piece 22 | japanese dumpling pork potsticker | 440 | gpork 180, cabbage 110, flour 110, oil 18, water 60
+California roll | 🍣 | world | piece 28 | sushi maki kani mango | 224 | rice 145, crab 30, avocado 20, cucumber 15, mayo 10, sugar 4
+Salmon nigiri | 🍣 | world | piece 32 | sushi | 320 | rice 200, salmon 110, sugar 5, vinegar 10
+Tuna maki | 🍣 | world | piece 20 | sushi roll | 120 | rice 82, tuna 35, sugar 3
+Pho with chicken | 🍜 | world | bowl 550 | vietnamese manok noodles | 550 | bihoncooked 180, ckbreast 90, sprouts 30, onion 15, patis 8, water 230
+Vietnamese noodle bowl with pork | 🍜 | world | bowl 420 | bun cha thit nuong | 420 | bihoncooked 190, pork 110, lettuce 40, cucumber 40, carrot 20, patis 10, sugar 8, peanut 7
+Thai basil pork with rice | 🌶 | world | plate 360 | pad krapow egg | 360 | gpork 100, egg 50, rice 190, oil 8, chili 6, oystersauce 8
+Thai red curry with chicken | 🍛 | world | bowl 300 | coconut spicy | 900 | breast 350, cocomilk 350, bamboo 100, bellpepper 80, sugar 10, patis 15
+Massaman curry with beef | 🍛 | world | bowl 300 | thai peanut potato | 1000 | stew 350, cocomilk 350, potato 200, peanut 40, onion 60, sugar 20
+Pineapple fried rice | 🍍 | world | plate 320 | thai | 320 | rice 210, pineapple 50, shrimp 35, egg 25, oil 12, peanut 5
+Chicken korma | 🍛 | world | bowl 250 | indian curry cashew cream | 850 | breast 450, yogurt 150, cream 80, onion 120, peanut 30, oil 30
+Chicken tandoori | 🍗 | world | piece 130 | indian grilled | 620 | thigh 700, yogurt 100, lemon 20, oil 10, melted -40
+Chana masala | 🫘 | world | cup 240 | indian chickpea vegan vegetarian | 720 | chickpeas 400, tomato 200, onion 100, oil 25, water 60
+Dal, lentil curry | 🫘 | world | cup 240 | indian vegan vegetarian | 800 | lentil 180, onion 70, tomato 80, oil 25, water 500
+Hummus with pita | 🫓 | world | plate 150 | mediterranean vegan | 150 | chickpeas 55, sesame 12, olive 10, lemon 8, pita 65
+Falafel wrap | 🧆 | world | wrap 240 | vegan vegetarian pita | 240 | pita 60, chickpeas 90, flour 8, oil 14, lettuce 25, tomato 30, sesame 8, water 10
+Beef gyro | 🌯 | world | wrap 270 | greek pita lamb | 270 | pita 70, lamb 60, gbeef 60, tomato 30, onion 15, greek 45, melted -12
+Lamb kofta | 🍢 | world | stick 80 | kebab middle eastern | 420 | lamb 450, onion 60, melted -50
+Chicken souvlaki with rice | 🍢 | world | plate 380 | greek skewer | 380 | ckbreast 140, rice 180, tomato 30, cucumber 20, olive 10
+Beef tacos | 🌮 | world | taco 95 | mexican ground | 285 | tortilla 78, gbeef 120, lettuce 30, cheddar 30, salsa 40, melted -10
+Fish tacos | 🌮 | world | taco 110 | mexican | 330 | tortilla 78, tilapia 130, flour 20, oil 18, cabbage 60, mayo 25
+Beef quesadilla | 🧀 | world | piece 200 | mexican cheese | 200 | ftortilla 70, cheddar 55, gbeef 85, oil 4, melted -8
+Chicken quesadilla, homemade | 🧀 | world | piece 200 | mexican cheese manok | 200 | ftortilla 70, cheddar 55, ckbreast 75, oil 4
+Loaded nachos with beef | 🌮 | world | plate 280 | mexican cheese tortilla chips | 280 | tortilla 90, oil 22, gbeef 75, cheddar 45, salsa 40, sourcream 20, melted -6
+Guacamole | 🥑 | world | quarter cup 60 | avocado dip mexican | 300 | avocado 230, tomato 35, onion 20, lemon 15
+Pulled pork sandwich | 🍖 | world | sandwich 210 | american bbq | 230 | bun 60, pork 130, ketchup 25, brown 8, vinegar 7, melted -8
+Beef brisket, smoked | 🥩 | world | serving 120 | american bbq | 700 | brisket 1000, melted -60
+Baby back ribs | 🍖 | world | half rack 300 | american bbq pork | 800 | ribs 1000, ketchup 90, brown 50, melted -90
+Chicken and waffles | 🧇 | world | plate 300 | american | 300 | breast 130, flour 70, egg 25, milk 50, oil 22, maple 30
+Philly cheesesteak | 🥪 | world | sandwich 280 | american beef | 280 | bun 85, stew 140, cheese 42, onion 35, oil 6
+Beef empanada, baked | 🥟 | world | piece 110 | latin | 660 | flour 260, butter 90, gbeef 220, onion 70, egg 30, water 60
+Peruvian lomo saltado | 🥩 | world | plate 430 | beef fries rice | 430 | stew 130, fries 70, rice 140, tomato 45, onion 35, oil 10, soy 10
+Ceviche | 🐟 | world | serving 180 | peruvian raw fish lemon | 540 | snapper 350, lemon 80, onion 60, camote 50, chili 5
+Gnocchi with tomato sauce | 🥔 | world | plate 320 | italian pasta potato | 320 | potato 160, flour 50, tomsauce 100, olive 8, parmesan 8
+Ravioli with cheese and tomato sauce | 🍝 | world | plate 320 | italian pasta | 320 | pastacooked 170, cottage 50, tomsauce 90, parmesan 12
+Bruschetta with tomato | 🍅 | world | piece 50 | italian bread | 200 | bread 95, tomato 90, olive 14, garlic 3
+Margherita pizza, homemade | 🍕 | world | slice 110 | italian cheese | 880 | flour 360, mozza 220, tomsauce 130, olive 20, water 210
+Ratatouille | 🍆 | world | cup 200 | french vegetables vegan | 800 | eggplant 300, upo 200, tomato 250, bellpepper 120, onion 80, olive 35
+Quiche with ham and cheese | 🥧 | world | slice 140 | french egg pie | 900 | flour 160, butter 90, egg 200, cream 150, milk 120, ham 120, cheddar 100
+# Drinks and sweets people ask for
+Milk tea with pearls, medium | 🧋 | drinks | cup 500 | boba bubble brown sugar | 500 | tea 300, milk 80, tapioca 30, sugar 32, evap 20, water 38
+Milk tea with pearls, large | 🧋 | drinks | cup 700 | boba bubble brown sugar | 700 | tea 420, milk 110, tapioca 45, sugar 45, evap 30, water 50
+Milk tea, less sugar | 🧋 | drinks | cup 500 | boba no pearls | 500 | tea 380, milk 85, sugar 12, evap 23
+Wintermelon milk tea | 🧋 | drinks | cup 500 | boba pearls | 500 | tea 290, evap 50, tapioca 30, brown 38, water 92
+Brown sugar milk with pearls | 🧋 | drinks | cup 450 | boba tiger sugar | 450 | milk 330, tapioca 40, brown 38, water 42
+Fruit tea | 🍹 | drinks | cup 500 | lemon milk tea shop | 500 | tea 420, sugar 38, lemon 20, mango 22
+Iced coffee with milk and sugar | ☕ | drinks | cup 350 | kape | 350 | coffee 3, milk 90, sugar 18, water 239
+Spanish latte, iced | ☕ | drinks | cup 400 | condensed milk kape | 400 | coffee 4, milk 210, condensed 32, water 154
+Caramel macchiato, homemade | ☕ | drinks | cup 400 | kape | 400 | coffee 4, milk 240, sugar 24, water 132
+Mocha, homemade | ☕ | drinks | cup 350 | chocolate coffee kape | 350 | coffee 3, milk 240, cocoa 8, sugar 20, water 79
+Calamansi juice with sugar | 🍋 | drinks | glass 250 | lemon | 250 | lemon 25, sugar 22, water 203
+Buko shake | 🥥 | drinks | glass 400 | young coconut | 400 | coconut 50, condensed 40, milk 120, water 190
+Mango shake with milk | 🥭 | drinks | glass 400 | smoothie | 400 | mango 190, milk 120, sugar 20, water 70
+Avocado shake | 🥑 | drinks | glass 400 | smoothie condensed | 400 | avocado 120, milk 150, condensed 40, water 90
+Banana smoothie | 🍌 | drinks | glass 350 | milk | 350 | banana 130, milk 210, honey 10
+Green smoothie | 🥬 | drinks | glass 350 | spinach banana healthy | 350 | spinach 50, banana 100, apple 80, water 120
+Strawberry banana smoothie | 🍓 | drinks | glass 380 | yogurt | 380 | strawberry 130, banana 100, yogurt 120, honey 10, water 20
+Sago't gulaman | 🥤 | drinks | glass 350 | street drink | 350 | brown 38, tapioca 12, gelatin 1, water 299
+Chocolate milkshake | 🍫 | drinks | glass 350 | ice cream | 350 | icecream 160, milk 165, cocoa 7, sugar 18
+Mango graham cake | 🥭 | sweets | slice 130 | float ref cake | 1100 | graham 240, cream 330, condensed 180, mango 350
+Ube cheese pandesal | 🍞 | filipino | piece 65 | purple yam bread | 650 | flour 300, ube 120, cheese 80, sugar 60, egg 50, butter 30, water 80
+Banana bread | 🍌 | sweets | slice 70 | cake | 760 | flour 220, banana 320, sugar 110, butter 85, egg 50
+Basque burnt cheesecake | 🍰 | sweets | slice 110 | cream cheese | 900 | cottage 200, cream 330, sugar 160, egg 200, butter 60, flour 15
+Tiramisu, homemade | 🍰 | sweets | serving 120 | italian coffee | 900 | cream 330, egg 150, sugar 120, graham 180, cocoa 10, coffee 5, water 130
+Protein ball with oats and dates | 🥜 | fit | ball 30 | snack energy bite | 300 | date 110, oats 70, pbutter 70, whey 40, water 12
+Banana with peanut butter | 🍌 | fit | serving 135 | snack before workout | 135 | banana 115, pbutter 20
+Apple with peanut butter | 🍎 | fit | serving 180 | snack | 180 | apple 160, pbutter 20
+Boiled sweet potato with egg | 🍠 | fit | plate 280 | camote itlog budget cut | 280 | camote 180, egg 100

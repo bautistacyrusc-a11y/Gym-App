@@ -109,7 +109,7 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
   // Music that stopped with the session starts again with it.
   const hushed = useRef(false)
   const paused = Boolean(workout.paused_at)
-  const pause = async () => {
+  const turn = async () => {
     // Read again, because the screen may be a moment behind a tap.
     const now = (await db.workouts.get(workout.id)) ?? workout
     const playing = Boolean(music.now && !music.now.paused)
@@ -117,8 +117,12 @@ function Active({ workout, detail }: { workout: Workout; detail: LoadedExercise[
     hushed.current = !now.paused_at && playing
     await (now.paused_at ? resumeWorkout(db, now) : pauseWorkout(db, now))
   }
+  // A set can be logged while a pause is still being stored, so each waits for the one before it.
+  const busy = useRef<Promise<void>>(Promise.resolve())
+  const pause = () => (busy.current = busy.current.then(turn, turn))
 
   const onDone = async (setId: string) => {
+    await busy.current.catch(() => {})
     if ((await db.workouts.get(workout.id))?.paused_at) await pause()
     lastDone.current = setId
     setAfter(setId)

@@ -13,6 +13,7 @@ import {
   foodOf,
   FOODS,
   GROUPS,
+  ideas,
   mealName,
   moreFoods,
   often,
@@ -159,7 +160,7 @@ export function AddFood({
   own: Food[]
   onClose: () => void
 }) {
-  const { db, account, notify } = useApp()
+  const { db, account, profile, notify } = useApp()
   const [view, setView] = useState<View>({ at: 'list' })
   const [q, setQ] = useState('')
   const [group, setGroup] = useState('')
@@ -182,6 +183,13 @@ export function AddFood({
     const all = [...own, ...FOODS, ...(Array.isArray(long) ? long : [])]
     return q.trim() ? findFoods(q, all) : group ? all.filter((f) => f.group === group) : []
   }, [own, long, q, group])
+  const target = profile.kcal_target
+  const left = target ? target - sum(entries.filter((e) => e.local_date === date)).kcal : 0
+  const [round, setRound] = useState(0)
+  const fitting = useMemo(
+    () => (target && Array.isArray(long) ? ideas(long, meal, { target, left }, `${date} ${round}`) : []),
+    [target, left, long, meal, date, round],
+  )
   // A new search starts at its best results again.
   const asked = `${group} ${q}`
   const page = pages.of === asked ? pages.n : 1
@@ -299,6 +307,16 @@ export function AddFood({
                       ),
                     )}
                   </ul>
+                </>
+              )}
+              {fitting.length > 0 && (
+                <>
+                  <h3>Ideas for {mealName(meal).toLowerCase()}</h3>
+                  <p className="muted">You have {calories(left)} calories left. These fit.</p>
+                  <ul className="tiles foods">{fitting.map(foodTile)}</ul>
+                  <button type="button" className="btn" onClick={() => setRound(round + 1)}>
+                    Show other ideas
+                  </button>
                 </>
               )}
               <h3>All foods</h3>
