@@ -62,7 +62,7 @@ export function App() {
             <Shell>
               <Routes>
                 <Route path="/" element={<Today />} />
-                <Route path="/food" element={<FoodPage />} />
+                <Route path="/food/:tab?" element={<FoodPage />} />
                 <Route path="/clips" element={<CommunityPage />} />
                 <Route path="/spotify" element={<SpotifyReturn />} />
                 <Route path="/plus/:page?" element={<PlusPage />} />

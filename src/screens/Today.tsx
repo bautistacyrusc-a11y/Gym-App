@@ -9,7 +9,7 @@ import { alive, save } from '../data/repo.ts'
 import type { Routine, ScheduledSession } from '../data/types.ts'
 import { addDays, formatDate, dayName, relativeDate } from '../lib/dates.ts'
 import { AIMS } from '../lib/aims.ts'
-import { suggestPrograms } from '../lib/suggest.ts'
+import { forDays, suggestPrograms } from '../lib/suggest.ts'
 import { isWorking, loadLabel, planText } from '../lib/training.ts'
 import { formatNumber, fromKg } from '../lib/units.ts'
 import { Page } from '../shell/Page.tsx'
@@ -115,7 +115,10 @@ export function Today() {
       isNew: !finished.length && !programs.some((p) => p.user_id),
     }
   }, [db, today])
-  const ideas = useMemo(() => (data?.isNew ? suggestPrograms(data.shared, profile).slice(0, 3) : []), [data, profile])
+  const ideas = useMemo(
+    () => (data?.isNew ? forDays(suggestPrograms(data.shared, profile), profile.days_per_week, profile).slice(0, 3) : []),
+    [data, profile],
+  )
   const aim = AIMS[profile.main_goal ?? '']
   if (!data)
     return (

@@ -75,6 +75,21 @@ export function suggestPrograms(programs: Program[], profile: Profile): Suggesti
     .sort((a, b) => b.score - a.score || spare(a) - spare(b) || a.program.name.localeCompare(b.program.name))
 }
 
+/**
+ * Puts plans made for about as many days as someone wants to train first, in the order they already had.
+ * Short mobility plans only count as training for people who asked for them.
+ */
+export function forDays(list: Suggestion[], days: number, profile: Profile): Suggestion[] {
+  const real = (s: Suggestion) =>
+    s.program.discipline !== 'mobility' || profile.main_goal === 'mobility' || profile.disciplines.includes('mobility')
+  // Sessions take turns, so a plan for one more day still fits. One for fewer days repeats too soon.
+  const far = (s: Suggestion) => {
+    const more = s.program.days_per_week - days
+    return !real(s) ? 9 : more >= 0 ? Math.min(3, more) : Math.min(3, 0.5 - more)
+  }
+  return [...list].sort((a, b) => far(a) - far(b))
+}
+
 /** Same movement first, with equipment the person has. */
 export function substitutesFor(exercise: Exercise, all: Exercise[], equipment: string[] | null): Exercise[] {
   const own = equipment?.length ? new Set(equipment) : null

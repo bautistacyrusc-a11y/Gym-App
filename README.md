@@ -80,6 +80,8 @@ Both people are built from the `assets` folder of the npm package `ara3d-data` 1
 
 `/food` keeps a food log per day and meal. `src/lib/food.ts` holds the sums. The target uses Mifflin and St Jeor's formula for the energy used at rest, a usual activity factor and the goal. It never goes below 1,500 calories for men or 1,200 for women, and there is none for people under 18. After two weeks of food and at least four weigh-ins, the app compares the real change in weight with the goal and may suggest 150 calories more or less. Every number is an estimate, and the person can change it.
 
+`/food/week` adds up a week against the daily target, so days over and days under cancel out. A day without food in the log counts neither way, and today only counts once it is over. What it suggests for the days that are left never moves by more than a tenth of the target. `/food/goal` shows how long a goal weight takes. It follows the weight day by day at 7,700 calories a kilogram with the same formula, so the last part takes longer. With four weigh-ins over two weeks the real speed replaces the plan. The goal weight is an ordinary row in `goals`, so it also shows under Progress.
+
 The food list is made from `data/foods.txt`, which names one USDA entry, a picture and the usual portions for each food. The values come from the USDA rows in the npm package `tempo-food-db` 1.0.0 and the pictures from `@lobehub/fluent-emoji-3d` 1.1.0. Portion weights are usual household sizes. To rebuild it, unpack both with `npm pack` into one folder, as `tempo-food-db` and `fluent-emoji-3d`, then:
 
 ```sh

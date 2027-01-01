@@ -313,7 +313,7 @@ dialog h2,
     border-radius: 22px;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .foot {
     justify-content: start;
   }
@@ -1234,4 +1234,255 @@ dialog .btn.quiet:has(svg:first-child) {
   flex: 1 1 8rem;
   justify-content: flex-start;
   text-align: left;
+}
+
+/* Calories past the target, the week and the way to a goal weight */
+:root {
+  --over: #ffb454;
+}
+:root[data-theme='light'] {
+  --over: #a8560a;
+}
+.past {
+  color: var(--over);
+}
+.totals b.past,
+.ring.full b {
+  color: var(--over);
+}
+.ring .lap,
+.ring .edge {
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.ring .lap {
+  stroke: var(--over);
+}
+.ring .edge {
+  stroke: var(--sheet);
+}
+.totals.more {
+  flex-wrap: wrap;
+}
+.totals.more .grow {
+  flex-basis: 11rem;
+}
+.nutrient {
+  display: grid;
+  gap: 4px;
+}
+.nutrient p {
+  font-size: 0.9375rem;
+}
+.nutrient .meter {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.meter .past {
+  background: var(--over);
+}
+.meter .extra {
+  background: var(--accent);
+  opacity: 0.55;
+}
+.rows.compact {
+  margin-top: 8px;
+}
+.rows.compact .row {
+  min-height: 44px;
+  padding-block: 6px;
+}
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.verdict b {
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+.verdict b:not(.past) {
+  color: var(--accent);
+}
+.tabs + .days,
+.tabs + div > .days:first-child {
+  margin-top: 12px;
+}
+.weekbars {
+  --foot: 1.75rem;
+  position: relative;
+  margin: 10px 0 14px;
+}
+.weekbars ul {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bar {
+  display: grid;
+  justify-items: center;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.8125rem;
+}
+.bar > span:nth-child(2) {
+  height: var(--foot);
+  line-height: var(--foot);
+}
+.bar[aria-current] > span:nth-child(2) {
+  color: var(--ink);
+  font-weight: 700;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+.col .num {
+  margin-bottom: auto;
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 16px;
+}
+.col i {
+  flex: none;
+  width: min(60%, 34px);
+  border-radius: 3px;
+  background: var(--accent);
+}
+.col i.past {
+  background: var(--over);
+}
+.goalline {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px dashed var(--muted);
+  pointer-events: none;
+}
+.goalline span {
+  display: none;
+}
+.sums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 12px;
+  border-block: 1px solid var(--rule);
+}
+.sums p {
+  display: grid;
+  padding: 10px 0;
+}
+.sums p + p {
+  padding-left: 12px;
+  border-left: 1px solid var(--rule);
+}
+.sums span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.sums b {
+  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums;
+}
+.way {
+  margin: 12px 0;
+}
+.way p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.way p span {
+  display: grid;
+}
+.way p span:nth-child(2) {
+  text-align: center;
+}
+.way p span:last-child {
+  text-align: right;
+}
+.way b {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.waychart {
+  max-width: 480px;
+  margin: 14px 0;
+}
+.waychart svg {
+  cursor: default;
+}
+.waychart .ahead {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.waychart circle.end {
+  fill: var(--sheet);
+  stroke: var(--accent);
+}
+.waychart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.key::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  margin-right: 8px;
+  border-top: 2px solid var(--accent);
+  vertical-align: middle;
+}
+.key.ahead::before {
+  border-top: 3px dotted var(--accent);
+}
+.ledger {
+  margin: 4px 0 12px;
+}
+.ledger div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ledger .total {
+  border-bottom-color: var(--rule-strong);
+}
+.ledger .total dd {
+  color: var(--accent);
+}
+.faces button small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.pickdays {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+@media (min-width: 1200px) {
+  main.desk-two > .tabs {
+    grid-column: 1 / -1;
+  }
 }

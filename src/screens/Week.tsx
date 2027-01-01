@@ -85,6 +85,11 @@ export function Week({
           <b>{trained.length}</b> {trained.length === 1 ? 'workout' : 'workouts'} done
         </p>
       )}
+      <div className="btns">
+        <Link className="btn" to="/train/programs">
+          <Icon name="train" size={18} /> Change how many days I train
+        </Link>
+      </div>
     </section>
   )
 }

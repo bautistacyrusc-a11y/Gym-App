@@ -5,6 +5,7 @@ import { alive, create, createMany, draft, remove, save } from '../data/repo.ts'
 import type { FoodEntry, OwnFood as OwnRow } from '../data/types.ts'
 import { call } from '../lib/api.ts'
 import {
+  calories,
   addsUp,
   cleanName,
   eat,
@@ -29,7 +30,7 @@ import {
 import { Dialog } from '../ui/Dialog.tsx'
 import { Check, Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { calories, FoodPicture } from './FoodParts.tsx'
+import { FoodPicture } from './FoodParts.tsx'
 
 /** Portion first, then how many. The result is shown while it changes. */
 export function Amount({

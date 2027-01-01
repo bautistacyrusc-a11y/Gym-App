@@ -5,7 +5,7 @@ import { useApp } from '../app-context.tsx'
 import { alive, create } from '../data/repo.ts'
 import type { Program } from '../data/types.ts'
 import type { ExerciseFilter } from '../lib/search.ts'
-import { suggestPrograms } from '../lib/suggest.ts'
+import { forDays, suggestPrograms, type Suggestion } from '../lib/suggest.ts'
 import { DISCIPLINES, SPLITS, STYLES, type Discipline } from '../lib/training.ts'
 import { useNewRoutine } from '../shell/hooks.ts'
 import { Page, Tabs } from '../shell/Page.tsx'
@@ -37,8 +37,30 @@ export function Train() {
 
 const level = (p: Program) => p.experience.charAt(0).toUpperCase() + p.experience.slice(1)
 
+function Plans({ list, why }: { list: Suggestion[]; why?: boolean }) {
+  return (
+    <ul className="rows">
+      {list.map((s, i) => (
+        <li key={s.program.id}>
+          <Link className="row" to={`/train/programs/${s.program.id}`}>
+            <PlanPicture program={s.program} />
+            <span className="grow">
+              <strong>{s.program.name}</strong>
+              <span className="muted small block">
+                {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
+              </span>
+              <span className="muted small block">{level(s.program)}</span>
+              {why && i === 0 && s.reasons.length > 0 && <Why reasons={s.reasons} />}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Programs() {
-  const { db, profile } = useApp()
+  const { db, profile, updateProfile, notify } = useApp()
   const who = useWho()
   const [params, setParams] = useSearchParams()
   const [dialog, setDialog] = useState<'prefs' | 'new' | null>(null)
@@ -50,8 +72,36 @@ function Programs() {
     programs.filter((p) => !p.user_id && (!discipline || p.discipline === discipline)),
     profile,
   )
+  const days = profile.days_per_week
+  const fits = discipline ? shared : forDays(shared, days, profile)
+  const active = own.find((p) => p.active)
   return (
     <>
+      <section className="section" aria-labelledby="days">
+        <h2 id="days">How many days a week?</h2>
+        <div className="faces pickdays" role="group" aria-labelledby="days">
+          {[2, 3, 4, 5, 6].map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={days === n}
+              onClick={() => {
+                setParams({}, { replace: true })
+                void updateProfile({ days_per_week: n }).catch((x: Error) => notify(x.message))
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        {active && active.days_per_week !== days && (
+          <p className="muted small">
+            Your plan now has {active.days_per_week} {active.days_per_week === 1 ? 'day' : 'days'} a week. Start one of the plans below to
+            change it.
+          </p>
+        )}
+        {!discipline && <Plans list={fits.slice(0, 4)} why />}
+      </section>
       <section className="section">
         <h2>Your plans</h2>
         {own.length ? (
@@ -70,7 +120,7 @@ function Programs() {
             ))}
           </ul>
         ) : (
-          <p className="muted">None yet. Pick one below, or build your own.</p>
+          <p className="muted">None yet. Pick one above, or build your own.</p>
         )}
         <button type="button" className="btn" onClick={() => setDialog('new')}>
           <Icon name="plus" size={18} /> New plan
@@ -78,29 +128,17 @@ function Programs() {
       </section>
       <section className="section">
         <div className="split">
-          <h2>{discipline ? STYLES[discipline as Discipline] : 'Best for you'}</h2>
+          <h2>{discipline ? STYLES[discipline as Discipline] : 'Or choose a style'}</h2>
           <button type="button" className="btn" onClick={() => setDialog('prefs')}>
             My answers
           </button>
         </div>
-        <ul className="rows">
-          {(discipline ? shared : shared.slice(0, 3)).map((s, i) => (
-            <li key={s.program.id}>
-              <Link className="row" to={`/train/programs/${s.program.id}`}>
-                <PlanPicture program={s.program} />
-                <span className="grow">
-                  <strong>{s.program.name}</strong>
-                  <span className="muted small block">
-                    {s.program.days_per_week} days a week, {s.program.session_minutes} minutes
-                  </span>
-                  <span className="muted small block">{level(s.program)}</span>
-                  {!discipline && i === 0 && s.reasons.length > 0 && <Why reasons={s.reasons} />}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <h2>Or choose a style</h2>
+        {discipline && (
+          <>
+            <Plans list={fits} />
+            <h2>Other styles</h2>
+          </>
+        )}
         <ul className="tiles wide">
           {Object.entries(STYLES).map(([k, name]) => (
             <li key={k}>

@@ -85,6 +85,71 @@ export const programs: ProgramSource[] = [
     ],
   },
   {
+    name: 'Five-day muscle builder',
+    discipline: 'bodybuilding',
+    split: 'custom',
+    experience: 'beginner',
+    days: 5,
+    minutes: 60,
+    equipment: ['bench', 'cable machine', 'dumbbells', 'machines'],
+    summary: 'Every muscle about twice a week, mostly with machines and dumbbells. Train five days, or six: the days simply take turns.',
+    progression:
+      'When every set reaches the top of its reps, take the next weight up. If you miss the lowest number of reps twice in a row, go 10% lighter and build back up.',
+    deloadEvery: 8,
+    sessions: [
+      {
+        name: 'Upper body',
+        lines: [
+          'Machine chest press | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=2.5',
+          'Seated cable row | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=2.5',
+          'Dumbbell shoulder press | straight | 2 | 8-12 | 120 | rir=2 inc=2',
+          'Lat pulldown | straight | 2 | 8-12 | 105 | rir=2 inc=2.5',
+          'Lateral raise | straight | 2 | 12-20 | 75 | rir=2 inc=1',
+        ],
+      },
+      {
+        name: 'Lower body',
+        lines: [
+          'Leg press | straight | 3 | 8-12 | 150 | w=2 rir=2 inc=5',
+          'Dumbbell Romanian deadlift | straight | 3 | 8-12 | 120 | w=1 rir=3 inc=2',
+          'Leg extension | straight | 2 | 10-15 | 75 | rir=2 inc=2.5',
+          'Seated calf raise | straight | 3 | 10-15 | 60 | rir=2 inc=2.5',
+          'Plank | hold | 3 | 30s | 60 |',
+        ],
+      },
+      {
+        name: 'Chest, shoulders and triceps',
+        lines: [
+          'Dumbbell bench press | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=2',
+          'Incline dumbbell press | straight | 2 | 8-12 | 120 | rir=2 inc=2',
+          'Cable fly | straight | 2 | 12-15 | 75 | rir=2 inc=2.5',
+          'Lateral raise | straight | 3 | 12-20 | 75 | rir=2 inc=1',
+          'Triceps pushdown | straight | 3 | 10-15 | 75 | rir=2 inc=2.5',
+        ],
+      },
+      {
+        name: 'Back and biceps',
+        lines: [
+          'Lat pulldown | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=2.5',
+          'Dumbbell row | straight | 3 | 8-12 | 105 | rir=2 inc=2',
+          'Face pull | straight | 3 | 12-20 | 75 | rir=2 inc=2.5',
+          'Dumbbell curl | straight | 3 | 8-12 | 75 | rir=2 inc=1',
+          'Hammer curl | straight | 2 | 10-15 | 75 | rir=2 inc=1',
+        ],
+      },
+      {
+        name: 'Legs and belly',
+        lines: [
+          'Hack squat | straight | 3 | 8-12 | 120 | w=1 rir=2 inc=5',
+          'Lying leg curl | straight | 3 | 8-12 | 90 | rir=2 inc=2.5',
+          'Glute bridge | straight | 3 | 12-20 | 90 | rir=2',
+          'Standing calf raise | straight | 3 | 10-15 | 60 | rir=2 inc=2.5',
+          'Cable crunch | straight | 3 | 10-15 | 60 | rir=2 inc=2.5',
+        ],
+      },
+    ],
+  },
+  {
     name: 'Power and muscle',
     discipline: 'powerlifting',
     split: 'body_part',

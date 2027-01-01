@@ -1,56 +1,62 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { create, alive, remove, save } from '../data/repo.ts'
-import type { FoodEntry, Measurement, Profile } from '../data/types.ts'
+import type { FoodEntry, Goal, Profile } from '../data/types.ts'
 import type { Sex } from '../lib/body.ts'
-import { addDays, relativeDate } from '../lib/dates.ts'
+import { addDays, goalDate, relativeDate } from '../lib/dates.ts'
 import {
   ACTIVITY,
   ADULT,
   advise,
   amountText,
+  calories,
   FOOD_GOALS,
   foodOf,
+  journey,
+  lightest,
   lowest,
   mealName,
   MEALS,
   ownFood,
+  SPEED_NAMES,
   sum,
   targetFor,
   type ActivityLevel,
   type Eaten,
   type FoodGoal,
   type Meal,
+  type Speed,
 } from '../lib/food.ts'
 import { toCanonical } from '../lib/measure.ts'
+import { weeksText, weighIns } from '../lib/outlook.ts'
 import { formatNumber, fromKg } from '../lib/units.ts'
-import { Page } from '../shell/Page.tsx'
+import { Page, Tabs } from '../shell/Page.tsx'
 import { useUnits, useWide } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
 import { Field, NumberInput } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { bodyProblem, bodyProfile, HeightField, knownBody, NO_BODY, saveBody, SexField, toInput } from './BodyCheck.tsx'
 import { AddFood, Amount } from './FoodPicker.tsx'
-import { calories, DayTotals, FoodPicture } from './FoodParts.tsx'
+import { FoodGoalPage, weightGoal } from './FoodGoal.tsx'
+import { DayTotals, FoodPicture } from './FoodParts.tsx'
+import { FoodWeek, FoodWeeks } from './FoodWeek.tsx'
 
 type Open = { kind: 'add'; meal: Meal } | { kind: 'edit'; entry: FoodEntry } | { kind: 'save'; meal: Meal } | { kind: 'target' | 'weight' }
 
-/** Weigh-ins, one a day, the oldest first. */
-function weighIns(all: Measurement[]) {
-  const byDay = new Map<string, number>()
-  for (const m of alive(all)
-    .filter((m) => m.kind === 'body_weight')
-    .sort((a, b) => a.measured_at.localeCompare(b.measured_at)))
-    byDay.set(m.local_date, m.value)
-  return [...byDay].map(([date, kg]) => ({ date, kg })).sort((a, b) => a.date.localeCompare(b.date))
-}
+const TABS = [
+  ['day', 'Day'],
+  ['week', 'Week'],
+  ['goal', 'My goal'],
+] as const
 
 export function FoodPage() {
   const wide = useWide()
   const { db, profile, today, notify, updateProfile, plus } = useApp()
   const unit = useUnits().load
+  const { tab = 'day' } = useParams()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const asked = params.get('d')
   const date = asked && /^\d{4}-\d\d-\d\d$/.test(asked) && asked < today ? asked : today
@@ -62,18 +68,21 @@ export function FoodPage() {
     if (wanted) setParams({}, { replace: true })
   }, [wanted, setParams])
 
-  const entries = useLiveQuery(
-    async () => alive(await db.food_entries.where('local_date').between(addDays(today, -60), today, true, true).toArray()),
-    [db, today],
-  )
+  const entries = useLiveQuery(async () => {
+    // Eight full weeks, or as far back as the week that is open.
+    const from = [addDays(today, -63), addDays(date, -7)].sort()[0]!
+    return alive(await db.food_entries.where('local_date').between(from, today, true, true).toArray())
+  }, [db, today, date])
   const old = useLiveQuery(async () => alive(await db.food_entries.where('local_date').equals(date).toArray()), [db, date])
   const own = useLiveQuery(async () => alive(await db.foods.toArray()).map(ownFood), [db])
   const weights = useLiveQuery(async () => weighIns(await db.measurements.toArray()), [db])
+  const goal = useLiveQuery(async () => ({ row: await weightGoal(db) }), [db])
   const advice = useMemo(() => {
     const p = profile
     if (!entries || !weights || !p.kcal_target || !p.food_set_on || !p.food_goal || !p.sex || !p.height_cm) return null
     const days = new Map<string, number>()
-    for (const e of entries) if (e.local_date < today) days.set(e.local_date, (days.get(e.local_date) ?? 0) + e.kcal)
+    for (const e of entries)
+      if (e.local_date < today && e.local_date >= addDays(today, -60)) days.set(e.local_date, (days.get(e.local_date) ?? 0) + e.kcal)
     return advise({
       goal: p.food_goal as FoodGoal,
       target: p.kcal_target,
@@ -85,7 +94,8 @@ export function FoodPage() {
       days: [...days].map(([d, kcal]) => ({ date: d, kcal })),
     })
   }, [entries, weights, profile, today])
-  if (!entries || !old || !own || !weights)
+  if (!TABS.some(([k]) => k === tab)) return <Navigate to="/food" replace />
+  if (!entries || !old || !own || !weights || !goal)
     return (
       <Page title="Food" back="/" home>
         {null}
@@ -205,9 +215,29 @@ export function FoodPage() {
       <p className="muted small">Food values and portions are averages, so your real numbers can differ.</p>
     </section>
   )
+  const week = (d: string) => void navigate(d >= today ? '/food/week' : `/food/week?d=${d}`, { replace: true })
   return (
-    <Page title="Food" back="/" home desk="two flip">
-      {wide ? (
+    <Page title="Food" back="/" home desk={tab === 'day' ? 'two flip' : 'two'}>
+      <Tabs label="Food sections" root="/food" tabs={TABS} current={tab} />
+      {tab === 'week' ? (
+        <>
+          <div>
+            <FoodWeek date={date} entries={entries} onWeek={week} onTarget={() => setOpen({ kind: 'target' })} />
+          </div>
+          <div>
+            <FoodWeeks entries={entries} weights={weights} onWeek={week} />
+          </div>
+        </>
+      ) : tab === 'goal' ? (
+        <div>
+          <FoodGoalPage
+            weights={weights}
+            goal={goal.row}
+            onTarget={() => setOpen({ kind: 'target' })}
+            onWeight={() => setOpen({ kind: 'weight' })}
+          />
+        </div>
+      ) : wide ? (
         <>
           <div>
             {top}
@@ -238,7 +268,11 @@ export function FoodPage() {
       )}
       {open?.kind === 'save' && <SaveMeal meal={open.meal} list={day.filter((e) => e.meal === open.meal)} onClose={() => setOpen(null)} />}
       {open?.kind === 'target' &&
-        (plus.has ? <TargetDialog weight={last?.kg ?? null} onClose={() => setOpen(null)} /> : <Navigate to="/plus/nutrition" />)}
+        (plus.has ? (
+          <TargetDialog weighed={last ?? null} wish={goal.row} onClose={() => setOpen(null)} />
+        ) : (
+          <Navigate to="/plus/nutrition" />
+        ))}
       {open?.kind === 'weight' && <WeightDialog onClose={() => setOpen(null)} />}
     </Page>
   )
@@ -329,7 +363,16 @@ const goalFrom = (p: Profile): FoodGoal | '' =>
 /** A careful first guess. Someone very active says so. */
 const activityFrom = (p: Profile): ActivityLevel => (p.activity as ActivityLevel | null) ?? (p.days_per_week > 3 ? 'medium' : 'light')
 
-function TargetDialog({ weight: known, onClose }: { weight: number | null; onClose: () => void }) {
+function TargetDialog({
+  weighed,
+  wish,
+  onClose,
+}: {
+  weighed: { date: string; kg: number } | null
+  wish: Goal | undefined
+  onClose: () => void
+}) {
+  const known = weighed?.kg ?? null
   const { db, profile, today, notify, updateProfile } = useApp()
   const unit = useUnits().load
   const year = Number(today.slice(0, 4))
@@ -339,12 +382,21 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
   const before = known === null ? null : Number(formatNumber(fromKg(known, unit), 1))
   const [weight, setWeight] = useState(before)
   const [activity, setActivity] = useState(() => activityFrom(profile))
+  const [aim, setAim] = useState<number | null>(wish ? Number(formatNumber(fromKg(wish.target, unit), 1)) : null)
+  // The speed that gave the target of now, so opening this again changes nothing.
+  const [speed, setSpeed] = useState<Speed>(() => {
+    const { sex, height } = toInput(body, null, unit)
+    if (!goal || !sex || !height || !age || known === null || !profile.kcal_target) return 'steady'
+    const now = { sex, height, age, goal, activity, weight: known }
+    return SPEED_NAMES.find(([k]) => targetFor(now, k)?.kcal === profile.kcal_target)?.[0] ?? 'steady'
+  })
   const [own, setOwn] = useState<{ kcal?: number | null; protein?: number | null }>({})
   const [problem, setProblem] = useState('')
   const wrong = bodyProblem(body, weight, unit)
   const { sex, height } = toInput(body, null, unit)
   const complete = goal && sex && height && weight && age && !wrong
-  const target = complete ? targetFor({ sex, height, weight: toCanonical(weight, unit), age, activity, goal }) : null
+  const person = complete ? { sex, height, weight: toCanonical(weight, unit), age, activity, goal } : null
+  const target = person ? targetFor(person, speed) : null
   const young = age !== null && age < ADULT
   // A new answer gives a new suggestion, so a number typed for the old one is dropped.
   const answer =
@@ -356,13 +408,32 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
     }
   const kcal = own.kcal === undefined ? (target?.kcal ?? null) : own.kcal
   const protein = own.protein === undefined ? (target?.protein ?? null) : own.protein
+  const moves = target?.goal === 'lose' || target?.goal === 'gain'
+  const aimKg = moves && aim !== null ? toCanonical(aim, unit) : null
+  const light = height ? lightest(height) : 0
+  const aimWrong =
+    aimKg === null || !person || !target
+      ? ''
+      : target.goal === 'lose'
+        ? aimKg >= person.weight
+          ? 'To lose weight, choose a goal below what you weigh now.'
+          : aimKg < light
+            ? `For your height, ${formatNumber(Math.ceil(fromKg(light, unit)), 0)} ${unit} is the lowest healthy weight.`
+            : ''
+        : aimKg <= person.weight
+          ? 'To gain weight, choose a goal above what you weigh now.'
+          : aimKg > 500
+            ? `Check your goal. Is it in ${unit}?`
+            : ''
+  const way = person && kcal && aimKg !== null && !aimWrong ? journey(person, kcal, aimKg) : null
   const submit = async () => {
     if (!target || !sex) return setProblem(wrong || 'Answer the questions above first.')
     if (kcal === null || !Number.isInteger(kcal) || kcal < lowest(sex) || kcal > 8000)
       return setProblem(`Choose between ${calories(lowest(sex))} and 8,000 calories. Eating less than that needs a doctor's help.`)
     if (protein === null || !Number.isInteger(protein) || protein < 20 || protein > 500)
       return setProblem('Choose between 20 and 500 g of protein.')
-    await db.transaction('rw', db.profiles, db.measurements, async () => {
+    if (aimWrong) return setProblem(aimWrong)
+    await db.transaction('rw', db.profiles, db.measurements, db.goals, async () => {
       if (weight !== before) await saveBody(db, NO_BODY, weight, unit, today)
       await updateProfile({
         ...bodyProfile(body, unit),
@@ -373,6 +444,28 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
         protein_target: protein,
         food_set_on: today,
       })
+      if (aimKg === null) {
+        if (wish) await save(db, 'goals', wish.id, { archived: true })
+        return
+      }
+      const direction = target.goal === 'lose' ? 'decrease' : 'increase'
+      if (wish?.target === aimKg && wish.direction === direction) return
+      const fields = {
+        kind: 'weight',
+        metric: 'measurement',
+        measurement_kind: 'body_weight',
+        title: `Weigh ${formatNumber(aim!, 1)} ${unit}`,
+        target: aimKg,
+        direction,
+        tolerance: null,
+        unit: 'kg',
+        source: 'measurement',
+        baseline: toCanonical(weight!, unit),
+        // The weigh-in the goal starts from has to count for it.
+        starts_on: weight === before && weighed ? weighed.date : today,
+      }
+      if (wish) await save(db, 'goals', wish.id, fields)
+      else await create(db, 'goals', fields)
     })
     notify('Your target is saved.')
     onClose()
@@ -407,6 +500,11 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
           </Field>
         </div>
         <HeightField value={body} unit={unit} onChange={(p) => answer(setBody)({ ...body, ...p })} />
+        {(goal === 'lose' || goal === 'gain') && !young && target?.goal !== 'keep' && (
+          <Field label={`I want to reach, ${unit}`} hint="Leave it empty if you do not have a number in mind.">
+            <NumberInput value={aim} max={2000} onChange={answer(setAim)} />
+          </Field>
+        )}
         <fieldset>
           <legend>How active are you in a usual week?</legend>
           {ACTIVITY.map(([k, , label, note]) => (
@@ -429,6 +527,24 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
             {goal === 'lose' && target.goal === 'keep' && (
               <p className="note">Your weight is already low for your height, so this keeps your weight the same.</p>
             )}
+            {moves && (
+              <fieldset>
+                <legend>How fast?</legend>
+                <div className="faces">
+                  {SPEED_NAMES.map(([k, label]) => {
+                    const rate = person && journey(person, targetFor(person, k)!.kcal, person.weight).perWeek
+                    return (
+                      <button type="button" key={k} aria-pressed={speed === k} onClick={() => answer(setSpeed)(k)}>
+                        {label}
+                        <small>
+                          {formatNumber(fromKg(Math.abs(rate ?? 0), unit), 1)} {unit} a week
+                        </small>
+                      </button>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            )}
             <p>Every day, eat about</p>
             <div className="pair">
               <Field label="Calories">
@@ -438,6 +554,25 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
                 <NumberInput value={protein} mode="integer" max={5000} onChange={(v) => setOwn({ ...own, protein: v })} />
               </Field>
             </div>
+            {aimWrong ? (
+              <p className="note alert">{aimWrong}</p>
+            ) : (
+              way &&
+              kcal && (
+                <p role="status">
+                  {way.weeks === null ? (
+                    <>
+                      With {calories(kcal)} a day you do not reach {formatNumber(aim!, 1)} {unit}. Choose another speed or number.
+                    </>
+                  ) : (
+                    <>
+                      That is {calories(kcal * 7)} a week. You reach {formatNumber(aim!, 1)} {unit} in <b>about {weeksText(way.weeks)}</b>,
+                      around {goalDate(addDays(today, way.weeks * 7))}.
+                    </>
+                  )}
+                </p>
+              )
+            )}
             <p className="muted small">This is a good first guess. You can type other numbers.</p>
           </div>
         ) : (
@@ -455,9 +590,10 @@ function TargetDialog({ weight: known, onClose }: { weight: number | null; onClo
           <summary>How this is worked out</summary>
           <p className="small">
             {target && `Your body uses about ${calories(target.keep)} calories a day. `}
-            That comes from the Mifflin-St Jeor formula and your activity. To gain muscle it adds about a tenth, and to lose fat it takes a
-            sixth away. Protein is 1.6 to 2 g for each kg you weigh. These are estimates and can be off by a few hundred calories. They are
-            not medical advice. If you are pregnant, breastfeeding, ill, or have had an eating disorder, ask a doctor or dietitian instead.
+            That comes from the Mifflin-St Jeor formula and your activity. At the steady speed, gaining muscle adds about a tenth and losing
+            fat takes a sixth away. Protein is 1.6 to 2 g for each kg you weigh. These are estimates and can be off by a few hundred
+            calories. They are not medical advice. If you are pregnant, breastfeeding, ill, or have had an eating disorder, ask a doctor or
+            dietitian instead.
           </p>
         </details>
       </form>

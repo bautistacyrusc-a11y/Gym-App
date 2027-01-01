@@ -1,5 +1,5 @@
 import data from './foods.json' with { type: 'json' }
-import { daysBetween } from './dates.ts'
+import { addDays, daysBetween } from './dates.ts'
 import type { Sex } from './body.ts'
 import { round } from './units.ts'
 
@@ -231,6 +231,8 @@ export const ADULT = 18
 export const lowest = (sex: Sex) => (sex === 'male' ? 1500 : 1200)
 const bmi = (kg: number, cm: number) => kg / (cm / 100) ** 2
 export const TOO_LIGHT = 18.5
+const whole = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
+export const calories = (n: number) => whole.format(n)
 const to = (n: number, step: number) => Math.round(n / step) * step
 
 export interface Person {
@@ -249,17 +251,36 @@ export interface Target {
   /** Differs from what was asked for when losing weight would not be sensible. */
   goal: FoodGoal
 }
+type Body = Omit<Person, 'goal'>
+/** What the weight would hold at. */
+export const keepAt = (p: Body) =>
+  (10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'male' ? 5 : -161)) * ACTIVITY.find(([k]) => k === p.activity)![1]
+
+export type Speed = 'easy' | 'steady' | 'fast'
+/** The share of what the body uses that is eaten. */
+const SPEEDS: Record<Exclude<FoodGoal, 'keep'>, Record<Speed, number>> = {
+  gain: { easy: 1.05, steady: 1.1, fast: 1.15 },
+  lose: { easy: 0.9, steady: 5 / 6, fast: 0.75 },
+}
+export const SPEED_NAMES: [Speed, string][] = [
+  ['easy', 'Easy'],
+  ['steady', 'Steady'],
+  ['fast', 'Fast'],
+]
+/** About the energy in one kilogram of body weight. */
+export const KCAL_PER_KG = 7700
+
 /**
- * Mifflin and St Jeor 1990 for the energy used at rest, times an activity factor. Gaining adds a tenth and
- * losing takes a sixth away. Protein is 1.6 to 2 g for each kg of body weight, the range usually advised with
+ * Mifflin and St Jeor 1990 for the energy used at rest, times an activity factor. At the steady speed gaining
+ * adds a tenth and losing takes a sixth away. Losing never goes faster than 1% of the body weight a week. Protein is 1.6 to 2 g for each kg of body weight, the range usually advised with
  * strength training. For high weights it counts the weight at BMI 30, so it does not grow with body fat.
  */
-export function targetFor(p: Person): Target | null {
+export function targetFor(p: Person, speed: Speed = 'steady'): Target | null {
   if (p.age < ADULT || p.age > 110) return null
   const goal = p.goal === 'lose' && bmi(p.weight, p.height) < TOO_LIGHT ? 'keep' : p.goal
-  const rest = 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'male' ? 5 : -161)
-  const keep = rest * ACTIVITY.find(([k]) => k === p.activity)![1]
-  const kcal = keep * { gain: 1.1, keep: 1, lose: 5 / 6 }[goal]
+  const keep = keepAt(p)
+  const wanted = keep * (goal === 'keep' ? 1 : SPEEDS[goal][speed])
+  const kcal = goal === 'lose' ? Math.max(wanted, keep - (p.weight * 0.01 * KCAL_PER_KG) / 7) : wanted
   const weight = Math.min(p.weight, 30 * (p.height / 100) ** 2)
   return {
     kcal: Math.max(lowest(p.sex), to(kcal, 50)),
@@ -267,6 +288,130 @@ export function targetFor(p: Person): Target | null {
     keep: to(keep, 50),
     goal,
   }
+}
+
+/** The lightest weight that is still healthy for a height. */
+export const lightest = (cm: number) => Math.ceil(TOO_LIGHT * (cm / 100) ** 2 * 10) / 10
+
+export interface Journey {
+  /** Null when this many calories never lead to the goal. */
+  weeks: number | null
+  /** Kilograms a week at the start. Negative when losing. */
+  perWeek: number
+  /** Calories between what is eaten and what the body uses now. Negative when eating less. */
+  perDay: number
+  /** One point a week, from now to the goal. */
+  points: { week: number; kg: number }[]
+}
+const LONGEST = 156
+/**
+ * Where eating the same every day leads. A lighter body uses less, so each day is worked out from the weight
+ * of that day, and the last kilograms take longer than the first.
+ */
+export function journey(p: Body, kcal: number, goalKg: number): Journey {
+  const perDay = kcal - keepAt(p)
+  const side = Math.sign(goalKg - p.weight)
+  const points = [{ week: 0, kg: p.weight }]
+  let weight = p.weight
+  let weeks: number | null = null
+  for (let day = 1; day <= LONGEST * 7 && weeks === null; day++) {
+    weight += (kcal - keepAt({ ...p, weight })) / KCAL_PER_KG
+    if (side * (goalKg - weight) <= 0) {
+      weeks = Math.max(1, Math.round(day / 7))
+      points.push({ week: day / 7, kg: goalKg })
+    } else if (day % 7 === 0) points.push({ week: day / 7, kg: weight })
+  }
+  return { weeks: side === 0 ? 0 : weeks, perWeek: (perDay * 7) / KCAL_PER_KG, perDay, points }
+}
+
+/** Carbs and fat have no target of their own. Fat gets 30% of the calories, carbs what protein leaves. */
+export function guide(kcal: number, protein: number) {
+  const fat = (kcal * 0.3) / 9
+  return { fat: to(fat, 5), carbs: Math.max(0, to((kcal - fat * 9 - protein * 4) / 4, 5)) }
+}
+
+export interface WeekDay {
+  date: string
+  /** Null when nothing was logged. */
+  kcal: number | null
+  protein: number
+  state: 'past' | 'today' | 'future'
+}
+export interface WeekSum {
+  days: WeekDay[]
+  /** Days with food in the log. */
+  logged: number
+  kcal: number
+  average: number
+  protein: number
+  /** Calories above the target on the days that went over, and below it on the others. */
+  over: number
+  under: number
+  /** Over minus under. */
+  balance: number
+  /** Days that count in the balance. */
+  counted: number
+  /** What to eat on each day that is left, so the week ends on target. Null when no day is left. */
+  rest: { days: number; kcal: number; gentle: boolean } | null
+}
+/**
+ * One week against a daily target. A day without food in the log is unknown, so it counts neither way. Today
+ * only counts once it is over, because the rest of it is still to come.
+ */
+export function weekOf(
+  entries: { local_date: string; kcal: number; protein_g: number }[],
+  o: { first: string; today: string; target: number | null; floor: number },
+): WeekSum {
+  const days = Array.from({ length: 7 }, (_, i): WeekDay => {
+    const date = addDays(o.first, i)
+    const mine = entries.filter((e) => e.local_date === date)
+    return {
+      date,
+      kcal: mine.length ? mine.reduce((n, e) => n + e.kcal, 0) : null,
+      protein: mine.reduce((n, e) => n + e.protein_g, 0),
+      state: date < o.today ? 'past' : date === o.today ? 'today' : 'future',
+    }
+  })
+  const eaten = days.filter((d) => d.kcal !== null)
+  const kcal = eaten.reduce((n, d) => n + d.kcal!, 0)
+  const full = eaten.filter((d) => d.state === 'past')
+  // An unfinished day would pull the average down.
+  const even = full.length ? full : eaten
+  const mean = (f: (d: WeekDay) => number) => (even.length ? even.reduce((n, d) => n + f(d), 0) / even.length : 0)
+  const week = {
+    days,
+    logged: eaten.length,
+    kcal,
+    average: mean((d) => d.kcal!),
+    protein: mean((d) => d.protein),
+  }
+  if (o.target === null) return { ...week, over: 0, under: 0, balance: 0, counted: 0, rest: null }
+  const target = o.target
+  const counts = eaten.filter((d) => d.state === 'past' || d.kcal! > target)
+  const over = counts.reduce((n, d) => n + Math.max(0, d.kcal! - target), 0)
+  const under = counts.reduce((n, d) => n + Math.max(0, target - d.kcal!), 0)
+  const left = days.filter((d) => d.state !== 'past' && !counts.includes(d)).length
+  // Nobody should starve or stuff themselves to fix a week, so a day never moves by more than a tenth.
+  const exact = left ? target - (over - under) / left : target
+  const kind = Math.max(o.floor, target * 0.9, Math.min(target * 1.1, exact))
+  return {
+    ...week,
+    over,
+    under,
+    balance: over - under,
+    counted: counts.length,
+    rest: left ? { days: left, kcal: to(kind, 10), gentle: Math.abs(kind - exact) > 5 } : null,
+  }
+}
+
+/** The change in weight a week from a line through the weigh-ins. It needs four of them over two weeks. */
+export function speedOf(weights: { date: string; kg: number }[]): { perWeek: number; mean: number } | null {
+  if (weights.length < 4 || daysBetween(weights[0]!.date, weights.at(-1)!.date) < 13) return null
+  const x = weights.map((w) => daysBetween(weights[0]!.date, w.date))
+  const mx = x.reduce((a, b) => a + b, 0) / x.length
+  const mean = weights.reduce((a, w) => a + w.kg, 0) / x.length
+  const slope = weights.reduce((a, w, i) => a + (x[i]! - mx) * (w.kg - mean), 0) / x.reduce((a, v) => a + (v - mx) ** 2, 0)
+  return { perWeek: slope * 7, mean }
 }
 
 export interface Advice {
@@ -311,16 +456,12 @@ export function advise({
       text: 'Your weight is now low for your height. Change your goal to stay the same, and talk to a doctor if you keep losing weight.',
     }
   const recent = (d: string) => d >= setOn && daysBetween(d, today) <= 28
-  const used = weights.filter((w) => recent(w.date))
-  if (used.length < 4 || daysBetween(used[0]!.date, used.at(-1)!.date) < 13) return null
+  const speed = speedOf(weights.filter((w) => recent(w.date)))
+  if (!speed) return null
   const eaten = days.filter((d) => recent(d.date) && daysBetween(d.date, today) <= 14)
   if (eaten.length < 7) return null
 
-  const x = used.map((w) => daysBetween(used[0]!.date, w.date))
-  const mx = x.reduce((a, b) => a + b, 0) / x.length
-  const my = used.reduce((a, w) => a + w.kg, 0) / x.length
-  const slope = used.reduce((a, w, i) => a + (x[i]! - mx) * (w.kg - my), 0) / x.reduce((a, v) => a + (v - mx) ** 2, 0)
-  const pace = ((slope * 7) / my) * 100
+  const pace = (speed.perWeek / speed.mean) * 100
   const [slow, fast] = PACE[goal]
   if (pace >= slow && pace <= fast) return { text: 'Your weight is moving as planned. Keep eating like this.' }
 
