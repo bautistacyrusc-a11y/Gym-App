@@ -128,17 +128,15 @@
   main.desk-full .form {
     max-width: 640px;
   }
-  main.desk-full .settings-list {
-    columns: 2;
-    column-gap: 56px;
+  /* The menu stays next to the part that is open. */
+  main.desk-full:has(> .settings-menu) {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 640px);
+    align-items: start;
+    gap: 0 56px;
   }
-  .settings-list > h2 {
-    column-span: all;
-  }
-  .settings-list > .section:not(#credits, #training) {
-    break-inside: avoid;
-  }
-  main.desk-full .settings-list .rows {
+  main.desk-full .settings-list .rows,
+  main.desk-full .settings-menu .rows {
     display: block;
   }
   main.desk-full .settings-list .form {

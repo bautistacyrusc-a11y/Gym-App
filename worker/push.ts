@@ -133,12 +133,12 @@ async function lock(d: Device, m: Message) {
   return join(salt, new Uint8Array([0, 0, 16, 0, mine.length]), mine, new Uint8Array(sealed))
 }
 
-/** Sends a message to every device of a person. A device that is gone is forgotten. */
+/** Sends a message to every device of a person and counts where it arrived. A device that is gone is forgotten. */
 export async function tell(env: Env, userId: string, m: Message, seconds = 3600) {
   const { results } = await env.DB.prepare('select endpoint, p256dh, auth from push_devices where user_id = ?').bind(userId).all<Device>()
-  if (!results.length) return
+  if (!results.length) return 0
   const { open, sign } = await keys(env.DB)
-  await Promise.all(
+  const sent = await Promise.all(
     results.map(async (d) => {
       try {
         const claims = {
@@ -163,11 +163,14 @@ export async function tell(env: Env, userId: string, m: Message, seconds = 3600)
         await r.body?.cancel()
         if (r.status === 404 || r.status === 410) await env.DB.prepare('delete from push_devices where endpoint = ?').bind(d.endpoint).run()
         else if (!r.ok) console.error('Push refused:', r.status)
+        return r.ok
       } catch (e) {
         console.error('Push failed:', e instanceof Error ? e.name : 'unknown')
+        return false
       }
     }),
   )
+  return sent.filter(Boolean).length
 }
 
 export const clock = (env: Env, userId: string) => env.CLOCK.get(env.CLOCK.idFromName(userId))
@@ -196,6 +199,13 @@ export class Clock extends DurableObject<Env> {
     if (at) await this.ctx.storage.put('rest', at)
     else await this.ctx.storage.delete('rest')
     await this.arm()
+  }
+  /** A test message may be sent once in ten seconds. */
+  async mayTest() {
+    const now = Date.now()
+    if (((await this.ctx.storage.get<number>('tested')) ?? 0) > now - 10_000) return false
+    await this.ctx.storage.put('tested', now)
+    return true
   }
   async forget() {
     await this.ctx.storage.deleteAlarm()
@@ -230,6 +240,18 @@ export class Clock extends DurableObject<Env> {
   }
 }
 
+/** Lets someone see for themselves that messages reach this phone. */
+export async function testPush(env: Env, userId: string) {
+  if (!(await clock(env, userId).mayTest())) throw new HttpError(429, 'slow-down')
+  return {
+    sent: await tell(
+      env,
+      userId,
+      { title: 'It works', body: 'Vigro can reach this device.', tag: 'vigro-test', url: '/notifications' },
+      60,
+    ),
+  }
+}
 export async function setRest(env: Env, userId: string, body: unknown) {
   const b = body as { at?: unknown; url?: unknown } | null
   const at = b?.at

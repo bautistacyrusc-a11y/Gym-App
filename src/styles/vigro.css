@@ -706,13 +706,6 @@ div.log > .primary {
 }
 
 /* Settings: a label on the left and its value on the right */
-.settings-list > h2 {
-  font-size: 1.5rem;
-  margin-top: 28px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule-strong);
-  scroll-margin-top: 72px;
-}
 .settings-list .section {
   gap: 0;
   padding: 18px 0 6px;
@@ -773,9 +766,6 @@ div.log > .primary {
 }
 :root[data-theme='light'] .lockup {
   background-image: url('/vigro/vigro-light.svg');
-}
-.settings-list + .lockup {
-  margin: 36px auto 20px;
 }
 
 dialog {

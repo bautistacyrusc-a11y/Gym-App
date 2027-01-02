@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
-import { addExercise, done, finish, goTab, google, logSet, newUser, setField, signIn, signUp, startEmpty, synced } from './helpers.ts'
+import {
+  addExercise,
+  done,
+  finish,
+  goTab,
+  google,
+  logSet,
+  newUser,
+  openSetting,
+  setField,
+  signIn,
+  signUp,
+  startEmpty,
+  synced,
+} from './helpers.ts'
 
 test('signing in: cancel, sign out, and come back to the same log', async ({ page, context }) => {
   await page.goto('/')
@@ -7,10 +21,12 @@ test('signing in: cancel, sign out, and come back to the same log', async ({ pag
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('alert')).toHaveText('Sign-in was cancelled.')
   const user = await signUp(page)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Profile and sign-in')
   await page.getByRole('textbox', { name: 'Name' }).fill('Test lifter')
   await page.getByRole('textbox', { name: 'Name' }).blur()
+  await page.getByRole('button', { name: 'Back' }).click()
   await expect(page.getByText('Everything is synced.')).toBeVisible()
+  await page.getByRole('link', { name: /^Profile and sign-in/ }).click()
   // Offline the sign-in cannot be ended, so the log stays instead of coming back by surprise.
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Sign out' }).click()
@@ -21,7 +37,7 @@ test('signing in: cancel, sign out, and come back to the same log', async ({ pag
   await page.reload()
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
   await signIn(page, user)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Profile and sign-in')
   await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Test lifter')
 })
 
@@ -188,7 +204,7 @@ test('never claims to be synced while a new change is still on its way', async (
     const seen: string[] = []
     Object.assign(window, { seen })
     const look = () => {
-      const text = document.querySelector('#sync [role=status]')?.textContent
+      const text = document.querySelector('a[href="/settings/sync"] .small')?.textContent
       if (text && text !== seen.at(-1)) seen.push(text)
       requestAnimationFrame(look)
     }

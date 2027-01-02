@@ -134,6 +134,7 @@ Not built yet: taking payments. That needs a payment provider, a privacy policy 
 ## Messages, vibration and music
 
 - **Messages** use web push. The Worker makes its key pair on first use and keeps it in the database (`app_meta`). Each person has one Durable Object, `Clock`, that wakes at the end of a rest while the app is hidden, and at the reminder time on planned days. Messages are encrypted for the device.
+- **Notifications** (`/notifications`, the bell on Today) lists what is open now and what happened in Clips in the last 30 days (`src/data/news.ts`). What was seen is remembered on the device. Settings, Notifications holds every switch and sends a test message.
 - An iPhone receives messages only when Vigro is on the Home Screen. The app icon shows a mark while today's training is open.
 - **Vibration** uses the browser on Android. iPhones have no such feature for web pages, so a hidden system switch is flipped, which taps on iOS 18 and newer.
 - **The Spotify logo** in `public/spotify` is the unchanged file from Spotify's design guidelines. Those require it next to songs from Spotify, and forbid altering it, pairing it with another brand's logo or suggesting a partnership.
@@ -186,6 +187,7 @@ The Worker creates its tables on first use and loads the catalog again whenever 
 ## Known limits
 
 - Messages were tested with a stand-in message service that decrypts them, not with a real iPhone or Android phone. The same goes for the vibration on an iPhone.
+- The privacy policy and the terms (`src/site/Papers.tsx`) were written from what the code does. A lawyer has not read them. `CONTACT` in `src/site/legal.ts` is empty, and it has to hold an address before Vigro opens to the public.
 - Home Screen widgets need a native app. A web app cannot offer them.
 - Videos are not converted, so a rare format may not play on every phone.
 - The atlas has not been reviewed by an anatomist or clinician. A few small muscles, and semispinalis capitis, are absent from the source.

@@ -46,3 +46,13 @@ export function relativeDate(date: string, today: string): string {
   if (d === -1) return 'Yesterday'
   return formatDate(date)
 }
+
+/** How long ago, in one or two words. */
+export function ago(time: string) {
+  const min = Math.max(0, Math.floor((Date.now() - Date.parse(time)) / 60_000))
+  if (min < 1) return 'now'
+  if (min < 60) return `${min} min`
+  if (min < 1440) return `${Math.floor(min / 60)} h`
+  const d = Math.floor(min / 1440)
+  return `${d} ${d === 1 ? 'day' : 'days'}`
+}

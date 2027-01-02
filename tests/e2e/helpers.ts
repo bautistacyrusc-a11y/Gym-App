@@ -75,3 +75,17 @@ export async function unfold(page: Page, name: string) {
   const summary = page.locator('summary', { hasText: name })
   if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await summary.click()
 }
+/** Opens one part of Settings from its menu. */
+export async function openSetting(page: Page, name: string) {
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Settings' })
+    .getByRole('link', { name: new RegExp(`^${name}`) })
+    .click()
+}
+/** From one part of Settings back to where the person was. */
+export async function leaveSettings(page: Page) {
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back' }).click()
+}

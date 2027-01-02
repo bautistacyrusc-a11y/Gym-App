@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import pkg from '../../package.json' with { type: 'json' }
-import { signUp, synced } from './helpers.ts'
+import { signUp, synced, openSetting } from './helpers.ts'
 
 test('a new version loads by itself on opening and on return, asks first in use, and can be fetched in Settings', async ({ page }) => {
   await signUp(page)
@@ -67,7 +67,7 @@ test('a new version loads by itself on opening and on return, asks first in use,
     await expect.poll(() => loads, { timeout: 15_000 }).toBe(4)
 
     // The button in Settings.
-    await page.getByRole('link', { name: 'Settings' }).click()
+    await openSetting(page, 'App version')
     const app = page.locator('#app')
     await expect(app.getByText(`Vigro ${pkg.version}`)).toBeVisible()
     const button = app.getByRole('button', { name: 'Update app' })

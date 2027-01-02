@@ -1745,3 +1745,68 @@ dialog .btn.quiet:has(svg:first-child) {
   color: var(--muted);
   font-weight: 400;
 }
+
+/* Settings menu */
+.settings-menu {
+  display: grid;
+  gap: 8px;
+}
+.settings-menu h2 {
+  margin-top: 18px;
+  font-size: 1.125rem;
+}
+.settings-menu .row > svg:first-child,
+.notes-list .row > svg:first-child {
+  flex: none;
+  color: var(--accent);
+}
+.settings-menu .row > svg:last-child {
+  flex: none;
+  color: var(--muted);
+}
+.settings-menu .row .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-menu .row[aria-current] {
+  box-shadow: inset 3px 0 var(--accent);
+  padding-left: 12px;
+}
+.settings-menu .warn {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Notifications */
+.bell {
+  position: relative;
+}
+.bell span {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--paper);
+  font: 700 0.75rem/18px var(--sans);
+  text-align: center;
+}
+.notes-list .row .new {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Privacy and terms */
+.in-short {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--card);
+}
+.in-short h2 {
+  margin: 0;
+}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkPage } from './check.ts'
-import { addExercise, done, finish, logSet, setField, signUp, startEmpty } from './helpers.ts'
+import { addExercise, done, finish, logSet, setField, signUp, startEmpty, leaveSettings, openSetting } from './helpers.ts'
 
 const ROUTES = [
   '/',
@@ -17,7 +17,21 @@ const ROUTES = [
   '/progress/trends',
   '/progress/measurements',
   '/progress/goals',
+  '/notifications',
   '/settings',
+  '/settings/account',
+  '/settings/training',
+  '/settings/timer',
+  '/settings/units',
+  '/settings/notifications',
+  '/settings/display',
+  '/settings/community',
+  '/settings/sync',
+  '/settings/data',
+  '/settings/app',
+  '/settings/credits',
+  '/privacy',
+  '/terms',
 ]
 
 for (const [label, width, height] of [
@@ -32,10 +46,10 @@ for (const [label, width, height] of [
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await signUp(page)
       // New accounts start dark. The device setting is followed once it is chosen.
-      await page.getByRole('link', { name: 'Settings' }).click()
+      await openSetting(page, 'Theme and text')
       await page.getByLabel('Theme').selectOption('system')
       await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
-      await page.getByRole('button', { name: 'Back' }).click()
+      await page.goto('/')
       await checkPage(page, 'new user')
       await startEmpty(page)
       await addExercise(page, "Farmer's walk")
@@ -57,9 +71,9 @@ for (const [label, width, height] of [
 test('the largest text size keeps logging usable on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await signUp(page)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Theme and text')
   await page.getByLabel('Text size').selectOption('1.5')
-  await page.getByRole('button', { name: 'Back' }).click()
+  await leaveSettings(page)
   await startEmpty(page)
   await addExercise(page, "Farmer's walk")
   await checkPage(page, 'large text')

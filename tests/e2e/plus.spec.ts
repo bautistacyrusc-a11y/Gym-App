@@ -5,7 +5,7 @@ import { signUp, startEmpty } from './helpers.ts'
 test('Free has its limits, the trial opens everything, and its end keeps all workouts', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'plus', value: 'on', url: baseURL! }])
   await signUp(page)
-  await page.goto('/settings')
+  await page.goto('/settings/plus')
   await expect(page.locator('#plus')).toContainText('Vigro Free')
 
   // Three own workouts are free. The fourth leads to Plus.
@@ -69,8 +69,8 @@ test('while Plus is offered, music is a pasted link and Spotify cannot be connec
 test('nothing is limited while Plus is not offered', async ({ page }) => {
   await signUp(page)
   await page.goto('/settings')
-  await expect(page.locator('#app')).toBeVisible()
-  await expect(page.locator('#plus')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^App version/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Your plan/ })).toHaveCount(0)
   await page.goto('/plus')
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/workload')

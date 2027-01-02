@@ -71,6 +71,6 @@ test('a new account is asked who it is before any plan, and the answers are kept
   await expect(other.getByText('41 in')).toHaveCount(1)
   await other.goto('/progress/goals')
   await expect(other.getByText('Body weight 165 lb')).toBeVisible()
-  await other.goto('/settings')
+  await other.goto('/settings/training')
   await expect(other.getByLabel('Main goal')).toHaveValue('lose')
 })

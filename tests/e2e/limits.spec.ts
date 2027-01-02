@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkPage } from './check.ts'
-import { addExercise, done, finish, goTab, logSet, setField, signUp, startEmpty } from './helpers.ts'
+import { addExercise, done, finish, goTab, logSet, setField, signUp, startEmpty, openSetting } from './helpers.ts'
 
 test('typed limits get goals, a max test and a lifted goal', async ({ page }) => {
   await signUp(page)
@@ -57,7 +57,7 @@ test('the last set is all out, stops short under a barbell, and can be turned of
   await expect(cue).toContainText('Stop when only one good rep is left.')
   await finish(page)
 
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Rest timer')
   const push = page.getByLabel('Take the last set all out')
   await push.click()
   await expect(push).not.toBeChecked()

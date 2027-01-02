@@ -7,6 +7,7 @@ import { SpotifyReturn } from './screens/Music.tsx'
 import { AuthScreen, GoogleButton, Plain } from './screens/Auth.tsx'
 import { CommunityPage } from './screens/Community.tsx'
 import { ExercisePage } from './screens/Exercise.tsx'
+import { NotificationsPage } from './screens/Notifications.tsx'
 import { Progress } from './screens/Progress.tsx'
 import { FoodPage } from './screens/Food.tsx'
 import { LimitsPage } from './screens/Limits.tsx'
@@ -24,6 +25,7 @@ import { Catch } from './ui/Catch.tsx'
 
 const Site = lazy(() => import('./site/Site.tsx').then((m) => ({ default: m.Site })))
 const PrivacyPage = lazy(() => import('./site/Papers.tsx').then((m) => ({ default: m.PrivacyPage })))
+const TermsPage = lazy(() => import('./site/Papers.tsx').then((m) => ({ default: m.TermsPage })))
 const CreditsPage = lazy(() => import('./site/Papers.tsx').then((m) => ({ default: m.CreditsPage })))
 
 /** The public website. It is a separate download, and the plain sign-in page takes over when that fails. */
@@ -31,7 +33,7 @@ function Website({ known }: { known: boolean }) {
   const { pathname } = useLocation()
   const [failed, setFailed] = useState(false)
   if (failed) return known ? <Navigate to="/" replace /> : <AuthScreen />
-  const Show = pathname === '/privacy' ? PrivacyPage : pathname === '/credits' ? CreditsPage : Site
+  const Show = pathname === '/privacy' ? PrivacyPage : pathname === '/terms' ? TermsPage : pathname === '/credits' ? CreditsPage : Site
   return (
     <Catch onError={() => setFailed(true)}>
       <Suspense fallback={null}>
@@ -40,7 +42,7 @@ function Website({ known }: { known: boolean }) {
     </Catch>
   )
 }
-const PUBLIC = ['/about', '/privacy', '/credits']
+const PUBLIC = ['/about', '/privacy', '/terms', '/credits']
 
 /** A new account answers a few questions first. Nothing else is suggested before that. */
 function AskFirst({ children }: { children: ReactNode }) {
@@ -80,7 +82,8 @@ export function App() {
                 <Route path="/progress" element={<Navigate to="/progress/history" replace />} />
                 <Route path="/progress/workout/:id" element={<WorkoutPage />} />
                 <Route path="/progress/:tab" element={<Progress />} />
-                <Route path="/settings" element={<SettingsScreen />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/settings/:id?" element={<SettingsScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Shell>

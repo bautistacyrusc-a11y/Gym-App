@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { alive, create } from '../data/repo.ts'
 import { AIMS, NO_EQUIPMENT, SPORTS } from '../lib/aims.ts'
@@ -196,6 +196,9 @@ export function Welcome() {
         {step === 0 && (
           <>
             <p>A few questions, so the plans you see fit you. Other people who use the app cannot see your answers.</p>
+            <p className="small">
+              <Link to="/privacy">How Vigro handles your data</Link>
+            </p>
             <Field label="Your name">
               <input value={name} maxLength={80} autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
             </Field>

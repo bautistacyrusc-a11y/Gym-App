@@ -12,6 +12,7 @@ import { AIMS } from '../lib/aims.ts'
 import { forDays, suggestPrograms } from '../lib/suggest.ts'
 import { isWorking, loadLabel, planText } from '../lib/training.ts'
 import { formatNumber, fromKg } from '../lib/units.ts'
+import { Bell } from './Notifications.tsx'
 import { Page } from '../shell/Page.tsx'
 import { useLog, useStart, useUnits, useWide } from '../shell/hooks.ts'
 import { Dialog } from '../ui/Dialog.tsx'
@@ -126,7 +127,7 @@ export function Today() {
   const aim = AIMS[profile.main_goal ?? '']
   if (!data)
     return (
-      <Page title="Today" home>
+      <Page title="Today" home bell={<Bell />}>
         {null}
       </Page>
     )
@@ -350,7 +351,7 @@ export function Today() {
     </section>
   )
   return (
-    <Page title="Today" home desk="two">
+    <Page title="Today" home bell={<Bell />} desk="two">
       {wide ? (
         <>
           <div>

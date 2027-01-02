@@ -30,6 +30,7 @@ export function Page({
   actions,
   noSettings,
   home,
+  bell,
   children,
 }: {
   title: string
@@ -43,6 +44,7 @@ export function Page({
   noSettings?: boolean
   /** Today and Food have their own main button. */
   home?: boolean
+  bell?: ReactNode
   children: ReactNode
 }) {
   const goBack = useBack(back ?? '/')
@@ -60,6 +62,7 @@ export function Page({
         <h1>{heading ?? title}</h1>
         {actions}
         {!noSettings && !actions && !home && <Go />}
+        {bell}
         {!noSettings && <SettingsLink />}
       </header>
       <main id="main" tabIndex={-1} className={wide ? 'wide' : desk ? `desk ${desk.replace(/\b(?=\w)/g, 'desk-')}` : undefined}>

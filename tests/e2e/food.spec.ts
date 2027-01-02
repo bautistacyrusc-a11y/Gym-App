@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { checkPage } from './check.ts'
-import { goTab, signIn, signUp, synced } from './helpers.ts'
+import { goTab, signIn, signUp, synced, openSetting } from './helpers.ts'
 
 const dialog = (page: Page) => page.getByRole('dialog')
 async function setTarget(page: Page, o: { age?: string; weight?: string; goal?: string } = {}) {
@@ -149,7 +149,7 @@ for (const [width, scheme] of [
     await page.setViewportSize({ width, height: 844 })
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await signUp(page)
-    await page.getByRole('link', { name: 'Settings' }).click()
+    await openSetting(page, 'Theme and text')
     await page.getByLabel('Theme').selectOption('system')
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
     await page.goto('/food')

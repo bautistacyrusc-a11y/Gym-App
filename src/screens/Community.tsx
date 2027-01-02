@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { ask, KINDS, mediaUrl, why, type Comment, type Feed, type Kind, type Me, type Post, type SharedWorkout } from '../data/community.ts'
 import { workoutDetail } from '../data/queries.ts'
+import { ago } from '../lib/dates.ts'
 import { trainedMs } from '../lib/elapsed.ts'
 import { isWorking } from '../lib/training.ts'
 import { buzz } from '../shell/haptics.ts'
@@ -14,15 +15,6 @@ import { Icon } from '../ui/Icon.tsx'
 
 const kinds = Object.keys(KINDS) as Kind[]
 const face = (k: Kind) => `/art/react/${k}.webp`
-
-function ago(time: string) {
-  const min = Math.max(0, Math.floor((Date.now() - Date.parse(time)) / 60_000))
-  if (min < 1) return 'now'
-  if (min < 60) return `${min} min`
-  if (min < 1440) return `${Math.floor(min / 60)} h`
-  const d = Math.floor(min / 1440)
-  return `${d} ${d === 1 ? 'day' : 'days'}`
-}
 
 /** The feed, or only the posts of one person. */
 export function CommunityPage() {

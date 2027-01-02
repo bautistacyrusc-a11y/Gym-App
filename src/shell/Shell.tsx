@@ -60,12 +60,12 @@ export function Shell({ children }: { children: ReactNode }) {
           </a>
         </div>
       )}
-      {attention > 0 && pathname !== '/settings' && (
+      {attention > 0 && !pathname.startsWith('/settings') && (
         <div className="banner" role="status">
           <span>
             {attention} {attention === 1 ? 'change needs' : 'changes need'} your attention.
           </span>
-          <Link className="btn" to="/settings#sync">
+          <Link className="btn" to="/settings/sync">
             Review
           </Link>
         </div>

@@ -1,7 +1,7 @@
 import { stop } from '../data/spotify.ts'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import { LocalDb } from '../data/db.ts'
 import { download, exportCsv, exportIcs, exportJson } from '../data/export.ts'
@@ -9,11 +9,14 @@ import { alive } from '../data/repo.ts'
 import { countUnsynced, listProblems, type Problem } from '../data/sync.ts'
 import { deviceTimezone, WEEKDAYS } from '../lib/dates.ts'
 import { call } from '../lib/api.ts'
+import { useWide } from '../shell/hooks.ts'
+import { formatTimer } from '../lib/units.ts'
 import { clearNavigationMemory } from '../shell/navigation.ts'
-import { canNotify, primeSound } from '../shell/alerts.ts'
+import { canNotify, notifyUser, primeSound } from '../shell/alerts.ts'
 import { Page } from '../shell/Page.tsx'
 import { updateNow, useNewVersion, useUpdateState, type UpdateState } from '../shell/update.ts'
 import { Dialog } from '../ui/Dialog.tsx'
+import { Icon, type IconName } from '../ui/Icon.tsx'
 import { Check, DraftText, Field, NumberInput, Select } from '../ui/Fields.tsx'
 import { connectPush, disconnectPush } from '../shell/push.ts'
 import { CommunitySettings } from './Community.tsx'
@@ -22,68 +25,134 @@ import { Credits } from './Credits.tsx'
 import { useWho } from './Pictures.tsx'
 import { PreferencesForm } from './Preferences.tsx'
 
-const SECTIONS = [
-  ['plus', 'Your plan'],
-  ['app', 'App version'],
-  ['training', 'Plan and effort'],
-  ['units', 'Units and dates'],
-  ['timer', 'Rest timer'],
-  ['reminders', 'Reminders and messages'],
-  ['community', 'Community'],
-  ['display', 'Theme and text'],
-  ['account', 'Profile and sign-in'],
-  ['sync', 'Sync'],
-  ['data', 'Your data'],
-  ['credits', 'Credits'],
-] as const
+const SECTIONS = {
+  plus: 'Your plan',
+  account: 'Profile and sign-in',
+  training: 'Plan and effort',
+  timer: 'Rest timer',
+  units: 'Units and dates',
+  notifications: 'Notifications',
+  display: 'Theme and text',
+  community: 'Community',
+  sync: 'Sync',
+  data: 'Your data',
+  app: 'App version',
+  credits: 'Credits',
+} as const
+type Id = keyof typeof SECTIONS
+const VIEWS: Record<Id, () => React.ReactNode> = {
+  plus: PlusSection,
+  account: AccountSection,
+  training: TrainingSection,
+  timer: TimerSection,
+  units: UnitSection,
+  notifications: NotificationSection,
+  display: DisplaySection,
+  community: () => (
+    <Section id="community">
+      <CommunitySettings />
+    </Section>
+  ),
+  sync: SyncSection,
+  data: DataSection,
+  app: AppSection,
+  credits: () => (
+    <Section id="credits">
+      <Credits />
+    </Section>
+  ),
+}
 
-const GROUPS = ['Training', 'Display', 'Account']
-
+/** A short menu. Each line says how it is set now and opens a page of its own. On a computer both are side by side. */
 export function SettingsScreen() {
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 100)
-  }, [hash])
+  const { id } = useParams()
+  const { hash, search } = useLocation()
+  const { plus } = useApp()
+  const wide = useWide()
+  const old = hash.slice(1)
+  // Older links name the part after a #.
+  if (!id && old in SECTIONS) return <Navigate to={`/settings/${old}${search}`} replace />
+  if (id && (!(id in SECTIONS) || (id === 'plus' && !plus.on))) return <Navigate to="/settings" replace />
+  const open = id as Id | undefined
+  const View = open && VIEWS[open]
   return (
-    <Page title="Settings" back="/" noSettings desk="full">
-      <nav aria-label="Settings groups" className="tabs">
-        {GROUPS.map((g) => (
-          <a key={g} href={`#group-${g}`} onClick={(e) => (e.preventDefault(), document.getElementById(`group-${g}`)?.scrollIntoView())}>
-            {g}
-          </a>
-        ))}
-      </nav>
-      <div className="settings-list">
-        <PlusSection />
-        <AppSection />
-        <h2 id="group-Training">Training</h2>
-        <TrainingSection />
-        <UnitSection />
-        <TimerSection />
-        <ReminderSection />
-        <Section id="community">
-          <CommunitySettings />
-        </Section>
-        <h2 id="group-Display">Display</h2>
-        <DisplaySection />
-        <h2 id="group-Account">Account</h2>
-        <AccountSection />
-        <SyncSection />
-        <DataSection />
-        <Section id="credits">
-          <Credits />
-        </Section>
-      </div>
-      <div className="lockup" />
+    <Page title={open ? SECTIONS[open] : 'Settings'} back={open ? '/settings' : '/'} noSettings desk="full">
+      {(wide || !open) && <Menu open={open} />}
+      {View && (
+        <div className="settings-list">
+          <View />
+        </div>
+      )}
     </Page>
   )
 }
 
+function Menu({ open }: { open?: Id }) {
+  const app = useApp()
+  const { account, profile, settings, plus, counts } = app
+  const allowed = canNotify() && Notification.permission === 'granted'
+  const alerts = (['timer_notify', 'reminders_enabled', 'community_notify'] as const).filter((k) => allowed && settings[k]).length
+  const row = (id: Id, icon: IconName, value = '') => (
+    <li>
+      <Link className="row" to={`/settings/${id}`} replace={open !== undefined} aria-current={open === id ? 'page' : undefined}>
+        <Icon name={icon} />
+        <span className="grow">
+          {SECTIONS[id]}
+          {value && (
+            <span className={id === 'sync' && counts.error + counts.conflict ? 'small block warn' : 'muted small block'}>{value}</span>
+          )}
+        </span>
+        <Icon name="next" size={18} />
+      </Link>
+    </li>
+  )
+  const paper = (to: string, name: string, icon: IconName) => (
+    <li>
+      <Link className="row" to={to}>
+        <Icon name={icon} />
+        <span className="grow">{name}</span>
+        <Icon name="next" size={18} />
+      </Link>
+    </li>
+  )
+  return (
+    <nav className="settings-menu" aria-label="Settings">
+      <ul className="rows">
+        {row('account', 'people', profile.display_name || account.email)}
+        {plus.on && row('plus', 'plus', plus.has ? 'Vigro Plus, free trial' : 'Vigro Free')}
+      </ul>
+      <h2>Training</h2>
+      <ul className="rows">
+        {row('training', 'train', 'Goal, days and equipment')}
+        {row('timer', 'clock', `${formatTimer(settings.default_rest_seconds * 1000)} rest`)}
+        {row('units', 'plate', settings.load_unit === 'kg' ? 'Kilograms' : 'Pounds')}
+      </ul>
+      <h2>App</h2>
+      <ul className="rows">
+        {row('notifications', 'bell', alerts ? `${alerts} of 3 on` : 'Off')}
+        {row('display', 'text', { system: 'Same as device', light: 'Light', dark: 'Dark' }[settings.theme])}
+        {row('community', 'camera', 'Your name in Clips')}
+        {row('app', 'turn', `Vigro ${__VERSION__}`)}
+      </ul>
+      <h2>Your data</h2>
+      <ul className="rows">
+        {row('sync', 'layers', syncText(app))}
+        {row('data', 'down', 'Save a copy or delete your account')}
+      </ul>
+      <h2>About</h2>
+      <ul className="rows">
+        {paper('/privacy', 'Privacy policy', 'body')}
+        {paper('/terms', 'Terms of use', 'menu')}
+        {row('credits', 'chat')}
+      </ul>
+    </nav>
+  )
+}
+
 /** Settings are saved here first and then synced. The line below the title always tells which. */
-function Section({ id, children }: { id: string; children: React.ReactNode }) {
+function Section({ id, children }: { id: Id; children: React.ReactNode }) {
   return (
     <section className="section" id={id}>
-      <h3>{SECTIONS.find((s) => s[0] === id)![1]}</h3>
       {children}
     </section>
   )
@@ -126,7 +195,7 @@ function AccountSection() {
       </Field>
       <div className="btns">
         {!signedIn && (
-          <GoogleButton back="/settings" as={account.id}>
+          <GoogleButton back="/settings/account" as={account.id}>
             Sign in
           </GoogleButton>
         )}
@@ -257,7 +326,6 @@ const Blocked = ({ permission, show }: { permission: string; show: boolean }) =>
 
 function TimerSection() {
   const { settings, updateSettings } = useApp()
-  const { permission, ask, tried } = useNotificationPermission()
   return (
     <Section id="timer">
       <Field label="Default rest" hint="Used when an exercise has no rest of its own. Write minutes as 2:00.">
@@ -293,23 +361,34 @@ function TimerSection() {
         checked={settings.timer_vibrate}
         onChange={(timer_vibrate) => void updateSettings({ timer_vibrate })}
       />
-      <Check
-        label="Notify when the app is in the background"
-        checked={settings.timer_notify && permission === 'granted'}
-        onChange={(on) => void (on ? ask().then((ok) => updateSettings({ timer_notify: ok })) : updateSettings({ timer_notify: false }))}
-      />
-      <Blocked permission={permission} show={tried || settings.timer_notify} />
       <p className="muted small">
-        With notifications allowed, the alert also reaches a locked phone. It needs a connection. On an iPhone, first add Vigro to the Home
-        Screen: tap Share, then Add to Home Screen.
+        To hear it on a locked phone, turn on <Link to="/settings/notifications">notifications</Link>.
       </p>
     </Section>
   )
 }
 
-function ReminderSection() {
-  const { db, settings, updateSettings, today, notify } = useApp()
+function NotificationSection() {
+  const { db, account, settings, updateSettings, today, notify, online } = useApp()
   const { permission, ask, tried } = useNotificationPermission()
+  const [busy, setBusy] = useState(false)
+  const allowed = permission === 'granted'
+  const turn = (key: 'timer_notify' | 'reminders_enabled' | 'community_notify') => (on: boolean) =>
+    void (on ? ask().then((ok) => updateSettings({ [key]: ok })) : updateSettings({ [key]: false }))
+  const test = async () => {
+    setBusy(true)
+    const known = await connectPush(account.id)
+    const r = known ? await call<{ sent: number }>('POST', '/push/test', { account: account.id }) : null
+    setBusy(false)
+    if (!online) notify('The test needs a connection.')
+    else if (r && !r.ok && r.status === 429) notify('A test was just sent. Wait ten seconds.')
+    else if (r?.ok && r.data.sent) notify('Sent. It should appear in a moment.')
+    else {
+      // No message service here, so only the app itself can show something.
+      await notifyUser('It works', 'Vigro can show messages while it is open.', 'vigro-test')
+      notify('This browser only shows messages while Vigro is open.')
+    }
+  }
   const calendar = async () => {
     const sessions = alive(await db.scheduled_sessions.where('scheduled_on').aboveOrEqual(today).toArray()).filter(
       (s) => s.status === 'planned' && s.routine_id,
@@ -326,16 +405,21 @@ function ReminderSection() {
     )
   }
   return (
-    <Section id="reminders">
+    <Section id="notifications">
+      <Blocked permission={permission} show={!allowed && (tried || permission !== 'default')} />
       <Check
-        label="Remind me on training days"
-        checked={settings.reminders_enabled && permission === 'granted'}
-        onChange={(on) =>
-          void (on ? ask().then((ok) => updateSettings({ reminders_enabled: ok })) : updateSettings({ reminders_enabled: false }))
-        }
+        label="My rest is over"
+        hint="Also on a locked phone. It needs a connection."
+        checked={settings.timer_notify && allowed}
+        onChange={turn('timer_notify')}
       />
-      <Blocked permission={permission} show={tried || settings.reminders_enabled} />
-      <Field label="Time">
+      <Check
+        label="I have a workout today"
+        hint="Only on days with a planned workout."
+        checked={settings.reminders_enabled && allowed}
+        onChange={turn('reminders_enabled')}
+      />
+      <Field label="Time of the reminder">
         <input
           type="time"
           value={settings.reminder_time.slice(0, 5)}
@@ -343,21 +427,23 @@ function ReminderSection() {
           onChange={(e) => e.target.value && void updateSettings({ reminder_time: e.target.value })}
         />
       </Field>
-      <p className="muted small">
-        The reminder arrives at this time on days with a planned workout, also when the app is closed. You can add your plan to your
-        calendar as well.
-      </p>
       <Check
-        label="Tell me about reactions and comments"
-        hint="For your posts in the community."
-        checked={settings.community_notify && permission === 'granted'}
-        onChange={(on) =>
-          void (on ? ask().then((ok) => updateSettings({ community_notify: ok })) : updateSettings({ community_notify: false }))
-        }
+        label="News from Clips"
+        hint="Reactions, comments and tags."
+        checked={settings.community_notify && allowed}
+        onChange={turn('community_notify')}
       />
-      <button type="button" className="btn" onClick={() => void calendar()}>
-        Save calendar file
-      </button>
+      <div className="btns">
+        {allowed && (
+          <button type="button" className="btn" disabled={busy} onClick={() => void test()}>
+            <Icon name="bell" size={18} /> {busy ? 'Sending' : 'Send me a test'}
+          </button>
+        )}
+        <button type="button" className="btn" onClick={() => void calendar()}>
+          <Icon name="today" size={18} /> Save my plan to my calendar
+        </button>
+      </div>
+      <p className="muted small">On an iPhone, first add Vigro to the Home Screen: tap Share, then Add to Home Screen.</p>
     </Section>
   )
 }
@@ -628,7 +714,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
       {google ? (
         <>
           <p role="status">Confirm that it is you. Sign in with the same Google account, then delete within five minutes.</p>
-          <GoogleButton back="/settings?delete=#data" as={account.id}>
+          <GoogleButton back="/settings/data?delete=" as={account.id}>
             Confirm with Google
           </GoogleButton>
         </>

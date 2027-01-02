@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addExercise, logSet, signUp, startEmpty } from './helpers.ts'
+import { addExercise, logSet, signUp, startEmpty, leaveSettings, openSetting } from './helpers.ts'
 
 const LIST = 'https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP'
 test('music from Spotify is kept for every workout, and other links are refused', async ({ page }) => {
@@ -34,11 +34,11 @@ test('taps are felt, and not when that is turned off', async ({ page }) => {
   const before = await count()
   await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })
   expect(await count()).toBeGreaterThan(before)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Theme and text')
   await page.getByRole('checkbox', { name: 'Feel taps' }).click()
   await expect(page.getByRole('checkbox', { name: 'Feel taps' })).not.toBeChecked()
   const after = await count()
-  await page.getByRole('button', { name: 'Back' }).click()
+  await leaveSettings(page)
   await expect(page.getByRole('button', { name: 'Finish' })).toBeVisible()
   expect(await count()).toBe(after)
 })
@@ -72,11 +72,11 @@ test('the server takes over the rest timer while the phone is locked', async ({ 
   })
   await signUp(page)
   await page.evaluate(() => navigator.serviceWorker.ready)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Notifications')
   const known = page.waitForResponse('**/api/push/device')
-  await page.getByRole('checkbox', { name: /Notify when/ }).click()
+  await page.getByRole('checkbox', { name: 'My rest is over' }).click()
   await known
-  await page.getByRole('button', { name: 'Back' }).click()
+  await leaveSettings(page)
   await startEmpty(page)
   await addExercise(page, 'Bench press')
   await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })

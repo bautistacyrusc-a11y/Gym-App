@@ -1,15 +1,29 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { addExercise, done, finish, goTab, logSet, setField, signIn, signUp, startEmpty, synced, google } from './helpers.ts'
+import {
+  addExercise,
+  done,
+  finish,
+  goTab,
+  logSet,
+  setField,
+  signIn,
+  signUp,
+  startEmpty,
+  synced,
+  google,
+  leaveSettings,
+  openSetting,
+} from './helpers.ts'
 
 const openProgress = async (page: import('@playwright/test').Page, tab: string) => {
   await goTab(page, 'Progress')
   await page.getByRole('navigation', { name: 'Progress sections' }).getByRole('link', { name: tab }).click()
 }
 const setUnit = async (page: import('@playwright/test').Page, unit: 'lb' | 'kg') => {
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Units and dates')
   await page.getByRole('combobox', { name: 'Weight' }).selectOption(unit)
-  await page.getByRole('button', { name: 'Back' }).click()
+  await leaveSettings(page)
 }
 
 test('an 80 kg × 5 set survives an offline reload, syncs once, and keeps its value through pounds', async ({ page, context, browser }) => {
@@ -198,9 +212,10 @@ test('settings, export, and confirmed account deletion', async ({ page }) => {
   await addExercise(page, 'Bench press')
   await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })
   await finish(page)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Theme and text')
   await page.getByLabel('Theme').selectOption('dark')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.goto('/settings/data')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()])
   expect(readFileSync(await file.path(), 'utf8')).toMatch(/Bench press.*,80,kg,total,80,5,/)
 
@@ -231,7 +246,7 @@ test("a second account on the same device never sees the first one's log", async
   await logSet(page, 'Bench press', 1, { kg: '80', reps: '5' })
   await finish(page)
   await synced(page)
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await openSetting(page, 'Profile and sign-in')
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
   await signUp(page)

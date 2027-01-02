@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { signInProblem, signInUrl } from '../lib/api.ts'
 
 export function Plain({ title, children }: { title: string; children: ReactNode }) {
@@ -28,6 +29,13 @@ export function GoogleButton({ back, as, children = 'Continue with Google' }: { 
   )
 }
 
+/** What someone agrees to by signing in. */
+export const Agree = () => (
+  <p className="small agree">
+    By continuing you agree to the <Link to="/terms">terms</Link> and the <Link to="/privacy">privacy policy</Link>.
+  </p>
+)
+
 export function AuthScreen() {
   return (
     <main className="vigro-entry">
@@ -45,6 +53,7 @@ export function AuthScreen() {
         )}
         <GoogleButton />
         <p className="vigro-privacy">Your first sign-in creates a private log linked to your Google email.</p>
+        <Agree />
       </section>
     </main>
   )

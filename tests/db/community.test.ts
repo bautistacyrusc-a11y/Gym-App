@@ -80,6 +80,32 @@ describe('community', () => {
     expect((await find(b, id))!.reactions).toEqual({})
   })
 
+  it('lists what others did with one’s own posts, and nothing from someone blocked', async () => {
+    const [u, c] = await Promise.all([newUser(), newUser()])
+    expect((await ask(u, 'news')).body).toEqual({ news: [] })
+    await Promise.all([join(u), join(c)])
+    const id = await write(u)
+    await ask(u, 'comment', { id, text: 'My own' })
+    await ask(c, 'react', { id, kind: 'fire' })
+    await ask(c, 'comment', { id, text: 'Nice lift' })
+    const me = (await feed(u)).me!.id as string
+    const tagged = await write(c, { tags: [me] })
+    const list = async (x: User) => (await ask(x, 'news')).body.news as Row[]
+    const news = await list(u)
+    expect(news.map((n) => [n.type, n.post, n.text])).toEqual(
+      expect.arrayContaining([
+        ['react', id, ''],
+        ['comment', id, 'Nice lift'],
+        ['tag', tagged, ''],
+      ]),
+    )
+    expect(news).toHaveLength(3)
+    expect(JSON.stringify(news)).not.toContain(c.email)
+    expect(await list(b)).not.toEqual(expect.arrayContaining([expect.objectContaining({ post: id })]))
+    await ask(u, 'block', { id: (await find(u, tagged))!.author })
+    expect(await list(u)).toEqual([])
+  })
+
   it('lets only the author delete a post or a comment', async () => {
     const id = await write(a)
     await ask(a, 'comment', { id, text: 'Mine' })
@@ -281,6 +307,17 @@ describe('messages while the app is closed', () => {
       true,
     )
     expect(JSON.parse(Buffer.from(c, 'base64url').toString())).toMatchObject({ aud: 'http://127.0.0.1:4175' })
+  })
+
+  it('sends a test message to one’s own devices, and not over and over', async () => {
+    const u = await newUser()
+    expect((await send(u, 'POST', '/push/test')).body).toEqual({ sent: 0 })
+    const v = await newUser()
+    const d = device()
+    await send(v, 'POST', '/push/device', d.sub)
+    expect((await send(v, 'POST', '/push/test')).body).toEqual({ sent: 1 })
+    expect(d.open((await wait(d.path)).body)).toMatchObject({ title: 'It works', url: '/notifications' })
+    expect((await send(v, 'POST', '/push/test')).status).toBe(429)
   })
 
   it('stays quiet when the app is opened again before the rest is over', async () => {

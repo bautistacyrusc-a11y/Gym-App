@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { signInProblem, signInUrl } from '../lib/api.ts'
 import { PRICE, TRIAL_DAYS } from '../lib/plus.ts'
-import { GoogleButton } from '../screens/Auth.tsx'
+import { Agree, GoogleButton } from '../screens/Auth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { FoodDemo } from './FoodDemo.tsx'
 import { GetApp } from './GetApp.tsx'
@@ -81,6 +81,7 @@ export function SiteFrame({ title, known, children }: { title: string; known: bo
         <img src="/vigro/vigro-dark.svg" width="134" height="26" alt="Vigro" />
         <nav aria-label="More">
           <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
           <Link to="/credits">Credits</Link>
         </nav>
         <p>Vigro is for learning and logging. It is not medical advice.</p>
@@ -134,7 +135,10 @@ export function Site({ known }: { known: boolean }) {
                 Open my log
               </Link>
             ) : (
-              <GoogleButton />
+              <>
+                <GoogleButton />
+                <Agree />
+              </>
             )}
           </div>
           <MuscleDemo />

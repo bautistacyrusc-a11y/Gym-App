@@ -319,6 +319,31 @@ async function comment(env: Env, ctx: ExecutionContext, userId: string, body: un
   return {}
 }
 
+/** What others did with one's posts in the last 30 days, newest first. Only what the reader may see. */
+async function news(env: Env, userId: string) {
+  const m = await memberOf(env.DB, userId)
+  if (!m) return { news: [] }
+  const { results } = await env.DB.prepare(
+    `select * from (
+       select 'react' as type, r.post_id as post, a.name, '' as text, r.created_at as at
+         from reactions r join posts p on p.id = r.post_id join members a on a.id = r.member_id
+         where p.member_id = ?1 and a.id <> ?1
+           and not exists (select 1 from blocks b where (b.member_id = ?1 and b.blocked_id = a.id) or (b.member_id = a.id and b.blocked_id = ?1))
+       union all
+       select 'comment', c.post_id, a.name, substr(c.text, 1, 120), c.created_at
+         from comments c join posts p on p.id = c.post_id join members a on a.id = c.member_id
+         where p.member_id = ?1 and a.id <> ?1 and ${seen('c')}
+       union all
+       select 'tag', p.id, a.name, '', p.created_at
+         from post_tags g join posts p on p.id = g.post_id join members a on a.id = p.member_id
+         where g.member_id = ?1 and ${seen('p')}
+     ) where at > ?2 order by at desc limit 50`,
+  )
+    .bind(m.id, daysAgo(30))
+    .all()
+  return { news: results }
+}
+
 /** Takes away one's own post or comment. The person who looks after the community can take away any. */
 async function drop(env: Env, userId: string, body: unknown) {
   const m = await need(env.DB, userId)
@@ -398,6 +423,8 @@ export async function community(req: Request, env: Env, ctx: ExecutionContext, u
       return feed(env, userId, b)
     case 'post':
       return post(env, ctx, userId, b)
+    case 'news':
+      return news(env, userId)
     case 'people':
       return people(env, userId, b)
     case 'untag':

@@ -740,3 +740,15 @@ tr.now .site-tick,
     align-self: center;
   }
 }
+
+@media (max-width: 420px) {
+  .site-top > .btn {
+    padding-inline: 10px;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .site-top .site-logo img {
+    width: 112px;
+    height: auto;
+  }
+}

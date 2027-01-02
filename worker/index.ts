@@ -3,7 +3,7 @@ import { community, forgetFiles, media } from './community.ts'
 import { HttpError, json, type Env } from './env.ts'
 import { reportFood, searchFoods } from './foods.ts'
 import { plusOf, plusOn, startTrial } from './plus.ts'
-import { addDevice, Clock, clock, dropDevice, pushKey, setRest } from './push.ts'
+import { addDevice, Clock, clock, dropDevice, pushKey, setRest, testPush } from './push.ts'
 import { ready } from './setup.ts'
 import { muscles, pull, push } from './sync.ts'
 
@@ -54,6 +54,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, path: string
   if (at === 'GET /push/key') return json(await pushKey(env.DB))
   if (at === 'POST /push/device') return json(await addDevice(env, session.userId, await body(req)))
   if (at === 'DELETE /push/device') return json(await dropDevice(env, session.userId, await body(req)))
+  if (at === 'POST /push/test') return json(await testPush(env, session.userId))
   if (at === 'POST /push/rest') return json(await setRest(env, session.userId, await body(req)))
   if (at === 'GET /plus') return json(await plusOf(req, env, session.userId))
   if (at === 'POST /plus/trial') return json(await startTrial(req, env, session.userId))
