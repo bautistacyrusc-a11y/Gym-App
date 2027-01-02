@@ -49,6 +49,21 @@ export default function Viewer({
     latest.current = { view, onPick, onFail, onTurn, onFace }
   })
 
+  // An exercise opens on the side its main muscles are on. Its muscles can become known before or after the model.
+  const loaded = useRef(false)
+  const faced = useRef(false)
+  const turnToWork = useRef(() => {})
+  useEffect(() => {
+    turnToWork.current = () => {
+      const scene = sceneRef.current
+      if (!scene || !loaded.current || faced.current || view.selected.size || !view.roles.size) return
+      faced.current = true
+      const side = scene.face()
+      scene.home(side, false)
+      onFace(side)
+    }
+  })
+
   useEffect(() => {
     let scene: AtlasScene
     let stopped = false
@@ -59,7 +74,10 @@ export default function Viewer({
         muscles,
         calm,
         onPick: (m, s) => latest.current.onPick(m, s),
-        onTurn: () => latest.current.onTurn(),
+        onTurn: () => {
+          faced.current = true
+          latest.current.onTurn()
+        },
         onMissing: () => latest.current.onFail('The model could not be downloaded.'),
         onLost: () => latest.current.onFail('The graphics view stopped. This can happen when the device is low on memory.'),
       })
@@ -80,11 +98,8 @@ export default function Viewer({
         if (stopped) return
         scene.apply(latest.current.view)
         if (latest.current.view.selected.size) scene.focus()
-        else if (latest.current.view.roles.size) {
-          const side = scene.face()
-          scene.home(side, false)
-          latest.current.onFace(side)
-        }
+        loaded.current = true
+        turnToWork.current()
         window.__atlas = { scene, loadMs: performance.now() - t0, detail, bytes: level.bytes }
         setProgress(null)
       } catch (e) {
@@ -94,13 +109,17 @@ export default function Viewer({
     })()
     return () => {
       stopped = true
+      loaded.current = faced.current = false
       sceneRef.current = null
       delete window.__atlas
       scene.dispose()
     }
   }, [detail, muscles, calm, sceneRef])
 
-  useEffect(() => sceneRef.current?.apply(view), [view, sceneRef])
+  useEffect(() => {
+    sceneRef.current?.apply(view)
+    turnToWork.current()
+  }, [view, sceneRef])
 
   return (
     <>

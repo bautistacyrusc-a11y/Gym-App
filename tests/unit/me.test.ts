@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { align, headOf, makeFace, SIDE, turnOf, unroll, type Head, type Photo } from '../../src/coach/face.ts'
+import { align, blendFace, headOf, makeFace, SIDE, turnOf, unroll, type Head, type Photo } from '../../src/coach/face.ts'
 import { judge } from '../../src/coach/scan.ts'
-import { fitBuild, fitWeight, mixOf, reliefOf, shapesOf, sizeOf } from '../../src/coach/shape.ts'
+import { fitBuild, fitWeight, headOfBody, mixOf, reliefOf, shapesOf, sizeOf } from '../../src/coach/shape.ts'
 
 describe('the own body', () => {
   it.each([
@@ -41,6 +41,14 @@ describe('the own body', () => {
     expect(reliefOf('man', build, 175, 120)).toBe(0)
   })
 
+  it('has a larger head for the body of a shorter or heavier person', () => {
+    const at = (height: number, weight = 0.5) => headOfBody('man', { muscle: 0.4, weight }, height)
+    expect(at(182)).toBe(1)
+    expect(at(165)).toBeGreaterThan(at(175))
+    expect(at(175, 1)).toBeGreaterThan(at(175))
+    expect(at(140, 1.5)).toBeLessThan(1.25)
+  })
+
   it('mixes shapes that add up to one body', () => {
     for (const muscle of [0, 0.3, 1])
       for (const weight of [0, 0.4, 0.5, 1, 1.4]) expect(mixOf({ muscle, weight }).reduce((a, b) => a + b)).toBeCloseTo(1)
@@ -68,6 +76,35 @@ function picture(head: Head, degrees: number, color = [180, 140, 110], scale = 2
 }
 
 describe('the face scan', () => {
+  it.each(['man', 'woman'] as const)('has the lips of the %s on the outside of the head', async (who) => {
+    const head = await headOf(who)
+    for (const m of [13, 14, 78, 87, 178, 308, 317, 402, 407, 415]) expect(head.points[3 * m + 2]).toBeGreaterThan(0.13)
+  })
+
+  it('gives the face one colour under uneven light and keeps its features', async () => {
+    const head = await headOf('man')
+    const photo = picture(head, 0, [170, 125, 95])
+    const around = photo.marks[52]!
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = 4 * (y * W + x)
+        // The light comes from one side, and a brow is dark.
+        for (let c = 0; c < 3; c++) photo.pixels[i + c] = photo.pixels[i + c]! * (0.55 + (0.45 * x) / W)
+        if (Math.hypot(x - around.x * W, (y - around.y * H) * 3) < 24) photo.pixels.set([30, 22, 18], i)
+      }
+    const face = makeFace('man', head, [photo])
+    const { pixels, tone } = blendFace(head, face)
+    const flat = unroll(head)
+    const at = (from: Uint8ClampedArray, m: number) => {
+      const [x, y] = flat(head.points[3 * m]!, head.points[3 * m + 1]!, head.points[3 * m + 2]!).map(Math.round) as [number, number]
+      return from[4 * (y * SIDE + x)]!
+    }
+    // Near both ears the face is as bright as the rest of the body.
+    const body = 255 * (1.055 * tone[0] ** (1 / 2.4) - 0.055)
+    for (const m of [123, 352]) expect(Math.abs(at(pixels, m) - body)).toBeLessThan(14)
+    expect(at(pixels, 52)).toBeLessThan(body * 0.5)
+  })
+
   it('finds how far a head is turned', async () => {
     const head = await headOf('man')
     for (const d of [-30, 0, 25]) expect(turnOf(head, picture(head, d)).side).toBeCloseTo(d, 0)

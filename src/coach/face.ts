@@ -5,6 +5,8 @@ export interface Head {
   points: number[]
   index: number[]
   skin: number[]
+  /** Points that have no own place on the head. They follow their neighbours. */
+  loose?: number[]
 }
 /** One picture with the points found in it. Points are parts of the width and height, and depth in parts of the width. */
 export interface Photo {
@@ -25,8 +27,41 @@ export interface Face {
   tone: [number, number, number]
 }
 export const SIDE = 640
-export const headOf = async (who: Who): Promise<Head> =>
-  who === 'man' ? (await import('./face-man.json')).default : (await import('./face-woman.json')).default
+/** The inner edge of the lips, all the way round. */
+const MOUTH = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95]
+/**
+ * The mouth of the model is closed, and some points of the inner lips were found on the back of it. They are put between
+ * their neighbours on the lips, or a line in the colour of the lips would cross the cheek.
+ */
+export async function headOf(who: Who): Promise<Head> {
+  const head: Head = who === 'man' ? (await import('./face-man.json')).default : (await import('./face-woman.json')).default
+  const points = head.points.slice()
+  const depth = (m: number) => head.points[3 * m + 2]!
+  const front = Math.max(...MOUTH.map(depth))
+  const loose: number[] = []
+  const settle = (m: number, a: number, b: number, t: number) => {
+    loose.push(m)
+    for (let k = 0; k < 3; k++) points[3 * m + k] = head.points[3 * a + k]! * (1 - t) + head.points[3 * b + k]! * t
+  }
+  const ok = (m: number) => depth(m) > front - 0.04
+  MOUTH.forEach((m, i) => {
+    if (ok(m)) return
+    const way = (by: number) => {
+      let n = 1
+      while (!ok(MOUTH[(i + by * n + MOUTH.length * n) % MOUTH.length]!)) n++
+      return [MOUTH[(i + by * n + MOUTH.length * n) % MOUTH.length]!, n] as const
+    }
+    const [[a, before], [b, after]] = [way(-1), way(1)]
+    settle(m, a, b, before / (before + after))
+  })
+  // The corner next to the inner lips, on both sides.
+  for (const [m, a, b] of [
+    [407, 270, 291],
+    [183, 40, 61],
+  ] as const)
+    if (!ok(m)) settle(m, a, b, 0.5)
+  return { ...head, points, loose }
+}
 
 const MARKS = 478
 const CHEEKS = [50, 280, 205, 425, 101, 330, 118, 347]
@@ -255,6 +290,87 @@ export function paintFace(head: Head, photos: Photo[], sides: number[]) {
   return { pixels, tone: tone.map((v) => Number((v / (count || 1)).toFixed(4))) as [number, number, number] }
 }
 
+const FLESH = [151, 9, 108, 337, 69, 299, 195, ...CHEEKS]
+const dark = (v: number) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
+const bright = (r: number, g: number, b: number) => 0.3 * r + 0.59 * g + 0.11 * b
+
+/**
+ * Makes a scanned face fit the body. The skin gets one colour, taken from the middle of the forehead, nose and cheeks, and
+ * the light of the room and the hair at the edge of the face go. Works on a kept face, so nobody has to scan again.
+ */
+export function blendFace(head: Head, face: Pick<Face, 'pixels'>): Pick<Face, 'pixels' | 'tone'> {
+  const from = face.pixels
+  const n = SIDE * SIDE
+  const flat = unroll(head)
+  const samples: [number, number, number][] = []
+  for (const m of FLESH) {
+    const [x, y] = flat(head.points[3 * m]!, head.points[3 * m + 1]!, head.points[3 * m + 2]!).map(Math.round) as [number, number]
+    for (let dy = -10; dy <= 10; dy += 2)
+      for (let dx = -10; dx <= 10; dx += 2) {
+        const i = 4 * ((y + dy) * SIDE + x + dx)
+        if (from[i + 3]! > 128) samples.push([light(from[i]!), light(from[i + 1]!), light(from[i + 2]!)])
+      }
+  }
+  if (!samples.length) return { pixels: from, tone: [0.4, 0.22, 0.15] }
+  // The middle half by brightness, without shine, brows or hair.
+  samples.sort((a, b) => bright(...a) - bright(...b))
+  const some = samples.slice(Math.floor(samples.length * 0.25), Math.ceil(samples.length * 0.75))
+  const tone = [0, 1, 2].map((c) => some.reduce((s, v) => s + v[c]!, 0) / some.length) as [number, number, number]
+  const usual = bright(...tone)
+
+  const cells = 32
+  const size = SIDE / cells
+  let grid = new Float32Array(cells * cells * 4)
+  const inside = new Uint8Array(n)
+  for (let i = 0; i < n; i++) {
+    if (!from[4 * i + 3]) continue
+    inside[i] = 1
+    const rgb = [light(from[4 * i]!), light(from[4 * i + 1]!), light(from[4 * i + 2]!)] as const
+    const part = bright(...rgb) / usual
+    if (part < 0.2 || part > 2.5) continue
+    const c = 4 * (Math.floor(Math.floor(i / SIDE) / size) * cells + Math.floor((i % SIDE) / size))
+    for (let k = 0; k < 3; k++) grid[c + k]! += rgb[k]!
+    grid[c + 3]!++
+  }
+  for (let round = 0; round < 5; round++) {
+    const next = new Float32Array(grid.length)
+    for (let y = 0; y < cells; y++)
+      for (let x = 0; x < cells; x++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const [a, b] = [x + dx, y + dy]
+            if (a < 0 || b < 0 || a >= cells || b >= cells) continue
+            for (let k = 0; k < 4; k++) next[4 * (y * cells + x) + k]! += grid[4 * (b * cells + a) + k]! / 9
+          }
+    grid = next
+  }
+  const edge = depthInside(inside)
+  const lips = flat(head.points[3 * 61]!, head.points[3 * 61 + 1]!, head.points[3 * 61 + 2]!)[1]
+  const pixels = new Uint8ClampedArray(from)
+  for (let i = 0; i < n; i++) {
+    if (!inside[i]) continue
+    const gx = Math.min(cells - 1.001, Math.max(0, ((i % SIDE) + 0.5) / size - 0.5))
+    const gy = Math.min(cells - 1.001, Math.max(0, (Math.floor(i / SIDE) + 0.5) / size - 0.5))
+    const [x, y] = [Math.floor(gx), Math.floor(gy)]
+    const [fx, fy] = [gx - x, gy - y]
+    const around = [0, 1, 2, 3].map((k) => {
+      const at = (a: number, b: number) => grid[4 * ((y + b) * cells + x + a) + k]!
+      return (at(0, 0) * (1 - fx) + at(1, 0) * fx) * (1 - fy) + (at(0, 1) * (1 - fx) + at(1, 1) * fx) * fy
+    })
+    // The middle keeps most of its own light, which gives the face its depth. The edge takes the colour of the body.
+    const out = 1 - smooth(30, 120, edge[i]!)
+    const rgb = [0, 1, 2].map((c) => {
+      const near = around[3]! > 1e-3 ? Math.max(0.02, around[c]! / around[3]!) : tone[c]!
+      return light(from[4 * i + c]!) * Math.min(4, Math.max(0.3, tone[c]! / near)) ** (0.5 + 0.5 * out)
+    }) as [number, number, number]
+    // Hair at the temples goes, as the head has its own. A beard stays.
+    const hair = (1 - smooth(0.3, 0.75, bright(...rgb) / usual)) * (1 - smooth(lips - 60, lips - 20, Math.floor(i / SIDE)))
+    for (let c = 0; c < 3; c++) pixels[4 * i + c] = dark(rgb[c]!)
+    pixels[4 * i + 3] = from[4 * i + 3]! * smooth(6, 84, edge[i]!) * (1 - hair * out)
+  }
+  return { pixels, tone }
+}
+
 /** Light from one side leaves half of the face dark. Both halves are brought together, as the app has a light of its own. */
 function even(rgb: Float32Array, inside: Uint8Array) {
   const cells = 20
@@ -328,6 +444,7 @@ export function makeFace(who: Who, head: Head, photos: Photo[]): Face {
 /** Moves points of the head along with the face. It fades towards the back of the head and the neck. */
 export function mould(head: Head, moves: Int16Array, name: string, home: Float32Array, points: Float32Array) {
   const from = head.points
+  const loose = new Set(head.loose)
   if (name === 'eyes') {
     for (const side of [0, 1]) {
       const d = [0, 0, 0]
@@ -341,6 +458,10 @@ export function mould(head: Head, moves: Int16Array, name: string, home: Float32
     const far = new Float32Array(MARKS)
     let near = Infinity
     for (let m = 0; m < MARKS; m++) {
+      if (loose.has(m)) {
+        far[m] = 1
+        continue
+      }
       far[m] = (from[3 * m]! - home[i]!) ** 2 + (from[3 * m + 1]! - home[i + 1]!) ** 2 + (from[3 * m + 2]! - home[i + 2]!) ** 2
       near = Math.min(near, far[m]!)
     }

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { muscleVolume } from './volume.ts'
 import { Cloth, weld } from './cloth.ts'
-import { headOf, mould, SIDE, unroll, type Face } from './face.ts'
+import { blendFace, headOf, mould, SIDE, unroll, type Face } from './face.ts'
 import type { Lit } from './lit.ts'
 import person from './person.json'
 import styles from './hair.json'
@@ -19,12 +19,17 @@ export type Who = keyof typeof person
  */
 export const SIZE: Record<Who, number> = { man: 1, woman: 0.91 }
 
+/** The usual colour of the skin in the pictures of the two people, as parts of full light. */
+const FLESH: Record<Who, [number, number, number]> = { man: [0.63, 0.365, 0.239], woman: [0.63, 0.365, 0.239] }
+
 export type Style = keyof typeof styles
 /** The body of one person, in place of the trained one. */
 export interface Me {
   build: Build
   /** How clearly the muscles show, from 0 to 1. */
   relief: number
+  /** Size of the head next to that of the drawn person. */
+  head?: number
   face?: Face | null
   /** A hairstyle, or 'none' for the shaved head. */
   hair?: Style | 'none' | null
@@ -55,12 +60,20 @@ export class Figure {
   readonly size: number
   private regions: Regions
   private relief: number
+  private mine: boolean
+  /** Height of the head that a picture has to hold. The two people were framed by it, an own body is by its hair. */
+  readonly top: number
   private uniforms = {
     lit: { value: new THREE.Color('#25e6cd') },
     also: { value: new THREE.Color('#a884f2') },
     fat: { value: 0 },
     face: { value: null as THREE.Texture | null },
-    tint: { value: new THREE.Color(1, 1, 1) },
+    tone: { value: new THREE.Color(1, 1, 1) },
+    flesh: { value: new THREE.Color(1, 1, 1) },
+    /** How far the skin around a place may be from the usual colour. Her top is in the same picture and is no skin. */
+    span: { value: new THREE.Vector2(0.75, 1.3) },
+    soft: { value: 0 },
+    jaw: { value: new THREE.Vector2(0.655, 0.675) },
   }
   private glow = new Map<string, THREE.BufferAttribute>()
   private shoes: THREE.MeshStandardMaterial | null = null
@@ -99,7 +112,7 @@ export class Figure {
       mesh.geometry.setAttribute('onFace', new THREE.BufferAttribute(at, 3))
     }
     const rig = await Rig.load(bytes, (scene) => {
-      reshape(scene, shapes!, moves!, me.build, Boolean(face), onPart)
+      reshape(scene, shapes!, moves!, me.build, Boolean(face), me.head ?? 1, onPart)
       if (!hair || !skin) return
       const map = new THREE.Texture(strands)
       Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace, needsUpdate: true })
@@ -109,13 +122,26 @@ export class Figure {
       })
     })
     const figure = new Figure(rig, regions, SIZE[who], me)
-    if (face) figure.wear(face, head!.skin)
+    figure.uniforms.flesh.value.setRGB(...FLESH[who])
+    if (who === 'woman') figure.uniforms.span.value.set(0.92, 1.1)
+    if (face) figure.wear(blendFace(head!, face))
     return figure
   }
   private constructor(rig: Rig, regions: Regions, size: number, me: Me | null) {
     this.size = size
     this.relief = me?.relief ?? 1
+    this.mine = Boolean(me)
+    this.uniforms.soft.value = 1 - this.relief
+    // The points of an own body are in metres, those of the two people are not.
+    if (me) this.uniforms.jaw.value.set(1.5, 1.53)
     this.rig = rig
+    this.top = 1.74
+    if (me)
+      for (const name of ['skin', 'hair']) {
+        const g = rig.meshes.get(name)!.geometry
+        g.computeBoundingBox()
+        this.top = Math.max(this.top, g.boundingBox!.max.y)
+      }
     this.regions = regions
     for (const name of ['skin', 'shorts'] as const) {
       const mesh = rig.meshes.get(name)!
@@ -163,7 +189,7 @@ export class Figure {
     mat.customProgramCacheKey = () => 'coach-hair-dye'
   }
   /** Shows a scanned face on the head, and gives the rest of the skin its colour. */
-  private wear(face: Face, skin: number[]) {
+  private wear(face: Pick<Face, 'pixels' | 'tone'>) {
     const map = new THREE.DataTexture(new Uint8Array(face.pixels), SIDE, SIDE)
     map.colorSpace = THREE.SRGBColorSpace
     map.minFilter = THREE.LinearMipmapLinearFilter
@@ -172,7 +198,7 @@ export class Figure {
     map.anisotropy = 4
     map.needsUpdate = true
     this.uniforms.face.value = map
-    this.uniforms.tint.value.setRGB(...(face.tone.map((v, k) => Math.min(2.2, Math.max(0.04, v / skin[k]!))) as [number, number, number]))
+    this.uniforms.tone.value.setRGB(...face.tone)
     // Brows and lashes are in the picture of the face.
     for (const name of ['brows', 'lashes']) this.rig.meshes.get(name)!.visible = false
     const eyes = this.rig.meshes.get('eyes')!.material as THREE.MeshStandardMaterial
@@ -183,18 +209,19 @@ export class Figure {
       const before = mat.onBeforeCompile.bind(mat)
       mat.onBeforeCompile = (s, r) => {
         before(s, r)
-        Object.assign(s.uniforms, { faceMap: this.uniforms.face, tint: this.uniforms.tint })
+        Object.assign(s.uniforms, { faceMap: this.uniforms.face, tone: this.uniforms.tone })
         s.vertexShader = s.vertexShader
           .replace('#include <common>', '#include <common>\nattribute vec3 onFace; varying vec3 vFace;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = onFace;')
         s.fragmentShader = s.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform vec3 tint; varying vec3 vFace;')
+          .replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform vec3 tone; varying vec3 vFace;')
           .replace(
-            '#include <map_fragment>',
-            `#include <map_fragment>
+            name === 'skin' ? '// own face' : '#include <map_fragment>',
+            `${name === 'skin' ? '' : '#include <map_fragment>'}
             vec4 own = texture2D(faceMap, vFace.xy);
             own.a *= step(0.98, vFace.z) * step(0.0, vFace.y) * step(vFace.y, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb${name === 'skin' ? ' * tint' : ''}, own.rgb, own.a);`,
+            ${name === 'skin' ? 'diffuseColor.rgb *= tone / around;' : ''}
+            diffuseColor.rgb = mix(diffuseColor.rgb, own.rgb, own.a);`,
           )
       }
       mat.customProgramCacheKey = () => `coach-${name}-own`
@@ -204,8 +231,11 @@ export class Figure {
 
   private patch(mat: THREE.MeshStandardMaterial, name: string) {
     const skin = name === 'skin'
+    const own = skin && this.mine
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { glowLit: this.uniforms.lit, glowAlso: this.uniforms.also, fat: this.uniforms.fat })
+      if (own) Object.assign(s.uniforms, { flesh: this.uniforms.flesh, span: this.uniforms.span, soft: this.uniforms.soft })
+      if (skin) Object.assign(s.uniforms, { jaw: this.uniforms.jaw })
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec2 glow; varying vec2 vGlow; varying vec3 vRest;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow; vRest = position;')
@@ -213,6 +243,7 @@ export class Figure {
         .replace(
           '#include <common>',
           `#include <common>
+          ${own ? 'uniform vec3 flesh; uniform vec2 span; uniform float soft;' : ''} ${skin ? 'uniform vec2 jaw;' : ''}
           uniform vec3 glowLit; uniform vec3 glowAlso; uniform float fat; varying vec2 vGlow; varying vec3 vRest;
           vec3 hash3(vec3 p) { p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
           // Rounded lobules, the way fat tissue is packed.
@@ -226,13 +257,26 @@ export class Figure {
           }`,
         )
         .replace(
+          '#include <map_fragment>',
+          own
+            ? `#include <map_fragment>
+          // The colour around this place. The lines of the muscles are drawn in the picture of the skin, so they fade into it
+          // on a softer body. What is redder than its surroundings or very dark belongs to the skin and stays.
+          vec3 around = clamp(textureLod(map, vMapUv, 5.5).rgb, flesh * span.x, flesh * span.y);
+          float red = diffuseColor.r / max(0.01, diffuseColor.g) - around.r / around.g;
+          float mark = max(smoothstep(0.12, 0.4, red), 1.0 - smoothstep(0.3, 0.5, diffuseColor.g / around.g));
+          diffuseColor.rgb = mix(diffuseColor.rgb, around, soft * (1.0 - mark) * (1.0 - smoothstep(jaw.x - 0.08, jaw.x, vRest.y)));
+          // own face`
+            : '#include <map_fragment>',
+        )
+        .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
           ${
             skin
               ? `if (fat > 0.0) {
             // The face stays skin. Everything below the jaw shows the layer beneath.
-            float below = fat * (1.0 - smoothstep(0.655, 0.675, vRest.y));
+            float below = fat * (1.0 - smoothstep(jaw.x, jaw.y, vRest.y));
             vec2 c = lobules(vRest * 95.0); float edge = smoothstep(0.02, 0.32, c.y - c.x);
             vec3 tissue = mix(vec3(0.72, 0.36, 0.13), vec3(0.98, 0.72, 0.27), edge) * (0.86 + 0.24 * (1.0 - c.x));
             diffuseColor.rgb = mix(diffuseColor.rgb, tissue, below);
@@ -249,7 +293,7 @@ export class Figure {
           '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glowLit * g1 * 0.16 + glowAlso * g2 * 0.12;',
         )
     }
-    mat.customProgramCacheKey = () => `coach-${name}`
+    mat.customProgramCacheKey = () => `coach-${name}${own ? '-me' : ''}`
   }
 
   cover(c: Cover) {
@@ -257,7 +301,7 @@ export class Figure {
     // Fat rounds off the lines between the muscles.
     ;(this.rig.meshes.get('skin')!.material as THREE.MeshStandardMaterial).normalScale
       .set(1, -1)
-      .multiplyScalar((c === 'fat' ? 0.35 : 1) * (0.06 + 0.94 * this.relief))
+      .multiplyScalar((c === 'fat' ? 0.35 : 1) * this.relief)
   }
 
   /** Lights muscles on the skin. Keys are muscle ids with a side, such as "soleus|left". */

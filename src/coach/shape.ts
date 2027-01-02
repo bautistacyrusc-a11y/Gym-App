@@ -87,6 +87,15 @@ export function reliefOf(who: Who, { muscle }: Build, height: number, kg: number
   return clamp(1 - (fat - clear) / (gone - clear), 0, 1) * (0.35 + 0.65 * muscle)
 }
 
+/** How tall the two drawn people are, in centimetres. */
+const DRAWN: Record<Who, number> = { man: 182, woman: 169 }
+/**
+ * How much larger the head is than on the drawn person. Heads differ far less than heights do, so a shorter person has a
+ * larger head for the body, and the fat of a heavier person is on the head as well.
+ */
+export const headOfBody = (who: Who, { weight }: Build, height: number) =>
+  Number((clamp((DRAWN[who] / height) ** 0.85, 0.94, 1.14) * (1 + 0.08 * Math.max(0, weight - 0.5))).toFixed(3))
+
 /** How much of each of the six stored shapes goes into a mix. */
 export function mixOf({ muscle: m, weight: w }: Build): number[] {
   const at = Math.min(1, Math.floor(w * 2))

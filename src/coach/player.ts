@@ -14,7 +14,7 @@ const around = (view: number, tilt: number) => {
  * A camera position from which the whole movement fits the picture. A smaller person looks smaller, because the camera
  * stays as far away as it would be for the taller one.
  */
-export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: number, view = m.view) {
+export function frameOf({ rig, size, top }: Figure, kit: Kit, m: Motion, aspect: number, view = m.view) {
   const points: THREE.Vector3[] = []
   const ends: THREE.Vector3[] = []
   const bars = kit.pieces().filter(({ prop }) => prop.kind === 'barbell')
@@ -29,7 +29,7 @@ export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: numb
     }
     points.push(...rig.joints().map((p) => p.clone()))
     // The top of the head and the soles lie beyond the last joints.
-    points.push(rig.carry('head', [0, 1.74, 0.03]))
+    points.push(rig.carry('head', [0, top, 0.03]))
     for (const h of [rig.holds.L.at, rig.holds.R.at]) points.push(h.clone())
   }
   kit.update(rig)

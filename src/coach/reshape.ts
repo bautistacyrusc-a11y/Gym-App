@@ -50,7 +50,8 @@ export function sameSpot(points: Float32Array) {
 
 /**
  * Gives the standing person another body before it is posed for the first time. The joints move with it. With `keepHead` the
- * head keeps its size and only moves along with the neck, because a scanned face is laid on it.
+ * head keeps its shape and only moves along with the neck, because a scanned face is laid on it. `size` then makes the
+ * whole head larger or smaller around the joint of the neck.
  */
 export function reshape(
   scene: THREE.Object3D,
@@ -58,6 +59,7 @@ export function reshape(
   data: Int16Array,
   build: Build,
   keepHead: boolean,
+  size: number,
   onPart: (name: string, home: Float32Array, points: Float32Array, mesh: THREE.SkinnedMesh) => void,
 ) {
   scene.updateMatrixWorld(true)
@@ -75,6 +77,7 @@ export function reshape(
     for (const [s, v] of shapes.bones[name]!.entries()) d.addScaledVector(new THREE.Vector3(...(v as [number, number, number])), mix[s]!)
     moved.set(name, d)
   }
+  const neck = bones.get('head')!.getWorldPosition(new THREE.Vector3()).add(moved.get('head')!)
   let from = 0
   for (const name of ORDER) {
     const mesh = meshes.get(name)!
@@ -87,9 +90,10 @@ export function reshape(
     const [joint, weight] = [g.getAttribute('skinIndex'), g.getAttribute('skinWeight')]
     const top = mesh.skeleton.bones.findIndex((b) => b.name === 'head')
     const lift = moved.get('head')!
+    const onHead = new Float32Array(n)
     for (let i = 0; i < n; i++) {
-      let h = 0
-      if (keepHead) for (let k = 0; k < 4; k++) if (joint.getComponent(i, k) === top) h += weight.getComponent(i, k)
+      for (let k = 0; k < 4; k++) if (joint.getComponent(i, k) === top) onHead[i]! += weight.getComponent(i, k)
+      const h = keepHead ? onHead[i]! : 0
       for (let k = 0; k < 3; k++) {
         let d = 0
         for (let s = 0; s < 6; s++) if (mix[s]) d += mix[s]! * data[from + n * (3 * s + k) + i]!
@@ -98,6 +102,8 @@ export function reshape(
     }
     from += 18 * n
     if (!BELOW.has(name)) onPart(name, home, points, mesh)
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < 3; k++) points[3 * i + k]! += onHead[i]! * (size - 1) * (points[3 * i + k]! - neck.getComponent(k))
     g.setAttribute('normal', new THREE.BufferAttribute(smoothNormals(points, g.index!, same), 3))
     g.setAttribute('position', new THREE.BufferAttribute(points, 3))
     g.boundingBox = g.boundingSphere = null

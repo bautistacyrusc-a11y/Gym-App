@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '../app-context.tsx'
 import type { Me } from '../coach/figure.ts'
-import { fitBuild, fitWeight, reliefOf, shapesOf, sizeOf, type Shapes } from '../coach/shape.ts'
+import { fitBuild, fitWeight, headOfBody, reliefOf, shapesOf, sizeOf, type Shapes } from '../coach/shape.ts'
 import { loadFace } from '../data/mine.ts'
 import { alive } from '../data/repo.ts'
 import { weightGoal } from './FoodGoal.tsx'
@@ -56,7 +56,7 @@ export function useBody() {
     const now = muscle === null ? fitBuild(table, { who, height, kg, waist, fat }) : fitWeight(table, { muscle, weight: 0.5 }, height, kg)
     const at = (weight: number): Me => {
       const build = weight === kg ? now : fitWeight(table, now, height, weight)
-      return { build, relief: reliefOf(who, build, height, weight), face, hair, dye }
+      return { build, relief: reliefOf(who, build, height, weight), head: headOfBody(who, build, height), face, hair, dye }
     }
     // The lightest and heaviest body that can be drawn at this height.
     const range = [0, 1.5].map((weight) => sizeOf(table, { ...now, weight }, height).kg) as [number, number]
