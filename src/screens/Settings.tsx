@@ -9,6 +9,7 @@ import { alive } from '../data/repo.ts'
 import { countUnsynced, listProblems, type Problem } from '../data/sync.ts'
 import { deviceTimezone, WEEKDAYS } from '../lib/dates.ts'
 import { call } from '../lib/api.ts'
+import { CONTACT } from '../site/legal.ts'
 import { useWide } from '../shell/hooks.ts'
 import { formatTimer } from '../lib/units.ts'
 import { clearNavigationMemory } from '../shell/navigation.ts'
@@ -143,7 +144,17 @@ function Menu({ open }: { open?: Id }) {
       <ul className="rows">
         {paper('/privacy', 'Privacy policy', 'body')}
         {paper('/terms', 'Terms of use', 'menu')}
-        {row('credits', 'chat')}
+        <li>
+          <a className="row" href={`mailto:${CONTACT}?subject=Vigro`}>
+            <Icon name="chat" />
+            <span className="grow">
+              Contact us
+              <span className="muted small block">{CONTACT}</span>
+            </span>
+            <Icon name="next" size={18} />
+          </a>
+        </li>
+        {row('credits', 'layers')}
       </ul>
     </nav>
   )

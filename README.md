@@ -187,7 +187,7 @@ The Worker creates its tables on first use and loads the catalog again whenever 
 ## Known limits
 
 - Messages were tested with a stand-in message service that decrypts them, not with a real iPhone or Android phone. The same goes for the vibration on an iPhone.
-- The privacy policy and the terms (`src/site/Papers.tsx`) were written from what the code does. A lawyer has not read them. `CONTACT` in `src/site/legal.ts` is empty, and it has to hold an address before Vigro opens to the public.
+- The privacy policy and the terms (`src/site/Papers.tsx`) were written from what the code does. A lawyer has not read them. The public contact address is `CONTACT` in `src/site/legal.ts`.
 - Home Screen widgets need a native app. A web app cannot offer them.
 - Videos are not converted, so a rare format may not play on every phone.
 - The atlas has not been reviewed by an anatomist or clinician. A few small muscles, and semispinalis capitis, are absent from the source.

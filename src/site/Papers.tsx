@@ -21,13 +21,9 @@ function Paper({ title, known, short, children }: { title: string; known: boolea
         </section>
         {children}
         <h2>Contact</h2>
-        {CONTACT ? (
-          <p>
-            Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
-          </p>
-        ) : (
-          <p>Vigro is still being built and has no address for questions yet. It will be here before Vigro opens to everyone.</p>
-        )}
+        <p>
+          Questions about your data, a problem or a post? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        </p>
       </main>
     </SiteFrame>
   )
