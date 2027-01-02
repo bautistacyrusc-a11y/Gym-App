@@ -16,8 +16,17 @@ const around = (view: number, tilt: number) => {
  */
 export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: number, view = m.view) {
   const points: THREE.Vector3[] = []
+  const ends: THREE.Vector3[] = []
+  const bars = kit.pieces().filter(({ prop }) => prop.kind === 'barbell')
   for (let i = 0; i < 14; i++) {
     rig.pose(m.pose((i / 14) * m.seconds))
+    if (bars.length) {
+      kit.update(rig)
+      for (const { object, prop } of bars) {
+        if (prop.kind !== 'barbell') continue
+        for (const k of [-1, 1]) ends.push(new THREE.Vector3((k * (prop.length ?? 2.1)) / 2, 0, 0).applyMatrix4(object.matrixWorld))
+      }
+    }
     points.push(...rig.joints().map((p) => p.clone()))
     // The top of the head and the soles lie beyond the last joints.
     points.push(rig.carry('head', [0, 1.74, 0.03]))
@@ -37,6 +46,11 @@ export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: numb
         const p = new THREE.Vector3(x, y, z).sub(target)
         far = Math.max(far, p.dot(dir) + Math.abs(p.dot(up)) / t, p.dot(dir) + Math.abs(p.dot(right)) / (t * aspect))
       }
+  // Frame the shaft at the chosen angle without enlarging the side view to a full bar width.
+  for (const end of ends) {
+    const p = end.sub(target)
+    far = Math.max(far, p.dot(dir) + (Math.abs(p.dot(right)) + 0.05) / (t * aspect))
+  }
   // Moving the camera out from the floor's centre draws the same picture as shrinking everything toward it.
   const position = target.clone().addScaledVector(dir, far).divideScalar(size)
   return { target: target.divideScalar(size), position }

@@ -1,3 +1,4 @@
+import { Soles, surface } from './contact.ts'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -60,6 +61,8 @@ export class Rig {
     const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '')
     return new Rig(gltf.scene)
   }
+  private soles: Soles
+  private back: number[] = []
   private constructor(scene: THREE.Group) {
     this.root.add(scene)
     scene.updateMatrixWorld(true)
@@ -74,6 +77,7 @@ export class Rig {
         this.rest.set(o.name, o.getWorldPosition(new THREE.Vector3()))
       }
     })
+    this.soles = new Soles(this.meshes.get('shoes')!)
     this.measure()
   }
 
@@ -88,6 +92,7 @@ export class Rig {
       const at = m.geometry.getAttribute('position')
       for (let i = 0; i < at.count; i++) {
         m.applyBoneTransform(i, p.fromBufferAttribute(at, i)).applyMatrix4(m.matrixWorld)
+        if (name === 'skin' && Math.abs(p.x) < 0.255 && p.y > 1.375 && p.y < 1.6 && p.z < 0.04) this.back.push(i)
         if (p.z > 0) skin.push(p.x, p.y, p.z)
       }
     }
@@ -234,6 +239,10 @@ export class Rig {
     }
     for (const s of SIDES) this.leg(s, s === 'L' ? p.footL : p.footR, s === 'L' ? p.kneeL : p.kneeR)
     let [handL, handR] = [p.handL, p.handR]
+    if (handL.backRack && handR.backRack) {
+      this.rack(p)
+      return
+    }
     if (p.bar !== undefined) {
       ;[handL, handR] = [this.carried(handL), this.carried(handR)]
       const [y, z] = [(handL.at[1] + handR.at[1]) / 2, (handL.at[2] + handR.at[2]) / 2]
@@ -245,6 +254,50 @@ export class Rig {
       this.arm(s, s === 'L' ? handL : handR, s === 'L' ? p.elbowL : p.elbowR, p.shrug, p.reach)
     }
     this.root.updateMatrixWorld(true)
+  }
+
+  /** Fit the rear rack in the moving chest frame. First pose the shoulders, then
+   * find the tangent of a cylindrical shaft against the actual upper back. */
+  private rack(p: Pose) {
+    const chest = this.turn('spine01')
+    const inverse = chest.clone().invert()
+    const joint = this.rest.get('upperarm01L')!
+    const height = joint.y + 0.033
+    const width = joint.x + 0.135
+    const radius = (p.bar ?? BAR) + 0.003
+    const center = this.carry('spine01', [0, height, 0])
+    const placeArms = (z: number) => {
+      for (const side of SIDES) {
+        const h = side === 'L' ? p.handL : p.handR
+        const elbow = V(side === 'L' ? p.elbowL : p.elbowR)
+          .applyQuaternion(chest)
+          .toArray() as V3
+        this.arm(side, { ...h, fingers: [0, 1, 0.18], firm: 1, curl: 74, at: [sign(side) * width, height, z] }, elbow, p.shrug, p.reach)
+      }
+      this.root.updateMatrixWorld(true)
+    }
+    placeArms(-0.105)
+    const skin = this.meshes.get('skin')!
+    const point = new THREE.Vector3()
+    let depth = 0
+    for (const i of this.back) {
+      surface(skin, i, point).sub(center).applyQuaternion(inverse)
+      // Expand the section to cover gaps between adjacent rows of vertices.
+      const dy = Math.max(0, Math.abs(point.y) - 0.012)
+      if (dy < radius) depth = Math.min(depth, point.z - Math.sqrt(radius * radius - dy * dy))
+    }
+    placeArms(depth || -0.105)
+    if (p.balanceBar) {
+      // Keep the shaft over the foot, solving the knee hinges again from the shifted hips.
+      const dz = (p.footL.at[2] + p.footR.at[2]) / 2 + 0.047 - (this.holds.L.at.z + this.holds.R.at.z) / 2
+      this.bones.get('root')!.position.z += dz
+      for (const spot of this.spots.values()) spot.z += dz
+      for (const s of SIDES) {
+        this.holds[s].at.z += dz
+        this.leg(s, s === 'L' ? p.footL : p.footR, s === 'L' ? p.kneeL : p.kneeR)
+      }
+      this.root.updateMatrixWorld(true)
+    }
   }
 
   /** Two bones reaching for a point, with the middle joint pointing toward the hint. */
@@ -263,7 +316,7 @@ export class Rig {
     return { mid, end: from.clone().addScaledVector(d, len) }
   }
 
-  private leg(s: Side, foot: Pose['footL'], hint: V3) {
+  private leg(s: Side, foot: Pose['footL'], hint: V3, correction?: number) {
     const [hipB, thigh, shin, ankle, toe] = ['upperleg01', 'upperleg02', 'lowerleg01', 'foot', 'toe1-1'].map((n) => n + s) as [
       string,
       string,
@@ -300,6 +353,7 @@ export class Rig {
       const low = Math.min(ankleUp(heel), ankleUp(new THREE.Vector3(0, 0, ball.z)), tip)
       if (low < 0) target.y -= low * (one === 'air' ? part : two === 'air' ? 1 - part : 1)
     }
+    target.y += correction ?? 0
     const { mid, end } = this.reach(from, target, V(hint), upper.length(), lower.length())
     this.misses[`foot${s}`] = end.distanceTo(target)
     // The knee is a hinge and only bends backward, so the bend itself says which way the front of the leg points.
@@ -313,6 +367,11 @@ export class Rig {
     this.set(shin, turnTo(lower, Z, l, new THREE.Vector3().crossVectors(l, hinge)))
     this.set(ankle, fq)
     this.set(toe, tq0)
+    if (foot.contact !== undefined && correction === undefined) {
+      this.bones.get(toe)!.updateWorldMatrix(true, false)
+      const floor = this.soles.lowest(s)
+      if (floor < 0 || foot.contact > 0) this.leg(s, foot, hint, -floor * (floor < 0 ? 1 : foot.contact))
+    }
   }
   /** Direction the shin faces once the knee is bent. */
   /** Like set, but keeps the joint where it is although its parent has turned. */
@@ -366,7 +425,7 @@ export class Rig {
     let mid = new THREE.Vector3()
     let end = new THREE.Vector3()
     let hand = new THREE.Quaternion()
-    for (let i = 0; i < (long ? 12 : 4); i++) {
+    for (let i = 0; i < (long || hold.backRack ? 12 : 4); i++) {
       q = chest
         .clone()
         .multiply(axis(Y, -k * glide))

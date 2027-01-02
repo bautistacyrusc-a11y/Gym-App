@@ -241,6 +241,19 @@ async function check(who: Who, name: string, shots: number): Promise<Trouble[]> 
     figure.rig.pose(now)
     kit.update(figure.rig)
     cloud.update()
+    if (now.balanceBar) {
+      const offset = (now.footL.at[2] + now.footR.at[2]) / 2 + 0.047
+      for (const { prop, object } of kit.pieces()) {
+        if (prop.kind !== 'barbell') continue
+        const drift = Math.abs(object.position.z - offset)
+        if (drift > 0.002) add('squat bar off its vertical path', drift, t)
+        for (const side of ['L', 'R'] as const) {
+          const hand = figure.rig.holds[side].at
+          const gap = Math.hypot(hand.y - object.position.y, hand.z - object.position.z)
+          if (gap > 0.001) add('hand off squat bar ' + side, gap, t)
+        }
+      }
+    }
     const list = solids(kit)
     for (const [k, miss] of Object.entries(figure.rig.misses))
       if (miss > (m.props.some((x) => x.kind === 'barbell' || (x.kind !== 'line' && 'on' in x && x.on === 'hands')) ? 0.06 : 0.04))

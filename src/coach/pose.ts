@@ -5,6 +5,8 @@
 export type V3 = [number, number, number]
 
 export interface Foot {
+  /** 1 during ground contact. Fades smoothly during toe-off and landing. */
+  contact?: number
   /** Ground point under the ankle. */
   at: V3
   /** Toes outward. */
@@ -19,6 +21,8 @@ export interface Foot {
   between?: [Foot['pivot'], Foot['pivot'], number]
 }
 export interface Hold {
+  /** Fit a rear rack to this athlete rather than using front-bar clearance. */
+  backRack?: boolean
   /** Two grips and how far the hand is from the first to the second. */
   between?: [Hold, Hold, number]
   /** How far the hand has turned from a plain fist to the given finger direction. 1 unless it is on the way. */
@@ -43,6 +47,8 @@ export interface Hold {
   long?: V3
 }
 export interface Pose {
+  /** Keep a back-loaded bar centered above the feet during squats. */
+  balanceBar?: boolean
   /** Midpoint between the hip joints. */
   hip: V3
   turn: number
@@ -94,6 +100,7 @@ export function mixHold(a: Hold, b: Hold, t: number): Hold {
   if (fingers) out.fingers = fingers
   if (spare) out.spare = spare
   if (a.on) out.on = a.on
+  if (a.backRack && b.backRack) out.backRack = true
   if (a.long || b.long) out.long = blend(a.long ?? [0, 0, 0], b.long ?? [0, 0, 0], t)
   return out
 }

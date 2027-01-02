@@ -1,3 +1,4 @@
+import { muscleVolume } from './volume.ts'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Cloth, weld } from './cloth.ts'
@@ -64,7 +65,11 @@ export class Figure {
     }
     this.touching = weld(rig.meshes.get('shorts')!.geometry)
     const cloth = new Cloth(rig.meshes.get('shorts')!, rig.meshes.get('skin')!)
-    rig.after = () => cloth.settle()
+    const flex = muscleVolume(rig, regions.skin, (area, visit) => this.each(area, visit))
+    rig.after = () => {
+      flex()
+      cloth.settle()
+    }
     // The cloth wins where it touches the skin in a deep bend.
     Object.assign(rig.meshes.get('shorts')!.material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -300 })
     for (const mesh of rig.meshes.values()) {
@@ -239,7 +244,7 @@ export function studio(scene: THREE.Scene, renderer?: THREE.WebGLRenderer) {
   pmrem.dispose()
   const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.ShadowMaterial({ opacity: 0.42 }))
   floor.rotation.x = -Math.PI / 2
-  floor.position.y = -0.024
+  floor.position.y = -0.003
   floor.receiveShadow = true
   scene.add(floor)
 }
