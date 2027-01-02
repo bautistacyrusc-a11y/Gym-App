@@ -1,9 +1,14 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { muscleVolume } from './volume.ts'
 import { Cloth, weld } from './cloth.ts'
+import { headOf, mould, SIDE, unroll, type Face } from './face.ts'
 import type { Lit } from './lit.ts'
 import person from './person.json'
+import styles from './hair.json'
+import { reshape, restyle, type Hair } from './reshape.ts'
 import { Rig } from './rig.ts'
+import { shapesOf, type Build } from './shape.ts'
 
 type Regions = Record<'skin' | 'shorts', Record<string, string>>
 export type Cover = 'skin' | 'fat'
@@ -13,6 +18,19 @@ export type Who = keyof typeof person
  * is then shown smaller, together with what she holds: about 1.69 m next to the man's 1.82 m.
  */
 export const SIZE: Record<Who, number> = { man: 1, woman: 0.91 }
+
+export type Style = keyof typeof styles
+/** The body of one person, in place of the trained one. */
+export interface Me {
+  build: Build
+  /** How clearly the muscles show, from 0 to 1. */
+  relief: number
+  face?: Face | null
+  /** A hairstyle, or 'none' for the shaved head. */
+  hair?: Style | 'none' | null
+  /** Another colour for the hair. */
+  dye?: string | null
+}
 
 const cache = new Map<string, Promise<unknown>>()
 const get = async (url: string) => {
@@ -36,23 +54,67 @@ export class Figure {
   readonly rig: Rig
   readonly size: number
   private regions: Regions
+  private relief: number
   private uniforms = {
     lit: { value: new THREE.Color('#25e6cd') },
     also: { value: new THREE.Color('#a884f2') },
     fat: { value: 0 },
+    face: { value: null as THREE.Texture | null },
+    tint: { value: new THREE.Color(1, 1, 1) },
   }
   private glow = new Map<string, THREE.BufferAttribute>()
   private shoes: THREE.MeshStandardMaterial | null = null
 
-  static async load(who: Who = 'man') {
-    const [bytes, regions] = await Promise.all([
+  static async load(who: Who = 'man', me?: Me | null) {
+    const shapes = me ? await shapesOf(who) : null
+    const [bytes, regions, moves] = await Promise.all([
       once(person[who].file, (r) => r.arrayBuffer()),
       once(person[who].regions, (r) => r.json() as Promise<Regions>),
+      shapes ? once(shapes.file, async (r) => new Int16Array(await r.arrayBuffer())) : null,
     ])
-    return new Figure(await Rig.load(bytes), regions, SIZE[who])
+    if (!me) return new Figure(await Rig.load(bytes), regions, SIZE[who], null)
+    // A face was laid on one head and does not fit the other one.
+    const face = me.face?.who === who ? me.face : null
+    const head = face && (await headOf(who))
+    const flat = head && unroll(head)
+    const style = me.hair && me.hair !== 'none' ? styles[me.hair] : null
+    const [hair, strands] = style
+      ? await Promise.all([
+          once(style[who], (r) => r.json() as Promise<Hair>),
+          once(style.picture, async (r) => createImageBitmap(await r.blob())),
+        ])
+      : []
+    const onPart = (name: string, home: Float32Array, points: Float32Array, mesh: THREE.SkinnedMesh) => {
+      if (face) onFace(name, home, points, mesh)
+      if (name === 'skin' && hair) skin = [home, points]
+    }
+    let skin: [Float32Array, Float32Array] | null = null
+    const onFace = (name: string, home: Float32Array, points: Float32Array, mesh: THREE.SkinnedMesh) => {
+      mould(head!, face!.moves, name, home, points)
+      const at = new Float32Array(home.length)
+      for (let i = 0; i < at.length; i += 3) {
+        const [x, y] = flat!(home[i]!, home[i + 1]!, home[i + 2]!)
+        at.set([x / SIDE, y / SIDE, home[i + 2]! > 0 ? 1 : 0], i)
+      }
+      mesh.geometry.setAttribute('onFace', new THREE.BufferAttribute(at, 3))
+    }
+    const rig = await Rig.load(bytes, (scene) => {
+      reshape(scene, shapes!, moves!, me.build, Boolean(face), onPart)
+      if (!hair || !skin) return
+      const map = new THREE.Texture(strands)
+      Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace, needsUpdate: true })
+      scene.traverse((o) => {
+        const mesh = o as THREE.SkinnedMesh
+        if (mesh.isSkinnedMesh && (mesh.name || mesh.parent!.name) === 'hair') restyle(mesh, hair, map, ...skin!)
+      })
+    })
+    const figure = new Figure(rig, regions, SIZE[who], me)
+    if (face) figure.wear(face, head!.skin)
+    return figure
   }
-  private constructor(rig: Rig, regions: Regions, size: number) {
+  private constructor(rig: Rig, regions: Regions, size: number, me: Me | null) {
     this.size = size
+    this.relief = me?.relief ?? 1
     this.rig = rig
     this.regions = regions
     for (const name of ['skin', 'shorts'] as const) {
@@ -64,7 +126,11 @@ export class Figure {
     }
     this.touching = weld(rig.meshes.get('shorts')!.geometry)
     const cloth = new Cloth(rig.meshes.get('shorts')!, rig.meshes.get('skin')!)
-    rig.after = () => cloth.settle()
+    const flex = muscleVolume(rig, regions.skin, (area, visit) => this.each(area, visit), 0.3 + 0.7 * this.relief)
+    rig.after = () => {
+      flex()
+      cloth.settle()
+    }
     // The cloth wins where it touches the skin in a deep bend.
     Object.assign(rig.meshes.get('shorts')!.material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -300 })
     for (const mesh of rig.meshes.values()) {
@@ -74,7 +140,66 @@ export class Figure {
     }
     // Strands end softly instead of in steps.
     Object.assign(rig.meshes.get('hair')!.material, { transparent: true, alphaTest: 0.2, depthWrite: true, side: THREE.DoubleSide })
+    if (me) this.style(me)
     this.shoes = rig.meshes.get('shoes')!.material as THREE.MeshStandardMaterial
+    this.cover('skin')
+  }
+
+  private style(me: Me) {
+    const hair = this.rig.meshes.get('hair')!
+    hair.visible = me.hair !== 'none'
+    if (!me.dye) return
+    const mat = hair.material as THREE.MeshStandardMaterial
+    const dye = { value: new THREE.Color(me.dye) }
+    mat.onBeforeCompile = (s) => {
+      s.uniforms.dye = dye
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 dye;')
+        .replace(
+          '#include <map_fragment>',
+          '#include <map_fragment>\ndiffuseColor.rgb = dye * (0.35 + 9.0 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)));',
+        )
+    }
+    mat.customProgramCacheKey = () => 'coach-hair-dye'
+  }
+  /** Shows a scanned face on the head, and gives the rest of the skin its colour. */
+  private wear(face: Face, skin: number[]) {
+    const map = new THREE.DataTexture(new Uint8Array(face.pixels), SIDE, SIDE)
+    map.colorSpace = THREE.SRGBColorSpace
+    map.minFilter = THREE.LinearMipmapLinearFilter
+    map.magFilter = THREE.LinearFilter
+    map.generateMipmaps = true
+    map.anisotropy = 4
+    map.needsUpdate = true
+    this.uniforms.face.value = map
+    this.uniforms.tint.value.setRGB(...(face.tone.map((v, k) => Math.min(2.2, Math.max(0.04, v / skin[k]!))) as [number, number, number]))
+    // Brows and lashes are in the picture of the face.
+    for (const name of ['brows', 'lashes']) this.rig.meshes.get(name)!.visible = false
+    const eyes = this.rig.meshes.get('eyes')!.material as THREE.MeshStandardMaterial
+    for (const [mat, name] of [
+      [this.rig.meshes.get('skin')!.material as THREE.MeshStandardMaterial, 'skin'],
+      [eyes, 'eyes'],
+    ] as const) {
+      const before = mat.onBeforeCompile.bind(mat)
+      mat.onBeforeCompile = (s, r) => {
+        before(s, r)
+        Object.assign(s.uniforms, { faceMap: this.uniforms.face, tint: this.uniforms.tint })
+        s.vertexShader = s.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute vec3 onFace; varying vec3 vFace;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = onFace;')
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform vec3 tint; varying vec3 vFace;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            vec4 own = texture2D(faceMap, vFace.xy);
+            own.a *= step(0.98, vFace.z) * step(0.0, vFace.y) * step(vFace.y, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb${name === 'skin' ? ' * tint' : ''}, own.rgb, own.a);`,
+          )
+      }
+      mat.customProgramCacheKey = () => `coach-${name}-own`
+      mat.needsUpdate = true
+    }
   }
 
   private patch(mat: THREE.MeshStandardMaterial, name: string) {
@@ -130,7 +255,9 @@ export class Figure {
   cover(c: Cover) {
     this.uniforms.fat.value = c === 'fat' ? 1 : 0
     // Fat rounds off the lines between the muscles.
-    ;(this.rig.meshes.get('skin')!.material as THREE.MeshStandardMaterial).normalScale.set(1, -1).multiplyScalar(c === 'fat' ? 0.35 : 1)
+    ;(this.rig.meshes.get('skin')!.material as THREE.MeshStandardMaterial).normalScale
+      .set(1, -1)
+      .multiplyScalar((c === 'fat' ? 0.35 : 1) * (0.06 + 0.94 * this.relief))
   }
 
   /** Lights muscles on the skin. Keys are muscle ids with a side, such as "soleus|left". */
@@ -204,6 +331,7 @@ export class Figure {
     return ['skin', 'shorts', 'shoes'].map((n) => this.rig.meshes.get(n)!)
   }
   dispose() {
+    this.uniforms.face.value?.dispose()
     this.rig.dispose()
   }
 }
@@ -218,7 +346,7 @@ export function studio(scene: THREE.Scene, renderer?: THREE.WebGLRenderer) {
   }
   const key = add(0xfff1e2, 2.5, [2.3, 3.3, 1.7])
   add(0xdfeeff, 0.35, [-2.4, 1, 2.6])
-  add(0xe2f6f4, 1.5, [-2, 2.2, -3])
+  add(0xcfe6ff, 2.4, [-2, 2.2, -3])
   scene.add(new THREE.HemisphereLight(0xffffff, 0x4a4340, renderer ? 0.35 : 1.25))
   if (!renderer) return
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -239,7 +367,7 @@ export function studio(scene: THREE.Scene, renderer?: THREE.WebGLRenderer) {
   pmrem.dispose()
   const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.ShadowMaterial({ opacity: 0.42 }))
   floor.rotation.x = -Math.PI / 2
-  floor.position.y = -0.024
+  floor.position.y = -0.003
   floor.receiveShadow = true
   scene.add(floor)
 }

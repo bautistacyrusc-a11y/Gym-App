@@ -45,7 +45,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/**/*.webp', 'vigro/*.webp'],
         // The viewer and its meshes are fetched on demand, then kept for offline use.
         importScripts: ['push-sw.js'],
-        globIgnores: ['push-sw.js', 'assets/3d/**', 'atlas/**', 'coach/**'],
+        globIgnores: ['push-sw.js', 'assets/3d/**', 'assets/vision_*', 'atlas/**', 'coach/**', 'face/**'],
         navigateFallback: '/index.html',
         // Signing in leaves the app through these addresses, so the server has to answer them.
         navigateFallbackDenylist: [/^\/api\//],
@@ -57,9 +57,10 @@ export default defineConfig({
           },
           {
             // These names change with their content.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.glb$|^\/assets\/3d\/|^\/coach\/regions/.test(url.pathname),
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /\.glb$|^\/assets\/(3d\/|vision_)|^\/coach\/(regions|shapes|hair)|^\/face\//.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'atlas', expiration: { maxEntries: 24 } },
+            options: { cacheName: 'atlas', expiration: { maxEntries: 60 } },
           },
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(atlas|coach)\//.test(url.pathname),

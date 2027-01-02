@@ -1,7 +1,7 @@
 {
   "name": "gym-log",
   "private": true,
-  "version": "1.10.1",
+  "version": "1.11.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -24,6 +24,7 @@
     "coach:build": "tsx tools/coach/build.ts --person man --assets ${COACH_ASSETS:?set COACH_ASSETS to the assets folder of ara3d-data} && tsx tools/coach/build.ts --person woman --assets $COACH_ASSETS",
     "food:build": "tsx tools/food/build.ts",
     "food:more": "tsx tools/food/more.ts",
+    "coach:me": "tsx tools/coach/shapes.ts --assets ${COACH_ASSETS:?set COACH_ASSETS to the assets folder of ara3d-data} && tsx tools/coach/face.ts && tsx tools/coach/hair.ts --assets $COACH_ASSETS",
     "coach:check": "tsx tools/coach/check.ts",
     "coach:art": "tsx tools/coach/stills.ts",
     "coach:text": "tsx tools/coach/how-to.ts",
@@ -35,6 +36,7 @@
     "@fontsource-variable/figtree": "6.0.0",
     "@fontsource/anton": "6.0.1",
     "@mediabunny/aac-encoder": "1.66.8",
+    "@mediapipe/tasks-vision": "0.10.21",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
     "mediabunny": "1.66.8",

@@ -2,9 +2,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { Figure, studio, type Who } from '../coach/figure.ts'
+import { Figure, studio, type Me, type Who } from '../coach/figure.ts'
 import { litOf } from '../coach/lit.ts'
-import { STANDING } from '../coach/motion.ts'
+import { NEUTRAL } from '../coach/postures.ts'
 import { HEAT_COLORS, type Heat } from '../lib/heat.ts'
 import type { Muscle, Role } from '../data/types.ts'
 
@@ -13,6 +13,8 @@ export type Side = 'left' | 'right' | 'midline'
 export type Show = 'both' | 'body' | 'fat' | 'muscles'
 export interface AtlasView {
   who: Who
+  /** The own body in place of the man or woman. Undefined until it is known. */
+  me?: Me | null
   show: Show
   /** Muscle ids currently selected, limited to one side when side is set. */
   selected: Set<string>
@@ -54,6 +56,7 @@ export class AtlasScene {
   private figure: Figure | null = null
   private bringing: Promise<void> | null = null
   private who: Who | null = null
+  private me: Me | null = null
   /** The person has lights of its own. */
   private room = new THREE.Scene()
   private layers: Map<string, number>
@@ -158,17 +161,20 @@ export class AtlasScene {
 
   /** Fetches the person the first time it is shown, and again when the other one is chosen. */
   bring(who: Who = this.view?.who ?? 'man') {
-    if (this.who !== who) this.bringing = null
+    const me = this.view?.me ?? null
+    if (this.who !== who || this.me !== me) this.bringing = null
     this.who = who
-    this.bringing ??= Figure.load(who).then(
+    this.me = me
+    const same = () => this.who === who && this.me === me
+    this.bringing ??= Figure.load(who, me).then(
       (figure) => {
-        if (this.disposed || this.who !== who) return figure.dispose()
+        if (this.disposed || !same()) return figure.dispose()
         if (this.figure) {
           this.room.remove(this.figure.rig.root)
           this.figure.dispose()
         }
         this.figure = figure
-        figure.rig.pose(STANDING)
+        figure.rig.pose(NEUTRAL)
         // The anatomy model is a little shorter than the man, who is shown at its height so each area sits beside its muscle.
         figure.rig.root.scale.setScalar(0.93 * figure.size)
         this.room.add(figure.rig.root)
@@ -177,8 +183,8 @@ export class AtlasScene {
         if (this.view) this.apply(this.view)
       },
       () => {
-        if (this.who === who) this.bringing = null
-        if (!this.disposed && this.who === who) this.o.onMissing()
+        if (same()) this.bringing = null
+        if (!this.disposed && same()) this.o.onMissing()
       },
     )
     return this.bringing
@@ -194,7 +200,8 @@ export class AtlasScene {
       this.resize()
     }
     this.view = view
-    if (view.show !== 'muscles' && (!this.figure || this.who !== view.who)) void this.bring()
+    if (view.show !== 'muscles' && view.me !== undefined && (!this.figure || this.who !== view.who || this.me !== view.me))
+      void this.bring()
     if (this.figure) {
       const roles = new Map(view.roles)
       for (const id of view.selected) roles.set(id, 'primary')

@@ -1,0 +1,32 @@
+{
+  "short": {
+    "picture": "/coach/hair/short.01940fc5b5.webp",
+    "man": "/coach/hair/short-man.3d4314c8b4.json",
+    "woman": "/coach/hair/short-woman.771d945a88.json"
+  },
+  "neat": {
+    "picture": "/coach/hair/neat.53176da4d9.webp",
+    "man": "/coach/hair/neat-man.40a3b903e8.json",
+    "woman": "/coach/hair/neat-woman.6d05e3c099.json"
+  },
+  "full": {
+    "picture": "/coach/hair/full.4e925166fb.webp",
+    "man": "/coach/hair/full-man.efb0d613de.json",
+    "woman": "/coach/hair/full-woman.6a218a91f8.json"
+  },
+  "curly": {
+    "picture": "/coach/hair/curly.87c24ef3ed.webp",
+    "man": "/coach/hair/curly-man.97a3ee66b6.json",
+    "woman": "/coach/hair/curly-woman.5760515f8e.json"
+  },
+  "bob": {
+    "picture": "/coach/hair/bob.3ca259fa6a.webp",
+    "man": "/coach/hair/bob-man.ed4820da48.json",
+    "woman": "/coach/hair/bob-woman.a85dfc6ce9.json"
+  },
+  "tied": {
+    "picture": "/coach/hair/tied.a5df25db98.webp",
+    "man": "/coach/hair/tied-man.cdd957cec6.json",
+    "woman": "/coach/hair/tied-woman.9e4da36af9.json"
+  }
+}

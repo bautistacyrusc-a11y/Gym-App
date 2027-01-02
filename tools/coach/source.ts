@@ -60,3 +60,14 @@ export function fit(file: string, pos: Float32Array) {
     }
   return { meta, a, pos: out }
 }
+
+/** Movements are written for legs of one length, so everybody gets it. Returns the factor. */
+export function settle(base: ReturnType<typeof readPack>, pos: Float32Array) {
+  const joint = (n: string, k: number) => {
+    const v = base.meta.joints[n] as number[]
+    return v.reduce((t, i) => t + pos[3 * i + k]!, 0) / v.length
+  }
+  const factor = 8.21 / (joint('upperleg02.L____head', 1) - joint('foot.L____head', 1))
+  for (let i = 0; i < pos.length; i++) pos[i]! *= factor
+  return factor
+}

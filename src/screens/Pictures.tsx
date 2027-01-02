@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useMemo } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useApp } from '../app-context.tsx'
 import art from '../atlas/art.json'
 import stills from '../coach/stills.json'
@@ -7,13 +8,15 @@ import type { Exercise, MuscleRole } from '../data/types.ts'
 import type { Who } from '../coach/figure.ts'
 import { PARTS, partOf, type Part } from '../lib/parts.ts'
 import { Icon } from '../ui/Icon.tsx'
+import { useNumbers } from './useMe.ts'
 
 const drawn = new Set<string>(art)
 const moves = new Map<string, string>(Object.entries(stills))
 
 /** The person chosen to show the exercises. */
 export function useWho(): Who {
-  const { settings } = useApp()
+  const { settings, mine } = useApp()
+  if (mine.on) return mine.who
   return settings.coach === 'woman' ? 'woman' : 'man'
 }
 
@@ -137,17 +140,31 @@ export const MoveCard = ({ of, name, note }: { of: string | null; name: string; 
   </>
 )
 
-/** Man or woman. The choice counts everywhere and is kept with the settings. */
+/** Man, woman or the own body. The first two are kept with the settings, the own body only on this device. */
 export function WhoSwitch() {
-  const { updateSettings } = useApp()
-  const who = useWho()
+  const { settings, updateSettings, mine, updateMine } = useApp()
+  const navigate = useNavigate()
+  const known = useNumbers()
+  const who = mine.on ? 'me' : settings.coach === 'woman' ? 'woman' : 'man'
+  const pick = (w: 'man' | 'woman' | 'me') => {
+    if (w !== 'me') return void Promise.all([updateSettings({ coach: w }), mine.on && updateMine({ on: false })])
+    if (!known?.kg || !known.height || !mine.made) return void navigate('/me')
+    void updateMine({ on: true })
+  }
   return (
-    <div className="faces two" role="group" aria-label="Model">
-      {(['man', 'woman'] as const).map((w) => (
-        <button type="button" key={w} aria-pressed={who === w} onClick={() => void updateSettings({ coach: w })}>
-          {w === 'man' ? 'Man' : 'Woman'}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="faces two three" role="group" aria-label="Model">
+        {(['man', 'woman', 'me'] as const).map((w) => (
+          <button type="button" key={w} aria-pressed={who === w} onClick={() => pick(w)}>
+            {{ man: 'Man', woman: 'Woman', me: 'Me' }[w]}
+          </button>
+        ))}
+      </div>
+      {mine.on && (
+        <p className="tip small mine">
+          <Link to="/me">Change my 3D body</Link>
+        </p>
+      )}
+    </>
   )
 }

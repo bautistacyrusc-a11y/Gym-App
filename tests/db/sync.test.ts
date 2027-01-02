@@ -5,7 +5,7 @@ import { addExercise, addSet, completeSet, deleteWorkout, finishWorkout, startEm
 import { LocalDb } from '../../src/data/db.ts'
 import { exportCsv, exportJson } from '../../src/data/export.ts'
 import { loadLog } from '../../src/data/queries.ts'
-import { create, save } from '../../src/data/repo.ts'
+import { create, draft, save } from '../../src/data/repo.ts'
 import { countUnsynced, listProblems, SyncEngine } from '../../src/data/sync.ts'
 import { computeRecords } from '../../src/lib/records.ts'
 import { enterLoad } from '../../src/lib/units.ts'
@@ -198,4 +198,33 @@ it('pages through a large history', async () => {
   }))
   for (let i = 0; i < rows.length; i += 100) expect((await push(user, 'measurements', ...rows.slice(i, i + 100))).status).toBe(200)
   expect(await (await device(user, 'one')).db.measurements.count()).toBe(1300)
+})
+
+it('sends a plan whole when it is chosen in the middle of a sync', async () => {
+  let during: (() => Promise<unknown>) | null = null
+  const busy =
+    (real: Fetcher): Fetcher =>
+    async (path, init) => {
+      // Programs were listed already and routines were not, so a plan written now can be torn apart.
+      if (during && path.endsWith('/sync/push/programs')) {
+        const write = during
+        during = null
+        await write()
+      }
+      return real(path, init)
+    }
+  const user = await newUser()
+  const { db, engine, client } = await device(user, 'one', busy)
+  const program = (await db.programs.filter((p) => !p.user_id).first())!
+  await create(db, 'programs', { name: 'Older', discipline: program.discipline })
+  const copy = draft(db, 'programs', { name: 'Mine', discipline: program.discipline })
+  const routine = draft(db, 'routines', { name: 'Day one', program_id: copy.id })
+  during = async () => {
+    await db.programs.add(copy)
+    await db.routines.add(routine)
+  }
+  expect(await engine.run()).toBe('ok')
+  expect(await engine.run()).toBe('ok')
+  expect(await countUnsynced(db)).toEqual({ pending: 0, error: 0, conflict: 0 })
+  expect((await own(client, 'routines')).map((r) => r.id)).toEqual([routine.id])
 })

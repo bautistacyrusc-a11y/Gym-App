@@ -55,7 +55,7 @@ Someone who enters a recent set of squat, bench press or deadlift gets a startin
 
 ## Demonstrations
 
-Every catalog exercise is shown by a moving man or woman (the user chooses), with written steps, common mistakes and a still picture. `src/coach` holds the code. `moves.ts` describes each movement as hand and foot positions over time, `rig.ts` bends the skeleton to reach them, and `Stage.tsx` plays it. The code and the model load only when a demonstration or the atlas is opened, and stay available offline after that. The steps come from `data/how-to.txt`.
+Every catalog exercise is shown by a moving man or woman (the user chooses), with written steps, common mistakes and a still picture. `src/coach` holds the code. `moves.ts` describes each movement as hand and foot positions over time, `rig.ts` bends the skeleton to reach them, `contact.ts` keeps the shoes on the floor, `volume.ts` lets muscles bulge as joints bend, `cloth.ts` keeps hips and knees full, and `Stage.tsx` plays it. The code and the model load only when a demonstration or the atlas is opened, and stay available offline after that. The steps come from `data/how-to.txt`.
 
 ```sh
 npm run coach:text                                # after editing data/how-to.txt
@@ -69,6 +69,16 @@ Both people are built from the `assets` folder of the npm package `ara3d-data` 1
 ## Body estimate
 
 `src/lib/body.ts` holds the BMI and the US Navy tape formula. The questions for new users and Progress, Measurements both use it. Weight, tape measurements and the estimate are saved as measurements. Height and sex are kept in the profile, because the food target needs them too.
+
+## My 3D body
+
+`/me` turns height, weight and waist into a 3D body (`src/coach/shape.ts` picks the build, `reshape.ts` bends the same person the demonstrations use). Weight comes from the volume of the mesh. It is an estimate for showing, not a measurement, and the goal view keeps the muscle as it is. The body then replaces the man or woman on the Muscles tab and in the demonstrations.
+
+The face scan (`finder.ts`, `scan.ts`, `face.ts`) uses MediaPipe Face Landmarker 0.10.21 in the browser. Keep that exact version: newer ones report usage to Google. Pictures are never sent or stored. The finished face is kept in this device's IndexedDB only and goes on sign-out, on deletion of the account or with "Delete my face". The goal view shows the face as it was scanned, because nobody can know how it will change. The tests use rendered pictures of made-up people (`tests/e2e/faces`), so it has not been checked with a real face or a phone camera in this repository.
+
+```sh
+COACH_ASSETS=/path/to/assets npm run coach:me  # rebuild the body types, the face map and the hairstyles
+```
 
 ## Getting better
 

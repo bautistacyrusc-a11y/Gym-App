@@ -11,7 +11,7 @@ export const TABS = [
 export type TabRoot = (typeof TABS)[number]['root']
 
 export function tabOf(pathname: string): TabRoot | null {
-  if (/^\/(settings|notifications)(\/|$)/.test(pathname)) return null
+  if (/^\/(settings|notifications|me)(\/|$)/.test(pathname)) return null
   return TABS.slice(1).find((t) => pathname === t.root || pathname.startsWith(`${t.root}/`))?.root ?? '/'
 }
 

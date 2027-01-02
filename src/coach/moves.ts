@@ -90,7 +90,8 @@ const mat: Prop = box([0.75, 0.02, 1.95], [0, -0.012, 0], 'pad')
 const feet = (x: number, z = 0, yaw = 12, knee: V3 = [0.35, 0, 1]) => leg([x, 0, z], knee, { yaw })
 
 /* ---------- Squats ---------- */
-const onBack = arm([0.36, 1.48, -0.1], IN, [0.3, -1, -0.5], { on: CHEST })
+/** The bar lies on the upper back. The skin decides how far behind, see Rig.onBack. */
+const onBack = arm([0.38, 1.5, -0.1], IN, [0.25, -1, -0.35], { on: CHEST })
 const inFront = palm([0.25, 1.535, 0.125], [0, -0.15, -1], IN, [0.25, -1, 0.8], { on: CHEST, curl: 74 })
 /** Arms crossed over the bar, elbows high. */
 const crossed = palm([-0.1, 1.575, 0.185], [-0.75, 0, -0.65], [0.65, 0, -0.75], [0.3, 0.1, 1], { on: CHEST, curl: 34 })
@@ -99,19 +100,26 @@ const squat = (
   arms: Arm,
   o: { lean?: number; hip?: V3; wide?: number; cues: string[]; hold?: number; props?: Prop[]; view?: number; legs?: Leg },
 ) => {
-  const legs = o.legs ?? feet(o.wide ?? 0.16, 0, 16, [0.5, 0, 1])
+  const legs = o.legs ?? feet(o.wide ?? 0.17, 0, 20, [0.3, 0, 1])
+  const back = arms === onBack
+  const balanceBar = back || undefined
   return through(
     [
-      { to: pose({ arms, legs, hip: [0, 0.908, 0] }), take: 1.3, hold: 0.5, cue: o.cues[1]! },
       {
-        to: pose({ arms, legs, hip: o.hip ?? [0, 0.45, -0.2], lean: o.lean ?? 37, bend: 3, look: -(o.lean ?? 37) * 0.55 }),
+        to: pose({ balanceBar, arms, legs, hip: [0, 0.908, 0], ...(back && { lean: 12, look: -10 }) }),
+        take: 1.3,
+        hold: 0.5,
+        cue: o.cues[1]!,
+      },
+      {
+        to: pose({ balanceBar, arms, legs, hip: o.hip ?? [0, 0.475, -0.25], lean: o.lean ?? 39, bend: 1, look: -(o.lean ?? 39) * 0.6 }),
         take: 1.8,
         hold: o.hold ?? 0.15,
         cue: o.cues[0]!,
       },
     ],
     o.props ?? [bar()],
-    { view: o.view ?? 50 },
+    { view: o.view ?? 62 },
   )
 }
 
@@ -323,11 +331,14 @@ const running = (g: Stride) => {
     const q = ((p % 1) + 1) % 1
     const [z, y] = q <= STANCE ? stand(q) : [forward(q), up(q)]
     const lifted = Math.max(0, tilt(q))
-    return leg([0.075, y, z], [0.12, 0, 1], {
+    const ease = (x: number) => x * x * (3 - 2 * x)
+    const contact = q <= STANCE ? 1 : ease(Math.max(0, 1 - Math.min(q - STANCE, 1 - q) / 0.08))
+    return leg([0.078, y, z], [0.055, 0, 1], {
+      contact,
       pitch: tilt(q),
       pivot: 'air',
       yaw: 5,
-      toes: q <= STANCE ? -lifted * 0.85 : -Math.max(0, 40 - (q - STANCE) * 400),
+      toes: -lifted * 0.85 * (1 - ease(Math.max(0, Math.min(1, (q - STANCE) / 0.095)))),
     })
   }
   const upper = [0.27, 0.36]
@@ -351,9 +362,11 @@ const running = (g: Stride) => {
     }
   }
   return (phase: number) => {
-    const c = Math.cos(phase * Math.PI * 2)
+    const c = Math.cos((phase + 0.055) * Math.PI * 2)
+    // The body stays over the leg that carries it.
+    const support = Math.cos((phase - 0.18) * Math.PI * 2)
     return pose({
-      hip: [0, height(phase), 0],
+      hip: [0.018 * support, height(phase), 0],
       lean: g.lean,
       bend: 2,
       look: -g.lean * 0.7,
@@ -361,7 +374,7 @@ const running = (g: Stride) => {
       twist: 17 * c,
       gaze: -9 * c,
       // The side in the air drops a little.
-      roll: 3 * Math.sin((phase + 0.03) * Math.PI * 2),
+      roll: 2.1 * support,
       legL: step(phase),
       legR: step(phase + 0.5),
       armL: armAt(-c),
@@ -369,14 +382,16 @@ const running = (g: Stride) => {
     })
   }
 }
-const run = (g: Stride, seconds: number, cues: string[]) =>
-  cycle(
+const run = (g: Stride, seconds: number, cues: string[]) => {
+  const stride = running(g)
+  return cycle(
     seconds * 2 * cues.length,
-    (p) => running(g)((p * cues.length * 2) % 1),
+    (p) => stride((p * cues.length * 2) % 1),
     cues.map((text, i) => ({ at: i * seconds * 2, text })),
     [],
     { view: 80, still: seconds * 0.4 },
   )
+}
 const swing = (amount: number) => (phase: number) => {
   const one = (s: number): Arm => {
     const k = Math.cos(phase * Math.PI * 2) * s * amount
@@ -603,18 +618,18 @@ const M: Record<string, Motion> = {
   'Bodyweight squat': through(
     [
       {
-        to: pose({ legs: feet(0.16, 0, 16, [0.5, 0, 1]), arms: ahead(1.33) }),
+        to: pose({ legs: feet(0.17, 0, 20, [0.3, 0, 1]), arms: ahead(1.33) }),
         take: 1.2,
         hold: 0.3,
         cue: 'Push through the whole foot and stand up.',
       },
       {
         to: pose({
-          hip: [0, 0.45, -0.21],
-          lean: 36,
-          bend: 3,
+          hip: [0, 0.475, -0.25],
+          lean: 38,
+          bend: 1,
           look: -20,
-          legs: feet(0.16, 0, 16, [0.5, 0, 1]),
+          legs: feet(0.17, 0, 20, [0.3, 0, 1]),
           arms: ahead(1.02),
         }),
         take: 1.6,
@@ -2196,8 +2211,8 @@ const M: Record<string, Motion> = {
       leave: -0.5,
       hip: 0.872,
       bob: 0.022,
-      lean: 7,
-      arms: 1,
+      lean: 10,
+      arms: 1.15,
       thigh: [
         [0.45, -12],
         [0.54, 6],
@@ -2223,26 +2238,26 @@ const M: Record<string, Motion> = {
   'Run intervals': run(
     {
       land: 0.17,
-      leave: -0.6,
-      hip: 0.862,
-      bob: 0.026,
-      lean: 10,
-      arms: 1.25,
+      leave: -0.56,
+      hip: 0.868,
+      bob: 0.028,
+      lean: 19,
+      arms: 1.5,
       thigh: [
         [0.45, -16],
         [0.54, 8],
         [0.63, 38],
-        [0.72, 60],
-        [0.81, 63],
-        [0.9, 46],
+        [0.72, 70],
+        [0.81, 76],
+        [0.9, 52],
         [0.96, 32],
       ],
       knee: [
         [0.45, 66],
         [0.54, 108],
         [0.63, 116],
-        [0.72, 104],
-        [0.81, 74],
+        [0.72, 108],
+        [0.81, 84],
         [0.9, 36],
         [0.96, 21],
       ],

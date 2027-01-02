@@ -195,9 +195,3 @@ export const cycle = (seconds: number, at: (phase: number) => Pose, cues: Cue[],
 })
 /** Moves a whole pose, for exercises that share a shape. */
 export const change = (p: Pose, s: Partial<Pose>): Pose => ({ ...p, ...s })
-
-/** Upright with the arms a little away from the body, so every part can be seen. */
-export const STANDING = pose({
-  arms: palm([0.36, 0.84, 0.05], [0.18, -1, 0.04], OUT, [0.3, 0, -1], { curl: 0.2 }),
-  legs: leg([0.12, 0, 0]),
-})

@@ -90,7 +90,12 @@ export class SyncEngine {
 
   private async once(): Promise<SyncOutcome> {
     try {
-      for (const t of SYNC_TABLES) await this.push(t)
+      // Everything that waits is listed at one moment. A plan that is saved during the run goes whole with the next one,
+      // instead of its days arriving before the plan they belong to.
+      const waiting = await this.db.transaction('r', this.db.tables, () =>
+        Promise.all(SYNC_TABLES.map(async (t) => [t, await this.table(t).where('_state').equals('pending').toArray()] as const)),
+      )
+      for (const [t, rows] of waiting) await this.push(t, rows)
       await this.pullMuscles()
       await this.pull()
       await this.db.meta.put({ key: 'lastSync', value: Date.now() })
@@ -117,8 +122,7 @@ export class SyncEngine {
     throw new SyncStop('failed', r.code)
   }
 
-  private async push(t: SyncTable) {
-    const pending = await this.table(t).where('_state').equals('pending').toArray()
+  private async push(t: SyncTable, pending: AnyRow[]) {
     if (!pending.length) return
     // Remember what is about to be sent before sending it, in case the reply never arrives.
     await this.db.transaction('rw', this.table(t), async () => {

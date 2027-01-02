@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { Figure, studio } from '../../src/coach/figure.ts'
 import { litOf } from '../../src/coach/lit.ts'
-import { STANDING } from '../../src/coach/motion.ts'
+import { NEUTRAL } from '../../src/coach/postures.ts'
 import { motionFor } from '../../src/coach/moves.ts'
 import { frameOf } from '../../src/coach/player.ts'
 import { Kit } from '../../src/coach/props.ts'
@@ -47,7 +47,7 @@ const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 30)
   part(ids, muscles, [height, width, angle]) {
     const { lit, foot } = litOf(new Map(ids.map((id) => [id, 'primary'])), muscles)
     figure.light(lit, foot)
-    figure.rig.pose(STANDING)
+    figure.rig.pose(NEUTRAL)
     const a = (angle * Math.PI) / 180
     const away = width / 2 / Math.tan((camera.fov * Math.PI) / 360)
     camera.position.set(Math.sin(a) * away, height, Math.cos(a) * away)

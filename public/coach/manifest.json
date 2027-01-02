@@ -1,6 +1,9 @@
 {
   "title": "The people in the demonstrations",
-  "license": { "name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/" },
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
   "redistribution": "The body itself comes from works in the public domain. The muscle relief and the muscle areas on the skin are adapted from Z-Anatomy, so the finished model and the exercise pictures are shared under CC BY-SA 4.0. The license covers these assets, not the application code.",
   "sources": [
     {
@@ -11,12 +14,27 @@
       "note": "Taken from the npm package ara3d-data 1.4.0"
     },
     {
+      "name": "MakeHuman body types and hairstyles",
+      "author": "The MakeHuman community",
+      "url": "https://github.com/makehumancommunity/makehuman",
+      "license": "CC0 1.0",
+      "note": "Used for My 3D body. Taken from the npm package ara3d-data 1.4.0"
+    },
+    {
       "name": "Z-Anatomy PC, FBX models",
       "author": "Lluís Vinent Juanico, from models by Gauthier Kervyn (Z-Anatomy), adapted from BodyParts3D",
       "url": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version",
       "version": "6c7f9016bd5899ac8edafd31b9900c151df42ed6",
       "license": "CC BY-SA 4.0",
       "note": "Used for the muscle relief and for which part of the skin lies over which muscle"
+    },
+    {
+      "name": "MediaPipe Face Landmarker",
+      "author": "Google",
+      "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker",
+      "version": "0.10.21",
+      "license": "Apache 2.0",
+      "note": "Finds the points of a face for the 3D face scan. It runs on the device"
     }
   ],
   "modifications": [
@@ -25,6 +43,8 @@
     "Pressed the relief of the atlas muscles into the skin. The bands across the abdominal muscles are drawn by hand at their usual heights.",
     "Mapped each atlas muscle to the skin above it. Deep muscles light the skin they lie under. Muscles of the foot light the shoe.",
     "The fat layer is a drawn illustration, not a scan.",
+    "Muscles of the arms, thighs and calves change their outline as the joints bend. That is drawn and does not measure effort.",
+    "My 3D body mixes the body types to match a height, weight and waist. It is an estimate.",
     "The movements are made by hand for this app and have not been reviewed by a coach or clinician."
   ]
 }

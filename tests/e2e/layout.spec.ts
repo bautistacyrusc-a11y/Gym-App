@@ -12,6 +12,7 @@ const ROUTES = [
   '/train/library',
   '/train/routines',
   '/anatomy',
+  '/me',
   '/progress/history',
   '/progress/records',
   '/progress/trends',

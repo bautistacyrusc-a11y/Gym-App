@@ -19,12 +19,79 @@ export function weld(g: THREE.BufferGeometry) {
   return { spot, edges: sets.map((s) => [...s]) }
 }
 
-/** Where the points of a mesh stand with the bones as they are now. */
+/** A joint that folds deeply: the bones on both sides with their share of the turn, and the side that stays full. */
+interface Fold {
+  joint: string
+  bones: Record<string, number>
+  /** The side of the joint that faces outward when it folds: 1 is the front, -1 the back. */
+  out: 1 | -1
+}
+const FOLDS: Fold[] = (['L', 'R'] as const).flatMap((s) => [
+  { joint: `upperleg02${s}`, bones: { root: 0, [`upperleg01${s}`]: 0.35, [`upperleg02${s}`]: 1 }, out: -1 },
+  { joint: `lowerleg01${s}`, bones: { [`upperleg02${s}`]: 0, [`lowerleg01${s}`]: 1 }, out: 1 },
+])
+/** How one point takes part in a fold: how far it turns, how much of it belongs to the fold, and how full it stays. */
+interface Part {
+  fold: number
+  turn: number
+  share: number
+  full: number
+}
+const step = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b)
+
+/**
+ * Where the points of a mesh stand with the bones as they are now. A point between two bones normally gets the average of
+ * both places, which flattens the buttocks and the knee in a squat. `round` turns it around the joint instead, so it keeps
+ * its distance from it.
+ */
 class Skinned {
   private mesh: THREE.SkinnedMesh
   private bones: THREE.Matrix4[] = []
+  /** From the numbers in the file to metres at rest. */
+  private unpack: THREE.Matrix4
+  private folds: { at: THREE.Vector3; from: number; to: number; names: Map<number, number>; out: number }[] = []
+  private now: { a: THREE.Quaternion; b: THREE.Quaternion; at: THREE.Vector3 }[] = []
+  readonly parts: (Part | null)[] = []
+  /** The bones must stand at rest. */
   constructor(mesh: THREE.SkinnedMesh) {
     this.mesh = mesh
+    this.update()
+    this.unpack = this.bones[0]!.clone()
+    const all = mesh.skeleton.bones
+    const find = (name: string) => all.findIndex((b) => b.name === name)
+    for (const f of FOLDS) {
+      const names = Object.entries(f.bones).map(([n, v]) => [find(n), v] as const)
+      if (names.some(([i]) => i < 0)) continue
+      this.folds.push({
+        at: all[find(f.joint)]!.getWorldPosition(new THREE.Vector3()),
+        from: names.find(([, v]) => v === 0)![0],
+        to: names.find(([, v]) => v === 1)![0],
+        names: new Map(names),
+        out: f.out,
+      })
+    }
+    const g = mesh.geometry
+    const [at, joint, weight] = [g.getAttribute('position'), g.getAttribute('skinIndex'), g.getAttribute('skinWeight')]
+    const v = new THREE.Vector3()
+    for (let i = 0; i < at.count; i++) {
+      let best: Part | null = null
+      v.fromBufferAttribute(at, i).applyMatrix4(this.unpack)
+      for (const [fold, f] of this.folds.entries()) {
+        let [share, turn] = [0, 0]
+        for (let k = 0; k < 4; k++) {
+          const [w, x] = [weight.getComponent(i, k), f.names.get(joint.getComponent(i, k))]
+          if (!w || x === undefined) continue
+          share += w
+          turn += w * x
+        }
+        if (!share) continue
+        turn /= share
+        const full = step(-0.03, 0.03, (v.z - f.at.z) * f.out)
+        if (turn < 0.005 || turn > 0.995 || !full) continue
+        if (!best || share * Math.min(turn, 1 - turn) > best.share * Math.min(best.turn, 1 - best.turn)) best = { fold, turn, share, full }
+      }
+      this.parts.push(best)
+    }
     this.update()
   }
   update() {
@@ -32,6 +99,44 @@ class Skinned {
     this.bones = skeleton.bones.map((b, i) =>
       new THREE.Matrix4().multiplyMatrices(b.matrixWorld, skeleton.boneInverses[i]!).multiply(bindMatrix),
     )
+    if (!this.folds?.length) return
+    const back = this.unpack.clone().invert()
+    const [m, p, s] = [new THREE.Matrix4(), new THREE.Vector3(), new THREE.Vector3()]
+    const turn = (i: number) => {
+      const q = new THREE.Quaternion()
+      m.multiplyMatrices(this.bones[i]!, back).decompose(p, q, s)
+      return q
+    }
+    this.now = this.folds.map((f) => {
+      const a = turn(f.from)
+      const b = turn(f.to)
+      return { a, b, at: f.at.clone().applyMatrix4(m) }
+    })
+  }
+  private sum = new THREE.Matrix4()
+  private ball = new THREE.Matrix4()
+  private q = new THREE.Quaternion()
+  private v = new THREE.Vector3()
+  /** Like matrix, but full where a joint folds. */
+  round(i: number, to: THREE.Matrix4) {
+    this.matrix(i, to)
+    const part = this.parts[i]
+    if (!part) return to
+    const f = this.folds[part.fold]!
+    const { a, b, at } = this.now[part.fold]!
+    const [joint, weight] = [this.mesh.geometry.getAttribute('skinIndex'), this.mesh.geometry.getAttribute('skinWeight')]
+    const e = this.sum.elements.fill(0)
+    for (let k = 0; k < 4; k++) {
+      const [j, w] = [joint.getComponent(i, k), weight.getComponent(i, k)]
+      if (!w || !f.names.has(j)) continue
+      const bone = this.bones[j]!.elements
+      for (let n = 0; n < 16; n++) e[n]! += w * bone[n]!
+    }
+    this.q.copy(a).slerp(b, part.turn)
+    this.v.copy(f.at).negate().applyQuaternion(this.q).add(at)
+    const ball = this.ball.makeRotationFromQuaternion(this.q).setPosition(this.v).multiply(this.unpack).elements
+    for (let n = 0; n < 16; n++) to.elements[n]! += part.full * (part.share * ball[n]! - e[n]!)
+    return to
   }
   /** The matrix that takes one point from the file to its place. */
   matrix(i: number, to: THREE.Matrix4) {
@@ -70,6 +175,8 @@ interface Pin {
 export class Cloth {
   private mesh: THREE.SkinnedMesh
   private body: THREE.SkinnedMesh
+  /** Skin points near the knees, with their place in the file. */
+  private full: { points: number[]; home: THREE.BufferAttribute; to: THREE.BufferAttribute }
   private skinned: Skinned
   private bodySkinned: Skinned
   private spot: Int32Array
@@ -93,6 +200,11 @@ export class Cloth {
     this.body = body
     this.skinned = new Skinned(mesh)
     this.bodySkinned = new Skinned(body)
+    const home = body.geometry.getAttribute('position') as THREE.BufferAttribute
+    const to = new THREE.BufferAttribute(new Float32Array(home.count * 3), 3)
+    for (let i = 0; i < home.count; i++) to.setXYZ(i, home.getX(i), home.getY(i), home.getZ(i))
+    body.geometry.setAttribute('position', to)
+    this.full = { points: this.bodySkinned.parts.flatMap((p, i) => (p ? [i] : [])), home, to }
     const g = mesh.geometry
     const { spot, edges } = weld(g)
     const n = edges.length
@@ -140,7 +252,7 @@ export class Cloth {
     const [m, v] = [new THREE.Matrix4(), new THREE.Vector3()]
     this.skinned.update()
     for (let p = 0; p < this.first.length; p++) {
-      this.skinned.matrix(this.first[p]!, m).toArray(this.turns, 16 * p)
+      this.skinned.round(this.first[p]!, m).toArray(this.turns, 16 * p)
       v.fromArray(this.rest, 3 * p)
         .applyMatrix4(m)
         .toArray(this.now, 3 * p)
@@ -190,7 +302,6 @@ export class Cloth {
   private lay() {
     const at = this.body.geometry.getAttribute('position')
     const m = new THREE.Matrix4()
-    this.bodySkinned.update()
     const places = new Map<number, THREE.Vector3>()
     const place = (i: number) => {
       let v = places.get(i)
@@ -225,12 +336,26 @@ export class Cloth {
     }
   }
 
+  /** Keeps the knees full. The picture is drawn with the average of the bones, so the points are moved to make up for it. */
+  private fill() {
+    const { points, home, to } = this.full
+    const [m, back, v] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3()]
+    this.bodySkinned.update()
+    for (const i of points) {
+      this.bodySkinned.round(i, m)
+      v.fromBufferAttribute(home, i).applyMatrix4(m).applyMatrix4(this.bodySkinned.matrix(i, back).invert())
+      to.setXYZ(i, v.x, v.y, v.z)
+    }
+    to.needsUpdate = true
+  }
+
   /** Call when the bones stand in their new place. */
   settle() {
     const { mesh, spot, first, detail, turns, normal } = this
     const n = first.length
     const m = new THREE.Matrix4()
     const v = new THREE.Vector3()
+    this.fill()
     this.follow()
     this.lay()
     this.smooth()
@@ -242,6 +367,11 @@ export class Cloth {
       v.fromArray(back, 3 * p)
         .applyMatrix4(m.fromArray(turns, 16 * p))
         .toArray(this.now, 3 * p)
+      // The picture is drawn with the average of the bones.
+      this.skinned.matrix(first[p]!, m).toArray(turns, 16 * p)
+      v.fromArray(this.now, 3 * p)
+        .applyMatrix4(m.invert())
+        .toArray(back, 3 * p)
     }
     const index = mesh.geometry.index!
     const at = this.now

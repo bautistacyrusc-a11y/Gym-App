@@ -22,6 +22,7 @@ import { Field, Select } from '../ui/Fields.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { PlusRow } from './Plus.tsx'
 import { capital } from './ExerciseList.tsx'
+import { useShownMe } from './useMe.ts'
 import { MoveCard, PartTiles, usePictures, useWho, WhoSwitch } from './Pictures.tsx'
 
 const load = () => import('../atlas/Viewer.tsx')
@@ -80,9 +81,11 @@ export function Anatomy() {
   const roles = useMemo(() => (exercise ? expandRoles(exercise.roles, muscles) : new Map<string, Role>()), [exercise, muscles])
   const dark = useDark(settings.theme)
   const who = useWho()
+  const me = useShownMe()
   const view = useMemo<AtlasView>(
     () => ({
       who,
+      me,
       // The colours are on the muscles, so only those are shown.
       show: heating ? 'muscles' : show,
       heat: heating ? heat?.levels : undefined,
@@ -92,7 +95,7 @@ export function Anatomy() {
       dark,
       ...(plus.has ? { depth, hidden, isolate } : { depth: 1, hidden: new Set<string>(), isolate: false }),
     }),
-    [who, show, ids, side, roles, depth, hidden, isolate, dark, plus.has, heating, heat],
+    [who, me, show, ids, side, roles, depth, hidden, isolate, dark, plus.has, heating, heat],
   )
   const change = (p: Partial<typeof kept>) => {
     Object.assign(kept, p)

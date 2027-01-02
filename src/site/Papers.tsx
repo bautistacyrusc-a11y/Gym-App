@@ -46,6 +46,10 @@ export function PrivacyPage({ known }: { known: boolean }) {
         <li>What you enter: your answers about yourself, workouts, food, body measurements, goals and settings.</li>
         <li>What you post in Clips, and the foods you share.</li>
         <li>An address for messages to your device, only if you turn notifications on.</li>
+        <li>
+          A 3D face, only if you scan your own. It is made and kept on your device. The camera pictures are used for that and then dropped.
+          Neither is ever sent to us or anyone else, and nobody is recognised with it.
+        </li>
         <li>When your free trial of Vigro Plus started and ends, if you start one.</li>
         <li>Short technical records of requests to our server. They help to find faults and disappear within days.</li>
       </ul>
@@ -84,7 +88,8 @@ export function PrivacyPage({ known }: { known: boolean }) {
       <h2>How long it stays</h2>
       <p>
         Your log stays until you delete it or your account. Deleting your account removes your log, posts and shared foods from the database
-        at once, and nobody can undo that for you. Safety copies of the database at Cloudflare can hold them for up to 30 more days.
+        at once, and nobody can undo that for you. Safety copies of the database at Cloudflare can hold them for up to 30 more days. Your 3D
+        face goes when you delete it under My 3D body, sign out or delete your account.
       </p>
       <h2>Your rights</h2>
       <p>
@@ -127,12 +132,14 @@ export function TermsPage({ known }: { known: boolean }) {
           disorder.
         </li>
         <li>Stop when something hurts or you feel dizzy. With chest pain or trouble breathing, get emergency help.</li>
+        <li>Your 3D body is a drawing from your numbers. It does not predict how you will look and is no measure of your health.</li>
         <li>Lift only what you can control, and use safety bars or a partner for heavy lifts.</li>
       </ul>
       <h2>What is yours</h2>
       <p>
         Your log and your posts belong to you. By posting in Clips or sharing a food you let Vigro store it and show it to other people in
-        Vigro. That ends when you delete it. Post only what you made yourself or may use, and only people who agreed to be shown.
+        Vigro. That ends when you delete it. Post only what you made yourself or may use, and only people who agreed to be shown. Scan only
+        your own face.
       </p>
       <h2>Rules for Clips</h2>
       <ul className="bullets">

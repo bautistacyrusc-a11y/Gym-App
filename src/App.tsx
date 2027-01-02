@@ -10,6 +10,7 @@ import { ExercisePage } from './screens/Exercise.tsx'
 import { NotificationsPage } from './screens/Notifications.tsx'
 import { Progress } from './screens/Progress.tsx'
 import { FoodPage } from './screens/Food.tsx'
+import { MyBodyPage } from './screens/MyBody.tsx'
 import { LimitsPage } from './screens/Limits.tsx'
 import { ProgramPage } from './screens/Program.tsx'
 import { RoutinePage } from './screens/Routine.tsx'
@@ -79,6 +80,7 @@ export function App() {
                 <Route path="/train/routines/:id" element={<RoutinePage />} />
                 <Route path="/train/:tab" element={<Train />} />
                 <Route path="/anatomy" element={<Anatomy />} />
+                <Route path="/me" element={<MyBodyPage />} />
                 <Route path="/progress" element={<Navigate to="/progress/history" replace />} />
                 <Route path="/progress/workout/:id" element={<WorkoutPage />} />
                 <Route path="/progress/:tab" element={<Progress />} />

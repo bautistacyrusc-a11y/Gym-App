@@ -3,12 +3,14 @@ import { checkPage } from './check.ts'
 import { openSetting, signUp } from './helpers.ts'
 
 test('the bell counts what is new, and the page clears it', async ({ page }) => {
+  // The same news every time. A new time would make it new again.
+  const [before, at] = [3_600_000, 0].map((ago) => new Date(Date.now() - ago).toISOString())
   await page.route('**/api/community/news', (r) =>
     r.fulfill({
       json: {
         news: [
-          { type: 'react', post: 'a', name: 'Ana', text: '', at: new Date(Date.now() - 3_600_000).toISOString() },
-          { type: 'comment', post: 'a', name: 'Ben', text: 'Strong!', at: new Date().toISOString() },
+          { type: 'react', post: 'a', name: 'Ana', text: '', at: before },
+          { type: 'comment', post: 'a', name: 'Ben', text: 'Strong!', at },
         ],
       },
     }),
@@ -31,7 +33,10 @@ test('the bell counts what is new, and the page clears it', async ({ page }) => 
   await checkPage(page, 'notifications')
   await page.getByRole('link', { name: /is planned today/ }).click()
   await expect(page.getByRole('link', { name: 'Notifications', exact: true })).toBeVisible()
+  const answer = page.waitForResponse('**/api/community/news')
   await page.reload()
+  await answer
+  await page.waitForTimeout(500)
   await expect(page.getByRole('link', { name: 'Notifications', exact: true })).toBeVisible()
 })
 

@@ -16,8 +16,17 @@ const around = (view: number, tilt: number) => {
  */
 export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: number, view = m.view) {
   const points: THREE.Vector3[] = []
+  const ends: THREE.Vector3[] = []
+  const bars = kit.pieces().filter(({ prop }) => prop.kind === 'barbell')
   for (let i = 0; i < 14; i++) {
     rig.pose(m.pose((i / 14) * m.seconds))
+    if (bars.length) {
+      kit.update(rig)
+      for (const { object, prop } of bars) {
+        if (prop.kind !== 'barbell') continue
+        for (const k of [-1, 1]) ends.push(new THREE.Vector3((k * (prop.length ?? 2.1)) / 2, 0, 0).applyMatrix4(object.matrixWorld))
+      }
+    }
     points.push(...rig.joints().map((p) => p.clone()))
     // The top of the head and the soles lie beyond the last joints.
     points.push(rig.carry('head', [0, 1.74, 0.03]))
@@ -37,9 +46,21 @@ export function frameOf({ rig, size }: Figure, kit: Kit, m: Motion, aspect: numb
         const p = new THREE.Vector3(x, y, z).sub(target)
         far = Math.max(far, p.dot(dir) + Math.abs(p.dot(up)) / t, p.dot(dir) + Math.abs(p.dot(right)) / (t * aspect))
       }
+  // Frame the shaft at the chosen angle without enlarging the side view to a full bar width.
+  for (const end of ends) {
+    const p = end.sub(target)
+    far = Math.max(far, p.dot(dir) + (Math.abs(p.dot(right)) + 0.05) / (t * aspect))
+  }
   // Moving the camera out from the floor's centre draws the same picture as shrinking everything toward it.
   const position = target.clone().addScaledVector(dir, far).divideScalar(size)
   return { target: target.divideScalar(size), position }
+}
+
+/** The head, large in the picture. */
+function closeUp({ rig }: Figure, m: Motion, time: number, view: number) {
+  rig.pose(m.pose(time))
+  const target = rig.carry('head', [0, 1.63, 0.02]).clone()
+  return { target, position: target.clone().addScaledVector(around(view, 2), 1.25) }
 }
 
 /** Plays one movement in a canvas. Draws only while it plays or is turned. */
@@ -61,6 +82,7 @@ export class Player {
   private gone = false
   private turned = false
   private angle: number
+  private near = false
   time: number
   playing = false
   private speed = 1
@@ -113,19 +135,43 @@ export class Player {
   pace(speed: number) {
     this.speed = speed
   }
+  /** Shows another body or movement in the same view, without a new download of everything. */
+  change(motion: Motion, figure?: Figure) {
+    if (figure) {
+      this.scene.remove(this.figure.rig.root)
+      this.figure.dispose()
+      this.figure = figure
+      this.scene.add(figure.rig.root)
+    }
+    if (motion !== this.motion) {
+      if (motion.view !== this.motion.view) this.turned = false
+      this.scene.remove(this.kit.root)
+      this.kit.dispose()
+      this.kit = new Kit(motion.props)
+      this.scene.add(this.kit.root)
+      this.motion = motion
+      this.time = motion.still
+      this.angle = motion.view
+    }
+    if (!this.turned) this.place()
+    this.request()
+  }
   play(on: boolean) {
     this.playing = on
     this.last = 0
     this.request()
   }
   /** Moves the camera to an angle around the body. */
-  look(view: number) {
+  look(view: number, near = false) {
     this.angle = view
+    this.near = near
     this.turned = false
     this.place()
   }
   private place() {
-    const f = frameOf(this.figure, this.kit, this.motion, this.camera.aspect, this.angle)
+    const f = this.near
+      ? closeUp(this.figure, this.motion, this.time, this.angle)
+      : frameOf(this.figure, this.kit, this.motion, this.camera.aspect, this.angle)
     this.controls.target.copy(f.target)
     this.camera.position.copy(f.position)
     this.controls.update()

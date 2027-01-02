@@ -76,7 +76,7 @@ export default function Viewer({
         const manifest = (await res.json()) as AtlasManifest
         const level = manifest.levels[detail]
         await scene.load(`/atlas/${level.file}`, level.bytes, (f) => !stopped && setProgress(f))
-        if (!stopped && latest.current.view.show !== 'muscles') await scene.bring()
+        if (!stopped && latest.current.view.show !== 'muscles' && latest.current.view.me !== undefined) await scene.bring()
         if (stopped) return
         scene.apply(latest.current.view)
         if (latest.current.view.selected.size) scene.focus()

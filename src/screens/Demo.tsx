@@ -7,6 +7,7 @@ import { expandRoles } from '../lib/muscles.ts'
 import { Catch } from '../ui/Catch.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { stillOf, useWho, WhoSwitch } from './Pictures.tsx'
+import { useShownMe } from './useMe.ts'
 
 const load = () => import('../coach/Stage.tsx')
 interface Guide {
@@ -35,7 +36,9 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
   const [guide, setGuide] = useState<Guide | null | undefined>(undefined)
   const player = useRef<Player | null>(null)
   const who = useWho()
-  const still = stillOf({ name }, who)
+  const me = useShownMe()
+  // The still shows the model, so it would jump to another person.
+  const still = me === null ? stillOf({ name }, who) : null
 
   useEffect(() => {
     import('../coach/how-to.json').then((m) => setGuide((m.default as Record<string, Guide>)[name] ?? null)).catch(() => setGuide(null))
@@ -55,12 +58,13 @@ export function Demo({ name, roles }: { name: string; roles: MuscleRole[] }) {
     <div className="demo">
       <div className="demo-stage">
         {still && !ready && <img src={still} alt={`${name}, still picture`} width="320" height="320" />}
-        {!wait && !failure && (
+        {!wait && !failure && me !== undefined && (
           <Catch onError={() => fail('The demonstration could not be downloaded.')}>
             <Suspense fallback={null}>
               <Stage
                 name={name}
                 who={who}
+                me={me}
                 lit={lit}
                 foot={foot}
                 playing={playing}

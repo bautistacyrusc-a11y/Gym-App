@@ -5,6 +5,8 @@
 export type V3 = [number, number, number]
 
 export interface Foot {
+  /** 1 while the shoe stands on the floor. Fades when it leaves and lands. */
+  contact?: number
   /** Ground point under the ankle. */
   at: V3
   /** Toes outward. */
@@ -43,6 +45,8 @@ export interface Hold {
   long?: V3
 }
 export interface Pose {
+  /** Keeps a bar on the back above the middle of the feet. */
+  balanceBar?: boolean
   /** Midpoint between the hip joints. */
   hip: V3
   turn: number

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LocalDb, type RestTimer } from './data/db.ts'
+import { NO_MINE, type Mine } from './data/mine.ts'
 import { save, setWriteListener } from './data/repo.ts'
 import { countUnsynced, SyncEngine, type SyncCounts, type SyncOutcome } from './data/sync.ts'
 import type { Muscle, MuscleGroup, Profile, Settings } from './data/types.ts'
@@ -84,6 +85,9 @@ interface AppValue {
   setTimer: (t: RestTimer | null) => Promise<void>
   forget: () => void
   plus: Plus
+  /** The own 3D body. It stays on this device. */
+  mine: Mine
+  updateMine: (patch: Partial<Mine>) => Promise<void>
   /** Gives what went wrong, or nothing. */
   startTrial: () => Promise<string | null>
 }
@@ -169,6 +173,7 @@ export function AppProvider({
   const counts = useLiveQuery(() => countUnsynced(db), [db])
   const timer = useLiveQuery(async () => ((await db.meta.get('timer'))?.value as RestTimer | undefined) ?? null, [db])
 
+  const mine = useLiveQuery(async () => ((await db.meta.get('mine'))?.value as Mine | undefined) ?? NO_MINE, [db])
   const paid = useLiveQuery(async () => ((await db.meta.get('plus'))?.value as PlusAnswer | undefined) ?? null, [db])
   const hour = Math.floor(now / 3_600_000)
   useEffect(() => {
@@ -254,6 +259,12 @@ export function AppProvider({
     setTimer: async (t) => void (t ? await db.meta.put({ key: 'timer', value: t }) : await db.meta.delete('timer')),
     forget: auth.forget,
     plus: readPlus(paid, now),
+    mine: mine ?? NO_MINE,
+    updateMine: (p) =>
+      db.transaction('rw', db.meta, async () => {
+        const old = (await db.meta.get('mine'))?.value as Mine | undefined
+        await db.meta.put({ key: 'mine', value: { ...NO_MINE, ...old, ...p } })
+      }),
     startTrial,
   }
   return <Ctx.Provider value={value}>{children('ready', () => {})}</Ctx.Provider>

@@ -125,6 +125,7 @@ function Menu({ open }: { open?: Id }) {
       <h2>Training</h2>
       <ul className="rows">
         {row('training', 'train', 'Goal, days and equipment')}
+        {paper('/me', 'My 3D body', 'body')}
         {row('timer', 'clock', `${formatTimer(settings.default_rest_seconds * 1000)} rest`)}
         {row('units', 'plate', settings.load_unit === 'kg' ? 'Kilograms' : 'Pounds')}
       </ul>
