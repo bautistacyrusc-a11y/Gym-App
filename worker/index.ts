@@ -5,6 +5,7 @@ import { reportFood, searchFoods } from './foods.ts'
 import { plusOf, plusOn, startTrial } from './plus.ts'
 import { addDevice, Clock, clock, dropDevice, pushKey, setRest, testPush } from './push.ts'
 import { ready } from './setup.ts'
+import { updatePage } from './update.ts'
 import { muscles, pull, push } from './sync.ts'
 
 export { Clock }
@@ -27,6 +28,7 @@ export default {
 async function route(req: Request, env: Env, ctx: ExecutionContext, path: string): Promise<Response> {
   const at = `${req.method} ${path}`
   if (at === 'GET /auth/google') return startSignIn(req, env)
+  if (at === 'GET /update') return updatePage()
   await ready(env.DB)
   // Google posts here from its own site. A random value in a cookie proves that we asked.
   if (at === 'POST /auth/callback') return finishSignIn(req, env)

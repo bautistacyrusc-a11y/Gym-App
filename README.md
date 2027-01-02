@@ -195,4 +195,4 @@ The Worker creates its tables on first use and loads the catalog again whenever 
 
 ## Releasing a version
 
-The number in Settings comes from `version` in `package.json`. Raise it with `npm version <number> --no-git-tag-version` before publishing. Installed apps look for a new version when they are opened, returned to, back online, every half hour, and when someone taps **Update app** in Settings.
+The number in Settings comes from `version` in `package.json`. Raise it with `npm version <number> --no-git-tag-version` before publishing. Installed apps look for a new version when they are opened, returned to, back online, every half hour, and when someone taps **Update app** in Settings. A copy that is stuck on an old version is replaced by opening `/api/update` (`worker/update.ts`) in the same browser. The log on the device stays.

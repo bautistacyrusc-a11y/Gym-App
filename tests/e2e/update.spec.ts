@@ -78,6 +78,17 @@ test('a new version loads by itself on opening and on return, asks first in use,
     await button.click()
     await expect.poll(() => loads, { timeout: 15_000 }).toBe(5)
     await expect(app.getByRole('status')).toHaveText('Updated. You have the newest version.')
+
+    // The address for a copy that is too old to update itself.
+    release = 5
+    await page.goto(`${url}api/update`)
+    await expect(page).toHaveURL(url, { timeout: 15_000 })
+    await expect(program).toBeVisible()
+    const saved = () => page.evaluate(async () => (await (await fetch('/sw.js')).text()).split('release ')[1])
+    expect(await saved()).toBe('5')
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated')
+
+    await openSetting(page, 'App version')
     down = true
     await button.click()
     await expect(app.getByRole('status')).toContainText('The check did not work.')

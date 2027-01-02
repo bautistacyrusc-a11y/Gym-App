@@ -77,7 +77,11 @@ export function keepUpdated() {
   })
   navigator.serviceWorker
     .register('/sw.js', { scope: '/', updateViaCache: 'none' })
-    .then((r) => (registration = r))
+    .then((r) => {
+      registration = r
+      // Registering again does not look for a new version, and browsers can leave that for later.
+      return look()
+    })
     .catch(() => undefined)
   // An app on the home screen is often resumed without being loaded again.
   document.addEventListener('visibilitychange', () => {
